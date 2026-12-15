@@ -7,6 +7,7 @@ import type { PartyRoom } from "./PartyRoom.js";
 /** A party-only arena room; existing public and private room handlers are untouched. */
 export class PartyMatchRoom extends ArenaRoom {
   private partyRoomIds: string[] = [];
+  private readonly partyMemberSessionIds = new Set<string>();
   private readonly partyTeams = new Map<string, number>();
   private readonly partyTeamCounts: [number, number] = [0, 0];
 
@@ -15,17 +16,25 @@ export class PartyMatchRoom extends ArenaRoom {
     privateRoom?: boolean;
     mapId?: string;
     partyRoomIds?: unknown;
+    partyMemberSessionIds?: unknown;
     settings?: { maxPlayers?: unknown; scoreLimit?: unknown; matchMinutes?: unknown };
   }): Promise<void> {
     await super.onCreate(options);
     this.partyRoomIds = Array.isArray(options?.partyRoomIds)
       ? options.partyRoomIds.filter((value): value is string => typeof value === "string")
       : [];
+    if (Array.isArray(options?.partyMemberSessionIds)) {
+      for (const sessionId of options.partyMemberSessionIds) {
+        if (typeof sessionId === "string") this.partyMemberSessionIds.add(sessionId);
+      }
+    }
     await this.setPrivate(true);
   }
 
-  onAuth(_client: Client, options: { partyId?: string }): boolean {
-    return typeof options?.partyId === "string" && this.partyRoomIds.includes(options.partyId);
+  onAuth(client: Client, options: { partyId?: string }): boolean {
+    return typeof options?.partyId === "string"
+      && this.partyRoomIds.includes(options.partyId)
+      && this.partyMemberSessionIds.has(client.sessionId);
   }
 
   override onJoin(client: Client, options: { name?: string; partyId?: string }): void {
