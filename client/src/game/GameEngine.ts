@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
-import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
+import { simulateMovementStep, type MovementInput, type MovementModifiers, type PlayerMovementState } from "../../../shared/movement.js";
 import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
 import { getWeaponAdsPosition, WEAPON_VIEWMODELS } from "../../../shared/weaponViewmodels.js";
@@ -245,6 +245,7 @@ export class GameEngine {
   private weaponId: WeaponId = "assaultRifle";
   private accumulator = 0;
   private networked = false;
+  private movementModifiers: MovementModifiers = { speedMultiplier: 1, gravityMultiplier: 1 };
   private movementState: PlayerMovementState = {
     x: 0, y: MOVEMENT.groundY, z: 18,
     vx: 0, vy: 0, vz: 0, yaw: 0,
@@ -326,6 +327,13 @@ export class GameEngine {
   setNetworkHandlers(handlers: NetworkHandlers): void {
     this.handlers = handlers;
     this.networked = typeof handlers.onInput === "function";
+  }
+
+  setMovementModifiers(modifiers: MovementModifiers): void {
+    this.movementModifiers = {
+      speedMultiplier: modifiers.speedMultiplier ?? 1,
+      gravityMultiplier: modifiers.gravityMultiplier ?? 1
+    };
   }
 
   setPauseHandler(handler?: (paused: boolean) => void): void {
@@ -471,7 +479,7 @@ export class GameEngine {
     };
     for (const input of this.inputHistory) {
       this.movementState = simulateMovementStep(
-        this.movementState, input, this.arenaBlockers, MOVEMENT.fixedDeltaSeconds
+        this.movementState, input, this.arenaBlockers, MOVEMENT.fixedDeltaSeconds, this.movementModifiers
       );
     }
     this.playerBody.setTranslation({
@@ -2068,7 +2076,7 @@ export class GameEngine {
       this.handlers.onInput?.(input);
     }
     this.movementState = simulateMovementStep(
-      this.movementState, input, this.arenaBlockers, delta
+      this.movementState, input, this.arenaBlockers, delta, this.movementModifiers
     );
     this.playerBody.setTranslation({
       x: this.movementState.x, y: this.movementState.y, z: this.movementState.z
