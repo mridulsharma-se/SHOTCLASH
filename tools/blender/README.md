@@ -118,8 +118,11 @@ Every exported weapon uses the grip as its model origin and includes named `SC_G
 The inspection render pass re-imports each exported GLB into a clean Blender scene, validates the grip, ADS and muzzle markers, checks material and triangle budgets, then renders a separate three-quarter preview for manual review.
 
 
-The feature-branch CI asset filter watches this directory, so changes to either generator, the instance smoke test, or this guide rerun the Blender export and validation pipeline for both team characters.
+The feature-branch CI asset filter watches this directory, so changes to either generator, the instance smoke test, or this guide rerun the Blender export and validation pipeline for all five weapons and both team characters.
 
 ### CI generation and review
 
 The feature-branch workflow provisions Blender 4.2.23 LTS from the official Blender mirror when files under `tools/blender/` or the generated weapon/character asset directories change. It re-imports the exported GLBs, validates attachment nodes and geometry budgets, and uploads individual inspection renders so the models can be reviewed before the workflow commits them.
+
+
+**Coordinate convention:** `SC_GRIP` is the model origin; `SC_ADS` sits on the optical sightline; `SC_MUZZLE` is authored along positive Blender Y and becomes negative Three.js Z after glTF axis conversion. The runtime validates that direction after re-import.
