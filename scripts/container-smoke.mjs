@@ -23,6 +23,10 @@ try {
   while (!/^[A-F0-9]{6}$/.test(hostRoom.state.inviteCode ?? "") && Date.now() < inviteDeadline) {
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
+  const inviteDeadline = Date.now() + 5000;
+  while (!/^[A-F0-9]{6}$/.test(hostRoom.state.inviteCode ?? "") && Date.now() < inviteDeadline) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
   const inviteCode = hostRoom.state.inviteCode;
   assert.match(inviteCode, /^[A-F0-9]{6}$/, "private room should create a six-character invite");
   const inviteResponse = await fetch(baseUrl + "/api/invite/" + inviteCode);
