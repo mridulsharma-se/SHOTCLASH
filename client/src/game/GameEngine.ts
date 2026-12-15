@@ -480,6 +480,18 @@ export class GameEngine {
       addBlock(0, 1.4, -2, 4.4, 2.8, 18, darkConcrete);
       addBlock(-14, 1.2, 12, 10, 2.4, 4, oliveContainer);
       addBlock(14, 1.2, 12, 10, 2.4, 4, redContainer);
+
+      // Symmetric second tiers turn the four low cargo stacks into believable
+      // double-stacked freight rows. These are intentional solid cover and are
+      // mirrored in shared/arenaGeometry.ts for player and hitscan collision.
+      const upperRedContainer = new THREE.MeshStandardMaterial({ color: 0x713b30, roughness: 0.82, metalness: 0.28 });
+      const upperBlueContainer = new THREE.MeshStandardMaterial({ color: 0x294c5e, roughness: 0.82, metalness: 0.3 });
+      const upperOliveContainer = new THREE.MeshStandardMaterial({ color: 0x48543d, roughness: 0.84, metalness: 0.26 });
+      addBlock(-16, 3.6, -14, 12, 2.4, 4, upperRedContainer);
+      addBlock(16, 3.6, -14, 12, 2.4, 4, upperBlueContainer);
+      addBlock(-14, 3.6, 12, 10, 2.4, 4, upperOliveContainer);
+      addBlock(14, 3.6, 12, 10, 2.4, 4, upperRedContainer);
+
       addBlock(-8, 2, -22, 2.4, 4, 2.4, blueContainer);
       addBlock(8, 2, 22, 2.4, 4, 2.4, oliveContainer);
       addBlock(-22, 1, 0, 4, 2, 10, blueContainer);
