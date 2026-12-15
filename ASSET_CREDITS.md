@@ -6,12 +6,12 @@ No third-party art, 3D models, textures, fonts, music or sound files are current
 
 The following visuals are generated procedurally at runtime in `client/src/game/GameEngine.ts`:
 
-- INDUSTRIAL-01 arena floor, walls, cover blocks, lighting accents and gantry.
+- INDUSTRIAL-01 arena floor, walls, cover blocks, lighting accents, gantry, seeded canvas-generated surface textures and procedural industrial dressing from `client/src/game/IndustrialDressing.ts`.
 - Five moving practice targets and their stands.
 - First-person weapon viewmodels for the VX-4 CARBINE, LONGSHOT 7, BREACH-12, VECTOR-9 and SIDEKICK.
 - Modular stylized remote-player characters with team-colored armour, helmet/visor, carried weapon silhouette and procedural limb swing.
 
-These are original project geometry rather than imported asset files. They are not rigged character assets or exported GLB models.
+These are original project geometry rather than imported asset files. The Blender character exporter is authored but its rigged GLB outputs have not yet been generated or visually inspected.
 
 ## Future asset record format
 

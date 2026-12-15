@@ -45,7 +45,6 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 - Private FFA and TDM rooms: create a room and share its six-character invite code; configure player cap, kill limit and match length
 - Automatic multiplayer reconnection for brief network drops (25-second server seat reservation)
 - Two maps: INDUSTRIAL-01 and CARGO-02
-- Offline Bot Skirmish with three AI opponents
 
 ## Controls
 
@@ -60,7 +59,7 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 - Esc — release pointer lock
 - Tab — scoreboard
 
-Click the game canvas to capture the mouse. The browser may require a user gesture before pointer lock and audio are available. Weapon reports, hit confirms, reload clicks and footsteps use original synthesized Web Audio effects, with mouse sensitivity and master volume controls in Settings; brass casings and hit sparks are generated procedurally. No external sound files are bundled. Weapon reports, hit confirms, reload clicks and footsteps use original synthesized Web Audio effects; no external sound files are bundled.
+Click the game canvas to capture the mouse. The browser may require a user gesture before pointer lock and audio are available. Weapon reports, hit confirms, reload clicks and footsteps use original synthesized Web Audio effects, with mouse sensitivity and master volume controls in Settings; brass casings and hit sparks are generated procedurally. No external sound files are bundled.
 
 ## Build and checks
 
@@ -75,7 +74,7 @@ Deploy the Vite client as a static frontend and the Colyseus process as a persis
 
 ## Asset generation
 
-Original Blender Python generators for the weapon pack and rigged red/blue soldier characters are included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
+Procedural industrial surface textures and arena dressing are generated at runtime. Original Blender Python generators for the weapon pack and rigged red/blue soldier characters are included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
 
 ## Project documents
 

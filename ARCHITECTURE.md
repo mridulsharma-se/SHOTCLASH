@@ -9,7 +9,7 @@
 
 ## Simulation model
 
-The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server validates elapsed-time movement speed and jump height, rejects capsule positions that overlap shared arena blocker volumes, and sends exceptional corrections back to the local controller. It owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
+The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server validates elapsed-time movement speed and jump height, rejects capsule positions that overlap the selected map blocker volumes, and sends exceptional corrections back to the local controller. It owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
 
 Remote players are rendered as modular team-colored Three.js characters with simple procedural limb swing; these are gameplay stand-ins, not rigged production character assets.
 
@@ -23,7 +23,7 @@ Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms 
 
 ## Rendering and physics
 
-Three.js renders INDUSTRIAL-01 or CARGO-02 and first-person weapons. The selected map ID chooses matching visual geometry and shared server-side blocker volumes. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies. The client also simulates short-lived brass shell casings and impact spark particles.
+Three.js renders INDUSTRIAL-01 or CARGO-02 and first-person weapons. The selected map ID chooses matching visual geometry and shared server-side blocker volumes. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. INDUSTRIAL-01 uses seeded canvas-generated floor/wall textures and procedural structural dressing; CARGO-02 adds container ribbing and map-specific cover details. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies. The client also simulates short-lived brass shell casings and impact spark particles.
 
 ## Asset provenance
 
