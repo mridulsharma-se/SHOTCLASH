@@ -594,9 +594,6 @@ export function addIndustrialDressing(scene: THREE.Scene, mapId: ArenaMapId): vo
             const x = container.x - container.width / 2 + 0.18 +
               ((container.width - 0.36) * rib) / longFaceRibs;
             ribInstances.push({ position: [x, level.y, faceZ] });
-            roofRibInstances.push({
-              position: [x, level.y + 1.225, container.z]
-            });
           }
 
           const faceX = container.x + faceSide * (container.width / 2 + 0.035);
@@ -606,6 +603,15 @@ export function addIndustrialDressing(scene: THREE.Scene, mapId: ArenaMapId): vo
               ((container.depth - 0.4) * rib) / endRibs;
             ribInstances.push({ position: [faceX, level.y, z] });
           }
+        }
+
+        const roofRibCount = Math.floor(container.width / 0.62);
+        for (let rib = 0; rib <= roofRibCount; rib += 1) {
+          const x = container.x - container.width / 2 + 0.18 +
+            ((container.width - 0.36) * rib) / roofRibCount;
+          roofRibInstances.push({
+            position: [x, level.y + 1.22, container.z]
+          });
         }
 
         // ISO corner castings sit at each top and bottom corner of both tiers.
@@ -624,7 +630,7 @@ export function addIndustrialDressing(scene: THREE.Scene, mapId: ArenaMapId): vo
         }
 
         // The positive-X end is a pair of hinged cargo doors with locking bars.
-        const doorX = container.x + container.width / 2 + 0.055;
+        const doorX = container.x + container.width / 2 + 0.022;
         for (const doorSide of [-1, 1]) {
           doorPanelInstances.push({
             position: [doorX, level.y, container.z + doorSide * 0.91]
@@ -640,7 +646,7 @@ export function addIndustrialDressing(scene: THREE.Scene, mapId: ArenaMapId): vo
         }
 
         // A single compact stencil on each accessible long face carries unique IDs.
-        const labelTexture = makeContainerMarkingTexture(container.code.replace(" ", "-" + level.suffix + " "));
+        const labelTexture = makeContainerMarkingTexture(container.code.replace(" ", "-" + level.suffix + "-"));
         const labelMaterial = new THREE.MeshBasicMaterial({
           map: labelTexture,
           side: THREE.DoubleSide,
