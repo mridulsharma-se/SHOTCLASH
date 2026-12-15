@@ -35,11 +35,24 @@ describe("SHOTCLASH Training Academy", () => {
     let snapshot = session.getSnapshot();
     for (const reactionMs of [500, 600, 800]) {
       snapshot = session.record({
-        type: "shot", hit: true, movingTargetHit: false, reactionMs, botHit: false, weaponId: "assaultRifle"
+        type: "shot", hit: true, movingTargetHit: false, reactionMs, shotIntervalMs: 100, botHit: false, weaponId: "assaultRifle"
       });
     }
     expect(snapshot.accuracy).toBe(100);
     expect(snapshot.averageReactionMs).toBe(633);
+    expect(snapshot.completed).toBe(true);
+  });
+
+  it("tracks rapid recoil-control bursts separately from total shots", () => {
+    const session = new TrainingAcademySession("recoil-control", "rookie");
+    let snapshot = session.getSnapshot();
+    for (let index = 0; index < 8; index += 1) {
+      snapshot = session.record({
+        type: "shot", hit: index < 6, movingTargetHit: false, reactionMs: null,
+        shotIntervalMs: index === 0 ? null : 120, botHit: false, weaponId: "assaultRifle"
+      });
+    }
+    expect(snapshot.rapidShots).toBe(7);
     expect(snapshot.completed).toBe(true);
   });
 
@@ -83,6 +96,7 @@ describe("SHOTCLASH Training Academy", () => {
       accuracy: 80,
       shots: 5,
       hits: 4,
+      rapidShots: 0,
       averageReactionMs: 420,
       distanceMeters: 0,
       sprintSeconds: 0,
