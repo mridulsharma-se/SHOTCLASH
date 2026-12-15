@@ -1,5 +1,70 @@
 # SHOTCLASH
 
-An original browser-based competitive first-person shooter.
+**Drop in. Lock on. Dominate.**
 
-The repository is being bootstrapped. Active development happens on `feat/shotclash-complete-game`; `main` is kept as the clean bootstrap branch until the first playable milestone is ready.
+SHOTCLASH is an original, stylized competitive browser FPS. The first milestone focuses on a responsive first-person controller, an original industrial arena, a configurable rifle, and an authoritative Colyseus room.
+
+## Stack
+
+- React + TypeScript + Vite
+- Three.js for rendering
+- Rapier 3D for player physics and collision
+- Colyseus + WebSockets for multiplayer rooms
+- Shared TypeScript combat and weapon configuration
+- Vitest for gameplay math tests
+
+## Requirements
+
+- Node.js 20+
+- npm 10+
+
+## Run locally
+
+1. Install dependencies:
+
+   npm install
+
+2. Copy the example environment file:
+
+   cp .env.example .env
+
+3. Start the browser client and multiplayer server:
+
+   npm run dev
+
+4. Open http://localhost:5173 in two browser windows to test room presence.
+
+The client runs on port 5173. The Colyseus server runs on port 2567.
+
+## Controls
+
+- WASD — move
+- Mouse — look
+- Left click — fire
+- R — reload
+- Space — jump
+- Shift — sprint
+- Esc — release pointer lock
+- Tab — scoreboard
+
+Click the game canvas to capture the mouse. The browser may require a user gesture before pointer lock and audio are available.
+
+## Build and checks
+
+- npm run typecheck
+- npm run test
+- npm run build
+
+## Multiplayer deployment
+
+Deploy the Vite client as a static frontend and the Colyseus process as a persistent Node.js service. Set VITE_GAME_SERVER_URL to the public WebSocket URL (wss:// in production), and PORT on the game server. Do not deploy the authoritative game server as a static Vercel function.
+
+## Project documents
+
+- ARCHITECTURE.md — runtime boundaries and multiplayer model
+- PROJECT_STATUS.md — implemented scope and known gaps
+- CONTRIBUTING.md — local workflow and coding conventions
+
+## Current scope
+
+The repository is being developed on feat/shotclash-complete-game. The first milestone is a playable foundation, not a claim that every planned weapon, map, mode, anti-cheat feature, or production deployment is complete.

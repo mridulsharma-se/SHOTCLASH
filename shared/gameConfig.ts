@@ -1,0 +1,91 @@
+export type WeaponId = "assaultRifle" | "sniper" | "shotgun" | "smg" | "pistol";
+
+export interface WeaponConfig {
+  id: WeaponId;
+  label: string;
+  damage: number;
+  fireIntervalMs: number;
+  magazine: number;
+  reloadMs: number;
+  range: number;
+  spread: number;
+  automatic: boolean;
+}
+
+export const WEAPONS: Record<WeaponId, WeaponConfig> = {
+  assaultRifle: {
+    id: "assaultRifle",
+    label: "VX-4 CARBINE",
+    damage: 34,
+    fireIntervalMs: 115,
+    magazine: 30,
+    reloadMs: 1450,
+    range: 100,
+    spread: 0.012,
+    automatic: true
+  },
+  sniper: {
+    id: "sniper",
+    label: "LONGSHOT 7",
+    damage: 100,
+    fireIntervalMs: 1050,
+    magazine: 5,
+    reloadMs: 1900,
+    range: 180,
+    spread: 0.001,
+    automatic: false
+  },
+  shotgun: {
+    id: "shotgun",
+    label: "BREACH-12",
+    damage: 12,
+    fireIntervalMs: 720,
+    magazine: 6,
+    reloadMs: 1750,
+    range: 28,
+    spread: 0.075,
+    automatic: false
+  },
+  smg: {
+    id: "smg",
+    label: "VECTOR-9",
+    damage: 22,
+    fireIntervalMs: 75,
+    magazine: 36,
+    reloadMs: 1250,
+    range: 62,
+    spread: 0.022,
+    automatic: true
+  },
+  pistol: {
+    id: "pistol",
+    label: "SIDEKICK",
+    damage: 28,
+    fireIntervalMs: 260,
+    magazine: 12,
+    reloadMs: 1050,
+    range: 65,
+    spread: 0.009,
+    automatic: false
+  }
+};
+
+export const ARENA = {
+  halfExtent: 30,
+  playerRadius: 0.34,
+  playerHeight: 1.9,
+  maxPlayers: 8,
+  scoreLimit: 20,
+  matchSeconds: 300,
+  tickRate: 20
+} as const;
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function isFiniteVector(value: unknown): value is { x: number; y: number; z: number } {
+  if (!value || typeof value !== "object") return false;
+  const vector = value as Record<string, unknown>;
+  return Number.isFinite(vector.x) && Number.isFinite(vector.y) && Number.isFinite(vector.z);
+}

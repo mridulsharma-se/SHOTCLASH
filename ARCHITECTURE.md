@@ -1,0 +1,31 @@
+# SHOTCLASH Architecture
+
+## Runtime layout
+
+- client/src: React menus, HUD, Three.js scene, Rapier-backed local controller, and Colyseus client connection.
+- server/src: Colyseus room lifecycle, shared match state, movement bounds, fire-rate/ammo checks, hit validation, scoring, and respawn.
+- shared: weapon definitions, arena constants, vector helpers, and ray/sphere combat math.
+- tests: deterministic tests for shared combat math.
+
+## Simulation model
+
+The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server clamps movement deltas, owns ammunition and fire cadence, computes hits against server-known player positions, applies damage, and owns kills/deaths/respawns.
+
+This is an MVP authority boundary, not a complete anti-cheat system. Production work should move toward server-simulated movement inputs, server-side collision/occlusion checks, lag compensation, rate limiting, and telemetry.
+
+## Networking
+
+Colyseus rooms are capped at eight clients by default. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
+
+## Rendering and physics
+
+Three.js renders a low-poly industrial arena and first-person weapon. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport.
+
+## Future expansion
+
+- Weapon selection and server-side weapon-specific validation.
+- Team Deathmatch scoring and balanced teams.
+- Private room codes and matchmaking.
+- Map data separated from rendering and collision.
+- Persistent identities, progression, cosmetics, and PostgreSQL.
+- Dedicated server deployment, reconnect flow, monitoring, and anti-cheat.

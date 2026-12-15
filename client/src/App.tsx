@@ -1,0 +1,347 @@
+import { useEffect, useRef, useState } from "react";
+import { Client, type Room } from "colyseus.js";
+import { GameEngine, type PlayerSnapshot } from "./game/GameEngine.js";
+
+type Screen = "menu" | "game";
+type FeedEntry = {
+  id: number;
+  text: string;
+  kind: string;
+};
+type PlayerRow = {
+  sessionId: string;
+  name: string;
+  kills: number;
+  deaths: number;
+  health: number;
+  team: number;
+};
+
+const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || "ws://localhost:2567";
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>("menu");
+  const [nickname, setNickname] = useState("Rookie");
+  const [connection, setConnection] = useState("SERVER READY");
+  const [error, setError] = useState("");
+  const [health, setHealth] = useState(100);
+  const [ammo, setAmmo] = useState(30);
+  const [kills, setKills] = useState(0);
+  const [deaths, setDeaths] = useState(0);
+  const [players, setPlayers] = useState<PlayerRow[]>([]);
+  const [feed, setFeed] = useState<FeedEntry[]>([]);
+  const [showScoreboard, setShowScoreboard] = useState(false);
+  const [hitMarker, setHitMarker] = useState(false);
+  const [matchSeconds, setMatchSeconds] = useState(300);
+  const [matchEnd, setMatchEnd] = useState("");
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<GameEngine | null>(null);
+  const roomRef = useRef<Room | null>(null);
+  const feedId = useRef(0);
+
+  useEffect(() => {
+    if (screen !== "game" || !canvasRef.current) return;
+
+    let cancelled = false;
+    let engine: GameEngine | null = null;
+    let room: Room | null = null;
+
+    const boot = async (): Promise<void> => {
+      engine = new GameEngine(canvasRef.current!);
+      engineRef.current = engine;
+      await engine.start();
+      if (cancelled) {
+        engine.dispose();
+        return;
+      }
+
+      setConnection("CONNECTING TO ARENA");
+      const client = new Client(SERVER_URL);
+      room = await client.joinOrCreate("arena", { name: nickname });
+      if (cancelled) {
+        room.leave();
+        engine.dispose();
+        return;
+      }
+
+      roomRef.current = room;
+      engine.setNetworkHandlers({
+        onMove: (position) => room?.send("move", position),
+        onShoot: (aim) => room?.send("shoot", aim),
+        onReload: () => room?.send("reload")
+      });
+
+      const refreshRows = (): void => {
+        if (!room) return;
+        const rows: PlayerRow[] = [];
+        room.state.players.forEach((player: any, sessionId: string) => {
+          rows.push({
+            sessionId,
+            name: player.name,
+            kills: player.kills,
+            deaths: player.deaths,
+            health: player.health,
+            team: player.team
+          });
+        });
+        rows.sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
+        setPlayers(rows);
+      };
+
+      room.state.players.onAdd((player: any, sessionId: string) => {
+        let initialized = false;
+        let previousHealth = player.health;
+        const syncPlayer = (): void => {
+          if (!engine) return;
+          const snapshot: PlayerSnapshot = {
+            name: player.name,
+            x: player.x,
+            y: player.y,
+            z: player.z,
+            yaw: player.yaw,
+            team: player.team
+          };
+          if (sessionId === room?.sessionId) {
+            if (!initialized || (previousHealth <= 0 && player.health > 0)) {
+              engine.setLocalPosition(snapshot);
+            }
+            initialized = true;
+            previousHealth = player.health;
+            setHealth(player.health);
+            setAmmo(player.ammo);
+            setKills(player.kills);
+            setDeaths(player.deaths);
+          } else {
+            engine.upsertRemotePlayer(sessionId, snapshot);
+          }
+          refreshRows();
+        };
+        syncPlayer();
+        player.onChange(syncPlayer);
+      });
+
+      room.state.players.onRemove((_player: any, sessionId: string) => {
+        engine?.removeRemotePlayer(sessionId);
+        refreshRows();
+      });
+
+      room.state.onChange(() => {
+        setMatchSeconds(room?.state.remainingSeconds ?? 300);
+      });
+
+      room.onMessage("feed", (entry: { attacker?: string; victim?: string; text?: string; weapon?: string; kind?: string }) => {
+        const text = entry.text || (entry.attacker && entry.victim
+          ? entry.attacker + " eliminated " + entry.victim
+          : "Arena update");
+        const next: FeedEntry = { id: ++feedId.current, text, kind: entry.kind || "kill" };
+        setFeed((current) => [next, ...current].slice(0, 5));
+      });
+
+      room.onMessage("hit", () => {
+        setHitMarker(true);
+        window.setTimeout(() => setHitMarker(false), 115);
+      });
+
+      room.onMessage("matchEnd", (result: { winner: string }) => {
+        setMatchEnd(result.winner + " takes the arena");
+        setShowScoreboard(true);
+      });
+
+      room.onLeave(() => {
+        setConnection("DISCONNECTED");
+      });
+
+      setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
+      refreshRows();
+    };
+
+    boot().catch((cause: unknown) => {
+      const message = cause instanceof Error ? cause.message : "Unable to connect to the game server.";
+      setError(message);
+      setConnection("SERVER OFFLINE");
+      setScreen("menu");
+    });
+
+    return () => {
+      cancelled = true;
+      room?.leave();
+      engine?.dispose();
+      roomRef.current = null;
+      engineRef.current = null;
+    };
+  }, [screen, nickname]);
+
+  useEffect(() => {
+    if (screen !== "game") return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.code === "Tab") {
+        event.preventDefault();
+        setShowScoreboard(true);
+      }
+    };
+    const onKeyUp = (event: KeyboardEvent): void => {
+      if (event.code === "Tab") setShowScoreboard(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [screen]);
+
+  const enterArena = (): void => {
+    setError("");
+    setFeed([]);
+    setPlayers([]);
+    setHealth(100);
+    setAmmo(30);
+    setKills(0);
+    setDeaths(0);
+    setMatchEnd("");
+    setShowScoreboard(false);
+    setScreen("game");
+  };
+
+  const leaveArena = (): void => {
+    roomRef.current?.leave();
+    setScreen("menu");
+  };
+
+  const formattedTime = Math.floor(matchSeconds / 60).toString().padStart(2, "0")
+    + ":" + (matchSeconds % 60).toString().padStart(2, "0");
+
+  if (screen === "game") {
+    return (
+      <main className="game-screen">
+        <canvas ref={canvasRef} className="game-canvas" aria-label="SHOTCLASH 3D arena" />
+        <div className="game-vignette" />
+        <header className="hud-top">
+          <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
+          <div className="match-clock"><span className="live-dot" /> {formattedTime} <small>FREE FOR ALL</small></div>
+          <div className="hud-actions">
+            <span className="connection-pill">{connection}</span>
+            <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
+          </div>
+        </header>
+
+        <div className="kill-feed">
+          {feed.map((entry) => (
+            <div className={"feed-entry " + entry.kind} key={entry.id}>{entry.text}</div>
+          ))}
+        </div>
+
+        <div className={"crosshair " + (hitMarker ? "hit" : "")}>
+          <i /><i /><i /><i />
+          {hitMarker && <b>×</b>}
+        </div>
+
+        <div className="hud-bottom">
+          <section className="health-panel">
+            <div className="hud-label">VITALS <span>{health} HP</span></div>
+            <div className="health-track"><div style={{ width: Math.max(0, health) + "%" }} /></div>
+            <div className="stat-line"><span>KILLS <b>{kills}</b></span><span>DEATHS <b>{deaths}</b></span></div>
+          </section>
+          <section className="weapon-panel">
+            <div className="weapon-name">VX-4 <span>CARBINE</span></div>
+            <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ 30</small></div>
+            <div className="ammo-caption">ASSAULT RIFLE · 5.56 MM</div>
+          </section>
+        </div>
+
+        {showScoreboard && (
+          <div className="scoreboard-wrap">
+            <section className="scoreboard">
+              <div className="scoreboard-heading">
+                <div><span className="eyebrow">LIVE MATCH</span><h2>ARENA SCOREBOARD</h2></div>
+                <span className="player-count">{players.length} / 8 PLAYERS</span>
+              </div>
+              <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
+              {players.map((player) => (
+                <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
+                  <span><i className={player.team === 0 ? "team-blue" : "team-orange"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
+                  <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health > 0 ? "ACTIVE" : "DOWN"}</span>
+                </div>
+              ))}
+              {matchEnd && <div className="match-result">{matchEnd}</div>}
+              <p>HOLD TAB TO VIEW · ESC TO LEAVE</p>
+            </section>
+          </div>
+        )}
+
+        <div className="game-hint">CLICK TO LOCK MOUSE <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span></div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="menu-screen">
+      <div className="menu-grid" />
+      <div className="menu-glow glow-orange" />
+      <div className="menu-glow glow-blue" />
+      <header className="menu-header">
+        <a className="wordmark" href="/" aria-label="SHOTCLASH home">
+          <span className="brand-mark">SC</span><span>SHOT<span className="wordmark-light">CLASH</span></span>
+        </a>
+        <div className="header-meta"><span className="live-dot" /> BROWSER FPS <i /> EARLY ACCESS BUILD 0.1</div>
+        <a className="header-link" href="https://github.com/mridulsharma-se/SHOTCLASH" target="_blank" rel="noreferrer">GITHUB ↗</a>
+      </header>
+
+      <section className="menu-content">
+        <div className="hero-copy">
+          <div className="eyebrow"><span /> INDUSTRIAL ARENA · SECTOR 01</div>
+          <h1>DROP IN.<br /><em>LOCK ON.</em><br />DOMINATE.</h1>
+          <p className="hero-description">No downloads. No waiting around.<br />Just you, your aim, and the arena.</p>
+          <div className="hero-stats">
+            <div><b>08</b><span>PLAYER LOBBY</span></div>
+            <div><b>01</b><span>LIVE MAP</span></div>
+            <div><b>∞</b><span>WAYS TO CLASH</span></div>
+          </div>
+        </div>
+
+        <div className="launch-card">
+          <div className="card-topline"><span>QUICK PLAY</span><span className="ready-status"><i /> READY</span></div>
+          <div className="launch-title">ENTER THE<br /><strong>ARENA</strong></div>
+          <label className="field-label" htmlFor="nickname">CALLSIGN</label>
+          <input
+            id="nickname"
+            maxLength={16}
+            value={nickname}
+            onChange={(event) => setNickname(event.target.value)}
+            onKeyDown={(event) => { if (event.key === "Enter") enterArena(); }}
+            placeholder="Enter your callsign"
+          />
+          <div className="mode-row"><span>GAME MODE</span><b>FREE FOR ALL <i>↗</i></b></div>
+          <button className="launch-button" onClick={enterArena}>
+            <span>DEPLOY NOW</span><b>→</b>
+          </button>
+          <div className="card-foot"><span><i /> PUBLIC ARENA</span><span>UP TO 8 PLAYERS</span></div>
+          {error && <div className="error-message">{error} · Check that the game server is running.</div>}
+        </div>
+      </section>
+
+      <section className="map-strip">
+        <div className="map-preview">
+          <div className="map-orbit orbit-one" /><div className="map-orbit orbit-two" />
+          <div className="map-block block-a" /><div className="map-block block-b" /><div className="map-block block-c" />
+          <div className="map-crosshair">+</div>
+          <div className="map-tag">MAP 001</div>
+        </div>
+        <div className="map-info">
+          <span className="eyebrow">CURRENT BATTLEFIELD</span>
+          <h3>INDUSTRIAL <em>01</em></h3>
+          <p>Close quarters. Long sightlines. No safe corners.</p>
+        </div>
+        <div className="map-detail"><span>ENVIRONMENT</span><b>ABANDONED DEPOT</b></div>
+        <div className="map-detail"><span>COMBAT STYLE</span><b>RUN &amp; GUN</b></div>
+        <div className="map-index">01 <span>/ 04</span></div>
+      </section>
+
+      <footer className="menu-footer">
+        <div className="controls-list"><span>CONTROLS</span><b>WASD <small>MOVE</small></b><b>MOUSE <small>AIM</small></b><b>LMB <small>FIRE</small></b><b>R <small>RELOAD</small></b><b>SPACE <small>JUMP</small></b></div>
+        <div className="footer-note">BUILT FOR THE WEB. MADE FOR THE CLASH.</div>
+        <div className="version">SHOTCLASH © 2026</div>
+      </footer>
+    </main>
+  );
+}
