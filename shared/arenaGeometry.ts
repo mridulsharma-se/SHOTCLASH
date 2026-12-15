@@ -53,6 +53,11 @@ export const CARGO_BLOCKERS: readonly ArenaAabb[] = [
   box(0, 1.4, -2, 2.2, 1.4, 9),
   box(-14, 1.2, 12, 5, 1.2, 2),
   box(14, 1.2, 12, 5, 1.2, 2),
+  // Upper shipping-container tiers are real cover: mirror the client Rapier boxes.
+  box(-16, 3.6, -14, 6, 1.2, 2),
+  box(16, 3.6, -14, 6, 1.2, 2),
+  box(-14, 3.6, 12, 5, 1.2, 2),
+  box(14, 3.6, 12, 5, 1.2, 2),
   box(-8, 2, -22, 1.2, 2, 1.2),
   box(8, 2, 22, 1.2, 2, 1.2),
   box(-22, 1, 0, 2, 1, 5),
@@ -61,6 +66,48 @@ export const CARGO_BLOCKERS: readonly ArenaAabb[] = [
 
 export function getArenaBlockers(mapId: ArenaMapId): readonly ArenaAabb[] {
   return mapId === "cargo" ? CARGO_BLOCKERS : ARENA_BLOCKERS;
+}
+
+export type ArenaMatchMode = "ffa" | "tdm";
+export interface ArenaSpawn {
+  x: number;
+  z: number;
+}
+
+const INDUSTRIAL_FFA_SPAWNS: readonly ArenaSpawn[] = [
+  { x: -18, z: -18 }, { x: 18, z: 18 },
+  { x: 18, z: -18 }, { x: -18, z: 18 },
+  { x: 0, z: -22 }, { x: 0, z: 22 },
+  { x: -22, z: 0 }, { x: 22, z: 0 }
+];
+
+// CARGO-02's outer container stacks occupy the old +/-22 side spawn points.
+// Move only those two FFA positions into the clear outside shoulder lanes.
+const CARGO_FFA_SPAWNS: readonly ArenaSpawn[] = [
+  { x: -18, z: -18 }, { x: 18, z: 18 },
+  { x: 18, z: -18 }, { x: -18, z: 18 },
+  { x: 0, z: -22 }, { x: 0, z: 22 },
+  { x: -25, z: 0 }, { x: 25, z: 0 }
+];
+
+const TDM_SPAWN_LANES = [-16, -5, 5, 16] as const;
+
+/** Deterministic, map-aware match spawns shared by the server and geometry tests. */
+export function getArenaSpawn(
+  mapId: ArenaMapId,
+  mode: ArenaMatchMode,
+  ordinal: number,
+  team = ordinal % 2
+): ArenaSpawn {
+  const safeOrdinal = Math.max(0, Math.floor(ordinal));
+  if (mode === "tdm") {
+    return {
+      x: team === 0 ? -25 : 25,
+      z: TDM_SPAWN_LANES[safeOrdinal % TDM_SPAWN_LANES.length] ?? 0
+    };
+  }
+  const spawns = mapId === "cargo" ? CARGO_FFA_SPAWNS : INDUSTRIAL_FFA_SPAWNS;
+  return spawns[safeOrdinal % spawns.length] ?? { x: 0, z: 0 };
 }
 
 export function isPlayerPositionBlocked(
