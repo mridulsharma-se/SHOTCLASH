@@ -33,12 +33,22 @@ Last updated: 2026-12-16
 - [x] Animated brass shell ejection and short-lived impact spark particles.
 - [x] Authored original Blender Python generators for five weapon GLBs and rigged/animated red/blue soldier GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.
+- [x] Offline bot AI upgrade: map-specific A* waypoint navigation, diagonal corner-cut prevention, periodic replanning and stuck recovery on both arenas.
+- [x] Eye-level line-of-sight against the active map's shared 3D blocker volumes; bots investigate last-seen positions but never fire or track through solid cover.
+- [x] EASY, NORMAL and HARD bot profiles with reaction delays, turn-rate limits, distance/movement-aware accuracy, burst cadence and damage scaling.
+- [x] Tactical patrol, investigation, engagement, strafing/repositioning, retreat and cover-seeking states.
+- [x] Bot weapon selection by engagement distance, independent per-weapon magazines, reload cycles and deterministic per-bot random streams.
+- [x] Map-aware safe bot/player initial spawns and respawns with player/bot separation checks.
+- [x] Optional rigged red/blue soldier GLB loading with the existing procedural soldier retained as a reliable fallback.
+- [x] HUD feedback for confirmed hits, eliminations, incoming damage and redeployment.
+- [x] Deterministic bot AI tests for both map navigation/line-of-sight, attack cooldowns, difficulty scaling, weapon selection, seeded randomness and safe respawns.
 - [x] Second map CARGO-02 with matching client geometry, local collision and server-side hit/movement blockers; public matchmaking filters by selected map.
 - [x] Colyseus automatic reconnect window (25 seconds), disconnected-player state, reconnect notifications and client connection status.
 - [x] Integrated procedural arena dressing with surface textures, industrial signs, trusses, fixtures, wall vents and cargo-container details.
 
 ## Remaining work
 
+- [ ] Hands-on bot-skirmish gameplay smoke test across INDUSTRIAL-01/CARGO-02 and EASY/NORMAL/HARD; confirm optional GLB asset loading once generated files are present.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
 - [ ] Final textured weapon assets.
@@ -59,6 +69,9 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 - Added server-side cover collision checks, jump-envelope validation and local correction messages.
 - Added an integration test for shotgun pellet damage and one-shell ammunition consumption.
 - Added an offline bot-skirmish mode with three AI opponents, obstacle-aware movement, patrol routes, cover seeking and combat.
+- Replaced fixed-angle bot steering with map-specific A* routing, stuck recovery, eye-level cover-aware line-of-sight and safe spawn selection.
+- Added EASY/NORMAL/HARD difficulty tuning, reaction and aim limits, deterministic burst firing, weapon selection, bot magazines/reloads and tactical behavior states.
+- Added optional rigged soldier GLB loading with procedural fallback, plus hit/kill/damage/respawn HUD feedback and deterministic bot AI tests.
 - Added CARGO-02 with a separate matching collision layout.
 - Added six-character private room invites, configurable private FFA/TDM settings and an invite lookup endpoint.
 - Added 25-second Colyseus reconnection reservations and disconnected-player HUD status.
