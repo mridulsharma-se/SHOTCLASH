@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { Room, type Client } from "@colyseus/core";
-import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
+import { MapSchema, Schema, StateView, defineTypes, type as schemaType, view } from "@colyseus/schema";
+import type { SpectatorSnapshot, SpectatorTarget } from "../../shared/spectator.js";
+import { SpectatorHistoryBuffer, canReceiveLivePlayerEvent, canSpectatePlayer, createKillcamPayload } from "./SpectatorService.js";
 import { ARENA, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 import { neutralMovementInput, parseMovementInput, simulateMovementStep, type MovementInput } from "../../shared/movement.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
@@ -8,68 +10,32 @@ import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/ar
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
-import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
 
 class PlayerState extends Schema {
-  declare sessionId: string;
-  declare name: string;
-  declare x: number;
-  declare y: number;
-  declare z: number;
-  declare yaw: number;
-  declare vx: number; declare vy: number; declare vz: number;
-  declare grounded: boolean; declare jumpHeld: boolean;
-  declare lastProcessedInput: number; declare serverTick: number;
-  declare health: number;
-  declare ammo: number;
-  declare ammoByWeapon: MapSchema<number>;
-  declare weaponId: string;
-  declare kills: number;
-  declare deaths: number;
-  declare team: number;
-  declare connected: boolean;
-
-  constructor() {
-    super();
-    this.sessionId = "";
-    this.name = "Rookie";
-    this.x = 0;
-    this.y = 0.92;
-    this.z = 0;
-    this.yaw = 0;
-    this.vx = 0; this.vy = 0; this.vz = 0;
-    this.grounded = true; this.jumpHeld = false;
-    this.lastProcessedInput = 0; this.serverTick = 0;
-    this.health = 100;
-    this.ammo = WEAPONS.assaultRifle.magazine;
-    this.ammoByWeapon = new MapSchema<number>();
-    this.weaponId = "assaultRifle";
-    this.kills = 0;
-    this.deaths = 0;
-    this.team = 0;
-    this.connected = true;
-  }
+  @schemaType("string") sessionId = "";
+  @schemaType("string") name = "Rookie";
+  @view() @schemaType("number") x = 0;
+  @view() @schemaType("number") y = 0.92;
+  @view() @schemaType("number") z = 0;
+  @view() @schemaType("number") yaw = 0;
+  @view() @schemaType("number") vx = 0;
+  @view() @schemaType("number") vy = 0;
+  @view() @schemaType("number") vz = 0;
+  @view() @schemaType("boolean") grounded = true;
+  @view() @schemaType("boolean") jumpHeld = false;
+  @view() @schemaType("number") lastProcessedInput = 0;
+  @view() @schemaType("number") serverTick = 0;
+  @view() @schemaType("number") health = 100;
+  @schemaType("boolean") alive = true;
+  @view() @schemaType("number") ammo = WEAPONS.assaultRifle.magazine;
+  ammoByWeapon = new Map<string, number>();
+  @view() @schemaType("string") weaponId = "assaultRifle";
+  @schemaType("number") kills = 0;
+  @schemaType("number") deaths = 0;
+  @schemaType("number") team = 0;
+  @schemaType("boolean") connected = true;
 }
-
-defineTypes(PlayerState, {
-  sessionId: "string",
-  name: "string",
-  x: "number",
-  y: "number",
-  z: "number",
-  yaw: "number",
-  vx: "number", vy: "number", vz: "number",
-  grounded: "boolean", jumpHeld: "boolean",
-  lastProcessedInput: "number", serverTick: "number",
-  health: "number",
-  ammo: "number",
-  ammoByWeapon: { map: "number" },
-  weaponId: "string",
-  kills: "number",
-  deaths: "number",
-  team: "number",
-  connected: "boolean"
-});
 
 class ArenaState extends Schema {
   declare players: MapSchema<PlayerState>;
@@ -123,6 +89,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private readonly lastShotAt = new Map<string, number>();
   private readonly lastShotSequence = new Map<string, number>();
   private readonly playerHistory = new Map<string, PlayerHistoryBuffer>();
+  private readonly spectatorHistory = new SpectatorHistoryBuffer();
+  private readonly playerAim = new Map<string, { yaw: number; pitch: number }>();
+  private readonly lastAimAt = new Map<string, number>();
+  private readonly viewsBySession = new Map<string, StateView>();
+  private readonly spectatorTargetByViewer = new Map<string, string>();
+  private readonly spectatorRosterSentAt = new Map<string, number>();
   private readonly lifeGeneration = new Map<string, number>();
   private readonly combatMessageWindows = new Map<string, number[]>();
   private readonly lastInputAt = new Map<string, number>();
@@ -178,8 +150,15 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.onMessage("equip", (client, payload: unknown) => {
       this.handleEquip(client, payload);
     });
+    this.onMessage("aim", (client, payload: unknown) => {
+      this.handleAim(client, payload);
+    });
+    this.onMessage("spectator:select", (client, payload: unknown) => {
+      this.handleSpectatorSelect(client, payload);
+    });
 
     this.clock.setInterval(() => this.simulateMovementTick(), 1000 / MOVEMENT.tickRate);
+    this.clock.setInterval(() => this.updateSpectatorFeeds(), 100);
 
     this.clock.setInterval(() => {
       if (this.state.phase !== "live") return;
@@ -207,6 +186,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       }
       if (winnerName) {
         this.state.phase = "finished";
+        this.spectatorTargetByViewer.clear();
+        this.syncPlayerVisibility();
         this.broadcast("matchEnd", { winner: winnerName });
       }
     }, 1000);
@@ -229,6 +210,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    const playerView = new StateView();
+    client.view = playerView;
+    this.viewsBySession.set(client.sessionId, playerView);
+    this.playerAim.set(client.sessionId, { yaw: player.yaw, pitch: 0 });
+    this.syncPlayerVisibility();
     this.lifeGeneration.set(client.sessionId, 0);
     player.serverTick = this.serverTick;
     this.lastReceivedInputSequence.set(client.sessionId, 0);
@@ -255,6 +241,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   async onDispose(): Promise<void> {
     await removePrivateRoom(this.roomId);
     this.playerHistory.clear();
+    this.spectatorHistory.clear();
+    this.playerAim.clear();
+    this.lastAimAt.clear();
+    this.viewsBySession.clear();
+    this.spectatorTargetByViewer.clear();
+    this.spectatorRosterSentAt.clear();
     this.lifeGeneration.clear();
     this.lastShotAt.clear();
     this.lastShotSequence.clear();
@@ -275,6 +267,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
+      this.refreshAllSpectatorRosters();
     }
     void this.allowReconnection(client, 25).catch(() => undefined);
   }
@@ -283,9 +276,14 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = true;
+      const playerView = this.viewsBySession.get(client.sessionId) ?? new StateView();
+      client.view = playerView;
+      this.viewsBySession.set(client.sessionId, playerView);
       this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(client.sessionId, 0);
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
+      this.syncPlayerVisibility();
+      this.refreshAllSpectatorRosters(true);
     }
   }
 
@@ -294,6 +292,19 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (player) {
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });
     }
+    if (player) {
+      for (const view of this.viewsBySession.values()) {
+        if (view.has(player)) view.remove(player);
+      }
+    }
+    this.viewsBySession.delete(client.sessionId);
+    this.spectatorTargetByViewer.delete(client.sessionId);
+    for (const [viewerId, targetId] of this.spectatorTargetByViewer) {
+      if (targetId === client.sessionId) this.spectatorTargetByViewer.delete(viewerId);
+    }
+    this.playerAim.delete(client.sessionId);
+    this.lastAimAt.delete(client.sessionId);
+    this.spectatorRosterSentAt.delete(client.sessionId);
     this.state.players.delete(client.sessionId);
     this.lastShotAt.delete(client.sessionId);
     this.lastShotSequence.delete(client.sessionId);
@@ -305,13 +316,18 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.activeInputs.delete(client.sessionId);
     this.jumpWasDown.delete(client.sessionId);
     this.reloading.delete(client.sessionId);
+    this.spectatorHistory.remove(client.sessionId);
+    this.syncPlayerVisibility();
+    this.refreshAllSpectatorRosters();
   }
 
   private consumeCombatMessage(sessionId: string, now: number): boolean {
     const timestamps = this.combatMessageWindows.get(sessionId) ?? [];
-    const allowed = allowWithinRollingWindow(timestamps, now);
-    if (allowed) this.combatMessageWindows.set(sessionId, timestamps);
-    return allowed;
+    while (timestamps.length > 0 && now - timestamps[0]! >= 1000) timestamps.shift();
+    if (timestamps.length >= 30) return false;
+    timestamps.push(now);
+    this.combatMessageWindows.set(sessionId, timestamps);
+    return true;
   }
 
   private capturePlayerHistory(timestamp: number): void {
@@ -335,6 +351,19 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         hitboxRadius: 0.72
       };
       history.push(snapshot);
+      const aim = this.playerAim.get(player.sessionId) ?? { yaw: player.yaw, pitch: 0 };
+      this.spectatorHistory.record({
+        timestamp,
+        sessionId: player.sessionId,
+        name: player.name,
+        x: player.x, y: player.y, z: player.z,
+        yaw: aim.yaw, pitch: aim.pitch,
+        team: player.team,
+        weaponId: player.weaponId as WeaponId,
+        alive: player.health > 0,
+        serverTick: this.serverTick,
+        lifeId: this.lifeGeneration.get(player.sessionId) ?? 0
+      });
     }
   }
 
@@ -344,7 +373,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       name: player.name,
       kills: player.kills,
       deaths: player.deaths,
-      health: player.health,
+      health: -1,
+      alive: player.alive,
       team: player.team,
       connected: player.connected
     }));
@@ -369,6 +399,134 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       blueScore: this.state.blueScore,
       scoreboard
     };
+  }
+
+  private sendVisiblePlayerEvent(eventName: string, payload: unknown, subject: PlayerState): void {
+    for (const client of this.clients) {
+      const viewer = this.state.players.get(client.sessionId);
+      if (!viewer || canReceiveLivePlayerEvent(viewer, subject, this.state.mode, this.state.phase)) {
+        client.send(eventName, payload);
+      }
+    }
+  }
+
+  private handleAim(client: Client, payload: unknown): void {
+    const now = Date.now();
+    const player = this.state.players.get(client.sessionId);
+    if (!player || this.state.phase !== "live" || player.health <= 0) return;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+    const aim = payload as AimPayload;
+    if (typeof aim.yaw !== "number" || typeof aim.pitch !== "number"
+      || !Number.isFinite(aim.yaw) || !Number.isFinite(aim.pitch)
+      || Math.abs(aim.yaw) > 1_000_000 || aim.pitch < -1.38 || aim.pitch > 1.38) return;
+    if (now - (this.lastAimAt.get(client.sessionId) ?? 0) < 30) return;
+    this.lastAimAt.set(client.sessionId, now);
+    this.playerAim.set(client.sessionId, {
+      yaw: Math.atan2(Math.sin(aim.yaw), Math.cos(aim.yaw)),
+      pitch: aim.pitch
+    });
+  }
+
+  private syncPlayerVisibility(): void {
+    for (const viewer of this.state.players.values()) {
+      const view = this.viewsBySession.get(viewer.sessionId);
+      if (!view) continue;
+      for (const target of this.state.players.values()) {
+        const visible = this.state.phase === "finished"
+          || viewer.health > 0
+          || viewer.sessionId === target.sessionId
+          || (this.state.mode === "tdm" && viewer.team === target.team);
+        if (visible && !view.has(target)) view.add(target);
+        else if (!visible && view.has(target)) view.remove(target);
+      }
+    }
+  }
+
+  private getSpectatorTargets(viewer: PlayerState): SpectatorTarget[] {
+    if (this.state.mode !== "tdm" || this.state.phase !== "live" || viewer.health > 0) return [];
+    return Array.from(this.state.players.values())
+      .filter((target) => canSpectatePlayer(viewer, target, this.state.mode, this.state.phase))
+      .map((target) => ({ sessionId: target.sessionId, name: target.name, team: target.team }));
+  }
+
+  private refreshSpectatorRoster(viewerSessionId: string, forceSelection = false): void {
+    const viewer = this.state.players.get(viewerSessionId);
+    const client = this.clients.find((candidate) => candidate.sessionId === viewerSessionId);
+    if (!viewer || !client) return;
+    const targets = this.getSpectatorTargets(viewer);
+    client.send("spectator:roster", { targets });
+    this.spectatorRosterSentAt.set(viewerSessionId, Date.now());
+    const selectedId = this.spectatorTargetByViewer.get(viewerSessionId);
+    const selected = targets.find((target) => target.sessionId === selectedId);
+    if (selected) {
+      if (forceSelection) client.send("spectator:selected", { target: selected });
+      return;
+    }
+    this.spectatorTargetByViewer.delete(viewerSessionId);
+    const next = targets[0] ?? null;
+    if (next) this.spectatorTargetByViewer.set(viewerSessionId, next.sessionId);
+    client.send("spectator:selected", { target: next });
+  }
+
+  private refreshAllSpectatorRosters(forceSelection = false): void {
+    for (const viewer of this.state.players.values()) {
+      if (viewer.health <= 0) this.refreshSpectatorRoster(viewer.sessionId, forceSelection);
+    }
+  }
+
+  private handleSpectatorSelect(client: Client, payload: unknown): void {
+    const viewer = this.state.players.get(client.sessionId);
+    if (!viewer || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+    const targetSessionId = (payload as { targetSessionId?: unknown }).targetSessionId;
+    if (typeof targetSessionId !== "string" || targetSessionId.length > 64) return;
+    const target = this.state.players.get(targetSessionId);
+    if (!target || !canSpectatePlayer(viewer, target, this.state.mode, this.state.phase)) {
+      client.send("spectator:selectionRejected", { targetSessionId });
+      this.refreshSpectatorRoster(client.sessionId);
+      return;
+    }
+    this.spectatorTargetByViewer.set(client.sessionId, target.sessionId);
+    client.send("spectator:selected", {
+      target: { sessionId: target.sessionId, name: target.name, team: target.team }
+    });
+  }
+
+  private updateSpectatorFeeds(): void {
+    if (this.state.phase !== "live") return;
+    const now = Date.now();
+    for (const [viewerSessionId, targetSessionId] of this.spectatorTargetByViewer) {
+      const viewer = this.state.players.get(viewerSessionId);
+      const target = this.state.players.get(targetSessionId);
+      const client = this.clients.find((candidate) => candidate.sessionId === viewerSessionId);
+      if (!viewer || viewer.health > 0 || !client) {
+        this.spectatorTargetByViewer.delete(viewerSessionId);
+        continue;
+      }
+      if (!target || !canSpectatePlayer(viewer, target, this.state.mode, this.state.phase)) {
+        this.spectatorTargetByViewer.delete(viewerSessionId);
+        this.refreshSpectatorRoster(viewerSessionId);
+        continue;
+      }
+      const aim = this.playerAim.get(target.sessionId) ?? { yaw: target.yaw, pitch: 0 };
+      const frame: SpectatorSnapshot = {
+        timestamp: now,
+        sessionId: target.sessionId,
+        name: target.name,
+        x: target.x, y: target.y, z: target.z,
+        yaw: aim.yaw, pitch: aim.pitch,
+        team: target.team,
+        weaponId: target.weaponId as WeaponId,
+        alive: target.health > 0,
+        serverTick: this.serverTick,
+        lifeId: this.lifeGeneration.get(target.sessionId) ?? 0
+      };
+      client.send("spectator:frame", frame);
+    }
+    for (const viewer of this.state.players.values()) {
+      if (viewer.health <= 0 && now - (this.spectatorRosterSentAt.get(viewer.sessionId) ?? 0) >= 1_000) {
+        this.refreshSpectatorRoster(viewer.sessionId);
+      }
+    }
   }
 
   private cleanName(value: unknown): string {
@@ -452,7 +610,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     player.weaponId = weaponId;
     player.ammo = player.ammoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
     client.send("equipped", { weaponId });
-    this.broadcast("feed", { text: player.name + " equipped " + WEAPONS[weaponId].label, kind: "weapon" });
+    this.sendVisiblePlayerEvent("feed", { text: player.name + " equipped " + WEAPONS[weaponId].label, kind: "weapon" }, player);
   }
 
   private handleShoot(client: Client, payload: unknown): void {
@@ -476,6 +634,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       || Math.abs(yaw) > 1_000_000 || pitch < -1.38 || pitch > 1.38) return;
     const shotTimestamp = validateShotTimestamp(aim.clientTimestamp, now);
     if (shotTimestamp === null) return;
+    const normalizedYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    this.playerAim.set(shooter.sessionId, { yaw: normalizedYaw, pitch });
 
     this.capturePlayerHistory(now);
     const shooterSnapshot = this.playerHistory.get(client.sessionId)?.getAt(shotTimestamp);
@@ -490,7 +650,6 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     shooter.ammoByWeapon.set(weapon.id, shooter.ammo);
     client.send("shotAck", { ammo: shooter.ammo, weaponId: weapon.id });
 
-    const normalizedYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     const origin = { x: shooterSnapshot.x, y: shooterSnapshot.y + 0.52, z: shooterSnapshot.z };
     const random = createSeededRandom(hashShotSeed(this.spreadSecret, shooter.sessionId, sequence));
     const damageByTarget = new Map<PlayerState, number>();
@@ -525,11 +684,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       if (nearest) damageByTarget.set(nearest, (damageByTarget.get(nearest) ?? 0) + weapon.damage);
     }
 
-    this.broadcast("shot", {
+    this.sendVisiblePlayerEvent("shot", {
       sessionId: shooter.sessionId,
       x: shooterSnapshot.x, y: shooterSnapshot.y, z: shooterSnapshot.z,
       yaw: normalizedYaw, pitch, weaponId: weapon.id, hit: damageByTarget.size > 0
-    });
+    }, shooter);
     let totalDamage = 0;
     let killed = false;
     for (const [target, requestedDamage] of damageByTarget) {
@@ -543,20 +702,36 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       });
       if (target.health === 0) {
         killed = true;
-        this.registerKill(shooter, target, weapon.label);
+        this.registerKill(shooter, target, weapon.label, actualDamage);
       }
     }
     this.capturePlayerHistory(Date.now());
     if (totalDamage > 0) client.send("hit", { damage: totalDamage, killed });
   }
-  private registerKill(shooter: PlayerState, target: PlayerState, weaponLabel: string): void {
+  private registerKill(shooter: PlayerState, target: PlayerState, weaponLabel: string, damage: number): void {
     shooter.kills += 1;
     target.deaths += 1;
+    target.alive = false;
     if (this.state.mode === "tdm") {
       if (shooter.team === 0) this.state.redScore += 1;
       else this.state.blueScore += 1;
     }
     this.broadcast("feed", { attacker: shooter.name, victim: target.name, weapon: weaponLabel, kind: "kill" });
+    const now = Date.now();
+    const victimClient = this.clients.find((candidate) => candidate.sessionId === target.sessionId);
+    const killcam = createKillcamPayload({
+      history: this.spectatorHistory,
+      attacker: shooter,
+      attackerLifeId: this.lifeGeneration.get(shooter.sessionId) ?? 0,
+      victim: target,
+      weaponId: shooter.weaponId as WeaponId,
+      weaponLabel,
+      damage,
+      now
+    });
+    victimClient?.send("killcam", killcam);
+    this.syncPlayerVisibility();
+    this.refreshAllSpectatorRosters();
     const targetSessionId = target.sessionId;
     this.clock.setTimeout(() => {
       const current = this.state.players.get(targetSessionId);
@@ -568,16 +743,25 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       current.lastProcessedInput = this.lastReceivedInputSequence.get(targetSessionId) ?? current.lastProcessedInput;
       current.serverTick = this.serverTick;
       current.yaw = Math.atan2(spawn.x, spawn.z);
+      this.playerAim.set(current.sessionId, { yaw: current.yaw, pitch: 0 });
       this.activeInputs.set(targetSessionId, neutralMovementInput(current.lastProcessedInput, current.yaw));
       this.lastInputAt.set(targetSessionId, 0);
       this.jumpWasDown.set(targetSessionId, false);
       current.health = 100;
+      current.alive = true;
+      this.spectatorTargetByViewer.delete(targetSessionId);
+      this.spectatorRosterSentAt.delete(targetSessionId);
       this.lifeGeneration.set(current.sessionId, (this.lifeGeneration.get(current.sessionId) ?? 0) + 1);
       current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
       current.ammoByWeapon.set(current.weaponId, current.ammo);
       this.capturePlayerHistory(Date.now());
+      this.syncPlayerVisibility();
+      if (this.state.phase === "live") {
+        this.clients.find((candidate) => candidate.sessionId === targetSessionId)?.send("spectator:end", {});
+      }
+      this.refreshAllSpectatorRosters();
       this.broadcast("respawn", { sessionId: current.sessionId });
-    }, 1800);
+    }, 4500);
   }
 
   private handleReload(client: Client): void {
@@ -589,7 +773,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (player.ammo === weapon.magazine) return;
 
     this.reloading.add(client.sessionId);
-    this.broadcast("reload", { sessionId: client.sessionId, weaponId: weapon.id });
+    this.sendVisiblePlayerEvent("reload", { sessionId: client.sessionId, weaponId: weapon.id }, player);
     this.clock.setTimeout(() => {
       const current = this.state.players.get(client.sessionId);
       if (current) {

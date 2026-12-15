@@ -3,6 +3,7 @@ import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import type { KillcamPayload, SpectatorControllerState, SpectatorSnapshot, SpectatorTarget } from "../../shared/spectator.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -16,6 +17,7 @@ type PlayerRow = {
   kills: number;
   deaths: number;
   health: number;
+  alive?: boolean;
   team: number;
   connected: boolean;
 };
@@ -23,6 +25,14 @@ type PlayerRow = {
 const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:2567");
 
 type ServerStatus = "checking" | "online" | "offline";
+
+const INITIAL_SPECTATOR_STATE: SpectatorControllerState = {
+  mode: "inactive",
+  cameraMode: "first-person",
+  targetSessionId: null,
+  targetName: null,
+  killcam: null
+};
 type PartyMode = "ffa" | "tdm";
 type PartyPhase = "lobby" | "searching" | "inMatch";
 type PartyMemberRow = {
@@ -100,6 +110,8 @@ export default function App() {
   const [blueScore, setBlueScore] = useState(0);
   const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>("NORMAL");
   const [combatFeedback, setCombatFeedback] = useState<{ text: string; kind: string } | null>(null);
+  const [spectatorState, setSpectatorState] = useState<SpectatorControllerState>(INITIAL_SPECTATOR_STATE);
+  const [spectatorTargets, setSpectatorTargets] = useState<SpectatorTarget[]>([]);
   const [trainingStats, setTrainingStats] = useState<TrainingStats>({
     score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30,
     weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
@@ -295,6 +307,7 @@ export default function App() {
         setDamageDirection(angle);
         window.setTimeout(() => setDamageDirection(null), 520);
       });
+      engine.setSpectatorStateHandler(setSpectatorState);
       engine.setPaused(true);
       engine.setBotDifficulty(botDifficulty);
       engine.setSensitivity(mouseSensitivity);
@@ -375,25 +388,32 @@ export default function App() {
         onInput: (input) => { try { room?.send("input", input); } catch { /* reconnect will resume with the next sequence */ } },
         onShoot: (aim) => room?.send("shoot", aim),
         onReload: () => room?.send("reload"),
-        onEquip: (selectedWeapon) => room?.send("equip", { weaponId: selectedWeapon })
+        onEquip: (selectedWeapon) => room?.send("equip", { weaponId: selectedWeapon }),
+        onAim: (aim) => room?.send("aim", aim)
       });
 
       const refreshRows = (): void => {
-        if (!room || serverShuttingDown.current) return;
+        const activeRoom = room;
+        if (!activeRoom || serverShuttingDown.current) return;
         const rows: PlayerRow[] = [];
-        room.state.players.forEach((player: any, sessionId: string) => {
+        const localPlayer = activeRoom.state.players.get(activeRoom.sessionId);
+        activeRoom.state.players.forEach((player: any, sessionId: string) => {
+          const canSeeHealth = !localPlayer || localPlayer.health > 0
+            || activeRoom.state.phase === "finished"
+            || (activeRoom.state.mode === "tdm" && localPlayer.team === player.team);
           rows.push({
             sessionId,
             name: player.name,
             kills: player.kills,
             deaths: player.deaths,
-            health: player.health,
+            health: canSeeHealth ? player.health : -1,
+            alive: player.alive !== false,
             team: player.team,
             connected: player.connected !== false
           });
         });
         rows.sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
-        const signature = rows.map((row) => [row.sessionId, row.name, row.kills, row.deaths, row.health, row.team, row.connected].join(":")).join("|");
+        const signature = rows.map((row) => [row.sessionId, row.name, row.kills, row.deaths, row.health, row.alive, row.team, row.connected].join(":")).join("|");
         if (signature !== playersSignature.current) {
           playersSignature.current = signature;
           setPlayers(rows);
@@ -428,7 +448,9 @@ export default function App() {
             serverTick: player.serverTick
           };
           if (sessionId === room?.sessionId) {
-            if (!initialized || (previousHealth <= 0 && player.health > 0)) {
+            const wasAlive = previousHealth > 0;
+            const isAlive = player.health > 0;
+            if (!initialized || (!wasAlive && isAlive)) {
               engine.setLocalPosition(snapshot);
             } else {
               engine.reconcileMovement(snapshot);
@@ -441,6 +463,21 @@ export default function App() {
               setWeaponId(player.weaponId as WeaponId);
               engine.setWeaponVisual(player.weaponId as WeaponId);
             }
+            const activeRoom = room;
+            if (initialized && wasAlive && !isAlive) {
+              engine.enterSpectatorWaiting();
+              engine.setSpectatorTargets([]);
+              setSpectatorTargets([]);
+              activeRoom?.state.players.forEach((other: any, otherId: string) => {
+                if (otherId !== activeRoom?.sessionId && (activeRoom?.state.mode !== "tdm" || other.team !== player.team)) {
+                  engine.removeRemotePlayer(otherId);
+                }
+              });
+            } else if (initialized && !wasAlive && isAlive) {
+              engine.endSpectating();
+              engine.setSpectatorTargets([]);
+              setSpectatorTargets([]);
+            }
             initialized = true;
             previousHealth = player.health;
             previousAmmo = player.ammo;
@@ -448,7 +485,13 @@ export default function App() {
             previousDeaths = player.deaths;
             previousWeaponId = player.weaponId;
           } else {
-            engine.upsertRemotePlayer(sessionId, snapshot);
+            const activeRoom = room;
+            const localPlayer = activeRoom?.state.players.get(activeRoom.sessionId);
+            const canRenderRemote = !activeRoom || !localPlayer || localPlayer.health > 0
+              || activeRoom.state.phase === "finished"
+              || (activeRoom.state.mode === "tdm" && localPlayer.team === player.team);
+            if (canRenderRemote && player.health > 0) engine.upsertRemotePlayer(sessionId, snapshot);
+            else engine.removeRemotePlayer(sessionId);
           }
           refreshRows();
         };
@@ -489,6 +532,35 @@ export default function App() {
         }
       });
 
+      room.onMessage("killcam", (event: KillcamPayload) => {
+        if (cancelled) return;
+        engine?.beginKillcam(event);
+      });
+
+      room.onMessage("spectator:roster", (event: { targets?: SpectatorTarget[] }) => {
+        if (cancelled) return;
+        const targets = Array.isArray(event.targets) ? event.targets : [];
+        setSpectatorTargets(targets);
+        engine?.setSpectatorTargets(targets);
+      });
+
+      room.onMessage("spectator:selected", (event: { target?: SpectatorTarget | null }) => {
+        if (cancelled) return;
+        engine?.setSpectatorTarget(event.target ?? null);
+      });
+
+      room.onMessage("spectator:frame", (event: SpectatorSnapshot) => {
+        if (cancelled) return;
+        engine?.pushSpectatorFrame(event);
+      });
+
+      room.onMessage("spectator:end", () => {
+        if (cancelled) return;
+        engine?.endSpectating();
+        engine?.setSpectatorTargets([]);
+        setSpectatorTargets([]);
+      });
+
       room.onMessage("feed", (entry: { attacker?: string; victim?: string; text?: string; weapon?: string; kind?: string }) => {
         const text = entry.text || (entry.attacker && entry.victim
           ? entry.attacker + " eliminated " + entry.victim
@@ -525,8 +597,9 @@ export default function App() {
       room.onMessage("matchEnd", (result: { winner: string }) => {
         setMatchEnd(result.winner + " takes the arena");
         setShowScoreboard(false);
-        setIsPaused(true);
-        engine?.setPaused(true);
+        setIsPaused(false);
+        setSpectatorTargets([]);
+        engine?.enterFreeCamera();
       });
 
       room.onMessage("server-shutdown", (event: {
@@ -646,6 +719,8 @@ export default function App() {
     setKills(0);
     setDeaths(0);
     setMatchEnd("");
+    setSpectatorState(INITIAL_SPECTATOR_STATE);
+    setSpectatorTargets([]);
     setHitMarker(false);
     setDamageDirection(null);
     setIsPaused(false);
@@ -804,7 +879,10 @@ export default function App() {
   };
 
   const leaveArena = (): void => {
+    engineRef.current?.endSpectating();
     roomRef.current?.leave();
+    setSpectatorState(INITIAL_SPECTATOR_STATE);
+    setSpectatorTargets([]);
     roomRef.current = null;
     setActiveRoomCode("");
     setPrivateAction("public");
@@ -826,6 +904,14 @@ export default function App() {
   const resumeArena = (): void => {
     engineRef.current?.resume();
   };
+
+  const cycleSpectatorTarget = (direction: -1 | 1): void => {
+    const targetSessionId = engineRef.current?.getNextSpectatorTargetId(direction);
+    if (targetSessionId) roomRef.current?.send("spectator:select", { targetSessionId });
+  };
+
+  const skipKillcam = (): void => engineRef.current?.skipKillcam();
+  const toggleSpectatorCamera = (): void => engineRef.current?.toggleSpectatorCamera();
 
   const toggleFullscreen = (): void => {
     if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.();
@@ -889,17 +975,17 @@ export default function App() {
 
         {combatFeedback && <div className={"combat-feedback " + combatFeedback.kind}>{combatFeedback.text}</div>}
 
-        <div className={"crosshair " + (hitMarker ? "hit" : "")} aria-hidden="true">
+        {spectatorState.mode === "inactive" && <div className={"crosshair " + (hitMarker ? "hit" : "")} aria-hidden="true">
           <i /><i /><i /><i />
           {hitMarker && <b>×</b>}
-        </div>
-        {damageDirection !== null && (
+        </div>}
+        {spectatorState.mode === "inactive" && damageDirection !== null && (
           <div className="damage-direction" style={{ transform: "translate(-50%, -50%) rotate(" + damageDirection + "deg)" }} aria-label="Damage came from this direction">
             <i />
           </div>
         )}
 
-        <div className="hud-bottom">
+        {spectatorState.mode === "inactive" && <div className="hud-bottom">
           <section className="health-panel">
             <div className="hud-label">VITALS <span>{health} HP</span></div>
             <div className="health-track"><div style={{ width: Math.max(0, health) + "%" }} /></div>
@@ -910,7 +996,46 @@ export default function App() {
             <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
             <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
           </section>
-        </div>
+        </div>}
+
+        {spectatorState.mode !== "inactive" && (
+          <section className={"spectator-hud spectator-" + spectatorState.mode} aria-live="polite">
+            {spectatorState.mode === "killcam" && (
+              <>
+                <div className="spectator-kicker">COMBAT REPLAY · KILLCAM</div>
+                <div className="spectator-mainline">ELIMINATED BY <strong>{spectatorState.killcam?.attackerName ?? "UNKNOWN"}</strong></div>
+                <div className="spectator-detail">{spectatorState.killcam?.weaponLabel ?? "UNKNOWN WEAPON"} <i /> {spectatorState.killcam?.damage ?? 0} DAMAGE</div>
+                <button className="spectator-action primary" onClick={skipKillcam}>SKIP REPLAY <b>→</b></button>
+              </>
+            )}
+            {spectatorState.mode === "live" && (
+              <>
+                <div className="spectator-kicker">SPECTATOR FEED · TEAMMATE</div>
+                <div className="spectator-mainline">NOW WATCHING <strong>{spectatorState.targetName ?? "ALLY"}</strong></div>
+                <div className="spectator-controls">
+                  <button className="spectator-action" onClick={() => cycleSpectatorTarget(-1)} disabled={spectatorTargets.length < 2} aria-label="Previous teammate">‹</button>
+                  <button className="spectator-action" onClick={toggleSpectatorCamera}>{spectatorState.cameraMode === "first-person" ? "FIRST PERSON" : "THIRD PERSON"}</button>
+                  <button className="spectator-action" onClick={() => cycleSpectatorTarget(1)} disabled={spectatorTargets.length < 2} aria-label="Next teammate">›</button>
+                </div>
+                <div className="spectator-hint">C TO CHANGE CAMERA · {spectatorTargets.length} TEAMMATE{spectatorTargets.length === 1 ? "" : "S"} AVAILABLE</div>
+              </>
+            )}
+            {spectatorState.mode === "waiting" && (
+              <>
+                <div className="spectator-kicker">SPECTATOR LINK</div>
+                <div className="spectator-mainline">AWAITING REDEPLOYMENT</div>
+                <div className="spectator-detail">{activeMode === "tdm" ? "NO LIVING TEAMMATES AVAILABLE" : "LIVE ENEMY SPECTATING IS DISABLED IN FFA"}</div>
+              </>
+            )}
+            {spectatorState.mode === "free" && (
+              <>
+                <div className="spectator-kicker">MATCH COMPLETE</div>
+                <div className="spectator-mainline">FREE CAMERA <strong>ENABLED</strong></div>
+                <div className="spectator-hint">CLICK ARENA TO CAPTURE MOUSE · WASD MOVE · SPACE / CTRL UP-DOWN · SHIFT BOOST</div>
+              </>
+            )}
+          </section>
+        )}
 
         {showScoreboard && (
           <div className="scoreboard-wrap">
@@ -924,7 +1049,7 @@ export default function App() {
               {players.map((player) => (
                 <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
                   <span><i className={player.team === 0 ? "team-orange" : "team-blue"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
-                  <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health <= 0 ? "DOWN" : player.connected ? "ACTIVE" : "RECONNECTING"}</span>
+                  <b>{player.kills}</b><b>{player.deaths}</b><span>{(player.alive ?? (player.health > 0)) ? (player.connected ? "ACTIVE" : "RECONNECTING") : "DOWN"}</span>
                 </div>
               ))}
               {matchEnd && <div className="match-result">{matchEnd}</div>}
@@ -973,7 +1098,8 @@ export default function App() {
               ) : (
                 <div className="final-score"><b>KILLS <strong>{kills}</strong></b><b>DEATHS <strong>{deaths}</strong></b></div>
               )}
-              <button className="overlay-primary" onClick={leaveArena}>RETURN TO MENU <b>→</b></button>
+              <button className="overlay-primary" onClick={() => setMatchEnd("")}>ENTER FREE CAMERA <b>→</b></button>
+              <button className="overlay-secondary" onClick={leaveArena}>RETURN TO MENU</button>
             </section>
           </div>
         )}
@@ -1207,12 +1333,3 @@ export default function App() {
         <div className="map-detail"><span>COMBAT STYLE</span><b>{mapId === "cargo" ? "LANE CONTROL" : "RUN &amp; GUN"}</b></div>
         <div className="map-index">{mapId === "cargo" ? "02" : "01"} <span>/ 02</span></div>
       </section>
-
-      <footer className="menu-footer">
-        <div className="controls-list"><span>CONTROLS</span><b>WASD <small>MOVE</small></b><b>MOUSE <small>AIM</small></b><b>LMB <small>FIRE</small></b><b>R <small>RELOAD</small></b><b>SPACE <small>JUMP</small></b><b>1–5 <small>WEAPON</small></b></div>
-        <div className="footer-note">BUILT FOR THE WEB. MADE FOR THE CLASH.</div>
-        <div className="version">SHOTCLASH © 2026</div>
-      </footer>
-    </main>
-  );
-}
