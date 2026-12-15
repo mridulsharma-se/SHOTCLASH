@@ -377,6 +377,8 @@ export default function App() {
       botKills: 0, deaths: 0, botsAlive: 0, lastEvent: null, eventId: 0
     });
     lastTrainingEventId.current = 0;
+    if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
+    combatFeedbackTimer.current = null;
     setCombatFeedback(null);
     setActiveRoomCode("");
     setActiveMaxPlayers(8);
