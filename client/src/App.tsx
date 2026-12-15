@@ -357,18 +357,18 @@ export default function App() {
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
-          <div className="match-clock"><span className="live-dot" /> {gameMode === "practice" || gameMode === "bots" ? "LOCAL" : formattedTime} <small>{gameMode === "tdm" ? "TEAM DEATHMATCH" : gameMode === "practice" ? "TRAINING RANGE" : gameMode === "bots" ? "BOT SKIRMISH" : "FREE FOR ALL"}</small></div>
+          <div className="match-clock"><span className="live-dot" /> {activeMode === "practice" || activeMode === "bots" ? "LOCAL" : formattedTime} <small>{activeMode === "tdm" ? "TEAM DEATHMATCH" : activeMode === "practice" ? "TRAINING RANGE" : activeMode === "bots" ? "BOT SKIRMISH" : "FREE FOR ALL"}</small></div>
           <div className="hud-actions">
             {activeRoomCode ? <button className="room-code-button" title="Copy private room ID" onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button> : <span className="connection-pill">{connection}</span>}
             <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
           </div>
         </header>
 
-        {(gameMode === "practice" || gameMode === "bots") && (
+        {(activeMode === "practice" || activeMode === "bots") && (
           <div className="practice-readout">
-            <div><span>{gameMode === "bots" ? "BOT KILLS" : "SCORE"}</span><b>{gameMode === "bots" ? trainingStats.botKills : trainingStats.score.toString().padStart(4, "0")}</b></div>
-            <div><span>{gameMode === "bots" ? "BOTS ALIVE" : "HITS"}</span><b>{gameMode === "bots" ? trainingStats.botsAlive : trainingStats.hits + " / " + trainingStats.shots}</b></div>
-            <div><span>{gameMode === "bots" ? "DEATHS" : "ACCURACY"}</span><b>{gameMode === "bots" ? trainingStats.deaths : trainingStats.accuracy + "%"}</b></div>
+            <div><span>{activeMode === "bots" ? "BOT KILLS" : "SCORE"}</span><b>{activeMode === "bots" ? trainingStats.botKills : trainingStats.score.toString().padStart(4, "0")}</b></div>
+            <div><span>{activeMode === "bots" ? "BOTS ALIVE" : "HITS"}</span><b>{activeMode === "bots" ? trainingStats.botsAlive : trainingStats.hits + " / " + trainingStats.shots}</b></div>
+            <div><span>{activeMode === "bots" ? "DEATHS" : "ACCURACY"}</span><b>{activeMode === "bots" ? trainingStats.deaths : trainingStats.accuracy + "%"}</b></div>
           </div>
         )}
 
@@ -387,7 +387,7 @@ export default function App() {
           <section className="health-panel">
             <div className="hud-label">VITALS <span>{health} HP</span></div>
             <div className="health-track"><div style={{ width: Math.max(0, health) + "%" }} /></div>
-            <div className="stat-line"><span>{gameMode === "practice" ? "HITS" : gameMode === "bots" ? "BOT KILLS" : "KILLS"} <b>{gameMode === "practice" ? trainingStats.hits : gameMode === "bots" ? trainingStats.botKills : kills}</b></span><span>{gameMode === "practice" ? "ACCURACY" : "DEATHS"} <b>{gameMode === "practice" ? trainingStats.accuracy + "%" : gameMode === "bots" ? trainingStats.deaths : deaths}</b></span></div>
+            <div className="stat-line"><span>{activeMode === "practice" ? "HITS" : activeMode === "bots" ? "BOT KILLS" : "KILLS"} <b>{activeMode === "practice" ? trainingStats.hits : activeMode === "bots" ? trainingStats.botKills : kills}</b></span><span>{activeMode === "practice" ? "ACCURACY" : "DEATHS"} <b>{activeMode === "practice" ? trainingStats.accuracy + "%" : activeMode === "bots" ? trainingStats.deaths : deaths}</b></span></div>
           </section>
           <section className="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
@@ -403,7 +403,7 @@ export default function App() {
                 <div><span className="eyebrow">LIVE MATCH</span><h2>ARENA SCOREBOARD</h2></div>
                 <span className="player-count">{players.length} / 8 PLAYERS</span>
               </div>
-              {gameMode === "tdm" && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
+              {activeMode === "tdm" && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
               <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
               {players.map((player) => (
                 <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
@@ -417,7 +417,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="game-hint">{gameMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : gameMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span></div>
+        <div className="game-hint">{activeMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : activeMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span></div>
       </main>
     );
   }

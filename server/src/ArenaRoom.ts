@@ -100,14 +100,14 @@ type EquipPayload = { weaponId?: unknown };
 
 export class ArenaRoom extends Room<{ state: ArenaState }> {
   state = new ArenaState();
-  maxClients = ARENA.maxPlayers;
+  maxClients: number = ARENA.maxPlayers;
   maxMessagesPerSecond = 60;
   private readonly lastShotAt = new Map<string, number>();
   private readonly lastMoveAt = new Map<string, number>();
   private readonly reloading = new Set<string>();
   private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
-  private scoreLimit = ARENA.scoreLimit;
-  private matchSeconds = ARENA.matchSeconds;
+  private scoreLimit: number = ARENA.scoreLimit;
+  private matchSeconds: number = ARENA.matchSeconds;
 
   onCreate(options: {
     mode?: string;
