@@ -9,7 +9,9 @@ const gameServer = new Server({
   transport: new WebSocketTransport({ server: httpServer })
 });
 
-gameServer.define("arena", ArenaRoom);
+gameServer.define("ffa", ArenaRoom);
+gameServer.define("tdm", ArenaRoom);
+gameServer.define("private", ArenaRoom);
 
 gameServer.listen(port).then(() => {
   console.log("SHOTCLASH game server listening on port " + port);

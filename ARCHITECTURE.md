@@ -15,7 +15,7 @@ This is an MVP authority boundary, not a complete anti-cheat system. Production 
 
 ## Networking
 
-Colyseus 0.18 rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
+Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms joined by room ID. Rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
 
 ## Rendering and physics
 
@@ -24,8 +24,6 @@ Three.js renders a low-poly industrial arena and first-person weapon. Rapier sim
 ## Future expansion
 
 - Shotgun pellet patterns, per-weapon recoil, reload animations, and weapon balancing.
-- Team Deathmatch scoring and balanced teams.
-- Private room codes and matchmaking.
 - Map data separated from rendering and collision.
 - Persistent identities, progression, cosmetics, and PostgreSQL.
 - Dedicated server deployment, reconnect flow, monitoring, and anti-cheat.

@@ -2,7 +2,7 @@
 
 **Drop in. Lock on. Dominate.**
 
-SHOTCLASH is an original, stylized competitive browser FPS. The first milestone focuses on responsive first-person movement, an original industrial arena, a rifle combat loop, and an authoritative Colyseus room foundation.
+SHOTCLASH is an original, stylized competitive browser FPS with responsive first-person movement, an original industrial arena, five selectable weapons, and Colyseus multiplayer rooms.
 
 ## Stack
 
@@ -36,6 +36,12 @@ SHOTCLASH is an original, stylized competitive browser FPS. The first milestone 
 
 The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The browser SDK connects through the server HTTP(S) endpoint and upgrades to WebSocket.
 
+## Game modes
+
+- Public Free For All (FFA)
+- Public Team Deathmatch (TDM) with two teams, team spawns and team score limit
+- Private FFA rooms: create a room and share its room ID; friends join using that ID
+
 ## Controls
 
 - WASD — move
@@ -60,7 +66,7 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 
 ## Multiplayer deployment
 
-Deploy the Vite client as a static frontend and the Colyseus process as a persistent Node.js service. Set VITE_GAME_SERVER_URL to the public WebSocket URL (wss:// in production), and PORT on the game server. Do not deploy the authoritative game server as a static Vercel function.
+Deploy the Vite client as a static frontend and the Colyseus process as a persistent Node.js service. Set VITE_GAME_SERVER_URL to the public HTTP(S) endpoint of the Colyseus server (the SDK upgrades to WebSocket), and PORT on the game server. Do not deploy the authoritative game server as a static Vercel function.
 
 ## Project documents
 

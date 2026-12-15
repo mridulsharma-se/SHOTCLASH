@@ -94,7 +94,7 @@ export class GameEngine {
     if (!remote) {
       const group = new THREE.Group();
       const bodyMaterial = new THREE.MeshStandardMaterial({
-        color: snapshot.team === 0 ? 0x4ba6d8 : 0xe58a45,
+        color: snapshot.team === 0 ? 0xe58a45 : 0x4ba6d8,
         roughness: 0.72,
         metalness: 0.08
       });
@@ -112,7 +112,7 @@ export class GameEngine {
 
       const marker = new THREE.Mesh(
         new THREE.SphereGeometry(0.07, 8, 8),
-        new THREE.MeshBasicMaterial({ color: snapshot.team === 0 ? 0x55c7ff : 0xffa35a })
+        new THREE.MeshBasicMaterial({ color: snapshot.team === 0 ? 0xffa35a : 0x55c7ff })
       );
       marker.position.set(0, 2.05, 0);
       group.add(marker);

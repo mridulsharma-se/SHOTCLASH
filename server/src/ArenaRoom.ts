@@ -38,6 +38,7 @@ defineTypes(PlayerState, {
 
 class ArenaState extends Schema {
   players = new MapSchema<PlayerState>();
+  mode = "ffa";
   phase = "live";
   remainingSeconds: number = ARENA.matchSeconds;
   redScore = 0;
@@ -46,6 +47,7 @@ class ArenaState extends Schema {
 
 defineTypes(ArenaState, {
   players: { map: PlayerState },
+  mode: "string",
   phase: "string",
   remainingSeconds: "number",
   redScore: "number",
@@ -63,7 +65,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private readonly lastShotAt = new Map<string, number>();
   private readonly reloading = new Set<string>();
 
-  onCreate(): void {
+  onCreate(options: { mode?: string }): void {
+    this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.onMessage("move", (client, payload: MovePayload) => {
       this.handleMove(client, payload);
     });
@@ -80,15 +83,30 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.clock.setInterval(() => {
       if (this.state.phase !== "live") return;
       this.state.remainingSeconds = Math.max(0, this.state.remainingSeconds - 1);
-      const winner = Array.from(this.state.players.values()).find(
-        (player) => player.kills >= ARENA.scoreLimit
-      );
-      if (winner || this.state.remainingSeconds === 0) {
+      let winnerName: string | null = null;
+      if (this.state.mode === "tdm") {
+        if (this.state.redScore >= ARENA.scoreLimit) winnerName = "RED TEAM";
+        else if (this.state.blueScore >= ARENA.scoreLimit) winnerName = "BLUE TEAM";
+      } else {
+        const winner = Array.from(this.state.players.values()).find(
+          (player) => player.kills >= ARENA.scoreLimit
+        );
+        winnerName = winner?.name ?? null;
+      }
+      if (this.state.remainingSeconds === 0 && !winnerName) {
+        if (this.state.mode === "tdm") {
+          winnerName = this.state.redScore === this.state.blueScore
+            ? "DRAW"
+            : this.state.redScore > this.state.blueScore ? "RED TEAM" : "BLUE TEAM";
+        } else {
+          const leader = Array.from(this.state.players.values())
+            .sort((a, b) => b.kills - a.kills)[0];
+          winnerName = leader?.name ?? "No winner";
+        }
+      }
+      if (winnerName) {
         this.state.phase = "finished";
-        this.broadcast("matchEnd", {
-          winner: winner?.name ?? "Time expired",
-          kills: winner?.kills ?? 0
-        });
+        this.broadcast("matchEnd", { winner: winnerName });
       }
     }, 1000);
   }
@@ -96,14 +114,15 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   onJoin(client: Client, options: { name?: string }): void {
     const player = new PlayerState();
     const ordinal = this.state.players.size;
-    const spawn = this.getSpawn(ordinal);
+    const team = ordinal % 2;
+    const spawn = this.getSpawn(ordinal, team);
     player.sessionId = client.sessionId;
     player.name = this.cleanName(options?.name);
     player.x = spawn.x;
     player.y = 0.92;
     player.z = spawn.z;
     player.yaw = Math.atan2(spawn.x, spawn.z);
-    player.team = ordinal % 2;
+    player.team = team;
     for (const [weaponId, config] of Object.entries(WEAPONS)) {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
@@ -128,7 +147,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     return cleaned || "Rookie";
   }
 
-  private getSpawn(ordinal: number): { x: number; z: number } {
+  private getSpawn(ordinal: number, team = ordinal % 2): { x: number; z: number } {
+    if (this.state.mode === "tdm") {
+      const teamLanes = [-16, -5, 5, 16];
+      return { x: team === 0 ? -22 : 22, z: teamLanes[ordinal % teamLanes.length] ?? 0 };
+    }
     const spawns = [
       { x: -18, z: -18 }, { x: 18, z: 18 },
       { x: 18, z: -18 }, { x: -18, z: 18 },
@@ -227,8 +250,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
 
     shooter.kills += 1;
     nearest.deaths += 1;
-    if (shooter.team === 0) this.state.redScore += 1;
-    else this.state.blueScore += 1;
+    if (this.state.mode === "tdm") {
+      if (shooter.team === 0) this.state.redScore += 1;
+      else this.state.blueScore += 1;
+    }
     this.broadcast("feed", {
       attacker: shooter.name,
       victim: nearest.name,
@@ -239,7 +264,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.clock.setTimeout(() => {
       const current = this.state.players.get(nearest!.sessionId);
       if (!current) return;
-      const spawn = this.getSpawn(current.deaths + this.state.players.size);
+      const spawn = this.getSpawn(current.deaths + this.state.players.size, current.team);
       current.x = spawn.x;
       current.y = 0.92;
       current.z = spawn.z;

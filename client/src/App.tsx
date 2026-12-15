@@ -36,6 +36,12 @@ export default function App() {
   const [hitMarker, setHitMarker] = useState(false);
   const [matchSeconds, setMatchSeconds] = useState(300);
   const [matchEnd, setMatchEnd] = useState("");
+  const [gameMode, setGameMode] = useState<"ffa" | "tdm">("ffa");
+  const [privateAction, setPrivateAction] = useState<"public" | "create" | "join">("public");
+  const [roomCode, setRoomCode] = useState("");
+  const [activeRoomCode, setActiveRoomCode] = useState("");
+  const [redScore, setRedScore] = useState(0);
+  const [blueScore, setBlueScore] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
   const feedId = useRef(0);
@@ -58,7 +64,13 @@ export default function App() {
 
       setConnection("CONNECTING TO ARENA");
       const client = new Client(SERVER_URL);
-      room = await client.joinOrCreate("arena", { name: nickname });
+      if (privateAction === "create") {
+        room = await client.create("private", { name: nickname, mode: "ffa" });
+      } else if (privateAction === "join") {
+        room = await client.joinById(roomCode.trim(), { name: nickname });
+      } else {
+        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode });
+      }
       if (cancelled) {
         room.leave();
         engine.dispose();
@@ -66,6 +78,10 @@ export default function App() {
       }
 
       roomRef.current = room;
+      setActiveRoomCode(privateAction === "public" ? "" : room.roomId);
+      setRedScore(room.state.redScore ?? 0);
+      setBlueScore(room.state.blueScore ?? 0);
+      setMatchSeconds(room.state.remainingSeconds ?? 300);
       engine.setNetworkHandlers({
         onMove: (position) => room?.send("move", position),
         onShoot: (aim) => room?.send("shoot", aim),
@@ -153,7 +169,11 @@ export default function App() {
 
       room.state.onChange(() => {
         const nextSeconds = room?.state.remainingSeconds ?? 300;
+        const nextRed = room?.state.redScore ?? 0;
+        const nextBlue = room?.state.blueScore ?? 0;
         setMatchSeconds((current) => current === nextSeconds ? current : nextSeconds);
+        setRedScore((current) => current === nextRed ? current : nextRed);
+        setBlueScore((current) => current === nextBlue ? current : nextBlue);
       });
 
       room.onMessage("feed", (entry: { attacker?: string; victim?: string; text?: string; weapon?: string; kind?: string }) => {
@@ -195,7 +215,7 @@ export default function App() {
       engine?.dispose();
       roomRef.current = null;
     };
-  }, [screen, nickname]);
+  }, [screen, nickname, gameMode, privateAction, roomCode]);
 
   useEffect(() => {
     if (screen !== "game") return;
@@ -216,7 +236,7 @@ export default function App() {
     };
   }, [screen]);
 
-  const enterArena = (): void => {
+  const resetMatchUi = (): void => {
     setError("");
     setFeed([]);
     setPlayers([]);
@@ -227,12 +247,40 @@ export default function App() {
     setKills(0);
     setDeaths(0);
     setMatchEnd("");
+    setRedScore(0);
+    setBlueScore(0);
+    setActiveRoomCode("");
     setShowScoreboard(false);
+  };
+
+  const enterArena = (): void => {
+    setPrivateAction("public");
+    resetMatchUi();
+    setScreen("game");
+  };
+
+  const createPrivateRoom = (): void => {
+    resetMatchUi();
+    setGameMode("ffa");
+    setPrivateAction("create");
+    setScreen("game");
+  };
+
+  const joinPrivateRoom = (): void => {
+    if (!roomCode.trim()) {
+      setError("Enter a room ID to join.");
+      return;
+    }
+    resetMatchUi();
+    setGameMode("ffa");
+    setPrivateAction("join");
     setScreen("game");
   };
 
   const leaveArena = (): void => {
     roomRef.current?.leave();
+    setActiveRoomCode("");
+    setPrivateAction("public");
     setScreen("menu");
   };
 
@@ -246,9 +294,9 @@ export default function App() {
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
-          <div className="match-clock"><span className="live-dot" /> {formattedTime} <small>FREE FOR ALL</small></div>
+          <div className="match-clock"><span className="live-dot" /> {formattedTime} <small>{gameMode === "tdm" ? "TEAM DEATHMATCH" : "FREE FOR ALL"}</small></div>
           <div className="hud-actions">
-            <span className="connection-pill">{connection}</span>
+            <span className="connection-pill">{activeRoomCode ? "ROOM " + activeRoomCode : connection}</span>
             <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
           </div>
         </header>
@@ -284,10 +332,11 @@ export default function App() {
                 <div><span className="eyebrow">LIVE MATCH</span><h2>ARENA SCOREBOARD</h2></div>
                 <span className="player-count">{players.length} / 8 PLAYERS</span>
               </div>
+              {gameMode === "tdm" && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
               <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
               {players.map((player) => (
                 <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
-                  <span><i className={player.team === 0 ? "team-blue" : "team-orange"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
+                  <span><i className={player.team === 0 ? "team-orange" : "team-blue"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
                   <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health > 0 ? "ACTIVE" : "DOWN"}</span>
                 </div>
               ))}
@@ -339,12 +388,25 @@ export default function App() {
             onKeyDown={(event) => { if (event.key === "Enter") enterArena(); }}
             placeholder="Enter your callsign"
           />
-          <div className="mode-row"><span>GAME MODE</span><b>FREE FOR ALL <i>↗</i></b></div>
+          <div className="mode-row">
+            <span>GAME MODE</span>
+            <div className="mode-options">
+              <button className={gameMode === "ffa" ? "selected" : ""} onClick={() => setGameMode("ffa")}>FFA</button>
+              <button className={gameMode === "tdm" ? "selected" : ""} onClick={() => setGameMode("tdm")}>TEAM DEATHMATCH</button>
+            </div>
+          </div>
           <button className="launch-button" onClick={enterArena}>
             <span>DEPLOY NOW</span><b>→</b>
           </button>
           <div className="card-foot"><span><i /> PUBLIC ARENA</span><span>UP TO 8 PLAYERS</span></div>
-          {error && <div className="error-message">{error} · Check that the game server is running.</div>}
+          <div className="private-tools">
+            <button className="private-create" onClick={createPrivateRoom}>CREATE PRIVATE ROOM ↗</button>
+            <div className="private-join">
+              <input aria-label="Private room ID" value={roomCode} onChange={(event) => setRoomCode(event.target.value)} placeholder="PASTE ROOM ID" />
+              <button onClick={joinPrivateRoom}>JOIN</button>
+            </div>
+          </div>
+          {error && <div className="error-message">{error}</div>}
         </div>
       </section>
 
