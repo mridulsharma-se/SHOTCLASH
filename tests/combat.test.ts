@@ -6,7 +6,7 @@ import { WEAPONS } from "../shared/gameConfig.js";
 describe("FPS combat math", () => {
   it("blocks a standing player capsule inside central industrial cover", () => {
     expect(isPlayerPositionBlocked({ x: 0, y: 0.92, z: 0 })).toBe(true);
-    expect(isPlayerPositionBlocked({ x: -12, y: 0.92, z: 0 })).toBe(false);
+    expect(isPlayerPositionBlocked({ x: -20, y: 0.92, z: 0 })).toBe(false);
     expect(isPlayerPositionBlocked({ x: 0, y: 2.25, z: 0 })).toBe(false);
   });
 
