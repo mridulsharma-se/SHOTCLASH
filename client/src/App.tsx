@@ -342,7 +342,7 @@ export default function App() {
       setConnection("CONNECTING TO ARENA");
       const client = new Client(SERVER_URL);
       const onlineMode = gameMode === "tdm" ? "tdm" : "ffa";
-      const matchmaking = new PublicMatchmakingService(client);
+      const matchmaking = new PublicMatchmakingService(client, SERVER_URL);
       if (privateAction === "party") {
         room = await client.consumeSeatReservation(partyReservation as any);
         pendingPartyReservationRef.current = null;
