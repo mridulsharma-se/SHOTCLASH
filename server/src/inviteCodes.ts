@@ -41,6 +41,7 @@ export async function registerPrivateRoom(info: PrivateRoomInfo): Promise<string
 }
 
 export async function findPrivateRoom(code: string): Promise<PrivateRoomInfo | undefined> {
+  if (typeof code !== "string" || !/^[A-F0-9]{6}$/i.test(code)) return undefined;
   const normalizedCode = code.trim().toUpperCase();
   const presence = matchMaker.presence;
   const storedValue = await presence.hget(INVITES_HASH, normalizedCode);
