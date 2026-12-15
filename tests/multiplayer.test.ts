@@ -234,8 +234,7 @@ describe("Colyseus multiplayer rooms", () => {
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
       room = await client.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
-      const state = room.state as any;
-      await waitFor(() => state?.players?.size === 1);
+      const state = await waitForPlayers(room, 1);
       const initialPlayer = state.players.get(room.sessionId);
       const yawToCover = Math.atan2(initialPlayer.x, initialPlayer.z);
       let sequence = 0;
@@ -300,8 +299,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Leaving", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Staying", mode: "ffa", mapId: "industrial" });
-      const stateB = roomB.state as any;
-      await waitFor(() => stateB.players?.size === 2);
+      const stateB = await waitForPlayers(roomB, 2);
       const leavingSessionId = roomA.sessionId;
       await roomA.leave();
       roomA = undefined;
@@ -422,8 +420,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "BehindCover", mode: "ffa", mapId: "industrial" });
-      const state = roomA.state as any;
-      await waitFor(() => state.players.size === 2);
+      const state = await waitForPlayers(roomA, 2);
       sendShot(roomA, -3 * Math.PI / 4, 0);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(state.players.get(roomB.sessionId)?.health).toBe(100);
