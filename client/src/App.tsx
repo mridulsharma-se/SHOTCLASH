@@ -435,14 +435,15 @@ export default function App() {
       if (cancelled) return;
       const message = cause instanceof Error ? cause.message : "Unable to connect to the game server.";
       const roomFull = /full|capacity|maximum clients/i.test(message);
+      const invalidInvite = /invite code|invite not found|room has closed|room closed/i.test(message);
       const localMode = gameMode === "practice" || gameMode === "bots";
       setError(roomFull
         ? "This room is full. Ask the host for another invite or create a new room."
-        : /invite code|invite not found|room has closed|room closed/i.test(message)
+        : invalidInvite
           ? message
           : localMode ? "The local game engine could not start. Check WebGL support and reload."
             : "The game server is unavailable or could not accept the connection. Please retry.");
-      setConnection(roomFull ? "ROOM FULL" : localMode ? "ENGINE ERROR" : "SERVER UNAVAILABLE");
+      setConnection(roomFull ? "ROOM FULL" : invalidInvite ? "INVALID INVITE CODE" : localMode ? "ENGINE ERROR" : "SERVER UNAVAILABLE");
       setIsBooting(false);
       setIsLaunching(false);
       launchLock.current = false;
