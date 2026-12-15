@@ -7,8 +7,10 @@ const done=(tx:IDBTransaction)=>new Promise<void>((resolve,reject)=>{tx.oncomple
 function openDb():Promise<IDBDatabase>{
  if(typeof indexedDB==="undefined")return Promise.reject(new Error("This browser does not support local replay storage."));
  if(dbPromise)return dbPromise;
- dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("replays"))d.createObjectStore("replays",{keyPath:"id"});if(!d.objectStoreNames.contains("chunks")){const s=d.createObjectStore("chunks",{keyPath:"key"});s.createIndex("byReplayId","replayId",{unique:false});}};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result);};r.onerror=()=>reject(r.error??new Error("Could not open replay storage."));r.onblocked=()=>reject(new Error("Replay storage is busy in another tab."));}).catch(e=>{dbPromise=null;throw e;});
- return dbPromise;
+ const pending=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("replays"))d.createObjectStore("replays",{keyPath:"id"});if(!d.objectStoreNames.contains("chunks")){const s=d.createObjectStore("chunks",{keyPath:"key"});s.createIndex("byReplayId","replayId",{unique:false});}};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result);};r.onerror=()=>reject(r.error??new Error("Could not open replay storage."));r.onblocked=()=>reject(new Error("Replay storage is busy in another tab."));});
+ const wrapped=pending.catch((error:unknown)=>{dbPromise=null;throw error;});
+ dbPromise=wrapped;
+ return wrapped;
 }
 export async function persistReplayChunk(c:ReplayChunk,index:number):Promise<void>{
  const d=await openDb(),tx=d.transaction(["replays","chunks"],"readwrite");
