@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import type { Application, NextFunction, Request, Response } from "express";
+
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { existsSync, statSync } from "node:fs";
@@ -14,9 +14,9 @@ const httpServer = createServer();
 
 const gameServer = new Server({
   transport: new WebSocketTransport({ server: httpServer }),
-  express: (app: Application) => {
+  express: (app) => {
     app.disable("x-powered-by");
-    app.use((_request: Request, response: Response, next: NextFunction) => {
+    app.use((_request, response, next) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
       response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -27,7 +27,7 @@ const gameServer = new Server({
       next();
     });
 
-    app.get("/health", (_request: Request, response: Response) => {
+    app.get("/health", (_request, response) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
       response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -35,7 +35,7 @@ const gameServer = new Server({
       response.status(200).json({ ok: true, service: "shotclash-server" });
     });
 
-    app.get("/api/invite/:code", (request: Request<{ code: string }>, response: Response) => {
+    app.get("/api/invite/:code", (request, response) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Cache-Control", "no-store");
       const invite = findPrivateRoom(request.params.code);
@@ -48,9 +48,9 @@ const gameServer = new Server({
 
     // Keep Colyseus' own matchmaker and health routes for its router.
     app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (
-      request: Request,
-      response: Response,
-      next: NextFunction
+      request,
+      response,
+      next
     ) => {
       let decodedPath: string;
       try {
