@@ -57,19 +57,34 @@ export default function App() {
   const roomRef = useRef<Room | null>(null);
   const feedId = useRef(0);
   const playersSignature = useRef("");
+  const hitMarkerTimers = useRef(new Set<number>());
+
+  const showHitMarker = (): void => {
+    setHitMarker(true);
+    const timer = window.setTimeout(() => {
+      hitMarkerTimers.current.delete(timer);
+      setHitMarker(false);
+    }, 115);
+    hitMarkerTimers.current.add(timer);
+  };
 
   useEffect(() => {
     if (screen !== "game" || !canvasRef.current) return;
 
     let cancelled = false;
+    const bootController = new AbortController();
     let engine: GameEngine | null = null;
     let room: Room | null = null;
 
     const boot = async (): Promise<void> => {
       let inviteDetails: { roomId: string; mode: "ffa" | "tdm"; mapId: ArenaMapId } | null = null;
       if (privateAction === "join") {
-        const response = await fetch(SERVER_URL.replace(/\/$/, "") + "/api/invite/" + encodeURIComponent(roomCode.trim().toUpperCase()));
+        const response = await fetch(
+          SERVER_URL.replace(/\/$/, "") + "/api/invite/" + encodeURIComponent(roomCode.trim().toUpperCase()),
+          { signal: bootController.signal }
+        );
         const payload = await response.json() as { roomId?: string; mode?: "ffa" | "tdm"; mapId?: ArenaMapId; error?: string };
+        if (cancelled) return;
         if (!response.ok || !payload.roomId) throw new Error(payload.error || "That private invite code is invalid or the room has closed.");
         inviteDetails = { roomId: payload.roomId, mode: payload.mode ?? "ffa", mapId: payload.mapId ?? "industrial" };
       }
@@ -92,10 +107,7 @@ export default function App() {
           setHealth(stats.health);
           setAmmo(stats.ammo);
           setWeaponId(stats.weaponId);
-          if (stats.lastShotHit) {
-            setHitMarker(true);
-            window.setTimeout(() => setHitMarker(false), 115);
-          }
+          if (stats.lastShotHit) showHitMarker();
         }, { bots: gameMode === "bots" });
         return;
       }
@@ -248,9 +260,9 @@ export default function App() {
       });
 
       room.onMessage("hit", () => {
+        if (cancelled) return;
         engine?.playHitConfirm();
-        setHitMarker(true);
-        window.setTimeout(() => setHitMarker(false), 115);
+        showHitMarker();
       });
 
       room.onMessage("matchEnd", (result: { winner: string }) => {
@@ -275,6 +287,7 @@ export default function App() {
     };
 
     boot().catch((cause: unknown) => {
+      if (cancelled) return;
       const message = cause instanceof Error ? cause.message : "Unable to connect to the game server.";
       setError(message);
       setConnection("SERVER OFFLINE");
@@ -283,7 +296,10 @@ export default function App() {
 
     return () => {
       cancelled = true;
-      room?.leave();
+      bootController.abort();
+      for (const timer of hitMarkerTimers.current) window.clearTimeout(timer);
+      hitMarkerTimers.current.clear();
+      void room?.leave().catch(() => undefined);
       engine?.dispose();
       roomRef.current = null;
     };
@@ -319,6 +335,7 @@ export default function App() {
     setKills(0);
     setDeaths(0);
     setMatchEnd("");
+    setHitMarker(false);
     setRedScore(0);
     setBlueScore(0);
     setTrainingStats({ score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30, weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100, botKills: 0, deaths: 0, botsAlive: 0 });
