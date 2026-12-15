@@ -5,19 +5,36 @@ import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } fro
 import { ARENA_BLOCKERS } from "../../shared/arenaGeometry.js";
 
 class PlayerState extends Schema {
-  sessionId = "";
-  name = "Rookie";
-  x = 0;
-  y = 0.92;
-  z = 0;
-  yaw = 0;
-  health = 100;
-  ammo = WEAPONS.assaultRifle.magazine;
-  ammoByWeapon = new MapSchema<number>();
-  weaponId = "assaultRifle";
-  kills = 0;
-  deaths = 0;
-  team = 0;
+  declare sessionId: string;
+  declare name: string;
+  declare x: number;
+  declare y: number;
+  declare z: number;
+  declare yaw: number;
+  declare health: number;
+  declare ammo: number;
+  declare ammoByWeapon: MapSchema<number>;
+  declare weaponId: string;
+  declare kills: number;
+  declare deaths: number;
+  declare team: number;
+
+  constructor() {
+    super();
+    this.sessionId = "";
+    this.name = "Rookie";
+    this.x = 0;
+    this.y = 0.92;
+    this.z = 0;
+    this.yaw = 0;
+    this.health = 100;
+    this.ammo = WEAPONS.assaultRifle.magazine;
+    this.ammoByWeapon = new MapSchema<number>();
+    this.weaponId = "assaultRifle";
+    this.kills = 0;
+    this.deaths = 0;
+    this.team = 0;
+  }
 }
 
 defineTypes(PlayerState, {
@@ -37,12 +54,22 @@ defineTypes(PlayerState, {
 });
 
 class ArenaState extends Schema {
-  players = new MapSchema<PlayerState>();
-  mode = "ffa";
-  phase = "live";
-  remainingSeconds: number = ARENA.matchSeconds;
-  redScore = 0;
-  blueScore = 0;
+  declare players: MapSchema<PlayerState>;
+  declare mode: string;
+  declare phase: string;
+  declare remainingSeconds: number;
+  declare redScore: number;
+  declare blueScore: number;
+
+  constructor() {
+    super();
+    this.players = new MapSchema<PlayerState>();
+    this.mode = "ffa";
+    this.phase = "live";
+    this.remainingSeconds = ARENA.matchSeconds;
+    this.redScore = 0;
+    this.blueScore = 0;
+  }
 }
 
 defineTypes(ArenaState, {
