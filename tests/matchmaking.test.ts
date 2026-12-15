@@ -2,7 +2,8 @@ import { createServer as createHttpServer } from "node:http";
 import { createServer as createNetServer, type AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@colyseus/sdk";
-import { Server } from "@colyseus/core";
+import { matchMaker, Server } from "@colyseus/core";
+import express from "express";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ArenaRoom } from "../server/src/ArenaRoom.js";
 import { RankedMatchmakingQueue } from "../server/src/matchmakingQueue.js";
@@ -38,8 +39,38 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
 describe("Colyseus public matchmaking and server browser", () => {
   beforeAll(async () => {
     const port = await getFreePort();
+    const app = express();
+    app.get("/api/public-rooms", (_request, response, next) => {
+      void (async () => {
+        const rooms = await matchMaker.query(
+          { locked: false, private: false, metadata: { isPublic: true } },
+          { clients: -1 }
+        );
+        response.json(rooms
+          .filter((room) => {
+            const metadata = room.metadata as { isPublic?: boolean; status?: string } | undefined;
+            const maxClients = typeof room.maxClients === "number" ? room.maxClients : Number.MAX_SAFE_INTEGER;
+            return room.name !== "private"
+              && room.locked !== true
+              && room.private !== true
+              && metadata?.isPublic === true
+              && metadata.status !== "finished"
+              && metadata.status !== "shutting-down"
+              && room.clients < maxClients;
+          })
+          .map((room) => ({
+            roomId: room.roomId,
+            name: room.name,
+            clients: room.clients,
+            maxClients: room.maxClients,
+            locked: room.locked,
+            private: room.private,
+            metadata: room.metadata
+          })));
+      })().catch(next);
+    });
     gameServer = new Server({
-      transport: new WebSocketTransport({ server: createHttpServer() })
+      transport: new WebSocketTransport({ server: createHttpServer(app) })
     });
     gameServer.define("ffa", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
     gameServer.define("tdm", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
@@ -74,9 +105,12 @@ describe("Colyseus public matchmaking and server browser", () => {
       });
       await waitFor(() => Boolean((privateHost!.state as any).inviteCode));
 
-      const publicRooms = await browserClient.getAvailableRooms("ffa");
-      const privateRooms = await browserClient.getAvailableRooms("private");
-      const listed = publicRooms.find((room) => room.roomId === publicRoom!.roomId) as any;
+      const listingResponse = await fetch(serverUrl + "/api/public-rooms");
+      const publicRooms = await listingResponse.json() as Array<{
+        roomId: string; clients: number; maxClients: number;
+        metadata: Record<string, unknown>;
+      }>;
+      const listed = publicRooms.find((room) => room.roomId === publicRoom!.roomId);
 
       expect(listed).toBeTruthy();
       expect(listed.clients).toBe(1);
@@ -87,7 +121,7 @@ describe("Colyseus public matchmaking and server browser", () => {
         mapId: "industrial",
         status: "live"
       });
-      expect(privateRooms.some((room) => room.roomId === privateHost!.roomId)).toBe(false);
+      expect(publicRooms.some((room) => room.roomId === privateHost!.roomId)).toBe(false);
 
       await expect(
         browserClient.joinById(privateHost.roomId, { name: "RoomIdOnlyIntruder" })
@@ -127,7 +161,7 @@ describe("Colyseus public matchmaking and server browser", () => {
       });
       secondGuest = await secondGuestClient.joinById(secondRoom.roomId, { name: "SecondTDMGuest" });
 
-      const matchmaking = new PublicMatchmakingService(joiningClient);
+      const matchmaking = new PublicMatchmakingService(joiningClient, serverUrl);
       joinedRoom = await matchmaking.quickMatch({
         name: "QuickJoiner", mode: "tdm", mapId: "cargo"
       });
@@ -147,7 +181,7 @@ describe("Colyseus public matchmaking and server browser", () => {
     const client = new Client(serverUrl);
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
-      const matchmaking = new PublicMatchmakingService(client);
+      const matchmaking = new PublicMatchmakingService(client, serverUrl);
       room = await matchmaking.quickMatch({
         name: "FreshMatch",
         mode: "ffa",
@@ -172,7 +206,7 @@ describe("Colyseus public matchmaking and server browser", () => {
         privateRoom: true,
         hostAccessToken: "b".repeat(64)
       });
-      const matchmaking = new PublicMatchmakingService(browserClient);
+      const matchmaking = new PublicMatchmakingService(browserClient, serverUrl);
       await expect(
         matchmaking.joinListedRoom(privateHost.roomId, "Unauthorized", "ffa", "industrial")
       ).rejects.toThrow(/public server|public room|available/i);
