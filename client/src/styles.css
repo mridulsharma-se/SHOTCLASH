@@ -680,3 +680,18 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
 .overlay-shell{overflow-y:auto}
 @media(max-height:820px) and (min-width:781px){.menu-screen{overflow-y:auto}.menu-content{align-items:start;padding-block:14px}.settings-panel-expanded{max-height:calc(100vh - 270px)}.pause-panel{max-height:calc(100vh - 32px)}.hud-top{padding-block:12px}.hud-bottom{bottom:18px}.game-hint{bottom:7px}}
 @media(max-width:780px){.settings-panel-expanded{max-height:calc(100dvh - 190px)}.pause-panel{max-height:calc(100dvh - 24px)}.gamepad-pill{display:none}}
+
+
+/* Keep the enlarged menu card usable on short desktop viewports. */
+@media (min-width: 781px) {
+  .launch-card {
+    max-height: calc(100dvh - 190px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(112, 153, 170, .35) transparent;
+  }
+}
+@media (max-width: 780px) {
+  .launch-card { max-height: none; overflow: visible; }
+}
