@@ -163,7 +163,7 @@ const gameServer = new Server({
           return;
         }
         const rooms = await matchMaker.query(
-          { locked: false, private: false, metadata: { isPublic: true } },
+          { locked: false, private: false },
           { clients: -1 }
         );
         const publicRooms = rooms
