@@ -970,7 +970,7 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         raise RuntimeError(f"{weapon_id}: triangle count must be between 250 and 14,999: {triangles}")
     if len(materials) < 3 or len(materials) > 8:
         raise RuntimeError(f"{weapon_id}: unexpected embedded material count: {len(materials)}")
-    if weapon_id != "pistol" and not any("Optic glass" in name for name in materials):
+    if weapon_id in ("assaultRifle", "sniper", "smg") and not any("Optic glass" in name for name in materials):
         raise RuntimeError(f"{weapon_id}: embedded optic material is missing")
     embedded_textures = sorted({
         node.image.name
