@@ -369,11 +369,11 @@ describe("Colyseus multiplayer rooms", () => {
       const shotTimestamp = Date.now();
 
       // Continue along the same lane so the present-time target is outside the historical ray.
-      await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 150);
-      expect(state.players.get(roomC.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
+      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 150);
+      expect(state.players.get(roomC!.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
-      expect(state.players.get(roomC.sessionId)?.health).toBe(66);
+      expect(state.players.get(roomC!.sessionId)?.health).toBe(66);
     } finally {
       await roomA?.leave();
       await roomB?.leave();
