@@ -451,6 +451,8 @@ export class PartyService {
       for (const pending of selected) {
         const party = this.partiesByRoom.get(pending.roomId);
         if (!party) continue;
+        for (const matchSessionId of party.matchSessionIds.values()) partyChatHub.removeMembership(matchSessionId);
+        party.matchSessionIds.clear();
         party.phase = "lobby";
         party.matchRoomId = "";
         for (const member of party.members.values()) member.ready = false;

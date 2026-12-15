@@ -30,7 +30,7 @@ const CHANNEL_SET = new Set<string>(CHAT_CHANNELS);
 
 export function sanitizeChatText(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const normalized = value.normalize("NFKC").replace(/[\u0000-\u001F\u007F-\u009F]/g, " ").replace(/\s+/g, " ").trim();
+  const normalized = value.normalize("NFKC").replace(/[\u0000-\u001F\u007F-\u009F]/g, " ").replace(/[\u200B-\u200F\uFEFF]/g, "").replace(/\s+/g, " ").trim();
   return !normalized || normalized.length > CHAT_MESSAGE_MAX_LENGTH ? null : normalized;
 }
 export function filterChatProfanity(value: string): string {
@@ -99,6 +99,10 @@ export class ChatService {
     const player = this.room.state.players.get(client.sessionId);
     if (!player || player.connected === false) {
       this.reject(client, "PLAYER_UNAVAILABLE", "You are no longer connected to this match.");
+      return;
+    }
+    if (this.room.state.phase !== "live") {
+      this.reject(client, "CHANNEL_UNAVAILABLE", "Match chat is closed.");
       return;
     }
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
@@ -182,7 +186,9 @@ export class ChatService {
     const targetParty = this.partyHub.getPartyId(targetSessionId);
     const targetIsValid = channel === "party"
       ? Boolean(reporterParty && reporterParty === targetParty)
-      : Boolean(targetInRoom);
+      : channel === "team"
+        ? this.room.state.mode === "tdm" && Boolean(targetInRoom && targetInRoom.team === reporter.team)
+        : Boolean(targetInRoom);
     if (!targetIsValid) {
       this.reject(client, "INVALID_REPORT", "That player is no longer available to report.");
       return;

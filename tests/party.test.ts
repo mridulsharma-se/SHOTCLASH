@@ -43,11 +43,7 @@ function createMember(sessionId: string, name = sessionId) {
 }
 
 function makeReservation(roomId: string, sessionId: string): PartySeatReservation {
-  return {
-    room: { name: "party-ffa", roomId, clients: 0, maxClients: 8 },
-    sessionId,
-    reconnectionToken: "test-reconnection-token"
-  } as PartySeatReservation;
+  return { roomId, sessionId, reconnectionToken: "test-reconnection-token" } as unknown as PartySeatReservation;
 }
 
 describe("PartyService", () => {
@@ -161,7 +157,7 @@ describe("PartyService", () => {
     await waitFor(() => deliveries.size === 4);
     expect(createCalls).toEqual(["party-tdm"]);
     expect(joinCalls).toEqual(["party-match-1", "party-match-1", "party-match-1"]);
-    expect(Array.from(deliveries.values()).every((reservation) => reservation.room.roomId === "party-match-1")).toBe(true);
+    expect(Array.from(deliveries.values()).every((reservation) => reservation.roomId === "party-match-1")).toBe(true);
     for (const [partySessionId, reservation] of deliveries) {
       const expectedParty = partySessionId.startsWith("one-") ? "party-one" : "party-two";
       expect(partyChatHub.getPartyId(reservation.sessionId)).toBe(expectedParty);

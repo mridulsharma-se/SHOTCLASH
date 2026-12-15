@@ -158,7 +158,7 @@ describe("Colyseus multiplayer rooms", () => {
       expect(Math.hypot(afterMove.x - beforeX, afterMove.z - beforeZ)).toBeLessThanOrEqual(2.1);
 
       roomC = await clientC.joinOrCreate("ffa", { name: "Charlie", mode: "ffa", mapId: "industrial" });
-      const stateC = await waitForPlayers(roomC, 3);
+      await waitForPlayers(roomC, 3);
       await waitFor(() => stateA.players.size === 3 && stateB.players.size === 3);
 
       roomA.send("equip", { weaponId: "sniper" });
