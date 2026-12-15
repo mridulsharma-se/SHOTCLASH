@@ -1213,11 +1213,15 @@ export default function App() {
         disabled={serverStatus !== "online" || isLaunching}
         onQuickMatch={(mode) => beginMatch("public", mode)}
         onJoinRoom={(room) => {
-          if (room.mode !== "ffa" && room.mode !== "tdm") {
-            setError("This mode is listed but is not supported by the current game client yet.");
+          if (room.mode === "ffa") {
+            beginMatch("public", "ffa", room);
             return;
           }
-          beginMatch("public", room.mode, room);
+          if (room.mode === "tdm") {
+            beginMatch("public", "tdm", room);
+            return;
+          }
+          setError("This mode is listed but is not supported by the current game client yet.");
         }}
       />
 
