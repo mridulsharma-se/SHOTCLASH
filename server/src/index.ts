@@ -41,6 +41,18 @@ function isOriginAllowed(origin: string | undefined, requestHost?: string): bool
   return !isProduction && allowedOrigins.size === 0;
 }
 
+// Colyseus matchmaker routes bypass the custom Express middleware, so apply the
+// same exact-origin policy through its supported CORS hook as well.
+matchMaker.controller.getCorsHeaders = (headers) => {
+  const origin = headers.get("origin");
+  if (!origin) return { "Access-Control-Allow-Origin": "*" };
+  const allowed = isOriginAllowed(origin, headers.get("host") ?? undefined);
+  return {
+    "Access-Control-Allow-Origin": allowed ? origin : "null",
+    "Vary": "Origin"
+  };
+};
+
 const publicServerUrl = process.env.PUBLIC_SERVER_URL?.trim() || undefined;
 if (publicServerUrl) {
   const parsedPublicUrl = new URL(publicServerUrl);
@@ -158,6 +170,14 @@ const gameServer = new Server({
         const invite = await findPrivateRoom(code);
         response.status(invite ? 200 : 404).json(invite ?? { error: "Invite code not found or room closed." });
       })().catch(next);
+    });
+
+    app.get("/", (_request, response, next) => {
+      if (existsSync(indexPath)) {
+        response.sendFile(indexPath, (error) => { if (error) next(error); });
+        return;
+      }
+      next();
     });
 
     app.use(express.static(distRoot, {
