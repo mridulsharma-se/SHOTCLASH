@@ -3,6 +3,7 @@ import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { createDefaultMatchRules, CUSTOM_MATCH_MODIFIERS, type MatchRules } from "../../shared/matchRules.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -66,9 +67,9 @@ export default function App() {
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
-  const [maxPlayers, setMaxPlayers] = useState(8);
-  const [scoreLimit, setScoreLimit] = useState(20);
-  const [matchMinutes, setMatchMinutes] = useState(5);
+  const [privateRules, setPrivateRules] = useState<MatchRules>(() => createDefaultMatchRules());
+  const [activeMaxHealth, setActiveMaxHealth] = useState(100);
+  const [infiniteAmmoActive, setInfiniteAmmoActive] = useState(false);
   const [privateAction, setPrivateAction] = useState<"public" | "create" | "join">("public");
   const [roomCode, setRoomCode] = useState("");
   const [activeRoomCode, setActiveRoomCode] = useState("");
@@ -93,6 +94,10 @@ export default function App() {
   const feedTimers = useRef(new Set<number>());
   const lastTrainingEventId = useRef(0);
   const combatFeedbackTimer = useRef<number | null>(null);
+
+  const updatePrivateRule = <K extends keyof MatchRules,>(key: K, value: MatchRules[K]): void => {
+    setPrivateRules((current) => ({ ...current, [key]: value }));
+  };
 
   const showHitMarker = (): void => {
     setHitMarker(true);
@@ -225,7 +230,14 @@ export default function App() {
       if (privateAction === "create") {
         room = await client.create("private", {
           name: nickname, mode: gameMode === "tdm" ? "tdm" : "ffa",
-          privateRoom: true, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
+          privateRoom: true,
+          mapId,
+          settings: {
+            maxPlayers: privateRules.maxPlayers,
+            scoreLimit: privateRules.scoreLimit,
+            matchMinutes: privateRules.matchDurationSeconds / 60
+          },
+          rules: privateRules
         });
       } else if (privateAction === "join") {
         if (!inviteDetails) throw new Error("Private room details were not found.");
@@ -240,6 +252,16 @@ export default function App() {
       }
 
       roomRef.current = room;
+      const roomRules = (room.state as any).rules;
+      if (roomRules) {
+        const startingHealth = Number(roomRules.startingHealth);
+        setActiveMaxHealth(Number.isFinite(startingHealth) && startingHealth > 0 ? startingHealth : 100);
+        setInfiniteAmmoActive(Boolean(roomRules.infiniteAmmo));
+        engine.setMovementModifiers({
+          speedMultiplier: Number(roomRules.movementSpeedMultiplier) || 1,
+          gravityMultiplier: roomRules.lowGravity ? 0.45 : 1
+        });
+      }
       setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
       setActiveRoomCode(privateAction === "public" ? "" : (room.state.inviteCode || room.roomId));
       setActiveMaxPlayers(room.state.maxPlayers ?? 8);
@@ -483,7 +505,7 @@ export default function App() {
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
+  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, privateRules, botDifficulty]);
 
   useEffect(() => {
     engineRef.current?.setSensitivity(mouseSensitivity);
@@ -516,6 +538,8 @@ export default function App() {
     setPlayers([]);
     playersSignature.current = "";
     setHealth(100);
+    setActiveMaxHealth(100);
+    setInfiniteAmmoActive(false);
     setAmmo(30);
     setWeaponId("assaultRifle");
     setKills(0);
@@ -570,6 +594,10 @@ export default function App() {
   const createPrivateRoom = (): void => {
     if (gameMode === "practice" || gameMode === "bots") {
       setError("Private rooms are available for FFA and Team Deathmatch.");
+      return;
+    }
+    if (privateRules.allowedWeapons.length === 0) {
+      setError("Enable at least one weapon before creating a private room.");
       return;
     }
     beginMatch("create", gameMode === "tdm" ? "tdm" : "ffa");
@@ -658,12 +686,12 @@ export default function App() {
         <div className="hud-bottom">
           <section className="health-panel">
             <div className="hud-label">VITALS <span>{health} HP</span></div>
-            <div className="health-track"><div style={{ width: Math.max(0, health) + "%" }} /></div>
+            <div className="health-track"><div style={{ width: Math.min(100, Math.max(0, health / Math.max(1, activeMaxHealth) * 100)) + "%" }} /></div>
             <div className="stat-line"><span>{activeMode === "practice" ? "HITS" : activeMode === "bots" ? "BOT KILLS" : "KILLS"} <b>{activeMode === "practice" ? trainingStats.hits : activeMode === "bots" ? trainingStats.botKills : kills}</b></span><span>{activeMode === "practice" ? "ACCURACY" : "DEATHS"} <b>{activeMode === "practice" ? trainingStats.accuracy + "%" : activeMode === "bots" ? trainingStats.deaths : deaths}</b></span></div>
           </section>
           <section className="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
-            <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
+            <div className="ammo-count">{infiniteAmmoActive ? "∞" : ammo.toString().padStart(2, "0")}<small>/ {infiniteAmmoActive ? "∞" : WEAPONS[weaponId].magazine}</small></div>
             <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
           </section>
         </div>
@@ -820,23 +848,84 @@ export default function App() {
               <input aria-label="Six-character private invite code" maxLength={6} disabled={isLaunching} value={roomCode} onChange={(event) => setRoomCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="6-CHARACTER INVITE CODE" />
               <button onClick={joinPrivateRoom} disabled={isLaunching || roomCode.length !== 6}>JOIN</button>
             </div>
-            <div className="private-config">
-              <label>PLAYERS
-                <select value={maxPlayers} onChange={(event) => setMaxPlayers(Number(event.target.value))}>
-                  {[2, 4, 6, 8].map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
-              </label>
-              <label>KILL LIMIT
-                <select value={scoreLimit} onChange={(event) => setScoreLimit(Number(event.target.value))}>
-                  {[5, 10, 15, 20, 30, 40, 50].map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
-              </label>
-              <label>MATCH
-                <select value={matchMinutes} onChange={(event) => setMatchMinutes(Number(event.target.value))}>
-                  {[3, 5, 8, 10, 15].map((value) => <option key={value} value={value}>{value} MIN</option>)}
-                </select>
-              </label>
-            </div>
+            <details className="private-rules-editor">
+              <summary><span>ROOM RULES EDITOR</span><small>NEW PRIVATE ROOMS ONLY</small></summary>
+              <div className="private-rules-body">
+                <div className="private-config">
+                  <label>MAX PLAYERS
+                    <select value={privateRules.maxPlayers} onChange={(event) => updatePrivateRule("maxPlayers", Number(event.target.value))}>
+                      {[2, 4, 6, 8].map((value) => <option key={value} value={value}>{value}</option>)}
+                    </select>
+                  </label>
+                  <label>SCORE LIMIT
+                    <select value={privateRules.scoreLimit} onChange={(event) => updatePrivateRule("scoreLimit", Number(event.target.value))}>
+                      {[5, 10, 15, 20, 30, 40, 50].map((value) => <option key={value} value={value}>{value}</option>)}
+                    </select>
+                  </label>
+                  <label>MATCH DURATION
+                    <select value={privateRules.matchDurationSeconds} onChange={(event) => updatePrivateRule("matchDurationSeconds", Number(event.target.value))}>
+                      {[3, 5, 8, 10, 15].map((minutes) => <option key={minutes} value={minutes * 60}>{minutes} MIN</option>)}
+                    </select>
+                  </label>
+                  <label>STARTING HEALTH
+                    <select value={privateRules.startingHealth} onChange={(event) => updatePrivateRule("startingHealth", Number(event.target.value))}>
+                      {[50, 75, 100, 125, 150, 200].map((value) => <option key={value} value={value}>{value} HP</option>)}
+                    </select>
+                  </label>
+                  <label>RESPAWN DELAY
+                    <select value={privateRules.respawnDelayMs} onChange={(event) => updatePrivateRule("respawnDelayMs", Number(event.target.value))}>
+                      {[0, 1000, 1800, 3000, 5000, 8000].map((value) => <option key={value} value={value}>{value === 0 ? "INSTANT" : (value / 1000).toFixed(value % 1000 === 0 ? 0 : 1) + " SEC"}</option>)}
+                    </select>
+                  </label>
+                  <label>MOVEMENT SPEED
+                    <select value={privateRules.movementSpeedMultiplier} onChange={(event) => updatePrivateRule("movementSpeedMultiplier", Number(event.target.value))}>
+                      {[0.75, 0.9, 1, 1.15, 1.3, 1.5].map((value) => <option key={value} value={value}>{value.toFixed(2)}×</option>)}
+                    </select>
+                  </label>
+                </div>
+                <div className="private-rules-toggles">
+                  <label className="rule-toggle"><span><b>FRIENDLY FIRE</b><small>Teammates can damage each other</small></span><input type="checkbox" checked={privateRules.friendlyFire} onChange={(event) => updatePrivateRule("friendlyFire", event.target.checked)} /></label>
+                  <label className="rule-toggle"><span><b>HEADSHOT ONLY</b><small>Body hits deal no damage</small></span><input type="checkbox" checked={privateRules.headshotOnly} onChange={(event) => updatePrivateRule("headshotOnly", event.target.checked)} /></label>
+                  <label className="rule-toggle"><span><b>INFINITE AMMO</b><small>No magazine drain or reloads</small></span><input type="checkbox" checked={privateRules.infiniteAmmo} onChange={(event) => updatePrivateRule("infiniteAmmo", event.target.checked)} /></label>
+                  <label className="rule-toggle"><span><b>LOW GRAVITY</b><small>Reduced jump and fall gravity</small></span><input type="checkbox" checked={privateRules.lowGravity} onChange={(event) => updatePrivateRule("lowGravity", event.target.checked)} /></label>
+                </div>
+                <div className="private-weapons">
+                  <div className="private-rules-subhead"><span>WEAPON POOL</span><small>{privateRules.allowedWeapons.length} / {Object.keys(WEAPONS).length} ENABLED</small></div>
+                  <div className="private-weapon-options">
+                    {Object.values(WEAPONS).map((weapon) => (
+                      <label key={weapon.id} className={privateRules.allowedWeapons.includes(weapon.id) ? "weapon-enabled" : ""}>
+                        <input type="checkbox" checked={privateRules.allowedWeapons.includes(weapon.id)} onChange={(event) => {
+                          const checked = event.target.checked;
+                          setPrivateRules((current) => {
+                            const selected = new Set(current.allowedWeapons);
+                            if (checked) selected.add(weapon.id);
+                            else selected.delete(weapon.id);
+                            return selected.size > 0 ? { ...current, allowedWeapons: Array.from(selected) } : current;
+                          });
+                        }} />
+                        <span>{weapon.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <small className="private-rules-hint">At least one weapon must remain enabled.</small>
+                </div>
+                {CUSTOM_MATCH_MODIFIERS.length > 0 && (
+                  <div className="private-rules-toggles custom-modifiers">
+                    {CUSTOM_MATCH_MODIFIERS.map((modifier) => (
+                      <label className="rule-toggle" key={modifier.id}>
+                        <span><b>{modifier.label}</b><small>{modifier.description}</small></span>
+                        <input type="checkbox" checked={privateRules.customModifiers[modifier.id] ?? modifier.defaultEnabled}
+                          onChange={(event) => setPrivateRules((current) => ({
+                            ...current,
+                            customModifiers: { ...current.customModifiers, [modifier.id]: event.target.checked }
+                          }))} />
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <p className="private-rules-note">The server validates and locks these rules when the room is created. Your existing six-character invite code still works as before.</p>
+              </div>
+            </details>
           </div>
           <button className="settings-toggle" onClick={() => setShowSettings((current) => !current)}>
             {showSettings ? "CLOSE SETTINGS −" : "MOUSE / DISPLAY SETTINGS +"}
