@@ -5,7 +5,7 @@ import { ARENA, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type WeaponId } from 
 import { neutralMovementInput, parseMovementInput, simulateMovementStep, type MovementInput } from "../../shared/movement.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/arenaGeometry.js";
-import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import { isPrivateRoomAuthorized, registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 import { createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
 
 class PlayerState extends Schema {
@@ -138,6 +138,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     privateRoom?: boolean;
     mapId?: string;
     settings?: { maxPlayers?: unknown; scoreLimit?: unknown; matchMinutes?: unknown };
+    hostAccessToken?: unknown;
   }): Promise<void> {
     const settings = options?.settings ?? {};
     const clampInteger = (value: unknown, min: number, max: number, fallback: number): number => {
@@ -147,23 +148,44 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
-    await this.setMetadata({ mapId: this.state.mapId });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
     this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
     this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
     this.state.maxPlayers = this.maxClients;
     this.state.scoreLimit = this.scoreLimit;
     this.state.remainingSeconds = this.matchSeconds;
-    if (options?.privateRoom === true) {
+
+    const isPrivate = options?.privateRoom === true;
+    if (isPrivate) {
+      const hostAccessToken = typeof options.hostAccessToken === "string"
+        ? options.hostAccessToken
+        : "";
+      if (!/^[a-f0-9]{64}$/i.test(hostAccessToken)) {
+        throw new Error("A secure private-room host access token is required.");
+      }
       this.state.inviteCode = registerPrivateRoom({
         roomId: this.roomId,
         mode: this.state.mode as "ffa" | "tdm",
         mapId: this.state.mapId as "industrial" | "cargo",
         maxPlayers: this.maxClients,
         scoreLimit: this.scoreLimit,
-        matchSeconds: this.matchSeconds
+        matchSeconds: this.matchSeconds,
+        hostAccessToken
       });
     }
+
+    await this.setMatchmaking({
+      private: isPrivate,
+      metadata: {
+        isPublic: !isPrivate,
+        mode: this.state.mode,
+        mapId: this.state.mapId,
+        status: this.state.phase,
+        maxPlayers: this.maxClients,
+        scoreLimit: this.scoreLimit,
+        matchSeconds: this.matchSeconds
+      }
+    });
     this.onMessage("input", (client, payload: MovementInputPayload) => {
       this.handleInput(client, payload);
     });
@@ -205,9 +227,19 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       }
       if (winnerName) {
         this.state.phase = "finished";
+        void this.setMetadata({ ...this.metadata, status: "finished" }).catch(() => undefined);
+        this.lock();
         this.broadcast("matchEnd", { winner: winnerName });
       }
     }, 1000);
+  }
+
+  onAuth(
+    _client: Client,
+    options: { inviteCode?: unknown; hostAccessToken?: unknown }
+  ): boolean {
+    if (!this.state.inviteCode) return true;
+    return isPrivateRoomAuthorized(this.roomId, options ?? {});
   }
 
   onJoin(client: Client, options: { name?: string }): void {
