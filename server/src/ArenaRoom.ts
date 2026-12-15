@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { performance } from "node:perf_hooks";
 import { Room, type Client } from "@colyseus/core";
 import { ArraySchema, MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import { ARENA, MATCH, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type MatchEndReason, type MatchPhase, type WeaponId } from "../../shared/gameConfig.js";
@@ -6,6 +7,10 @@ import { neutralMovementInput, parseMovementInput, simulateMovementStep, type Mo
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawnCandidates, isPlayerPositionBlocked, type ArenaAabb, type ArenaSpawn } from "../../shared/arenaGeometry.js";
 import { findPrivateRoom, registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import {
+  logEvent, recordInvalidMessage, recordLatency, recordMessage, recordReconnect,
+  recordRoomCreated, recordRoomDisposed, recordTick, removePlayer, setPlayerConnected
+} from "./telemetry.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
@@ -217,6 +222,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private privateRoom = false;
   private hostSessionId: string | null = null;
   private shuttingDown = false;
+  private lastTickAt = performance.now();
+  private nextTelemetryNonce = 0;
+  private readonly pendingTelemetryPings = new Map<string, { nonce: number; sentAt: number }>();
 
   async onCreate(options: {
     mode?: string;
@@ -253,20 +261,55 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       });
     }
     this.onMessage("input", (client, payload: MovementInputPayload) => {
+      recordMessage("input");
       this.handleInput(client, payload);
     });
     this.onMessage("shoot", (client, payload: unknown) => {
+      recordMessage("shoot");
       this.handleShoot(client, payload);
     });
     this.onMessage("reload", (client) => {
+      recordMessage("reload");
       this.handleReload(client);
     });
     this.onMessage("equip", (client, payload: unknown) => {
+      recordMessage("equip");
       this.handleEquip(client, payload);
     });
+    this.onMessage("telemetryPong", (client, payload: { nonce?: unknown }) => {
+      recordMessage("telemetryPong");
+      const pending = this.pendingTelemetryPings.get(client.sessionId);
+      if (!pending || payload?.nonce !== pending.nonce) {
+        recordInvalidMessage("telemetryPong");
+        return;
+      }
+      this.pendingTelemetryPings.delete(client.sessionId);
+      recordLatency(performance.now() - pending.sentAt);
+    });
+    if (process.env.NODE_ENV !== "production" && process.env.SHOTCLASH_TEST_MODE === "1") {
+      this.onMessage("test:finish", (client) => {
+        recordMessage("test:finish");
+        const isHost = this.privateRoom
+          ? client.sessionId === this.hostSessionId
+          : this.clients[0]?.sessionId === client.sessionId;
+        if (!isHost || this.state.phase !== "live" || this.shuttingDown) {
+          recordInvalidMessage("test:finish");
+          return;
+        }
+        this.finishMatch("time_limit", "TEST WINNER");
+      });
+    }
 
     this.clock.setInterval(() => this.simulateMovementTick(), 1000 / MOVEMENT.tickRate);
     this.clock.setInterval(() => this.tickMatch(), 100);
+    this.clock.setInterval(() => this.sendTelemetryPings(), 5000);
+    recordRoomCreated(this.roomId);
+    logEvent("room_ready", {
+      mode: this.state.mode,
+      mapId: this.state.mapId,
+      privateRoom: this.privateRoom,
+      maxPlayers: this.maxClients
+    });
   }
 
 
@@ -279,7 +322,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     options: { inviteCode?: string }
   ): Promise<boolean> {
     const existingPlayer = this.state.players.get(client.sessionId);
-    if (!this.canAcceptJoin(client)) return false;
+    if (!this.canAcceptJoin(client)) {
+      recordInvalidMessage("join_rejected");
+      return false;
+    }
     if (!this.privateRoom) return true;
     if (this.hostSessionId === null) {
       this.hostSessionId = client.sessionId;
@@ -290,9 +336,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       ? options.inviteCode.trim().toUpperCase()
       : "";
     const registered = code ? await findPrivateRoom(code) : undefined;
-    return code.length === 6
+    const allowed = code.length === 6
       && code === this.state.inviteCode
       && registered?.roomId === this.roomId;
+    if (!allowed) recordInvalidMessage("private_invite_auth");
+    return allowed;
   }
 
   onJoin(client: Client, options: { name?: string }): void {
@@ -315,6 +363,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    setPlayerConnected(this.roomId, client.sessionId, true);
+    logEvent("player_joined", { mode: this.state.mode, mapId: this.state.mapId, playerCount: this.state.players.size });
     this.lifeGeneration.set(client.sessionId, 0);
     player.serverTick = this.serverTick;
     this.lastReceivedInputSequence.set(client.sessionId, 0);
@@ -340,6 +390,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   async onDispose(): Promise<void> {
+    recordRoomDisposed(this.roomId);
     this.clock.clear();
     this.playerHistory.clear();
     this.lifeGeneration.clear();
@@ -367,6 +418,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = false;
+      setPlayerConnected(this.roomId, client.sessionId, false);
+      this.pendingTelemetryPings.delete(client.sessionId);
+      logEvent("player_disconnected", { playerCount: this.state.players.size });
       this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(client.sessionId, 0);
       this.jumpWasDown.set(client.sessionId, false);
@@ -381,6 +435,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = true;
+      setPlayerConnected(this.roomId, client.sessionId, true);
+      recordReconnect();
+      logEvent("player_reconnected", { playerCount: this.state.players.size });
       this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(client.sessionId, 0);
       this.jumpWasDown.set(client.sessionId, false);
@@ -396,6 +453,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });
     }
     this.state.players.delete(client.sessionId);
+    removePlayer(this.roomId, client.sessionId);
+    this.pendingTelemetryPings.delete(client.sessionId);
+    logEvent("player_left", { playerCount: this.state.players.size });
     this.lastShotAt.delete(client.sessionId);
     this.lastShotSequence.delete(client.sessionId);
     this.playerHistory.delete(client.sessionId);
@@ -414,6 +474,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const timestamps = this.combatMessageWindows.get(sessionId) ?? [];
     const allowed = allowWithinRollingWindow(timestamps, now);
     if (allowed) this.combatMessageWindows.set(sessionId, timestamps);
+    else recordInvalidMessage("combat_rate_limit");
     return allowed;
   }
 
@@ -474,6 +535,18 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       blueScore: this.state.blueScore,
       scoreboard
     };
+  }
+
+  private sendTelemetryPings(): void {
+    const now = performance.now();
+    for (const client of this.clients) {
+      const pending = this.pendingTelemetryPings.get(client.sessionId);
+      if (pending && now - pending.sentAt < 15_000) continue;
+      const nonce = ++this.nextTelemetryNonce;
+      this.pendingTelemetryPings.set(client.sessionId, { nonce, sentAt: now });
+      try { client.send("telemetryPing", { nonce }); }
+      catch { this.pendingTelemetryPings.delete(client.sessionId); }
+    }
   }
 
   private cleanName(value: unknown): string {
@@ -659,16 +732,24 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (!player || this.state.phase !== "live" || this.shuttingDown) return;
     const input = parseMovementInput(payload);
-    if (!input) return;
+    if (!input) {
+      recordInvalidMessage("input");
+      return;
+    }
     const previousSequence = this.lastReceivedInputSequence.get(client.sessionId) ?? 0;
-    if (input.sequence <= previousSequence) return;
-    if (input.sequence - previousSequence > MOVEMENT.maxSequenceGap) return;
+    if (input.sequence <= previousSequence || input.sequence - previousSequence > MOVEMENT.maxSequenceGap) {
+      recordInvalidMessage("input_sequence");
+      return;
+    }
     this.lastReceivedInputSequence.set(client.sessionId, input.sequence);
     this.activeInputs.set(client.sessionId, input);
     this.lastInputAt.set(client.sessionId, Date.now());
   }
 
   private simulateMovementTick(): void {
+    const tickNow = performance.now();
+    recordTick(this.roomId, tickNow - this.lastTickAt, 1000 / MOVEMENT.tickRate);
+    this.lastTickAt = tickNow;
     if (this.state.phase !== "live" || this.shuttingDown) return;
     this.serverTick += 1;
     const now = Date.now();
@@ -713,10 +794,20 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
-    if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+    if (!player) {
+      recordInvalidMessage("equip");
+      return;
+    }
+    if (player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      recordInvalidMessage("equip");
+      return;
+    }
     const requested = (payload as EquipPayload).weaponId;
-    if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
+    if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) {
+      recordInvalidMessage("equip");
+      return;
+    }
     const weaponId = requested as WeaponId;
     if (player.weaponId === weaponId) return;
     player.weaponId = weaponId;
@@ -730,28 +821,50 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const shooter = this.state.players.get(client.sessionId);
-    if (!shooter || this.state.phase !== "live" || shooter.health <= 0 || this.reloading.has(client.sessionId)) return;
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+    if (!shooter) {
+      recordInvalidMessage("shoot");
+      return;
+    }
+    if (shooter.health <= 0 || this.reloading.has(client.sessionId)) return;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      recordInvalidMessage("shoot");
+      return;
+    }
 
     const aim = payload as AimPayload;
     const sequence = aim.sequence;
-    if (typeof sequence !== "number" || !Number.isSafeInteger(sequence) || sequence <= 0) return;
+    if (typeof sequence !== "number" || !Number.isSafeInteger(sequence) || sequence <= 0) {
+      recordInvalidMessage("shoot_sequence");
+      return;
+    }
     const previousSequence = this.lastShotSequence.get(client.sessionId) ?? 0;
-    if (sequence <= previousSequence) return;
+    if (sequence <= previousSequence) {
+      recordInvalidMessage("shoot_sequence");
+      return;
+    }
     this.lastShotSequence.set(client.sessionId, sequence);
 
     const yaw = aim.yaw;
     const pitch = aim.pitch;
     if (typeof yaw !== "number" || typeof pitch !== "number"
       || !Number.isFinite(yaw) || !Number.isFinite(pitch)
-      || Math.abs(yaw) > 1_000_000 || pitch < -1.38 || pitch > 1.38) return;
+      || Math.abs(yaw) > 1_000_000 || pitch < -1.38 || pitch > 1.38) {
+      recordInvalidMessage("shoot_aim");
+      return;
+    }
     const shotTimestamp = validateShotTimestamp(aim.clientTimestamp, now);
-    if (shotTimestamp === null) return;
+    if (shotTimestamp === null) {
+      recordInvalidMessage("shoot_timestamp");
+      return;
+    }
 
     this.capturePlayerHistory(now);
     const shooterSnapshot = this.playerHistory.get(client.sessionId)?.getAt(shotTimestamp);
     const shooterLife = this.lifeGeneration.get(client.sessionId) ?? 0;
-    if (!shooterSnapshot || !shooterSnapshot.alive || shooterSnapshot.lifeId !== shooterLife) return;
+    if (!shooterSnapshot || !shooterSnapshot.alive || shooterSnapshot.lifeId !== shooterLife) {
+      recordInvalidMessage("shoot_history");
+      return;
+    }
 
     const weapon = WEAPONS[shooter.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
     const previousShot = this.lastShotAt.get(client.sessionId) ?? 0;
@@ -855,7 +968,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
-    if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    if (!player) {
+      recordInvalidMessage("reload");
+      return;
+    }
+    if (this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
     const weapon = WEAPONS[player.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
     if (player.ammo === weapon.magazine) return;
 

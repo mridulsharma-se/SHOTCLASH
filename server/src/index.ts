@@ -11,6 +11,7 @@ import { PartyRoom } from "./PartyRoom.js";
 import { PartyMatchRoom } from "./PartyMatchRoom.js";
 import { MAX_PARTY_MEMBERS, partyService } from "./PartyService.js";
 import { findPrivateRoom } from "./inviteCodes.js";
+import { getTelemetrySnapshot, logEvent, recordInvalidMessage, renderPrometheusMetrics } from "./telemetry.js";
 
 const port = Number(process.env.PORT ?? 2567);
 const host = process.env.HOST ?? "0.0.0.0";
@@ -120,6 +121,15 @@ const gameServer = new Server({
         shuttingDown
       });
     });
+    app.get("/metrics", (_request, response) => {
+      response.setHeader("Cache-Control", "no-store");
+      response.status(200).json(getTelemetrySnapshot());
+    });
+    app.get("/metrics/prometheus", (_request, response) => {
+      response.setHeader("Cache-Control", "no-store");
+      response.setHeader("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+      response.status(200).send(renderPrometheusMetrics());
+    });
 
     app.get("/api/party/:code", (request, response, next) => {
       void (async () => {
@@ -129,6 +139,7 @@ const gameServer = new Server({
         }
         const code = request.params.code ?? "";
         if (!/^[A-Za-z0-9]{8}$/.test(code)) {
+          recordInvalidMessage("party_invite_code");
           response.status(400).json({ error: "Invalid party invite code." });
           return;
         }
@@ -155,6 +166,7 @@ const gameServer = new Server({
             };
           }
         }
+        if (!party) recordInvalidMessage("party_invite_lookup");
         response.status(party ? 200 : 404).json(
           party ?? { error: "Party invite code not found or party is no longer accepting members." }
         );
@@ -169,10 +181,12 @@ const gameServer = new Server({
         }
         const code = request.params.code ?? "";
         if (!/^[A-Za-z0-9]{6}$/.test(code)) {
+          recordInvalidMessage("private_invite_code");
           response.status(400).json({ error: "Invalid invite code." });
           return;
         }
         const invite = await findPrivateRoom(code);
+        if (!invite) recordInvalidMessage("private_invite_lookup");
         response.status(invite ? 200 : 404).json(invite ?? { error: "Invite code not found or room closed." });
       })().catch(next);
     });
@@ -222,18 +236,22 @@ gameServer.define("party-tdm", PartyMatchRoom);
 gameServer.onBeforeShutdown(() => {
   shuttingDown = true;
   serverInitialized = false;
+  logEvent("server_shutdown_requested");
   console.log("SHOTCLASH shutdown requested; readiness disabled and rooms draining.");
 });
 gameServer.onShutdown(() => {
+  logEvent("server_shutdown_complete");
   console.log("SHOTCLASH shutdown complete.");
 });
 
 gameServer.listen(port, host).then(() => {
   serverInitialized = true;
+  logEvent("server_started", { host, port, redisEnabled: Boolean(redisUrl), replicaCount });
   console.log("SHOTCLASH game server listening on " + host + ":" + port);
   console.log(redisUrl ? "SHOTCLASH shared Redis presence/driver enabled." : "SHOTCLASH single-process in-memory mode.");
 }).catch((error: unknown) => {
   serverInitialized = false;
+  logEvent("server_start_failed");
   console.error("Failed to start SHOTCLASH server", error);
   process.exitCode = 1;
 });

@@ -20,6 +20,18 @@ type PlayerRow = {
   connected: boolean;
 };
 
+declare global {
+  interface Window {
+    __SHOTCLASH_TEST__?: {
+      finishMatch: () => void;
+      getPhase: () => string | undefined;
+      getPlayerPosition: (name: string) => { x: number; y: number; z: number } | null;
+      getPlayerStats: (name: string) => { kills: number; deaths: number; health: number; ammo: number } | null;
+      shootAt: (name: string) => boolean;
+    };
+  }
+}
+
 const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:2567");
 
 type ServerStatus = "checking" | "online" | "offline";
@@ -434,13 +446,52 @@ export default function App() {
       }
 
       roomRef.current = room;
+      let shotSequence = 0;
+      if (import.meta.env.DEV) {
+        window.__SHOTCLASH_TEST__ = {
+          finishMatch: () => room?.send("test:finish"),
+          getPhase: () => room?.state.phase,
+          getPlayerPosition: (name: string) => {
+            let position: { x: number; y: number; z: number } | null = null;
+            room?.state.players.forEach((player: any) => {
+              if (player.name === name) position = { x: player.x, y: player.y, z: player.z };
+            });
+            return position;
+          },
+          getPlayerStats: (name: string) => {
+            let stats: { kills: number; deaths: number; health: number; ammo: number } | null = null;
+            room?.state.players.forEach((player: any) => {
+              if (player.name === name) stats = { kills: player.kills, deaths: player.deaths, health: player.health, ammo: player.ammo };
+            });
+            return stats;
+          },
+          shootAt: (name: string) => {
+            const shooter = room?.state.players.get(room.sessionId);
+            let target: any = null;
+            room?.state.players.forEach((player: any) => {
+              if (player.name === name) target = player;
+            });
+            if (!shooter || !target || target.health <= 0 || room?.state.phase !== "live") return false;
+            const dx = target.x - shooter.x;
+            const dy = target.y - shooter.y;
+            const dz = target.z - shooter.z;
+            const yaw = Math.atan2(-dx, -dz);
+            const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+            room.send("shoot", { yaw, pitch, sequence: ++shotSequence, clientTimestamp: Date.now() });
+            return true;
+          }
+        };
+      }
+      room.onMessage("telemetryPing", (payload: { nonce: number }) => {
+        room?.send("telemetryPong", { nonce: payload.nonce });
+      });
       setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
       setActiveRoomCode(privateAction === "public" || privateAction === "party" ? "" : (room.state.inviteCode || room.roomId));
       setActiveMaxPlayers(room.state.maxPlayers ?? 8);
       setRedScore(room.state.redScore ?? 0);
       setBlueScore(room.state.blueScore ?? 0);
+      setRemoteShots(0);
       setMatchSeconds(room.state.remainingSeconds ?? 300);
-      let shotSequence = 0;
       engine.setNetworkHandlers({
         onInput: (input) => { try { room?.send("input", input); } catch { /* reconnect will resume with the next sequence */ } },
         onShoot: (aim) => room?.send("shoot", {
@@ -576,7 +627,10 @@ export default function App() {
       });
 
       room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
-        if (event.sessionId !== room?.sessionId) engine?.playRemoteShot(event.sessionId, event.weaponId, event);
+        if (event.sessionId !== room?.sessionId) {
+          setRemoteShots((current) => current + 1);
+          engine?.playRemoteShot(event.sessionId, event.weaponId, event);
+        }
       });
 
       room.onMessage("reload", (event: { sessionId: string; weaponId: WeaponId }) => {
@@ -738,6 +792,7 @@ export default function App() {
       engine?.dispose();
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
+      if (import.meta.env.DEV) delete window.__SHOTCLASH_TEST__;
     };
   }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
@@ -782,6 +837,7 @@ export default function App() {
     setIsBooting(false);setIsLaunching(false);setShowSettings(false);
     setRedScore(0);
     setBlueScore(0);
+    setRemoteShots(0);
     setTrainingStats({
       score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30,
       weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
@@ -976,8 +1032,17 @@ export default function App() {
 
   if (screen === "game") {
     return (
-      <main className={"game-screen" + (damageDirection !== null ? " damage-active" : "")}>
-        <canvas ref={canvasRef} className="game-canvas" tabIndex={0} aria-label="SHOTCLASH 3D arena" />
+      <main
+        className={"game-screen" + (damageDirection !== null ? " damage-active" : "")}
+        data-testid="game-screen"
+        data-mode={activeMode}
+        data-map={mapId}
+        data-player-count={players.length}
+        data-remote-player-count={Math.max(0, players.length - 1)}
+        data-remote-shots={remoteShots}
+        data-match-ended={String(Boolean(matchEnd))}
+      >
+        <canvas ref={canvasRef} className="game-canvas" data-testid="game-canvas" tabIndex={0} aria-label="SHOTCLASH 3D arena" />
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
@@ -986,7 +1051,7 @@ export default function App() {
           <div className="hud-actions">
             {activeRoomCode && <button className="room-code-button" title="Copy private invite code" aria-label={"Copy room code " + activeRoomCode} onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button>}
             {gamepadStatus&&<span className="gamepad-pill" title={gamepadStatus}>GAMEPAD READY</span>}
-            <span className={"connection-pill " + (connection.startsWith("ONLINE") ? "online" : connection.startsWith("RECONNECTING") ? "reconnecting" : "")}>{connection}</span>
+            <span className={"connection-pill " + (connection.startsWith("ONLINE") ? "online" : connection.startsWith("RECONNECTING") ? "reconnecting" : "")} data-testid="connection-status">{connection}</span>
             <button className="icon-button pause-trigger" onClick={pauseArena} title="Pause match" aria-label="Pause match">Ⅱ</button>
           </div>
         </header>
@@ -1031,21 +1096,21 @@ export default function App() {
         )}
 
         <div className="hud-bottom">
-          <section className="health-panel">
+          <section className="health-panel" data-testid="health-panel">
             <div className="hud-label">VITALS <span>{health} HP</span></div>
             <div className="health-track"><div style={{ width: Math.max(0, health) + "%" }} /></div>
             <div className="stat-line"><span>{activeMode === "practice" ? "HITS" : activeMode === "bots" ? "BOT KILLS" : "KILLS"} <b>{activeMode === "practice" ? trainingStats.hits : activeMode === "bots" ? trainingStats.botKills : kills}</b></span><span>{activeMode === "practice" ? "ACCURACY" : "DEATHS"} <b>{activeMode === "practice" ? trainingStats.accuracy + "%" : activeMode === "bots" ? trainingStats.deaths : deaths}</b></span></div>
           </section>
-          <section className="weapon-panel">
+          <section className="weapon-panel" data-testid="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
-            <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
+            <div className="ammo-count" data-testid="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
             <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
           </section>
         </div>
 
         {showScoreboard && (
           <div className="scoreboard-wrap">
-            <section className="scoreboard">
+            <section className="scoreboard" data-testid="scoreboard">
               <div className="scoreboard-heading">
                 <div><span className="eyebrow">LIVE MATCH</span><h2>ARENA SCOREBOARD</h2></div>
                 <span className="player-count">{players.length} / {activeMaxPlayers} PLAYERS</span>
@@ -1053,7 +1118,13 @@ export default function App() {
               {activeMode === "tdm" && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
               <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
               {players.map((player) => (
-                <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
+                <div
+                  className={"scoreboard-row " + (player.name === nickname ? "self" : "")}
+                  key={player.sessionId}
+                  data-testid="scoreboard-row"
+                  data-player-name={player.name}
+                  data-team={player.team}
+                >
                   <span><i className={player.team === 0 ? "team-orange" : "team-blue"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
                   <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health <= 0 ? "DOWN" : player.connected ? "ACTIVE" : "RECONNECTING"}</span>
                 </div>
@@ -1089,7 +1160,7 @@ export default function App() {
 
         {matchEnd && (
           <div className="match-end-overlay">
-            <section className="match-end-panel" role="dialog" aria-modal="true" aria-labelledby="match-end-title">
+            <section className="match-end-panel" data-testid="match-end-panel" role="dialog" aria-modal="true" aria-labelledby="match-end-title">
               <span className="eyebrow">MATCH COMPLETE</span>
               <h2 id="match-end-title">{matchEnd}</h2>
               {activeMode === "tdm" ? (
@@ -1117,7 +1188,7 @@ export default function App() {
   }
 
   return (
-    <main className="menu-screen">
+    <main className="menu-screen" data-testid="main-menu">
       <div className="menu-grid" />
       <div className="menu-glow glow-orange" />
       <div className="menu-glow glow-blue" />
@@ -1306,7 +1377,7 @@ export default function App() {
             {showSettings ? "CLOSE SETTINGS −" : "MOUSE / DISPLAY SETTINGS +"}
           </button>
           {showSettings&&renderSettingsPanel("menu")}
-          {error&&<div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+          {error&&<div className="error-message" data-testid="error-message" role="alert" aria-live="assertive">{error}</div>}
           {runtimeStatus?.kind==="error"&&<div className="runtime-status error" role="alert">{runtimeStatus.message}</div>}
         </div>
       </section>

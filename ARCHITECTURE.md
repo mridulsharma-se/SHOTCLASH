@@ -5,7 +5,7 @@
 - `client/src`: React menus and HUD, Three.js rendering, local fixed-step movement prediction, offline Training Range/Bot Skirmish, and the Colyseus client.
 - `server/src`: Colyseus room lifecycle and match state machine, authoritative 60 Hz movement, balanced team assignment, bounded combat history, validated hitscan, server-owned ammunition/damage, safe respawns and final results.
 - `shared`: weapon definitions, arena constants, map collision AABBs and spawns, deterministic movement simulation, combat math, and training-range configuration.
-- `tests`: deterministic movement/combat-history tests, map-spawn/collision regressions, and multi-client Colyseus integration tests for lag compensation and anti-replay controls.
+- `tests`: deterministic movement/combat-history tests, map-spawn/collision regressions, multi-client Colyseus integration/load tests, Playwright Chromium E2E and viewport visual regression.
 
 ## Movement authority boundary
 
@@ -82,3 +82,16 @@ Multiple replicas require the same REDIS_URL on every process, SHOTCLASH_REPLICA
 Colyseus handles SIGTERM and SIGINT. The server marks readiness false before draining; Colyseus excludes the process from matchmaking and locks its rooms. Each room sends a shutdown summary to connected clients, stops accepting gameplay actions, retains the scoreboard during an eight-second drain window, then disconnects. Colyseus subsequently disposes rooms and closes the transport. Match state is not durably persisted: the summary is delivered to connected clients, not written to a database.
 
 See DEPLOYMENT.md for the operational configuration and reverse-proxy example.
+
+
+## Observability and performance
+
+The Colyseus process owns a bounded in-memory telemetry collector in server/src/telemetry.ts. Room creation/disposal and player join/drop/reconnect/leave update room and connection gauges. Each authoritative movement tick records actual-vs-target interval drift. Incoming room messages update throughput counters; malformed, stale, or rate-limited inputs update the invalid-message counter. A server-issued nonce ping is echoed by each game client, allowing the server to measure round-trip latency with its own monotonic clock and publish average/p50/p95 samples.
+
+The HTTP server exposes /health/live, /health/ready, /metrics (JSON), and /metrics/prometheus. Readiness becomes true only after gameServer.listen resolves and becomes false before shutdown draining. Metrics deliberately omit invite codes, auth tokens, session identifiers, player names, and raw message payloads. Structured lifecycle logs are emitted as JSON.
+
+In development, PerformanceOverlay is attached to the client game loop and toggled with F3. It samples frame times and reads WebGLRenderer.info after rendering for draw calls, triangles, points, lines, geometries, textures, and programs. Browser JS heap is shown only when the browser exposes performance.memory; the overlay logs start/peak/end heap observations plus current/peak WebGL resource counts on disposal. The standard Three.js WebGLRenderer does not expose GPU execution time or VRAM bytes, so those values are reported as unavailable rather than inferred.
+
+## Automated QA pipeline
+
+Vitest covers deterministic shared logic, server multiplayer behavior, telemetry, and an eight-client/two-room load profile with join/leave, sustained movement/fire, and a simulated disconnect/reconnect. Playwright launches Chromium and creates separate browser contexts for multiplayer checks. It exercises authoritative hitscan/kill updates and room reconnects. Visual captures are made at 1366×768 and 1920×1080. GitHub Actions stores the first visual baseline as a named artifact and downloads it on later runs for pixel-diff comparison; Playwright traces, screenshots, and HTML reports are uploaded for diagnosis. The container smoke stage checks liveness/readiness, JSON and Prometheus metrics, static client delivery, private invite creation/join, and a real WebSocket movement round-trip.

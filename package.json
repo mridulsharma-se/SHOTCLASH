@@ -12,14 +12,16 @@
     "dev:server": "tsx watch server/src/index.ts",
     "build": "npm run typecheck && npm run build:server && npm run build:client",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --no-file-parallelism tests/*.test.ts",
     "start:server": "node dist-server/server/src/index.js",
     "preview": "vite preview --host 0.0.0.0",
     "build:server": "tsc -p tsconfig.server.json",
     "build:client": "vite build",
     "start": "node dist-server/server/src/index.js",
     "smoke:container": "node scripts/container-smoke.mjs",
-    "smoke:cluster": "node scripts/cluster-smoke.mjs"
+    "smoke:cluster": "node scripts/cluster-smoke.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "SHOTCLASH_VISUAL_BASELINE_MODE=record playwright test"
   },
   "dependencies": {
     "@colyseus/core": "^0.18.30",
@@ -47,6 +49,7 @@
     "@dimforge/rapier3d-compat": "^0.21.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "@playwright/test": "^1.57.0"
   }
 }

@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Repository
 
-- [x] Repository inspected — it was empty.
+- [x] Existing SHOTCLASH application and development branch inspected.
 - [x] Bootstrap commit created on main.
 - [x] Development branch created: feat/shotclash-complete-game.
 - [ ] First playable milestone merged to main.
@@ -103,3 +103,23 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 ## Validation
 
 GitHub Actions run 49658890583 (commit `b949ae8`) verified `npm install`, both requested npm audits, strict TypeScript typecheck, Python generator syntax validation, unit/integration tests and the Vite production build; the Docker image built, but its HTTP smoke test exposed duplicate responses from the original shared-server request handlers. Run 49659108215 (commit `81dd96e`) independently verified strict typecheck, Blender generator syntax, all 50 tests across six files, the Vite production build and Docker image build. The duplicate-response issue has since been addressed by registering health, invite and static-client routes through the Colyseus Express integration. The PartyMatchRoom disposal, unused import and seat-reservation room ID type errors found in a later run have also been corrected. The latest pre-lifecycle pipeline validated the preceding party-room, static HTTP, Redis and Docker changes. The match-lifecycle implementation and its new regression tests are included in this revision; a fresh full CI run is required before this milestone is considered validated. A local browser session was not available in this environment, so hands-on gameplay, pointer-lock behavior, generated GLB presentation and latency still require verification.
+
+
+## Browser testing, profiling and observability milestone
+
+- [x] Playwright Chromium configuration and deterministic web-server lifecycle for E2E.
+- [x] Browser E2E coverage for main menu, nickname, map selection, FFA/TDM, Training Range, Bot Skirmish, weapon switching, ADS, firing, reload, HUD, scoreboard, match-end UI, private invite creation/join/rejection and reconnect.
+- [x] Independent browser contexts verify shared public rooms, remote player counts, remote character creation, server-synchronized movement, remote shot events, authoritative hitscan kill/score updates and opposing TDM teams.
+- [x] Visual regression capture suite for main menu, both maps, HUD, scoreboard, Training Range and Bot Skirmish at 1366×768 and 1920×1080.
+- [x] CI-managed visual baseline artifact: first run records; later runs compare and publish Playwright diffs/reports.
+- [x] Development-only F3 performance overlay for average FPS, 1% low FPS, frame time, Three.js renderer counters, JS heap observations and WebGL resource counts.
+- [x] Server telemetry for active rooms/players, tick rate/drift, message throughput, server-measured RTT average/percentiles, CPU, memory, reconnects and invalid messages.
+- [x] JSON lifecycle logs and /health/live, /health/ready, /metrics, /metrics/prometheus endpoints.
+- [x] Multiplayer load profile for eight clients in one room, multiple rooms, room churn, join/leave, sustained movement/fire and network interruption/reconnect.
+- [x] CI gates for Chromium E2E, Docker health, HTTP metrics and WebSocket smoke tests.
+- [ ] Fresh CI run must pass before this milestone is marked validated.
+- [ ] Review initial visual baseline artifact and run extended hardware/network soak tests beyond the automated eight-client profile.
+
+## Measurement limitations
+
+The client overlay uses THREE.WebGLRenderer.info for rendering counters. WebGLRenderer does not provide GPU execution milliseconds or VRAM bytes, so no GPU-time or VRAM figure is claimed. JS heap is reported only when the browser exposes performance.memory; browser garbage collection is not forced, and start/peak/end samples are observational. WebGL geometry/texture/program counts are resource counters, not byte estimates. Server RTT is measured from a server-issued ping to its echo using server monotonic time. Metrics are in-memory and reset on process restart; external persistence, dashboards and alerting are not yet included. The test-only match-finish and test state/aim helpers are available only in development/test mode.

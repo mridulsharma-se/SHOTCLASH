@@ -2,6 +2,10 @@ import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import type { ArenaMapId } from "../../shared/gameConfig.js";
 import {
+  logEvent, recordInvalidMessage, recordMessage, recordReconnect,
+  recordRoomCreated, recordRoomDisposed, removePlayer, setPlayerConnected
+} from "./telemetry.js";
+import {
   MAX_PARTY_MEMBERS,
   PartyServiceError,
   partyService,
@@ -119,6 +123,7 @@ export class PartyRoom extends Room<{ state: PartyState }> {
     });
 
     this.onMessage("party:ready", (client, payload: ReadyPayload) => {
+      recordMessage("party:ready");
       try {
         if (typeof payload?.ready !== "boolean") throw new PartyServiceError("Ready status must be true or false.");
         partyService.setReady(this.roomId, client.sessionId, payload.ready);
@@ -126,12 +131,14 @@ export class PartyRoom extends Room<{ state: PartyState }> {
     });
 
     this.onMessage("party:updateSettings", (client, payload: SettingsPayload) => {
+      recordMessage("party:updateSettings");
       try {
         partyService.updateSettings(this.roomId, client.sessionId, payload?.mode, payload?.mapId);
       } catch (error) { this.sendError(client, error); }
     });
 
     this.onMessage("party:kick", (client, payload: KickPayload) => {
+      recordMessage("party:kick");
       try {
         if (typeof payload?.sessionId !== "string") throw new PartyServiceError("Choose a party member to remove.");
         const targetSessionId = partyService.kickMember(this.roomId, client.sessionId, payload.sessionId);
@@ -149,6 +156,7 @@ export class PartyRoom extends Room<{ state: PartyState }> {
     });
 
     this.onMessage("party:startMatchmaking", (client) => {
+      recordMessage("party:startMatchmaking");
       try {
         partyService.startMatchmaking(this.roomId, client.sessionId, {
           onStateChanged: () => this.syncState(),
@@ -162,10 +170,13 @@ export class PartyRoom extends Room<{ state: PartyState }> {
     });
 
     this.onMessage("party:cancelMatchmaking", (client) => {
+      recordMessage("party:cancelMatchmaking");
       try {
         partyService.cancelMatchmaking(this.roomId, client.sessionId);
       } catch (error) { this.sendError(client, error); }
     });
+    recordRoomCreated(this.roomId);
+    logEvent("party_room_ready", { maxMembers: this.maxClients });
   }
 
   onAuth(_client: Client, options: PartyJoinOptions): boolean {
@@ -173,9 +184,19 @@ export class PartyRoom extends Room<{ state: PartyState }> {
     const inviteCode = typeof options?.inviteCode === "string" ? options.inviteCode : "";
     // Colyseus authenticates create requests before onCreate has registered the
     // party record. Only an invite-code-free first connection may bootstrap it.
-    if (!snapshot) return inviteCode.length === 0;
-    if (inviteCode.length === 0) return snapshot.members.length === 0;
-    return partyService.canJoinParty(this.roomId, inviteCode);
+    if (!snapshot) {
+      const allowed = inviteCode.length === 0;
+      if (!allowed) recordInvalidMessage("party_auth");
+      return allowed;
+    }
+    if (inviteCode.length === 0) {
+      const allowed = snapshot.members.length === 0;
+      if (!allowed) recordInvalidMessage("party_auth");
+      return allowed;
+    }
+    const allowed = partyService.canJoinParty(this.roomId, inviteCode);
+    if (!allowed) recordInvalidMessage("party_auth");
+    return allowed;
   }
 
   onJoin(client: Client, options: PartyJoinOptions): void {
@@ -194,15 +215,20 @@ export class PartyRoom extends Room<{ state: PartyState }> {
         partyService.joinParty(this.roomId, options.inviteCode, member);
       }
       this.connectedClients.set(client.sessionId, client);
+      setPlayerConnected(this.roomId, client.sessionId, true);
+      logEvent("party_member_joined", { memberCount: this.state.members.size });
       this.syncState();
       client.send("party:joined", { leader: this.state.leaderSessionId === client.sessionId });
     } catch (error) {
+      recordInvalidMessage("party_join");
       client.error(4001, error instanceof Error ? error.message : "Unable to join this party.");
       client.leave(4001, "Unable to join party");
     }
   }
 
   onDrop(client: Client): void {
+    setPlayerConnected(this.roomId, client.sessionId, false);
+    logEvent("party_member_disconnected", { memberCount: this.state.members.size });
     partyService.setConnection(this.roomId, client.sessionId, false);
     this.connectedClients.delete(client.sessionId);
     void this.allowReconnection(client, 25).catch(() => undefined);
@@ -211,20 +237,27 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   onReconnect(client: Client): void {
     const snapshot = partyService.getSnapshot(this.roomId);
     if (!snapshot?.members.some((member) => member.sessionId === client.sessionId)) {
+      recordInvalidMessage("party_reconnect_removed");
       client.leave(4003, "You are no longer a member of this party.");
       return;
     }
     this.connectedClients.set(client.sessionId, client);
+    setPlayerConnected(this.roomId, client.sessionId, true);
+    recordReconnect();
+    logEvent("party_member_reconnected", { memberCount: this.state.members.size });
     partyService.setConnection(this.roomId, client.sessionId, true);
   }
 
   onLeave(client: Client): void {
+    removePlayer(this.roomId, client.sessionId);
+    logEvent("party_member_left", { memberCount: this.state.members.size });
     this.connectedClients.delete(client.sessionId);
     partyService.leaveParty(this.roomId, client.sessionId);
     this.syncState();
   }
 
   onDispose(): void {
+    recordRoomDisposed(this.roomId);
     partyService.destroyParty(this.roomId);
     this.connectedClients.clear();
   }
@@ -282,6 +315,7 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   }
 
   private sendError(client: Client, error: unknown): void {
+    recordInvalidMessage("party_action");
     const message = error instanceof Error ? error.message : "Party action could not be completed.";
     client.send("party:error", { message });
   }

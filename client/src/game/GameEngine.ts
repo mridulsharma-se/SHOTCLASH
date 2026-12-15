@@ -26,6 +26,7 @@ import {
 } from "./BotAI.js";
 import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
 import { CharacterAssets, type CharacterInstance } from "./CharacterAssets.js";
+import { PerformanceOverlay } from "./PerformanceOverlay.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -237,6 +238,7 @@ export class GameEngine {
   private readonly clock = new THREE.Clock();
   private readonly audio = new GameAudio();
   private renderer!: THREE.WebGLRenderer;
+  private performanceOverlay: PerformanceOverlay | null = null;
   private world!: RAPIER.World;
   private playerBody!: RAPIER.RigidBody;
   private weaponGroup!: THREE.Group;
@@ -357,6 +359,10 @@ export class GameEngine {
       void this.characterAssets.preload().then(() => this.applyGraphicsSettings()).catch(() => undefined);
       this.bindEvents();
       this.setupRenderer();
+      this.canvas.dataset.weaponId = this.weaponId;
+      this.canvas.dataset.aiming = "false";
+      this.canvas.dataset.firing = "false";
+      this.canvas.dataset.remoteCharacterCount = String(this.remotes.size);
       this.resetFrameTiming();
       this.detectConnectedGamepad();
       if (!this.focused) {
@@ -364,6 +370,7 @@ export class GameEngine {
         this.reportRuntimeStatus({ kind: "info", message: "The game is paused while this tab is inactive. Return here and press Resume to continue." });
       }
       this.startAnimationLoop();
+      this.canvas.dataset.engineReady = "true";
     } catch (error) {
       this.stopAnimationLoop();
       this.unbindEvents();
@@ -423,6 +430,8 @@ export class GameEngine {
     this.gamepadNeedsNeutral = true;
     this.gamepadPreviousButtons.clear();
     this.firing = this.aiming = false;
+    this.canvas.dataset.firing = "false";
+    this.canvas.dataset.aiming = "false";
     this.movementState = { ...this.movementState, vx: 0, vy: 0, vz: 0, jumpWasDown: false };
     if (this.playerBody) this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     if (this.networked) this.sendNeutralMovementInput();
@@ -711,6 +720,7 @@ export class GameEngine {
       group.rotation.y = snapshot.yaw;
       this.scene.add(group);
       this.remotes.set(sessionId, remote);
+      this.canvas.dataset.remoteCharacterCount = String(this.remotes.size);
       this.loadRemoteCharacter(sessionId, remote, snapshot.team);
     }
     if (snapshot.serverTick <= remote.lastServerTick) return;
@@ -767,6 +777,7 @@ export class GameEngine {
     this.scene.remove(remote.group);
     disposeObject3DResources(remote.group, disposed);
     this.remotes.delete(sessionId);
+    this.canvas.dataset.remoteCharacterCount = String(this.remotes.size);
   }
 
   setSensitivity(value: number): void {
@@ -786,6 +797,7 @@ export class GameEngine {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
       this.applyGraphicsSettings();
+      if (import.meta.env.DEV && !this.performanceOverlay) this.performanceOverlay = new PerformanceOverlay();
     } catch (error) {
       try { renderer?.dispose(); } catch { /* WebGL context creation failed. */ }
       this.renderer = undefined as unknown as THREE.WebGLRenderer;
@@ -1996,6 +2008,7 @@ export class GameEngine {
     const generation = ++this.weaponLoadGeneration;
     this.clearWeaponViewmodel();
     this.weaponId = weaponId;
+    this.canvas.dataset.weaponId = weaponId;
     const spec = WEAPON_VIEWMODELS[weaponId];
 
     this.weaponGroup = new THREE.Group();
@@ -2368,7 +2381,11 @@ export class GameEngine {
   private animate = (): void => {
     if (this.disposed || !this.animationRunning || this.contextLost || !this.focused) return;
     this.animationFrame = requestAnimationFrame(this.animate);
-    if (this.paused) { this.renderer.render(this.scene, this.camera); return; }
+    if (this.paused) {
+      this.renderer.render(this.scene, this.camera);
+      this.performanceOverlay?.update(this.renderer);
+      return;
+    }
     const delta = Math.min(this.clock.getDelta(), 0.05);
     this.updateGamepadInput(delta);
     this.accumulator += delta;
@@ -2475,7 +2492,10 @@ export class GameEngine {
     }
     this.updateVisualEffects(delta, now);
 
+    this.canvas.dataset.firing = String(this.firing);
+    this.canvas.dataset.aiming = String(this.aiming);
     this.renderer.render(this.scene, this.camera);
+    this.performanceOverlay?.update(this.renderer);
   };
 
   dispose(): void {
@@ -2517,6 +2537,11 @@ export class GameEngine {
     this.characterAssets.dispose();
     disposeObject3DResources(this.scene, disposedResources);
 
+    this.canvas.dataset.engineReady = "false";
+    this.canvas.dataset.firing = "false";
+    this.canvas.dataset.aiming = "false";
+    this.performanceOverlay?.dispose(this.renderer);
+    this.performanceOverlay = null;
     this.renderer?.dispose();
     this.audio.dispose();
     this.onPauseChange = undefined;

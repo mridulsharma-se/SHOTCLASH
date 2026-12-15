@@ -11,12 +11,13 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       redis:
         image: redis:7-alpine
@@ -72,24 +73,25 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Detect missing npm lockfile
+      - name: Synchronize npm lockfile
         id: lockfile
         run: |
           if [ -f package-lock.json ]; then
-            echo "missing=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "missing=true" >> "$GITHUB_OUTPUT"
+            cp package-lock.json "$RUNNER_TEMP/package-lock.before"
           fi
-      - name: Generate missing npm lockfile
-        if: steps.lockfile.outputs.missing == 'true'
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Commit bootstrapped lockfile on the development branch
-        if: steps.lockfile.outputs.missing == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          if [ ! -f "$RUNNER_TEMP/package-lock.before" ] || ! cmp -s package-lock.json "$RUNNER_TEMP/package-lock.before"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit synchronized npm lockfile on the development branch
+        if: steps.lockfile.outputs.changed == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
-          git commit -m "build: bootstrap npm lockfile [skip ci]"
+          git commit -m "build: sync npm lockfile [skip ci]"
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}"
             git rebase "origin/${GITHUB_REF_NAME}"
@@ -98,7 +100,7 @@ jobs:
             fi
             echo "Branch advanced during lockfile push (attempt ${attempt}/3); retrying."
           done
-          echo "Unable to push the bootstrapped lockfile after three rebases."
+          echo "Unable to push the synchronized lockfile after three rebases."
           exit 1
       - name: Install reproducible dependencies
         run: npm ci --no-audit --no-fund
@@ -235,6 +237,54 @@ jobs:
         if: always() && steps.typecheck.outcome == 'success'
         timeout-minutes: 5
         run: npm run test
+      - name: Install Chromium for browser tests
+        if: always() && steps.typecheck.outcome == 'success'
+        run: npx playwright install --with-deps chromium
+      - name: Download previous visual regression baselines
+        id: visual_baselines
+        if: always() && steps.typecheck.outcome == 'success'
+        continue-on-error: true
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: ci.yml
+          branch: ${{ github.head_ref || github.ref_name }}
+          name: shotclash-visual-baselines
+          path: tests/e2e/__screenshots__
+          if_no_artifact_found: warn
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Select visual baseline mode
+        id: visual_mode
+        if: always() && steps.typecheck.outcome == 'success'
+        run: |
+          mkdir -p tests/e2e/__screenshots__
+          if find tests/e2e/__screenshots__ -type f -name '*.png' -print -quit | grep -q .; then
+            echo "mode=compare" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=record" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Browser E2E and visual regression
+        if: always() && steps.typecheck.outcome == 'success'
+        env:
+          SHOTCLASH_VISUAL_BASELINE_MODE: ${{ steps.visual_mode.outputs.mode }}
+        run: npm run test:e2e
+      - name: Upload Playwright report and failure traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-playwright-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload visual regression baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-visual-baselines
+          path: tests/e2e/__screenshots__/
+          if-no-files-found: warn
+          retention-days: 90
       - name: Production build
         id: production_build
         if: always() && steps.typecheck.outcome == 'success'
@@ -264,8 +314,19 @@ jobs:
             docker logs shotclash-smoke
             return 1
           }
+          wait_for_healthy() {
+            for attempt in $(seq 1 45); do
+              health="$(docker inspect --format='{{.State.Health.Status}}' shotclash-smoke 2>/dev/null || true)"
+              if [[ "$health" == "healthy" ]]; then return 0; fi
+              sleep 1
+            done
+            docker logs shotclash-smoke
+            echo "Container health status: $health"
+            return 1
+          }
           docker run -d --name shotclash-smoke -p 2567:2567 shotclash-ci
           wait_for_ready
+          wait_for_healthy
           curl --fail --silent http://127.0.0.1:2567/health/live | grep -q '"live":true'
           curl --fail --silent http://127.0.0.1:2567/health/ready | grep -q '"ready":true'
           curl --fail --silent http://127.0.0.1:2567/ | grep -q 'id="root"'
@@ -275,6 +336,7 @@ jobs:
           docker logs shotclash-smoke | grep -q "SHOTCLASH shutdown complete"
           docker start shotclash-smoke
           wait_for_ready
+          wait_for_healthy
           curl --fail --silent http://127.0.0.1:2567/ | grep -q 'id="root"'
           npm run smoke:container
           docker stop --time 20 shotclash-smoke

@@ -18,5 +18,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["client/src", "server/src", "shared", "tests", "vite.config.ts"]
+  "include": ["client/src", "server/src", "shared", "tests", "vite.config.ts", "playwright.config.ts"]
 }

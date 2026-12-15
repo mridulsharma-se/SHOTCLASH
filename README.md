@@ -11,7 +11,8 @@ SHOTCLASH is an original, stylized competitive browser FPS with responsive first
 - Rapier 3D for local player physics and collision
 - Colyseus + WebSockets for multiplayer rooms
 - Shared TypeScript combat and weapon configuration
-- Vitest for combat math and two-client multiplayer integration tests
+- Vitest for deterministic gameplay and multiplayer/load integration tests
+- Playwright + Chromium for real-browser E2E and visual regression
 
 ## Requirements
 
@@ -66,6 +67,7 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 - npm run typecheck
 - npm run test
 - npm run build
+- npm run test:e2e
 - npm audit --omit=dev --audit-level=high
 
 ## Multiplayer deployment
@@ -87,3 +89,18 @@ Procedural industrial surface textures and arena dressing are generated at runti
 ## Current scope
 
 The repository is being developed on feat/shotclash-complete-game. This is an early playable foundation, not a claim that every planned weapon, map, mode, anti-cheat feature, or production deployment is complete.
+
+
+## Browser QA and visual regression
+
+Run the real Chromium suite with `npm run test:e2e`. Playwright starts the Vite client and Colyseus server. The suite exercises the menu, nickname and map selection, FFA/TDM deployment, Training Range, Bot Skirmish, weapon switching, ADS, firing, reload, HUD, scoreboard, match-end UI, private invites, invalid invites, independent browser contexts, remote character creation, movement/shot synchronization, server-authoritative hitscan kills and reconnect behavior. Development-only test helpers and the match-finish hook are not registered in production; the kill test sends normal validated shoot messages through the authoritative server hitscan path.
+
+Visual snapshots cover INDUSTRIAL-01, CARGO-02, the HUD, scoreboard, Training Range, Bot Skirmish and the main menu at 1366×768 and 1920×1080. The first successful CI run seeds the visual baseline artifact; later runs download and compare against it. Review the Playwright report and screenshot diff artifacts when a visual comparison fails. To intentionally refresh local snapshots, run `npm run test:e2e:update`.
+
+The Vitest suite includes an eight-client room profile, a second simultaneous room, room churn, join/leave, movement bursts, sustained firing and a simulated network interruption/reconnect.
+
+## Runtime performance and observability
+
+In development, press **F3** during a match to show the client performance overlay. It reports average FPS, 1% low FPS, frame time, Three.js draw calls, triangles, points, lines, geometry/texture/program counts and browser JS heap when Chromium exposes it. The overlay logs initial/peak/final heap observations and WebGL resource counts when a game session is disposed. GPU milliseconds and VRAM bytes are not exposed by Three.js WebGLRenderer; the overlay explicitly marks them unavailable rather than presenting fabricated measurements.
+
+The server exposes `/health/live`, `/health/ready`, `/metrics` (JSON) and `/metrics/prometheus` (Prometheus text). JSON telemetry includes active rooms, connected players, aggregate/per-room tick rate, tick drift, message throughput, server-measured RTT average/p50/p95, CPU, memory, reconnect frequency and invalid messages. Latency samples use server-issued ping nonces and the server monotonic clock. Structured JSON logs contain lifecycle events and aggregate counts; invite codes, tokens, session IDs and player payloads are not logged. Metrics are in-memory and reset when the server process restarts.
