@@ -253,7 +253,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   async onDispose(): Promise<void> {
-    await removePrivateRoom(this.roomId);    removePrivateRoom(this.roomId);
+    await removePrivateRoom(this.roomId);
     this.playerHistory.clear();
     this.lifeGeneration.clear();
     this.lastShotAt.clear();
