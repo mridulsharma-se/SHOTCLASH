@@ -35,6 +35,11 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
   }
 }
 
+async function waitForPlayers(room: any, count: number, timeoutMs = 5000): Promise<any> {
+  await waitFor(() => room?.state?.players?.size === count, timeoutMs);
+  return room.state as any;
+}
+
 const shotSequences = new WeakMap<object, number>();
 
 function createShotPayload(
@@ -148,10 +153,8 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Alpha", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Bravo", mode: "ffa", mapId: "industrial" });
-      const stateA = roomA.state as any;
-      const stateB = roomB.state as any;
-
-      await waitFor(() => stateA.players?.size === 2 && stateB.players?.size === 2);
+      const stateA = await waitForPlayers(roomA, 2);
+      const stateB = await waitForPlayers(roomB, 2);
       expect(stateA.mode).toBe("ffa");
 
       const beforeMove = stateB.players.get(roomB.sessionId);
@@ -173,8 +176,8 @@ describe("Colyseus multiplayer rooms", () => {
       expect(Math.hypot(afterMove.x - beforeX, afterMove.z - beforeZ)).toBeLessThanOrEqual(2.1);
 
       roomC = await clientC.joinOrCreate("ffa", { name: "Charlie", mode: "ffa", mapId: "industrial" });
-      const stateC = roomC.state as any;
-      await waitFor(() => stateA.players.size === 3 && stateC.players.size === 3);
+      const stateC = await waitForPlayers(roomC, 3);
+      await waitFor(() => stateA.players.size === 3 && stateB.players.size === 3);
 
       roomA.send("equip", { weaponId: "sniper" });
       await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "sniper");
@@ -202,8 +205,7 @@ describe("Colyseus multiplayer rooms", () => {
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
       room = await client.joinOrCreate("ffa", { name: "Sequencer", mode: "ffa", mapId: "industrial" });
-      const state = room.state as any;
-      await waitFor(() => state?.players?.size === 1);
+      const state = await waitForPlayers(room, 1);
       const initialZ = state.players.get(room.sessionId).z;
       room.send("input", { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: false, yaw: 0 });
       await waitFor(() => state.players.get(room!.sessionId)?.lastProcessedInput >= 1);
@@ -259,8 +261,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Reconnect", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
-      const stateB = roomB.state as any;
-      await waitFor(() => stateB.players?.size === 2);
+      const stateB = await waitForPlayers(roomB, 2);
       const sessionId = roomA.sessionId;
       const token = roomA.reconnectionToken;
       roomA.send("input", { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: false, yaw: 0 });
@@ -322,8 +323,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
-      const stateA = roomA.state as any;
-      await waitFor(() => stateA?.players?.size === 3);
+      const stateA = await waitForPlayers(roomA, 3);
       await movePlayerTo(roomC, roomC.sessionId, -12, -18, -Math.PI / 2);
 
       roomA.send("equip", { weaponId: "shotgun" });
@@ -349,8 +349,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
-      await waitFor(() => (roomA?.state as any)?.players?.size === 3);
-      const state = roomA.state as any;
+      const state = await waitForPlayers(roomA, 3);
       await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
       await driveUntilZ(roomC, roomC.sessionId, -18.2);
 
@@ -374,8 +373,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
-      const state = roomA.state as any;
-      await waitFor(() => state.players.size === 2);
+      const state = await waitForPlayers(roomA, 2);
       sendShot(roomA, -Math.PI / 2, 0, Date.now() + 1000);
       sendShot(roomA, -Math.PI / 2, 0, Date.now() - 201);
       await new Promise((resolve) => setTimeout(resolve, 80));
@@ -405,8 +403,7 @@ describe("Colyseus multiplayer rooms", () => {
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
       room = await client.joinOrCreate("ffa", { name: "SpamTest", mode: "ffa", mapId: "industrial" });
-      await waitFor(() => (room?.state as any)?.players?.size === 1);
-      const state = room.state as any;
+      const state = await waitForPlayers(room, 1);
       for (let index = 0; index < 40; index += 1) sendShot(room, 0, 1.5);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(state.players.get(room.sessionId)?.ammo).toBe(30);
@@ -465,8 +462,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("tdm", { name: "RedOne", mode: "tdm", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("tdm", { name: "Blue", mode: "tdm", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("tdm", { name: "RedTwo", mode: "tdm", mapId: "industrial" });
-      const state = roomA.state as any;
-      await waitFor(() => state?.players?.size === 3);
+      const state = await waitForPlayers(roomA, 3);
       expect(state.players.get(roomA.sessionId)?.team).toBe(state.players.get(roomC.sessionId)?.team);
       sendShot(roomA, Math.PI, 0);
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -516,8 +512,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "DistantTarget", mode: "ffa", mapId: "industrial" });
-      const state = roomA.state as any;
-      await waitFor(() => state.players.size === 3);
+      const state = await waitForPlayers(roomA, 3);
       roomA.send("equip", { weaponId: "shotgun" });
       await waitFor(() => state.players.get(roomA!.sessionId)?.weaponId === "shotgun");
       sendShot(roomA, -Math.PI / 2, 0);
