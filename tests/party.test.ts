@@ -60,6 +60,7 @@ function makeReservation(roomId: string, sessionId: string): PartySeatReservatio
   return {
     name: "party-ffa",
     roomId,
+    room: { name: "party-ffa", roomId, clients: 0, maxClients: 8 },
     sessionId,
     reconnectionToken: "test-reconnection-token"
   } as unknown as PartySeatReservation;
@@ -180,7 +181,7 @@ describe("PartyService", () => {
     await waitFor(() => deliveries.size === 4);
     expect(createCalls).toEqual(["party-tdm"]);
     expect(joinCalls).toEqual(["party-match-1", "party-match-1", "party-match-1"]);
-    expect(Array.from(deliveries.values()).every((reservation) => reservation.roomId === "party-match-1")).toBe(true);
+    expect(Array.from(deliveries.values()).every((reservation) => reservation.room.roomId === "party-match-1")).toBe(true);
     expect(service.getSnapshot("party-one")?.phase).toBe("inMatch");
     expect(service.getSnapshot("party-two")?.phase).toBe("inMatch");
 
@@ -218,6 +219,7 @@ describe("Colyseus party rooms", () => {
 
     try {
       leaderRoom = await leaderClient.create("party", { name: "SquadLead", mode: "tdm", mapId: "cargo" });
+      await waitFor(() => Boolean((leaderRoom!.state as any).inviteCode));
       const inviteCode = (leaderRoom.state as any).inviteCode as string;
       await expect(outsiderClient.joinById(leaderRoom.roomId, {
         name: "Intruder",
@@ -248,12 +250,14 @@ describe("Colyseus party rooms", () => {
 
     try {
       const partyOne = await clients[0]!.create("party", { name: "Alpha", mode: "tdm", mapId: "industrial" });
+      await waitFor(() => Boolean((partyOne.state as any).inviteCode));
       partyRooms[0] = partyOne;
       const codeOne = (partyOne.state as any).inviteCode as string;
       const wingOne = await clients[1]!.joinById(partyOne.roomId, { name: "Bravo", inviteCode: codeOne });
       partyRooms[1] = wingOne;
 
       const partyTwo = await clients[2]!.create("party", { name: "Charlie", mode: "tdm", mapId: "industrial" });
+      await waitFor(() => Boolean((partyTwo.state as any).inviteCode));
       partyRooms[2] = partyTwo;
       const codeTwo = (partyTwo.state as any).inviteCode as string;
       const wingTwo = await clients[3]!.joinById(partyTwo.roomId, { name: "Delta", inviteCode: codeTwo });

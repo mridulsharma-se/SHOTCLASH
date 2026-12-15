@@ -330,6 +330,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 3);
+      await waitFor(() => state.phase === "live", 10000);
 
       // Build sprint speed in the clear east-west lane, away from central cover.
       await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 1200);
