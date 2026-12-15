@@ -27,6 +27,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Typecheck
         run: npm run typecheck
+      - name: Validate Blender generator syntax
+        run: python3 -m py_compile tools/blender/generate_weapon_pack.py
       - name: Unit tests
         run: npm run test
       - name: Production build
