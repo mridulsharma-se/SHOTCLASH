@@ -48,8 +48,16 @@ jobs:
             docker logs shotclash-smoke
             exit 1
           fi
-          docker exec shotclash-smoke test -f /app/dist/index.html
-          curl --fail --silent --show-error -D /tmp/shotclash-headers http://127.0.0.1:2567/ -o /tmp/shotclash-index.html
+          if ! docker exec shotclash-smoke test -f /app/dist/index.html; then
+            echo "The built client index is missing from the runtime image."
+            docker logs shotclash-smoke
+            exit 1
+          fi
+          if ! curl --fail --silent --show-error -D /tmp/shotclash-headers http://127.0.0.1:2567/ -o /tmp/shotclash-index.html; then
+            cat /tmp/shotclash-headers || true
+            docker logs shotclash-smoke
+            exit 1
+          fi
           if ! grep -q 'id="root"' /tmp/shotclash-index.html; then
             cat /tmp/shotclash-headers
             head -c 1500 /tmp/shotclash-index.html
