@@ -1,6 +1,7 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
-import { extname, resolve, sep } from "node:path";
+import { createServer } from "node:http";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import express from "express";
 import { Server, matchMaker } from "@colyseus/core";
 import { RedisDriver } from "@colyseus/redis-driver";
 import { RedisPresence } from "@colyseus/redis-presence";
@@ -54,138 +55,134 @@ if (replicaCount > 1 && !publicServerUrl) throw new Error("Multiple replicas req
 
 let serverInitialized = false;
 let shuttingDown = false;
+const distRoot = resolve(process.cwd(), "dist");
+const indexPath = resolve(distRoot, "index.html");
 
-function sendJson(response: ServerResponse, status: number, payload: unknown): void {
-  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
-  response.end(JSON.stringify(payload));
-}
-
-async function handleHttpRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
-  const url = new URL(request.url ?? "/", "http://localhost");
-  const origin = typeof request.headers.origin === "string" ? request.headers.origin : undefined;
-  response.setHeader("Cache-Control", "no-store");
-  response.setHeader("Vary", "Origin");
-  response.setHeader("X-Content-Type-Options", "nosniff");
-
-  if (!isOriginAllowed(origin, request.headers.host)) {
-    sendJson(response, 403, { error: "Origin not allowed." });
-    return;
-  }
-  if (origin) {
-    response.setHeader("Access-Control-Allow-Origin", origin);
-    response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-    response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    response.setHeader("Access-Control-Max-Age", "600");
-  }
-  if (request.method === "OPTIONS") { response.writeHead(204); response.end(); return; }
-
-  if (request.method === "GET" && (url.pathname === "/health/live" || url.pathname === "/health")) {
-    sendJson(response, 200, { status: "ok", service: "shotclash", live: true });
-    return;
-  }
-  if (request.method === "GET" && url.pathname === "/health/ready") {
-    const ready = serverInitialized && !shuttingDown;
-    sendJson(response, ready ? 200 : 503, {
-      status: ready ? "ready" : "not_ready", service: "shotclash", ready, shuttingDown
-    });
-    return;
-  }
-
-  const partyInviteMatch = request.method === "GET" ? url.pathname.match(new RegExp("^/api/party/([A-Za-z0-9]{8})$")) : null;
-  if (partyInviteMatch) {
-    if (!serverInitialized || shuttingDown) {
-      sendJson(response, 503, { error: "The game server is not accepting party invites." });
-      return;
-    }
-    const code = partyInviteMatch[1] ?? "";
-    let party = partyService.findPartyByInviteCode(code);
-    if (!party) {
-      const matches = await matchMaker.query({
-        name: "party",
-        private: true,
-        metadata: { inviteCode: code }
-      });
-      const room = matches[0];
-      const metadata = room?.metadata as {
-        memberCount?: number; maxMembers?: number; mode?: "ffa" | "tdm";
-        mapId?: "industrial" | "cargo"; phase?: string;
-      } | undefined;
-      if (room && metadata?.phase === "lobby"
-        && (metadata.memberCount ?? 4) < (metadata.maxMembers ?? 4)) {
-        party = {
-          roomId: room.roomId,
-          memberCount: metadata.memberCount ?? 0,
-          maxMembers: metadata.maxMembers ?? 4,
-          mode: metadata.mode === "tdm" ? "tdm" : "ffa",
-          mapId: metadata.mapId === "cargo" ? "cargo" : "industrial"
-        };
-      }
-    }
-    sendJson(response, party ? 200 : 404, party ?? { error: "Party invite code not found or party is no longer accepting members." });
-    return;
-  }
-
-  const inviteMatch = request.method === "GET" ? url.pathname.match(/^\/api\/invite\/([A-Za-z0-9]{6})$/) : null;
-  if (inviteMatch) {
-    if (!serverInitialized || shuttingDown) {
-      sendJson(response, 503, { error: "The game server is not accepting invite lookups." });
-      return;
-    }
-    const invite = await findPrivateRoom(inviteMatch[1] ?? "");
-    sendJson(response, invite ? 200 : 404, invite ?? { error: "Invite code not found or room closed." });
-    return;
-  }
-
-  if (request.method === "GET") {
-    let decodedPath = url.pathname;
-    try { decodedPath = decodeURIComponent(url.pathname); }
-    catch { sendJson(response, 400, { error: "Invalid path." }); return; }
-
-    const distRoot = resolve(process.cwd(), "dist");
-    const requestedPath = resolve(distRoot, "." + decodedPath);
-    if (requestedPath !== distRoot && !requestedPath.startsWith(distRoot + sep)) {
-      sendJson(response, 403, { error: "Forbidden." });
-      return;
-    }
-    const indexPath = resolve(distRoot, "index.html");
-    const filePath = existsSync(requestedPath) && statSync(requestedPath).isFile() ? requestedPath : indexPath;
-    if (existsSync(filePath) && statSync(filePath).isFile()) {
-      const contentTypes: Record<string, string> = {
-        ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-        ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
-        ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon",
-        ".woff2": "font/woff2", ".glb": "model/gltf-binary", ".wasm": "application/wasm"
-      };
-      const extension = extname(filePath).toLowerCase();
-      response.writeHead(200, {
-        "Content-Type": contentTypes[extension] ?? "application/octet-stream",
-        "Cache-Control": filePath === indexPath ? "no-store" : "public, max-age=31536000, immutable"
-      });
-      createReadStream(filePath).pipe(response);
-      return;
-    }
-  }
-  sendJson(response, 404, { error: "Not found." });
-}
-
-const httpServer = createServer((request, response) => {
-  void handleHttpRequest(request, response).catch((error: unknown) => {
-    console.error("HTTP request failed", error);
-    if (!response.headersSent) sendJson(response, 500, { error: "Internal server error." });
-    else response.destroy(error instanceof Error ? error : undefined);
-  });
-});
-
+const httpServer = createServer();
 const gameServer = new Server({
-  transport: new WebSocketTransport({
-    server: httpServer,
-    verifyClient: (info, callback) => {
-      if (shuttingDown) { callback(false, 503, "Server shutting down"); return; }
-      if (isOriginAllowed(info.origin || undefined, info.req.headers.host)) callback(true);
-      else callback(false, 403, "Origin not allowed");
-    }
-  }),
+  transport: new WebSocketTransport({ server: httpServer }),
+  express: (app) => {
+    // The Colyseus router is mounted after this middleware. Pass its paths through
+    // untouched while applying the same origin policy to HTTP and matchmaking.
+    app.use((request, response, next) => {
+      const origin = typeof request.headers.origin === "string" ? request.headers.origin : undefined;
+      response.setHeader("Vary", "Origin");
+      response.setHeader("X-Content-Type-Options", "nosniff");
+      if (!isOriginAllowed(origin, request.headers.host)) {
+        response.status(403).json({ error: "Origin not allowed." });
+        return;
+      }
+      if (origin) {
+        response.setHeader("Access-Control-Allow-Origin", origin);
+        response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        response.setHeader("Access-Control-Max-Age", "600");
+      }
+      if (request.method === "OPTIONS") {
+        response.status(204).end();
+        return;
+      }
+      next();
+    });
+
+    app.get("/health/live", (_request, response) => {
+      response.setHeader("Cache-Control", "no-store");
+      response.status(200).json({ status: "ok", service: "shotclash", live: true });
+    });
+    app.get("/health", (_request, response) => {
+      response.setHeader("Cache-Control", "no-store");
+      response.status(200).json({ status: "ok", service: "shotclash", live: true });
+    });
+    app.get("/health/ready", (_request, response) => {
+      response.setHeader("Cache-Control", "no-store");
+      const ready = serverInitialized && !shuttingDown;
+      response.status(ready ? 200 : 503).json({
+        status: ready ? "ready" : "not_ready",
+        service: "shotclash",
+        ready,
+        shuttingDown
+      });
+    });
+
+    app.get("/api/party/:code", (request, response, next) => {
+      void (async () => {
+        if (!serverInitialized || shuttingDown) {
+          response.status(503).json({ error: "The game server is not accepting party invites." });
+          return;
+        }
+        const code = request.params.code ?? "";
+        if (!/^[A-Za-z0-9]{8}$/.test(code)) {
+          response.status(400).json({ error: "Invalid party invite code." });
+          return;
+        }
+        let party = partyService.findPartyByInviteCode(code);
+        if (!party) {
+          const matches = await matchMaker.query({
+            name: "party",
+            private: true,
+            metadata: { inviteCode: code }
+          });
+          const room = matches[0];
+          const metadata = room?.metadata as {
+            memberCount?: number; maxMembers?: number; mode?: "ffa" | "tdm";
+            mapId?: "industrial" | "cargo"; phase?: string;
+          } | undefined;
+          if (room && metadata?.phase === "lobby"
+            && (metadata.memberCount ?? 4) < (metadata.maxMembers ?? 4)) {
+            party = {
+              roomId: room.roomId,
+              memberCount: metadata.memberCount ?? 0,
+              maxMembers: metadata.maxMembers ?? 4,
+              mode: metadata.mode === "tdm" ? "tdm" : "ffa",
+              mapId: metadata.mapId === "cargo" ? "cargo" : "industrial"
+            };
+          }
+        }
+        response.status(party ? 200 : 404).json(
+          party ?? { error: "Party invite code not found or party is no longer accepting members." }
+        );
+      })().catch(next);
+    });
+
+    app.get("/api/invite/:code", (request, response, next) => {
+      void (async () => {
+        if (!serverInitialized || shuttingDown) {
+          response.status(503).json({ error: "The game server is not accepting invite lookups." });
+          return;
+        }
+        const code = request.params.code ?? "";
+        if (!/^[A-Za-z0-9]{6}$/.test(code)) {
+          response.status(400).json({ error: "Invalid invite code." });
+          return;
+        }
+        const invite = await findPrivateRoom(code);
+        response.status(invite ? 200 : 404).json(invite ?? { error: "Invite code not found or room closed." });
+      })().catch(next);
+    });
+
+    app.use(express.static(distRoot, {
+      setHeaders: (response, filePath) => {
+        response.setHeader(
+          "Cache-Control",
+          filePath === indexPath ? "no-store" : "public, max-age=31536000, immutable"
+        );
+      }
+    }));
+
+    // SPA fallback only; never consume Colyseus matchmaker, API, or health routes.
+    app.use((request, response, next) => {
+      if (request.method === "GET"
+        && !request.path.startsWith("/matchmake")
+        && !request.path.startsWith("/api/")
+        && !request.path.startsWith("/health")) {
+        if (existsSync(indexPath)) {
+          response.sendFile(indexPath, (error) => { if (error) next(error); });
+          return;
+        }
+      }
+      next();
+    });
+  },
   ...(redisUrl ? { presence: new RedisPresence(redisUrl), driver: new RedisDriver(redisUrl) } : {}),
   ...(publicServerUrl ? { publicAddress: publicServerUrl } : {})
 });
@@ -193,8 +190,6 @@ const gameServer = new Server({
 gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
 gameServer.define("tdm", ArenaRoom).filterBy(["mapId"]);
 gameServer.define("private", ArenaRoom);
-
-// Party lobbies and party-only match rooms are isolated from existing handlers.
 gameServer.define("party", PartyRoom);
 gameServer.define("party-ffa", PartyMatchRoom);
 gameServer.define("party-tdm", PartyMatchRoom);
