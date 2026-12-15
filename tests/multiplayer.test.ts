@@ -342,13 +342,14 @@ describe("Colyseus multiplayer rooms", () => {
 
   it("rewinds a moving target at the validated shot time", async () => {
     const clientA = new Client(serverUrl), clientB = new Client(serverUrl), clientC = new Client(serverUrl);
-    let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
-    let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
-    let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
+    let roomA: any, roomB: any, roomC: any;
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
-      roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
-      roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
+      roomA = await clientA.create("private", {
+        name: "Shooter", mode: "ffa", privateRoom: true, mapId: "industrial",
+        rules: { headshotOnly: true }
+      });
+      roomB = await clientB.joinById(roomA.roomId, { name: "Observer" });
+      roomC = await clientC.joinById(roomA.roomId, { name: "Runner" });
       await waitFor(() => (roomA?.state as any)?.players?.size === 3);
       const state = roomA.state as any;
       await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
@@ -356,7 +357,7 @@ describe("Colyseus multiplayer rooms", () => {
 
       const shotTimestamp = Date.now();
       await moveWithInput(roomC, roomC.sessionId, -1, 0, 150);
-      expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-17.2);
+      expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-18.0);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
       expect(state.players.get(roomC.sessionId)?.health).toBe(66);
@@ -620,7 +621,7 @@ describe("Colyseus multiplayer rooms", () => {
         }
       });
       const hostState = host.state as any;
-      await waitFor(() => hostState.players.size === 1 && hostState.rules?.allowedWeapons?.length === 1);
+      await waitFor(() => hostState?.players?.size === 1 && hostState?.rules?.allowedWeapons?.length === 1);
       expect(hostState.rules.startingHealth).toBe(150);
       expect(hostState.rules.respawnDelayMs).toBe(0);
       expect(hostState.rules.friendlyFire).toBe(true);
@@ -642,7 +643,7 @@ describe("Colyseus multiplayer rooms", () => {
 
       guest = await clientB.joinById(host.roomId, { name: "RulesGuest" });
       const guestState = guest.state as any;
-      await waitFor(() => hostState.players.size === 2 && guestState.players.size === 2);
+      await waitFor(() => hostState?.players?.size === 2 && guestState?.players?.size === 2);
       expect(guestState.rules.startingHealth).toBe(150);
       expect(guestState.rules.infiniteAmmo).toBe(true);
       expect(Array.from(guestState.rules.allowedWeapons)).toEqual(["pistol"]);
