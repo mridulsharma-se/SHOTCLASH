@@ -4,15 +4,16 @@ import type { ArenaMapId } from "../../../shared/gameConfig.js";
 import {
   PublicMatchmakingService,
   type PublicGameMode,
-  type PublicRoomSummary
+  type PublicRoomSummary,
+  type SupportedPublicGameMode
 } from "./PublicMatchmakingService.js";
 
 interface PublicServerBrowserProps {
   serverUrl: string;
-  selectedMode: PublicGameMode;
+  selectedMode: SupportedPublicGameMode;
   selectedMapId: ArenaMapId;
   disabled?: boolean;
-  onQuickMatch: (mode: PublicGameMode) => void;
+  onQuickMatch: (mode: SupportedPublicGameMode) => void;
   onJoinRoom: (room: PublicRoomSummary) => void;
 }
 
@@ -23,7 +24,9 @@ function mapLabel(mapId: ArenaMapId): string {
 }
 
 function modeLabel(mode: PublicGameMode): string {
-  return mode === "tdm" ? "TEAM DEATHMATCH" : "FREE FOR ALL";
+  if (mode === "tdm") return "TEAM DEATHMATCH";
+  if (mode === "ffa") return "FREE FOR ALL";
+  return mode.replace(/[-_]+/g, " ").toUpperCase();
 }
 
 export function PublicServerBrowser({
@@ -81,12 +84,10 @@ export function PublicServerBrowser({
     };
   }, [service, refreshVersion]);
 
-  const availableModes = useMemo(() => {
-    const discovered = [...new Set(rooms.map((room) => room.mode))];
-    return (["ffa", "tdm"] as PublicGameMode[]).filter(
-      (mode) => discovered.includes(mode) || mode === "ffa" || mode === "tdm"
-    );
-  }, [rooms]);
+  const availableModes = useMemo(
+    () => [...new Set<PublicGameMode>(["ffa", "tdm", ...rooms.map((room) => room.mode)])],
+    [rooms]
+  );
 
   const visibleRooms = useMemo(
     () => filter === "all" ? rooms : rooms.filter((room) => room.mode === filter),
@@ -172,8 +173,8 @@ export function PublicServerBrowser({
               </div>
               <div className="public-room-card-bottom">
                 <span className="room-id">ROOM {room.roomId.slice(0, 7).toUpperCase()}</span>
-                <button onClick={() => joinRoom(room)} disabled={disabled || Boolean(joiningRoomId) || !room.joinable}>
-                  {joiningRoomId === room.roomId ? "JOINING…" : "JOIN ARENA"} <b>→</b>
+                <button onClick={() => joinRoom(room)} disabled={disabled || Boolean(joiningRoomId) || !room.joinable || !room.supported}>
+                  {joiningRoomId === room.roomId ? "JOINING…" : room.supported ? "JOIN ARENA" : "CLIENT UPDATE"} <b>→</b>
                 </button>
               </div>
             </article>
