@@ -4,6 +4,16 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
 import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
+import {
+  TRAINING_RANGE_CAMERA_HEIGHT,
+  TRAINING_RANGE_PITCH,
+  TRAINING_RANGE_SPAWN,
+  TRAINING_RANGE_TARGETS,
+  TRAINING_RANGE_TARGET_Z,
+  TRAINING_RANGE_TARGET_Y,
+  getTrainingTargetX,
+  calculateTrainingAccuracy
+} from "../../../shared/trainingRange.js";
 import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
 
 export interface PlayerSnapshot {
@@ -181,8 +191,35 @@ export class GameEngine {
     this.practiceBotKills = 0;
     this.practiceDeaths = 0;
     this.practicePlayerRespawnAt = 0;
-    if (this.botMode) this.buildPracticeBots();
-    else this.buildPracticeTargets();
+    if (this.botMode) {
+      this.buildPracticeBots();
+    } else {
+      // Offline target practice uses a dedicated lane, independent of either live map's spawn layout.
+      const spawn = TRAINING_RANGE_SPAWN;
+      this.playerBody.setTranslation({ x: spawn.x, y: spawn.y, z: spawn.z }, true);
+      this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      this.yaw = spawn.yaw;
+      this.pitch = TRAINING_RANGE_PITCH;
+      this.keys.clear();
+      this.firing = false;
+      this.aiming = false;
+      this.weaponRecoil = 0;
+      this.cameraRecoil = 0;
+      this.lastLocalShotAt = Number.NEGATIVE_INFINITY;
+      this.camera.rotation.order = "YXZ";
+      this.camera.rotation.set(this.pitch, this.yaw, 0);
+      this.camera.position.set(spawn.x, spawn.y + TRAINING_RANGE_CAMERA_HEIGHT, spawn.z);
+      this.camera.updateMatrixWorld(true);
+
+      this.buildPracticeTargets();
+      const now = performance.now();
+      for (const target of this.practiceTargets) {
+        target.active = true;
+        target.group.visible = true;
+        target.respawnAt = 0;
+        target.group.position.x = getTrainingTargetX(target, now);
+      }
+    }
     this.emitPracticeStats();
   }
 
@@ -639,45 +676,162 @@ export class GameEngine {
 
   private buildPracticeTargets(): void {
     if (this.practiceTargets.length > 0) return;
-    const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x26343c, metalness: 0.72, roughness: 0.38 });
-    const plateMaterial = new THREE.MeshStandardMaterial({ color: 0xd8e0df, metalness: 0.28, roughness: 0.52 });
-    const ringMaterial = new THREE.MeshStandardMaterial({ color: 0xf07835, emissive: 0x7c2b08, emissiveIntensity: 0.45, metalness: 0.32, roughness: 0.42 });
-    const centerMaterial = new THREE.MeshStandardMaterial({ color: 0x15232b, emissive: 0x102b35, emissiveIntensity: 0.55, metalness: 0.55, roughness: 0.3 });
-    [-4, -2, 0, 2, 4].forEach((baseX, index) => {
-      const group = new THREE.Group();
-      group.position.set(baseX, 0, -5.5);
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.45, 0.1), frameMaterial);
-      post.position.set(0, 0.72, 0.02); group.add(post);
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.1, 32), plateMaterial);
-      plate.rotation.x = Math.PI / 2; plate.position.set(0, 1.62, 0);
-      plate.castShadow = true; plate.receiveShadow = true;
-      plate.userData.practiceTargetIndex = index; group.add(plate);
-      const outerRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 8, 32), ringMaterial);
-      outerRing.position.set(0, 1.62, 0.065); group.add(outerRing);
-      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.025, 8, 32), frameMaterial);
-      innerRing.position.set(0, 1.62, 0.07); group.add(innerRing);
-      const bullseye = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.018, 24), centerMaterial);
-      bullseye.rotation.x = Math.PI / 2; bullseye.position.set(0, 1.62, 0.072); group.add(bullseye);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.34), frameMaterial);
-      base.position.set(0, 0.08, 0.02); group.add(base);
-      this.scene.add(group);
-      this.practiceTargets.push({ group, hitMesh: plate, baseX,
-        amplitude: index === 0 || index === 4 ? 0 : index % 2 === 0 ? 1.05 : 0.7, speed: 0.72 + index * 0.11,
-        phase: index * 1.37, active: true, respawnAt: 0 });
+    this.buildPracticeRangeMarkings();
+
+    const frameMaterial = new THREE.MeshStandardMaterial({
+      color: 0x26343c, metalness: 0.76, roughness: 0.34
     });
+    const steelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x71838a, metalness: 0.82, roughness: 0.28
+    });
+    const plateMaterial = new THREE.MeshStandardMaterial({
+      color: 0xdce5e7, metalness: 0.34, roughness: 0.4, side: THREE.DoubleSide
+    });
+    const orangeMaterial = new THREE.MeshStandardMaterial({
+      color: 0xf07835, emissive: 0x7c2b08, emissiveIntensity: 0.48,
+      metalness: 0.34, roughness: 0.38
+    });
+    const cyanMaterial = new THREE.MeshStandardMaterial({
+      color: 0x55c7df, emissive: 0x123e4b, emissiveIntensity: 0.62,
+      metalness: 0.48, roughness: 0.3
+    });
+    const centerMaterial = new THREE.MeshStandardMaterial({
+      color: 0x15232b, emissive: 0x102b35, emissiveIntensity: 0.62,
+      metalness: 0.58, roughness: 0.28
+    });
+
+    TRAINING_RANGE_TARGETS.forEach((layout, index) => {
+      const group = new THREE.Group();
+      group.position.set(getTrainingTargetX(layout, performance.now()), 0, TRAINING_RANGE_TARGET_Z);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.14, 0.58), frameMaterial);
+      base.position.set(0, 0.07, 0.04);
+      base.castShadow = true;
+      base.receiveShadow = true;
+      group.add(base);
+
+      const baseCap = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.045, 0.42), steelMaterial);
+      baseCap.position.set(0, 0.16, 0.04);
+      group.add(baseCap);
+
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, 0.12), frameMaterial);
+      post.position.set(0, 0.95, 0.12);
+      post.castShadow = true;
+      group.add(post);
+
+      for (const side of [-1, 1]) {
+        const brace = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.18, 0.075), steelMaterial);
+        brace.position.set(side * 0.23, 0.76, 0.1);
+        brace.rotation.z = side * -0.22;
+        group.add(brace);
+      }
+
+      // The plate's front normal and all scoring details face the player at negative Z.
+      const plate = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.66, 0.66, 0.12, 40),
+        plateMaterial
+      );
+      plate.rotation.x = -Math.PI / 2;
+      plate.position.set(0, TRAINING_RANGE_TARGET_Y, 0);
+      plate.castShadow = true;
+      plate.receiveShadow = true;
+      plate.userData.practiceTargetIndex = index;
+      group.add(plate);
+
+      const outerRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.62, 0.045, 10, 40),
+        orangeMaterial
+      );
+      outerRim.position.set(0, TRAINING_RANGE_TARGET_Y, -0.075);
+      outerRim.rotation.y = Math.PI;
+      group.add(outerRim);
+
+      const innerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.31, 0.027, 8, 36),
+        cyanMaterial
+      );
+      innerRing.position.set(0, TRAINING_RANGE_TARGET_Y, -0.078);
+      innerRing.rotation.y = Math.PI;
+      group.add(innerRing);
+
+      const bullseye = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.145, 0.022, 32),
+        centerMaterial
+      );
+      bullseye.rotation.x = -Math.PI / 2;
+      bullseye.position.set(0, TRAINING_RANGE_TARGET_Y, -0.082);
+      group.add(bullseye);
+
+      for (const [boltX, boltY] of [[-0.53, 0], [0.53, 0], [0, -0.53], [0, 0.53]] as const) {
+        const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), steelMaterial);
+        bolt.position.set(boltX, TRAINING_RANGE_TARGET_Y + boltY, -0.084);
+        group.add(bolt);
+      }
+
+      this.scene.add(group);
+      this.practiceTargets.push({
+        group,
+        hitMesh: plate,
+        baseX: layout.baseX,
+        amplitude: layout.amplitude,
+        speed: layout.speed,
+        phase: layout.phase,
+        active: true,
+        respawnAt: 0
+      });
+    });
+  }
+
+  private buildPracticeRangeMarkings(): void {
+    const orange = new THREE.MeshStandardMaterial({
+      color: 0xf07835, emissive: 0x5c2108, emissiveIntensity: 0.34,
+      metalness: 0.28, roughness: 0.52
+    });
+    const cyan = new THREE.MeshStandardMaterial({
+      color: 0x3e9dc4, emissive: 0x10384c, emissiveIntensity: 0.32,
+      metalness: 0.3, roughness: 0.52
+    });
+    const addStripe = (
+      width: number, depth: number, x: number, z: number, material: THREE.Material
+    ): void => {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(width, 0.035, depth), material);
+      stripe.position.set(x, 0.027, z);
+      stripe.receiveShadow = true;
+      this.scene.add(stripe);
+    };
+
+    addStripe(18.2, 0.14, 0, 10.2, orange);
+    addStripe(0.09, 16.7, -8.8, 18.4, orange);
+    addStripe(0.09, 16.7, 8.8, 18.4, orange);
+    for (const z of [13.5, 18.5, 23.5]) {
+      addStripe(17.5, 0.045, 0, z, z === 18.5 ? cyan : orange);
+    }
+
+    for (let index = 0; index < 13; index += 1) {
+      const tick = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.026, 0.075),
+        index % 2 === 0 ? orange : cyan
+      );
+      tick.position.set(-8.05 + index * 1.34, 0.034, 10.2);
+      tick.rotation.y = index % 2 === 0 ? -0.42 : 0.42;
+      this.scene.add(tick);
+    }
   }
 
   private updatePracticeTargets(now: number): void {
     for (const target of this.practiceTargets) {
-      if (!target.active && now >= target.respawnAt) { target.active = true; target.group.visible = true; }
-      if (target.active) target.group.position.x = target.baseX + Math.sin(now * 0.001 * target.speed + target.phase) * target.amplitude;
+      if (!target.active && now >= target.respawnAt) {
+        target.active = true;
+        target.group.visible = true;
+      }
+      if (target.active) target.group.position.x = getTrainingTargetX(target, now);
     }
   }
 
   private emitPracticeStats(lastShotHit = false): void {
     const weapon = WEAPONS[this.weaponId];
     this.onPracticeUpdate?.({ score: this.practiceScore, hits: this.practiceHits, shots: this.practiceShots,
-      accuracy: this.practiceShots === 0 ? 0 : Math.round(this.practiceHits / this.practiceShots * 100),
+      accuracy: calculateTrainingAccuracy(this.practiceHits, this.practiceShots),
       ammo: this.practiceAmmo, magazine: weapon.magazine, weaponId: this.weaponId,
       reloading: this.practiceReloading, lastShotHit, health: this.practiceHealth,
       botKills: this.practiceBotKills, deaths: this.practiceDeaths,
@@ -872,15 +1026,32 @@ export class GameEngine {
     const botDamage = new Map<number, number>();
     const activeTargets: THREE.Object3D[] = this.practiceTargets.filter((target) => target.active).map((target) => target.hitMesh);
     if (this.botMode) for (const bot of this.practiceBots) if (bot.alive) activeTargets.push(...bot.hitMeshes);
-    this.camera.updateMatrixWorld();
+    // Refresh parent transforms so moving target hitboxes and the camera are raycast at their current poses.
+    this.scene.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld(true);
     for (let pellet = 0; pellet < weapon.pellets; pellet += 1) {
       this.practiceNdc.set((Math.random() - 0.5) * weapon.spread * 1.6, (Math.random() - 0.5) * weapon.spread * 1.6);
       this.practiceRaycaster.setFromCamera(this.practiceNdc, this.camera);
       this.practiceRaycaster.far = weapon.range;
       const hit = this.practiceRaycaster.intersectObjects(activeTargets, false)[0];
-      if (hit) this.spawnImpact(hit.point, this.botMode ? 0xffa45c : 0x62c8ee);
-      const targetIndex = hit?.object.userData.practiceTargetIndex;
-      const botIndex = hit?.object.userData.practiceBotId;
+      if (!hit) continue;
+
+      const rayOrigin = this.practiceRaycaster.ray.origin;
+      const rayDirection = this.practiceRaycaster.ray.direction;
+      const blockedByCover = this.arenaBlockers.some((blocker) => {
+        const blockerDistance = rayAabbIntersection(
+          { x: rayOrigin.x, y: rayOrigin.y, z: rayOrigin.z },
+          { x: rayDirection.x, y: rayDirection.y, z: rayDirection.z },
+          blocker,
+          hit.distance
+        );
+        return blockerDistance !== null && blockerDistance < hit.distance - 1e-3;
+      });
+      if (blockedByCover) continue;
+
+      this.spawnImpact(hit.point, this.botMode ? 0xffa45c : 0x62c8ee);
+      const targetIndex = hit.object.userData.practiceTargetIndex;
+      const botIndex = hit.object.userData.practiceBotId;
       if (typeof targetIndex === "number") hitTargets.add(targetIndex);
       if (typeof botIndex === "number") botDamage.set(botIndex, (botDamage.get(botIndex) ?? 0) + weapon.damage);
     }
