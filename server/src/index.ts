@@ -43,7 +43,7 @@ function isOriginAllowed(origin: string | undefined, requestHost?: string): bool
 
 // Colyseus matchmaker routes bypass the custom Express middleware, so apply the
 // same exact-origin policy through its supported CORS hook as well.
-matchMaker.controller.getCorsHeaders = (headers) => {
+matchMaker.controller.getCorsHeaders = (headers): Record<string, string> => {
   const origin = headers.get("origin");
   if (!origin) return { "Access-Control-Allow-Origin": "*", "Vary": "Origin" };
   const allowed = isOriginAllowed(origin, headers.get("host") ?? undefined);
@@ -156,6 +156,42 @@ const gameServer = new Server({
       })().catch(next);
     });
 
+    app.get("/api/public-rooms", (_request, response, next) => {
+      void (async () => {
+        if (!serverInitialized || shuttingDown) {
+          response.status(503).json({ error: "The game server is not accepting public room listings." });
+          return;
+        }
+        const rooms = await matchMaker.query(
+          { locked: false, private: false, metadata: { isPublic: true } },
+          { clients: -1 }
+        );
+        const publicRooms = rooms
+          .filter((room) => {
+            const metadata = room.metadata as { isPublic?: boolean; status?: string } | undefined;
+            const maxClients = typeof room.maxClients === "number" ? room.maxClients : Number.MAX_SAFE_INTEGER;
+            return room.name !== "private"
+              && room.locked !== true
+              && room.private !== true
+              && metadata?.isPublic === true
+              && metadata.status !== "finished"
+              && metadata.status !== "shutting-down"
+              && room.clients < maxClients;
+          })
+          .map((room) => ({
+            roomId: room.roomId,
+            name: room.name,
+            clients: room.clients,
+            maxClients: room.maxClients,
+            locked: room.locked,
+            private: room.private,
+            metadata: room.metadata
+          }));
+        response.setHeader("Cache-Control", "no-store");
+        response.json(publicRooms);
+      })().catch(next);
+    });
+
     app.get("/api/invite/:code", (request, response, next) => {
       void (async () => {
         if (!serverInitialized || shuttingDown) {
@@ -168,7 +204,14 @@ const gameServer = new Server({
           return;
         }
         const invite = await findPrivateRoom(code);
-        response.status(invite ? 200 : 404).json(invite ?? { error: "Invite code not found or room closed." });
+        response.status(invite ? 200 : 404).json(invite ? {
+          roomId: invite.roomId,
+          mode: invite.mode,
+          mapId: invite.mapId,
+          maxPlayers: invite.maxPlayers,
+          scoreLimit: invite.scoreLimit,
+          matchSeconds: invite.matchSeconds
+        } : { error: "Invite code not found or room closed." });
       })().catch(next);
     });
 
@@ -207,8 +250,8 @@ const gameServer = new Server({
   ...(publicServerUrl ? { publicAddress: publicServerUrl } : {})
 });
 
-gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
-gameServer.define("tdm", ArenaRoom).filterBy(["mapId"]);
+gameServer.define("ffa", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
+gameServer.define("tdm", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
 gameServer.define("private", ArenaRoom);
 gameServer.define("party", PartyRoom);
 gameServer.define("party-ffa", PartyMatchRoom);

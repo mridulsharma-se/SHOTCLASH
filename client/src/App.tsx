@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
+import { PublicServerBrowser } from "./matchmaking/PublicServerBrowser.js";
+import { PublicMatchmakingService, type PublicRoomSummary } from "./matchmaking/PublicMatchmakingService.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
@@ -42,6 +44,15 @@ type PartyInfo = {
   members: PartyMemberRow[];
 };
 type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };
+
+function createPrivateHostAccessToken(): string {
+  if (typeof window === "undefined" || !window.crypto?.getRandomValues) {
+    throw new Error("Secure browser randomness is required to host a private room.");
+  }
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 function readStoredString(key: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
@@ -89,6 +100,7 @@ export default function App() {
   const [scoreLimit, setScoreLimit] = useState(20);
   const [matchMinutes, setMatchMinutes] = useState(5);
   const [privateAction, setPrivateAction] = useState<"public" | "create" | "join" | "party">("public");
+  const [publicRoomId, setPublicRoomId] = useState("");
   const [roomCode, setRoomCode] = useState("");
   const [partyInfo, setPartyInfo] = useState<PartyInfo | null>(null);
   const [partyJoinCode, setPartyJoinCode] = useState("");
@@ -260,7 +272,7 @@ export default function App() {
     let room: Room | null = null;
 
     const boot = async (): Promise<void> => {
-      let inviteDetails: { roomId: string; mode: "ffa" | "tdm"; mapId: ArenaMapId } | null = null;
+      let inviteDetails: { roomId: string; mode: "ffa" | "tdm"; mapId: ArenaMapId; inviteCode: string } | null = null;
       const partyMatchMeta = privateAction === "party" ? pendingPartyMatchRef.current : null;
       const partyReservation = privateAction === "party" ? pendingPartyReservationRef.current : null;
       if (privateAction === "party" && (!partyMatchMeta || !partyReservation)) {
@@ -275,7 +287,7 @@ export default function App() {
         const payload = await response.json() as { roomId?: string; mode?: "ffa" | "tdm"; mapId?: ArenaMapId; error?: string };
         if (cancelled) return;
         if (!response.ok || !payload.roomId) throw new Error(payload.error || "That private invite code is invalid or the room has closed.");
-        inviteDetails = { roomId: payload.roomId, mode: payload.mode ?? "ffa", mapId: payload.mapId ?? "industrial" };
+        inviteDetails = { roomId: payload.roomId, mode: payload.mode ?? "ffa", mapId: payload.mapId ?? "industrial", inviteCode: roomCode.trim().toUpperCase() };
       }
       engine = new GameEngine(canvasRef.current!, partyMatchMeta?.mapId ?? inviteDetails?.mapId ?? mapId);
       await engine.start();
@@ -334,20 +346,28 @@ export default function App() {
 
       setConnection("CONNECTING TO ARENA");
       const client = new Client(SERVER_URL);
+      const onlineMode = gameMode === "tdm" ? "tdm" : "ffa";
+      const matchmaking = new PublicMatchmakingService(client, SERVER_URL);
       if (privateAction === "party") {
         room = await client.consumeSeatReservation(partyReservation as any);
         pendingPartyReservationRef.current = null;
         pendingPartyMatchRef.current = null;
       } else if (privateAction === "create") {
+        const hostAccessToken = createPrivateHostAccessToken();
         room = await client.create("private", {
-          name: nickname, mode: gameMode === "tdm" ? "tdm" : "ffa",
-          privateRoom: true, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
+          name: nickname, mode: onlineMode,
+          privateRoom: true, hostAccessToken, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
         });
       } else if (privateAction === "join") {
         if (!inviteDetails) throw new Error("Private room details were not found.");
-        room = await client.joinById(inviteDetails.roomId, { name: nickname });
+        room = await client.joinById(inviteDetails.roomId, {
+          name: nickname,
+          inviteCode: inviteDetails.inviteCode
+        });
+      } else if (publicRoomId) {
+        room = await matchmaking.joinListedRoom(publicRoomId, nickname, onlineMode, mapId);
       } else {
-        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode, mapId });
+        room = await matchmaking.quickMatch({ name: nickname, mode: onlineMode, mapId });
       }
       if (cancelled) {
         room.leave();
@@ -571,12 +591,14 @@ export default function App() {
       const roomFull = /full|capacity|maximum clients/i.test(message);
       const invalidInvite = /invite code|invite not found|room has closed|room closed/i.test(message);
       const localMode = gameMode === "practice" || gameMode === "bots";
-      setError(roomFull
+      setError(roomFull && privateAction !== "public"
         ? "This room is full. Ask the host for another invite or create a new room."
         : invalidInvite
           ? message
-          : localMode ? "The local game engine could not start. Check WebGL support and reload."
-            : "The game server is unavailable or could not accept the connection. Please retry.");
+          : privateAction === "public" && !localMode
+            ? message
+            : localMode ? "The local game engine could not start. Check WebGL support and reload."
+              : "The game server is unavailable or could not accept the connection. Please retry.");
       setConnection(roomFull ? "ROOM FULL" : invalidInvite ? "INVALID INVITE CODE" : localMode ? "ENGINE ERROR" : "SERVER UNAVAILABLE");
       setIsBooting(false);
       setIsLaunching(false);
@@ -599,7 +621,7 @@ export default function App() {
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
+  }, [screen, nickname, gameMode, privateAction, publicRoomId, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
   useEffect(() => {
     engineRef.current?.setSensitivity(mouseSensitivity);
@@ -659,7 +681,11 @@ export default function App() {
     setShowScoreboard(false);
   };
 
-  const beginMatch = (action: "public" | "create" | "join" | "party", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
+  const beginMatch = (
+    action: "public" | "create" | "join" | "party",
+    mode: "ffa" | "tdm" | "practice" | "bots",
+    selectedRoom?: PublicRoomSummary
+  ): void => {
     if (launchLock.current) return;
     const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
@@ -678,6 +704,8 @@ export default function App() {
     setGameMode(mode);
     setActiveMode(mode);
     setPrivateAction(action);
+    setPublicRoomId(action === "public" ? selectedRoom?.roomId ?? "" : "");
+    if (selectedRoom) setMapId(selectedRoom.mapId);
     setScreen("game");
   };
 
@@ -798,6 +826,7 @@ export default function App() {
     roomRef.current?.leave();
     roomRef.current = null;
     setActiveRoomCode("");
+    setPublicRoomId("");
     setPrivateAction("public");
     setActiveMode("ffa");
     setIsPaused(false);
@@ -1181,6 +1210,25 @@ export default function App() {
           {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
         </div>
       </section>
+
+      <PublicServerBrowser
+        serverUrl={SERVER_URL}
+        selectedMode={gameMode === "tdm" ? "tdm" : "ffa"}
+        selectedMapId={mapId}
+        disabled={serverStatus !== "online" || isLaunching}
+        onQuickMatch={(mode) => beginMatch("public", mode)}
+        onJoinRoom={(room) => {
+          if (room.mode === "ffa") {
+            beginMatch("public", "ffa", room);
+            return;
+          }
+          if (room.mode === "tdm") {
+            beginMatch("public", "tdm", room);
+            return;
+          }
+          setError("This mode is listed but is not supported by the current game client yet.");
+        }}
+      />
 
       <section className="map-strip">
         <div className={"map-preview " + (mapId === "cargo" ? "cargo-preview" : "industrial-preview")} aria-hidden="true">

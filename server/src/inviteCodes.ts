@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { matchMaker } from "@colyseus/core";
 import type { ArenaMapId } from "../../shared/gameConfig.js";
 
@@ -9,6 +9,8 @@ export interface PrivateRoomInfo {
   maxPlayers: number;
   scoreLimit: number;
   matchSeconds: number;
+  /** Server-only creator credential; never include this field in public HTTP responses. */
+  hostAccessToken: string;
 }
 
 type StoredPrivateRoomInfo = PrivateRoomInfo & { expiresAt: number };
@@ -59,6 +61,26 @@ export async function findPrivateRoom(code: string): Promise<PrivateRoomInfo | u
     await presence.hdel(INVITES_HASH, normalizedCode);
     return undefined;
   }
+}
+
+export async function isPrivateRoomAuthorized(
+  roomId: string,
+  credentials: { inviteCode?: unknown; hostAccessToken?: unknown }
+): Promise<boolean> {
+  const presence = matchMaker.presence;
+  const code = await presence.hget(ROOMS_HASH, roomId);
+  if (!code) return false;
+  const room = await findPrivateRoom(code);
+  if (!room || room.roomId !== roomId) return false;
+  const inviteCode = typeof credentials.inviteCode === "string"
+    ? credentials.inviteCode.trim().toUpperCase()
+    : "";
+  if (inviteCode.length === 6 && inviteCode === code) return true;
+  const hostToken = typeof credentials.hostAccessToken === "string" ? credentials.hostAccessToken : "";
+  if (!hostToken || hostToken.length !== room.hostAccessToken.length) return false;
+  const supplied = Buffer.from(hostToken);
+  const expected = Buffer.from(room.hostAccessToken);
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
 export async function removePrivateRoom(roomId: string): Promise<void> {
