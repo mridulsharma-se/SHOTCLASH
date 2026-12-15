@@ -373,7 +373,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       name: player.name,
       kills: player.kills,
       deaths: player.deaths,
-      health: player.health,
+      health: -1,
+      alive: player.alive,
       team: player.team,
       connected: player.connected
     }));

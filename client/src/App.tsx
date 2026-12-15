@@ -368,13 +368,14 @@ export default function App() {
       });
 
       const refreshRows = (): void => {
-        if (!room || serverShuttingDown.current) return;
+        const activeRoom = room;
+        if (!activeRoom || serverShuttingDown.current) return;
         const rows: PlayerRow[] = [];
-        const localPlayer = room.state.players.get(room.sessionId);
-        room.state.players.forEach((player: any, sessionId: string) => {
+        const localPlayer = activeRoom.state.players.get(activeRoom.sessionId);
+        activeRoom.state.players.forEach((player: any, sessionId: string) => {
           const canSeeHealth = !localPlayer || localPlayer.health > 0
-            || room.state.phase === "finished"
-            || (room.state.mode === "tdm" && localPlayer.team === player.team);
+            || activeRoom.state.phase === "finished"
+            || (activeRoom.state.mode === "tdm" && localPlayer.team === player.team);
           rows.push({
             sessionId,
             name: player.name,
