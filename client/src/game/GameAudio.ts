@@ -83,20 +83,12 @@ export class GameAudio {
     panner.refDistance = 4;
     panner.maxDistance = 48;
     panner.rolloffFactor = 1.15;
-    if ("positionX" in panner) {
-      panner.positionX.setValueAtTime(source.x, context.currentTime);
-      panner.positionY.setValueAtTime(source.y, context.currentTime);
-      panner.positionZ.setValueAtTime(source.z, context.currentTime);
-    } else {
-      panner.setPosition(source.x, source.y, source.z);
-    }
-    if (context.listener.positionX) {
-      context.listener.positionX.setValueAtTime(listener.x, context.currentTime);
-      context.listener.positionY.setValueAtTime(listener.y, context.currentTime);
-      context.listener.positionZ.setValueAtTime(listener.z, context.currentTime);
-    } else {
-      context.listener.setPosition(listener.x, listener.y, listener.z);
-    }
+    panner.positionX.setValueAtTime(source.x, context.currentTime);
+    panner.positionY.setValueAtTime(source.y, context.currentTime);
+    panner.positionZ.setValueAtTime(source.z, context.currentTime);
+    context.listener.positionX.setValueAtTime(listener.x, context.currentTime);
+    context.listener.positionY.setValueAtTime(listener.y, context.currentTime);
+    context.listener.positionZ.setValueAtTime(listener.z, context.currentTime);
     panner.connect(this.master);
     const frequencies: Record<WeaponId, number> = { assaultRifle: 145, sniper: 88, shotgun: 72, smg: 225, pistol: 185 };
     const durations: Record<WeaponId, number> = { assaultRifle: 0.105, sniper: 0.22, shotgun: 0.17, smg: 0.075, pistol: 0.12 };
