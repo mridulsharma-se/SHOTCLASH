@@ -31,15 +31,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1
-      - name: Install official Blender 4.2.5
+      - name: Install official Blender 4.2.23
         if: github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
-          curl --fail --location --retry 3 \
-            https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz \
-            --output "$RUNNER_TEMP/blender-4.2.5-linux-x64.tar.xz"
-          tar -xJf "$RUNNER_TEMP/blender-4.2.5-linux-x64.tar.xz" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/blender-4.2.5-linux-x64" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/blender-4.2.5-linux-x64/blender" --background --factory-startup \
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+            https://mirror.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz \
+            --output "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz"
+          tar -xJf "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.23-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-4.2.23-linux-x64/blender" --background --factory-startup \
             --python-expr 'import bpy; assert bpy.app.version >= (4, 2, 0); print("Blender", bpy.app.version_string)'
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
