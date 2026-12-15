@@ -35,7 +35,7 @@ export function PublicServerBrowser({
   onJoinRoom
 }: PublicServerBrowserProps) {
   const service = useMemo(
-    () => new PublicMatchmakingService(new Client(serverUrl)),
+    () => new PublicMatchmakingService(new Client(serverUrl), serverUrl),
     [serverUrl]
   );
   const [rooms, setRooms] = useState<PublicRoomSummary[]>([]);
