@@ -1,8 +1,8 @@
 import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
-import { ARENA, WEAPONS, clamp, type WeaponId } from "../../shared/gameConfig.js";
+import { ARENA, WEAPONS, clamp, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
-import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../shared/arenaGeometry.js";
+import { getArenaBlockers, getArenaSpawn, isPlayerPositionBlocked, type ArenaAabb } from "../../shared/arenaGeometry.js";
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 class PlayerState extends Schema {
@@ -248,17 +248,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   private getSpawn(ordinal: number, team = ordinal % 2): { x: number; z: number } {
-    if (this.state.mode === "tdm") {
-      const teamLanes = [-16, -5, 5, 16];
-      return { x: team === 0 ? -22 : 22, z: teamLanes[ordinal % teamLanes.length] ?? 0 };
-    }
-    const spawns = [
-      { x: -18, z: -18 }, { x: 18, z: 18 },
-      { x: 18, z: -18 }, { x: -18, z: 18 },
-      { x: 0, z: -22 }, { x: 0, z: 22 },
-      { x: -22, z: 0 }, { x: 22, z: 0 }
-    ];
-    return spawns[ordinal % spawns.length] ?? { x: 0, z: 0 };
+    return getArenaSpawn(
+      this.state.mapId as ArenaMapId,
+      this.state.mode === "tdm" ? "tdm" : "ffa",
+      ordinal,
+      team
+    );
   }
 
   private handleMove(client: Client, payload: MovePayload): void {
