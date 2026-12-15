@@ -124,7 +124,6 @@ const DEFAULT_CAPACITIES: Record<CombatVFXPoolName, number> = {
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 const LOCAL_FORWARD = new THREE.Vector3(0, 0, 1);
-const ZERO_VECTOR = new THREE.Vector3(0, 0, 0);
 const IDENTITY_QUATERNION = new THREE.Quaternion();
 
 /**
@@ -370,7 +369,8 @@ class PointLightPool {
   }
 
   update(deltaSeconds: number): void {
-    for (const slot of this.slots) {
+    for (let index = 0; index < this.slots.length; index += 1) {
+      const slot = this.slots[index];
       if (!slot.active) continue;
       slot.age += deltaSeconds;
       const remaining = 1 - THREE.MathUtils.clamp(slot.age / slot.lifetime, 0, 1);
@@ -386,7 +386,6 @@ class PointLightPool {
   dispose(scene: THREE.Scene): void {
     for (const slot of this.slots) {
       scene.remove(slot.light);
-      slot.light.dispose();
       slot.active = false;
     }
     this.slots.length = 0;
@@ -590,7 +589,7 @@ export class CombatVFX {
         this.scratchVelocity.multiplyScalar(0.42 + this.random() * 0.72);
         this.scratchPosition.set(point.x, point.y, point.z)
           .addScaledVector(this.scratchDirection, 0.025);
-        this.scratchScale.setScalar(0.045 + this.random() * 0.065);
+        this.scratchScale.setScalar(0.55 + this.random() * 0.42);
         this.scratchAcceleration.set(0, 0.18, 0);
         this.spawn(this.pools.dust, {
           position: this.scratchPosition,
@@ -610,7 +609,7 @@ export class CombatVFX {
         this.randomHemisphere(this.scratchDirection, this.scratchVelocity);
         this.scratchVelocity.multiplyScalar(1.1 + this.random() * 1.3);
         this.scratchPosition.set(point.x, point.y, point.z);
-        this.scratchScale.setScalar(0.025 + this.random() * 0.035);
+        this.scratchScale.setScalar(0.12 + this.random() * 0.1);
         this.scratchAcceleration.set(0, -7.5, 0);
         this.spawn(this.pools.debris, {
           position: this.scratchPosition,
@@ -792,7 +791,7 @@ export class CombatVFX {
       .addScaledVector(WORLD_UP, 1.25 + this.random() * 0.35)
       .addScaledVector(this.scratchDirection, 0.18);
     this.scratchAcceleration.set(0, -9.81, 0);
-    this.scratchScale.setScalar(0.035 * profile.casingSize);
+    this.scratchScale.setScalar(0.72 * profile.casingSize);
     this.scratchQuaternion.setFromUnitVectors(WORLD_UP, this.scratchSide);
     this.spawn(this.pools.shell, {
       position: this.scratchPosition,
@@ -869,9 +868,13 @@ export class CombatVFX {
   update(deltaSeconds: number): void {
     if (this.disposed || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) return;
     const delta = Math.min(deltaSeconds, 0.1);
-    for (const name of Object.keys(this.pools) as CombatVFXPoolName[]) {
-      this.activeParticles -= this.pools[name].update(delta);
-    }
+    this.activeParticles -= this.pools.flash.update(delta);
+    this.activeParticles -= this.pools.tracer.update(delta);
+    this.activeParticles -= this.pools.spark.update(delta);
+    this.activeParticles -= this.pools.dust.update(delta);
+    this.activeParticles -= this.pools.debris.update(delta);
+    this.activeParticles -= this.pools.shell.update(delta);
+    this.activeParticles -= this.pools.ring.update(delta);
     this.lights.update(delta);
   }
 
