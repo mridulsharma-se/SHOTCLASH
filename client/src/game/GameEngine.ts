@@ -336,6 +336,7 @@ export class GameEngine {
     }
     if (this.paused) return;
     this.paused = true;
+    this.onPauseChange?.(true);
     this.keys.clear();
     this.firing = false;
     this.aiming = false;

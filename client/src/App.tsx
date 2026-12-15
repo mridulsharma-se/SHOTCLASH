@@ -525,7 +525,7 @@ export default function App() {
 
   const beginMatch = (action: "public" | "create" | "join", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
     if (launchLock.current) return;
-    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
       setError("Enter a callsign before deploying.");
       return;
