@@ -116,3 +116,6 @@ Structural validation is not a substitute for visual review. Inspect both charac
 Every exported weapon uses the grip as its model origin and includes named `SC_GRIP`, `SC_ADS`, `SC_MUZZLE`, and `SC_EJECT` attachment nodes. The muzzle points down the GLB forward axis used by the Three.js viewmodel. Reflex and scope lenses use embedded translucent materials so the in-game reticle remains visible while aiming.
 
 The inspection render pass re-imports each exported GLB into a clean Blender scene, validates the grip, ADS and muzzle markers, checks material and triangle budgets, then renders a separate three-quarter preview for manual review.
+
+
+The feature-branch CI asset filter watches this directory, so changes to either generator, the instance smoke test, or this guide rerun the Blender export and validation pipeline for both team characters.
