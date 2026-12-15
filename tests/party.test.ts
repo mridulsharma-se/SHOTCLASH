@@ -116,6 +116,27 @@ describe("PartyService", () => {
     expect(snapshot.members.find((member) => member.sessionId === "leader")?.connected).toBe(false);
   });
 
+  it("reassigns leadership to the first returning connected member if the interim leader is still offline", async () => {
+    const service = new PartyService({
+      create: async () => makeReservation("match", "reserved"),
+      joinById: async () => makeReservation("match", "reserved"),
+      lock: async () => undefined
+    }, createMemoryInviteStore());
+    await service.createParty("party", "ffa", "industrial");
+    service.addLeader("party", createMember("leader"));
+    const code = service.getSnapshot("party")!.inviteCode;
+    service.joinParty("party", code, createMember("wing-one"));
+    service.joinParty("party", code, createMember("wing-two"));
+
+    service.setConnection("party", "wing-one", false);
+    service.setConnection("party", "wing-two", false);
+    service.setConnection("party", "leader", false);
+    expect(service.getSnapshot("party")?.leaderSessionId).toBe("wing-one");
+
+    service.setConnection("party", "wing-two", true);
+    expect(service.getSnapshot("party")?.leaderSessionId).toBe("wing-two");
+  });
+
   it("cancels matchmaking when a squad member disconnects and requires everyone to ready again", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
