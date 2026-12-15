@@ -182,7 +182,7 @@ export default function App() {
     }
   };
 
-  const refreshPartyInfo = (room: Room): void {
+  const refreshPartyInfo = (room: Room): void => {
     const state = room.state as any;
     if (!state?.members) return;
     const members: PartyMemberRow[] = [];
