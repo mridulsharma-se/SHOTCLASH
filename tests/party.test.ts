@@ -256,11 +256,11 @@ describe("Colyseus party rooms", () => {
       for (let index = 0; index < clients.length; index += 1) {
         matchRooms[index] = await clients[index]!.consumeSeatReservation(reservations.get(index));
       }
-      const matchRoomId = matchRooms[0].roomId;
-      expect(matchRooms.every((room) => room.roomId === matchRoomId)).toBe(true);
-      await waitFor(() => (matchRooms[0].state as any).players.size === 4);
-      expect((matchRooms[0].state as any).maxPlayers).toBe(8);
-      expect((matchRooms[0].state as any).mode).toBe("ffa");
+      const matchRoomId = matchRooms[0]!.roomId;
+      expect(matchRooms.every((room) => room?.roomId === matchRoomId)).toBe(true);
+      await waitFor(() => (matchRooms[0]!.state as any).players.size === 4);
+      expect((matchRooms[0]!.state as any).maxPlayers).toBe(8);
+      expect((matchRooms[0]!.state as any).mode).toBe("ffa");
     } finally {
       for (const room of matchRooms) await room?.leave().catch(() => undefined);
       for (const room of partyRooms) await room?.leave().catch(() => undefined);
