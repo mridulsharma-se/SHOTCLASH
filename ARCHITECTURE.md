@@ -3,13 +3,13 @@
 ## Runtime layout
 
 - client/src: React menus, HUD, Three.js scene, Rapier-backed local controller, and Colyseus client connection.
-- server/src: Colyseus room lifecycle, shared match state, movement bounds, fire-rate/ammo checks, hit validation, scoring, and respawn.
+- server/src: Colyseus room lifecycle, shared match state, time-based movement speed validation, fire-rate/ammo checks, hit validation, scoring, and respawn.
 - shared: weapon definitions, arena constants, vector helpers, and ray/sphere combat math.
-- tests: deterministic tests for shared combat math.
+- tests: deterministic combat math tests and two-client Colyseus integration tests.
 
 ## Simulation model
 
-The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server clamps movement deltas, owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
+The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server clamps movement deltas against elapsed time, owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
 
 This is an MVP authority boundary, not a complete anti-cheat system. Production work should move toward server-simulated movement inputs, full physics collision parity, lag compensation, rate limiting, and telemetry.
 

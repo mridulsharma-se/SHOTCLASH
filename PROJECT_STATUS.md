@@ -22,11 +22,12 @@ Last updated: 2026-12-16
 - [x] Match timer, FFA kill limit, TDM team score limit and team spawns, private room create/join by room ID, kill feed, hit marker and scoreboard.
 - [x] CI workflow, environment example, architecture and contribution docs.
 - [x] Unit tests for shared combat math.
+- [x] Two-client Colyseus integration tests for FFA join, movement speed limits, weapon switching, hitscan kills, TDM teams and private room joins.
 
 ## Not yet implemented
 
 - [ ] Custom short private invite codes, configurable room settings and private TDM.
-- [ ] Two-browser multiplayer smoke test.
+- [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Server-simulated movement, full physics collision parity and lag compensation.
 - [ ] Shotgun multi-pellet behavior, weapon-specific recoil tuning, reload animations and polished per-weapon assets.
 
@@ -36,8 +37,8 @@ Last updated: 2026-12-16
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side position-delta clamping; it is not fully server-authoritative. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; shotgun pellet patterns and weapon-specific recoil/animations still need work. The map and character models use procedural geometry while final art assets are pending.
+This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side time-based speed/delta validation; the server does not yet simulate full player physics or map collision. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; shotgun pellet patterns and weapon-specific recoil/animations still need work. The map and character models use procedural geometry while final art assets are pending.
 
 ## Validation
 
-GitHub Actions run 49639404941 completed successfully: npm install, production dependency audit (no high/critical production advisories), TypeScript typecheck, Vitest unit tests and Vite production build all passed. A local browser session and two-client multiplayer smoke test were not available in this environment, so in-browser gameplay and network behavior still require hands-on verification.
+GitHub Actions run 49641878802 completed successfully: npm install, production dependency audit (zero high/critical production advisories), TypeScript typecheck, combat and two-client Colyseus integration tests, and Vite production build all passed. A local browser session was not available in this environment, so in-browser presentation, pointer-lock behavior and latency still require hands-on verification.

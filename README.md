@@ -11,7 +11,7 @@ SHOTCLASH is an original, stylized competitive browser FPS with responsive first
 - Rapier 3D for local player physics and collision
 - Colyseus + WebSockets for multiplayer rooms
 - Shared TypeScript combat and weapon configuration
-- Vitest for gameplay math tests
+- Vitest for combat math and two-client multiplayer integration tests
 
 ## Requirements
 
