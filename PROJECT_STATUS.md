@@ -41,4 +41,4 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 
 ## Validation
 
-GitHub Actions run 49641878802 completed successfully: npm install, production dependency audit (zero high/critical production advisories), TypeScript typecheck, combat and two-client Colyseus integration tests, and Vite production build all passed. A local browser session was not available in this environment, so in-browser presentation, pointer-lock behavior and latency still require hands-on verification.
+GitHub Actions run 49642648509 completed successfully: npm install reported zero vulnerabilities; full and production npm audits passed; TypeScript typecheck, combat and two-client Colyseus integration tests, and Vite production build all passed. A local browser session was not available in this environment, so in-browser presentation, pointer-lock behavior and latency still require hands-on verification.
