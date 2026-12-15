@@ -49,6 +49,7 @@ export default function App() {
   const [privateAction, setPrivateAction] = useState<"public" | "create" | "join">("public");
   const [roomCode, setRoomCode] = useState("");
   const [activeRoomCode, setActiveRoomCode] = useState("");
+  const [activeMaxPlayers, setActiveMaxPlayers] = useState(8);
   const [redScore, setRedScore] = useState(0);
   const [blueScore, setBlueScore] = useState(0);
   const [trainingStats, setTrainingStats] = useState<TrainingStats>({ score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30, weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100, botKills: 0, deaths: 0, botsAlive: 0 });
@@ -121,6 +122,7 @@ export default function App() {
       roomRef.current = room;
       setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
       setActiveRoomCode(privateAction === "public" ? "" : (room.state.inviteCode || room.roomId));
+      setActiveMaxPlayers(room.state.maxPlayers ?? 8);
       setRedScore(room.state.redScore ?? 0);
       setBlueScore(room.state.blueScore ?? 0);
       setMatchSeconds(room.state.remainingSeconds ?? 300);
@@ -217,6 +219,10 @@ export default function App() {
         setMatchSeconds((current) => current === nextSeconds ? current : nextSeconds);
         setRedScore((current) => current === nextRed ? current : nextRed);
         setBlueScore((current) => current === nextBlue ? current : nextBlue);
+        const inviteCode = room?.state.inviteCode;
+        if (privateAction !== "public" && inviteCode) setActiveRoomCode(inviteCode);
+        const nextMaxPlayers = room?.state.maxPlayers ?? 8;
+        setActiveMaxPlayers((current) => current === nextMaxPlayers ? current : nextMaxPlayers);
       });
 
       room.onMessage("moveCorrection", (position: { x: number; y: number; z: number; yaw: number }) => {
@@ -254,7 +260,8 @@ export default function App() {
       room.onReconnect(() => {
         setConnection("RECONNECTED · " + room?.sessionId.slice(0, 6).toUpperCase());
       });
-      room.onLeave(() => {
+      room.onLeave((code) => {
+        if (cancelled || code === 4000) return;
         setConnection("DISCONNECTED");
         setError("Connection lost. Your reconnect window has expired.");
       });
@@ -312,6 +319,7 @@ export default function App() {
     setBlueScore(0);
     setTrainingStats({ score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30, weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100, botKills: 0, deaths: 0, botsAlive: 0 });
     setActiveRoomCode("");
+    setActiveMaxPlayers(8);
     setShowScoreboard(false);
   };
 
@@ -368,7 +376,7 @@ export default function App() {
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
           <div className="match-clock"><span className="live-dot" /> {activeMode === "practice" || activeMode === "bots" ? "LOCAL" : formattedTime} <small>{activeMode === "tdm" ? "TEAM DEATHMATCH" : activeMode === "practice" ? "TRAINING RANGE" : activeMode === "bots" ? "BOT SKIRMISH" : "FREE FOR ALL"}</small></div>
           <div className="hud-actions">
-            {activeRoomCode ? <button className="room-code-button" title="Copy private room ID" onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button> : <span className="connection-pill">{connection}</span>}
+            {activeRoomCode ? <button className="room-code-button" title="Copy six-character private invite code" onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button> : <span className="connection-pill">{connection}</span>}
             <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
           </div>
         </header>
@@ -410,7 +418,7 @@ export default function App() {
             <section className="scoreboard">
               <div className="scoreboard-heading">
                 <div><span className="eyebrow">LIVE MATCH</span><h2>ARENA SCOREBOARD</h2></div>
-                <span className="player-count">{players.length} / 8 PLAYERS</span>
+                <span className="player-count">{players.length} / {activeMaxPlayers} PLAYERS</span>
               </div>
               {activeMode === "tdm" && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
               <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>

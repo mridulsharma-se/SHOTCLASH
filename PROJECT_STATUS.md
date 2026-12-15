@@ -35,7 +35,7 @@ Last updated: 2026-12-16
 
 ## Not yet implemented
 
-- [x] Six-character private invite codes, configurable player caps/kill limits/match lengths, private FFA and private TDM.
+- [x] Six-character private invite codes, configurable player caps/kill limits/match lengths, private FFA and private TDM; the lobby displays and copies the generated invite after state sync.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
 - [ ] Final textured weapon assets and spatialized remote-player audio.
