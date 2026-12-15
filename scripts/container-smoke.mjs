@@ -2,6 +2,14 @@ import assert from "node:assert/strict";
 import { Client } from "@colyseus/sdk";
 
 const baseUrl = process.env.SHOTCLASH_SMOKE_URL ?? "http://127.0.0.1:2567";
+
+async function waitForCondition(condition, label) {
+  const deadline = Date.now() + 5000;
+  while (!condition()) {
+    if (Date.now() >= deadline) throw new Error("Timed out waiting for " + label);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
 const hostClient = new Client(baseUrl);
 let hostRoom;
 let guestRoom;
@@ -19,6 +27,7 @@ try {
     name: "DockerHost", mode: "ffa", privateRoom: true, mapId: "industrial",
     settings: { maxPlayers: 4, scoreLimit: 5, matchMinutes: 3 }
   });
+  await waitForCondition(() => /^[A-F0-9]{6}$/.test(String(hostRoom?.state?.inviteCode ?? "")), "private invite code");
   const inviteCode = hostRoom.state.inviteCode;
   assert.match(inviteCode, /^[A-F0-9]{6}$/, "private room should create a six-character invite");
   const inviteResponse = await fetch(baseUrl + "/api/invite/" + inviteCode);
