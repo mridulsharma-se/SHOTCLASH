@@ -80,16 +80,22 @@ async function moveWithInput(
   }
 }
 
-async function driveUntilZ(
-  room: any, sessionId: string, targetZ: number, yaw: number, forward: number
-): Promise<void> {
+async function driveUntilZ(room: any, sessionId: string, targetZ: number): Promise<void> {
+  const startZ = room.state?.players?.get(sessionId)?.z;
+  if (!Number.isFinite(startZ)) throw new Error("Lag-compensation test target did not spawn.");
+  const direction = targetZ > startZ ? 1 : -1;
+  const forward = direction > 0 ? -1 : 1; // yaw 0: forward is -Z, backward is +Z.
   for (let attempt = 0; attempt < 200; attempt += 1) {
     const player = room.state?.players?.get(sessionId);
-    if (player && (forward > 0 ? player.z >= targetZ : player.z <= targetZ)) return;
-    sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw });
+    if (player && (direction > 0 ? player.z >= targetZ : player.z <= targetZ)) return;
+    sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw: 0 });
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
-  throw new Error("Timed out accelerating the test target to its lag-compensation position.");
+  const player = room.state?.players?.get(sessionId);
+  throw new Error(
+    "Timed out accelerating test target to lag-compensation position: " +
+    JSON.stringify({ targetZ, z: player?.z, vz: player?.vz, ack: player?.lastProcessedInput })
+  );
 }
 
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
@@ -346,10 +352,10 @@ describe("Colyseus multiplayer rooms", () => {
       await waitFor(() => roomA?.state?.players?.size === 3);
       const state = roomA.state as any;
       await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
-      await driveUntilZ(roomC, roomC.sessionId, -18.2, Math.PI, 1);
+      await driveUntilZ(roomC, roomC.sessionId, -18.2);
 
       const shotTimestamp = Date.now();
-      await moveWithInput(roomC, roomC.sessionId, 1, Math.PI, 150);
+      await moveWithInput(roomC, roomC.sessionId, -1, 0, 150);
       expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-17.2);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
@@ -460,7 +466,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("tdm", { name: "Blue", mode: "tdm", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("tdm", { name: "RedTwo", mode: "tdm", mapId: "industrial" });
       const state = roomA.state as any;
-      await waitFor(() => state.players.size === 3);
+      await waitFor(() => state?.players?.size === 3);
       expect(state.players.get(roomA.sessionId)?.team).toBe(state.players.get(roomC.sessionId)?.team);
       sendShot(roomA, Math.PI, 0);
       await new Promise((resolve) => setTimeout(resolve, 100));
