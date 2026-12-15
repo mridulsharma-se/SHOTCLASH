@@ -53,6 +53,7 @@ describe("Colyseus public matchmaking and server browser", () => {
             return room.name !== "private"
               && room.locked !== true
               && room.private !== true
+              && room.unlisted !== true
               && metadata?.isPublic === true
               && metadata.status !== "finished"
               && metadata.status !== "shutting-down"
@@ -65,6 +66,7 @@ describe("Colyseus public matchmaking and server browser", () => {
             maxClients: room.maxClients,
             locked: room.locked,
             private: room.private,
+            unlisted: room.unlisted,
             metadata: room.metadata
           })));
       })().catch(next);
