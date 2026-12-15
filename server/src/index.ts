@@ -1,24 +1,37 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { Server } from "@colyseus/core";
-import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ArenaRoom } from "./ArenaRoom.js";
 import { findPrivateRoom } from "./inviteCodes.js";
 
 const port = Number(process.env.PORT ?? 2567);
 const distRoot = resolve(process.cwd(), "dist");
 const indexPath = resolve(distRoot, "index.html");
+const contentTypes: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".glb": "model/gltf-binary",
+  ".wasm": "application/wasm"
+};
 
+// Register application HTTP routes through Colyseus' supported Express hook.
+// This keeps custom routes and Colyseus matchmaking on one request pipeline.
 const gameServer = new Server({
-  transport: new WebSocketTransport(),
   express: (app) => {
     app.use((request, response, next) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
-      response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-      response.setHeader("Access-Control-Allow-Headers", "Content-Type");
       response.setHeader("Cache-Control", "no-store");
-
       if (request.method === "OPTIONS") {
+        response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
         response.status(204).end();
         return;
       }
@@ -29,28 +42,33 @@ const gameServer = new Server({
       response.status(200).json({ status: "ok", service: "shotclash" });
     });
 
-    app.get("/api/invite/:code", (request, response, next) => {
-      const code = request.params.code ?? "";
-      if (!/^[A-Za-z0-9]{6}$/.test(code)) {
-        next();
+    app.get("/api/invite/:code", (request, response) => {
+      const code = String(request.params.code ?? "").toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(code)) {
+        response.status(400).json({ error: "Invite codes must contain six letters or numbers." });
         return;
       }
       const invite = findPrivateRoom(code);
-      response.status(invite ? 200 : 404).json(
-        invite ?? { error: "Invite code not found or room closed." }
-      );
+      if (!invite) {
+        response.status(404).json({ error: "Invite code not found or room closed." });
+        return;
+      }
+      response.status(200).json(invite);
     });
 
+    // Serve the built SPA without intercepting Colyseus matchmaking endpoints.
     app.use((request, response, next) => {
-      if (request.method !== "GET" && request.method !== "HEAD") {
+      if (request.method !== "GET"
+        || request.path.startsWith("/matchmake")
+        || request.path.startsWith("/api/")
+        || request.path.startsWith("/health")) {
         next();
         return;
       }
 
-      const url = new URL(request.url ?? "/", "http://localhost");
-      let decodedPath = url.pathname;
+      let decodedPath = request.path;
       try {
-        decodedPath = decodeURIComponent(url.pathname);
+        decodedPath = decodeURIComponent(request.path);
       } catch {
         response.status(400).json({ error: "Invalid path" });
         return;
@@ -70,21 +88,6 @@ const gameServer = new Server({
         return;
       }
 
-      const contentTypes: Record<string, string> = {
-        ".html": "text/html; charset=utf-8",
-        ".js": "text/javascript; charset=utf-8",
-        ".css": "text/css; charset=utf-8",
-        ".json": "application/json; charset=utf-8",
-        ".svg": "image/svg+xml",
-        ".png": "image/png",
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-        ".webp": "image/webp",
-        ".ico": "image/x-icon",
-        ".woff2": "font/woff2",
-        ".glb": "model/gltf-binary",
-        ".wasm": "application/wasm"
-      };
       const extension = extname(filePath).toLowerCase();
       response.setHeader("Content-Type", contentTypes[extension] ?? "application/octet-stream");
       response.setHeader(
