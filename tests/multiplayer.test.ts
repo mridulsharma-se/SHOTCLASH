@@ -361,10 +361,10 @@ describe("Colyseus multiplayer rooms", () => {
 
       // Put both players in the unobstructed south lane; the runner then crosses the historical ray.
       await movePlayerTo(roomA, roomA.sessionId, -18, -26.5, -Math.PI / 2);
-      await movePlayerTo(roomC, roomC.sessionId, 12, -26.5, -Math.PI / 2);
-      await waitFor(() => state.players.get(roomC.sessionId)?.spawnProtectionUntil <= Date.now());
-      await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 1200);
-      const historicalX = state.players.get(roomC.sessionId)?.x;
+      await movePlayerTo(roomC!, roomC!.sessionId, 12, -26.5, -Math.PI / 2);
+      await waitFor(() => state.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
+      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 1200);
+      const historicalX = state.players.get(roomC!.sessionId)?.x;
       expect(historicalX).toBeGreaterThan(20.5);
       const shotTimestamp = Date.now();
 
