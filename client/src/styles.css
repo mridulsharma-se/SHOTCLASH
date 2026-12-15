@@ -511,3 +511,34 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
   .map-preview { height: 66px; }
   .menu-footer { min-height: 44px; }
 }
+
+/* Private match rules editor */
+.private-rules-editor { margin-top: 4px; border: 1px solid rgba(191,213,224,.13); background: rgba(3,9,13,.38); }
+.private-rules-editor > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:36px; padding:0 10px; color:#c3d0d6; cursor:pointer; list-style:none; font-size:8px; font-weight:900; letter-spacing:.13em; }
+.private-rules-editor > summary::-webkit-details-marker { display:none; }
+.private-rules-editor > summary::after { content:"+"; color:var(--orange); font-size:15px; line-height:1; }
+.private-rules-editor[open] > summary::after { content:"−"; }
+.private-rules-editor > summary small { margin-left:auto; color:#71838d; font-size:6px; letter-spacing:.08em; }
+.private-rules-body { max-height:42vh; overflow-y:auto; padding:0 10px 10px; scrollbar-color:rgba(240,120,53,.4) rgba(5,11,15,.5); scrollbar-width:thin; }
+.private-rules-body .private-config { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:2px; }
+.private-rules-body .private-config label { min-width:0; }
+.private-rules-body .private-config select { min-width:0; width:100%; padding:7px 5px; color:#e1e8eb; border:1px solid rgba(191,213,224,.16); background:#0b141b; font-size:8px; }
+.private-rules-toggles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:10px; }
+.private-rules-body .rule-toggle { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; min-height:48px; padding:8px; border:1px solid rgba(191,213,224,.12); background:rgba(12,22,29,.78); cursor:pointer; }
+.private-rules-body .rule-toggle > span { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.private-rules-body .rule-toggle b { color:#c6d1d6; font-size:7px; font-weight:900; letter-spacing:.09em; }
+.private-rules-body .rule-toggle small { color:#70818a; font-size:7px; line-height:1.35; letter-spacing:0; }
+.private-rules-body input[type="checkbox"] { flex:0 0 14px; width:14px; height:14px; margin:0; padding:0; accent-color:var(--orange); cursor:pointer; }
+.private-weapons { margin-top:11px; }
+.private-rules-subhead { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; color:#aebdc4; font-size:7px; font-weight:900; letter-spacing:.12em; }
+.private-rules-subhead small { color:#778992; font-size:6px; }
+.private-weapon-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.private-rules-body .private-weapon-options label { display:flex; align-items:center; gap:7px; min-width:0; min-height:31px; padding:6px 8px; color:#83959e; border:1px solid rgba(191,213,224,.12); background:rgba(12,22,29,.55); font-size:7px; font-weight:850; letter-spacing:.07em; cursor:pointer; }
+.private-rules-body .private-weapon-options label.weapon-enabled { color:#ffc29d; border-color:rgba(240,120,53,.38); background:rgba(240,120,53,.07); }
+.private-rules-hint, .private-rules-note { display:block; margin:7px 0 0; color:#748690; font-size:7px; line-height:1.5; }
+.private-rules-note { padding-top:8px; border-top:1px solid rgba(191,213,224,.09); }
+@media (max-width:640px) {
+  .private-rules-body { max-height:48vh; padding-inline:7px; }
+  .private-rules-body .private-config { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .private-rules-toggles { grid-template-columns:1fr; }
+}
