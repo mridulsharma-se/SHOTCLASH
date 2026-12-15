@@ -1212,7 +1212,13 @@ export default function App() {
         selectedMapId={mapId}
         disabled={serverStatus !== "online" || isLaunching}
         onQuickMatch={(mode) => beginMatch("public", mode)}
-        onJoinRoom={(room) => beginMatch("public", room.mode, room)}
+        onJoinRoom={(room) => {
+          if (room.mode !== "ffa" && room.mode !== "tdm") {
+            setError("This mode is listed but is not supported by the current game client yet.");
+            return;
+          }
+          beginMatch("public", room.mode, room);
+        }}
       />
 
       <section className="map-strip">
