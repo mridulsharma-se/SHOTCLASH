@@ -9,6 +9,8 @@ import { findPrivateRoom, registerPrivateRoom, removePrivateRoom } from "./invit
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { ReplayRecorder, type ReplaySourcePlayer } from "./replay/ReplayRecorder.js";
+import { REPLAY_SAMPLE_INTERVAL_TICKS } from "../../shared/replay.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -203,6 +205,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private readonly lastReceivedInputSequence = new Map<string, number>();
   private readonly activeInputs = new Map<string, MovementInput>();
   private readonly jumpWasDown = new Map<string, boolean>();
+  private readonly playerPitch = new Map<string, number>();
+  private replayRecorder!: ReplayRecorder;
   private serverTick = 0;
   private readonly reloading = new Set<string>();
   private readonly pendingRespawns = new Map<string, number>();
@@ -233,6 +237,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
+    this.replayRecorder = new ReplayRecorder(this.state.mapId as ArenaMapId, this.state.mode as "ffa" | "tdm");
     await this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
     this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
@@ -321,6 +326,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.activeInputs.set(client.sessionId, neutralMovementInput(0, player.yaw));
     this.lastInputAt.set(client.sessionId, Date.now());
     this.jumpWasDown.set(client.sessionId, false);
+    this.playerPitch.set(client.sessionId, 0);
+    this.replayRecorder.registerPlayer({ id: player.sessionId, name: player.name, team: player.team }, this.serverTick);
     this.capturePlayerHistory(Date.now());
     if (this.state.phase === "waiting") this.startMatchCountdown();
     client.send("joined", { sessionId: client.sessionId, team });
@@ -329,6 +336,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
 
   onBeforeShutdown(): void {
     const summary = this.createMatchSummary();
+    this.captureReplayFrame();
+    this.flushReplayChunk();
     this.shuttingDown = true;
     this.broadcast("server-shutdown", {
       message: "The game server is restarting. This match is closing shortly.",
@@ -349,6 +358,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.lastReceivedInputSequence.clear();
     this.activeInputs.clear();
     this.jumpWasDown.clear();
+    this.playerPitch.clear();
     this.reloading.clear();
     for (const timer of this.reloadTimers.values()) timer?.clear?.();
     this.reloadTimers.clear();
@@ -370,6 +380,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       player.vx = 0; player.vy = 0; player.vz = 0;
+      this.replayRecorder.recordEvent({ tick: this.serverTick, type: "disconnect", playerId: player.sessionId });
       this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
     }
     void this.allowReconnection(client, MATCH.reconnectWindowSeconds).catch(() => undefined);
@@ -383,6 +394,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.lastInputAt.set(client.sessionId, 0);
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
+      this.replayRecorder.recordEvent({ tick: this.serverTick, type: "reconnect", playerId: player.sessionId });
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
       if (this.state.phase === "finished") client.send("matchEnd", this.buildMatchEndPayload());
     }
@@ -391,9 +403,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   onLeave(client: Client): void {
     const player = this.state.players.get(client.sessionId);
     if (player) {
+      this.replayRecorder.recordEvent({ tick: this.serverTick, type: "leave", playerId: player.sessionId });
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });
+      this.flushReplayChunk();
     }
     this.state.players.delete(client.sessionId);
+    this.playerPitch.delete(client.sessionId);
     this.lastShotAt.delete(client.sessionId);
     this.lastShotSequence.delete(client.sessionId);
     this.playerHistory.delete(client.sessionId);
@@ -646,6 +661,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.clearReloadTimer(sessionId);
       this.lifeGeneration.set(sessionId, (this.lifeGeneration.get(sessionId) ?? 0) + 1);
       this.pendingRespawns.delete(sessionId);
+      this.replayRecorder.recordEvent({ tick: this.serverTick, type: "respawn", playerId: sessionId, x: player.x, y: player.y, z: player.z, yaw: player.yaw });
       this.capturePlayerHistory(now);
       this.broadcast("respawn", { sessionId });
     }
@@ -663,6 +679,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (input.sequence - previousSequence > MOVEMENT.maxSequenceGap) return;
     this.lastReceivedInputSequence.set(client.sessionId, input.sequence);
     this.activeInputs.set(client.sessionId, input);
+    if (typeof input.pitch === "number") this.playerPitch.set(client.sessionId, input.pitch);
     this.lastInputAt.set(client.sessionId, Date.now());
   }
 
@@ -704,6 +721,25 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(sessionId, next.jumpWasDown);
     }
     this.capturePlayerHistory(now);
+    if (this.serverTick % REPLAY_SAMPLE_INTERVAL_TICKS === 0) this.captureReplayFrame();
+    if (this.serverTick % MOVEMENT.tickRate === 0) this.flushReplayChunk();
+  }
+
+  private captureReplayFrame(): void {
+    const players: ReplaySourcePlayer[] = Array.from(this.state.players.values(), (p) => ({
+      id: p.sessionId, name: p.name, team: p.team, x: p.x, y: p.y, z: p.z, yaw: p.yaw,
+      pitch: this.playerPitch.get(p.sessionId) ?? 0, vx: p.vx, vz: p.vz,
+      health: p.health, ammo: p.ammo, weaponId: p.weaponId as WeaponId,
+      kills: p.kills, deaths: p.deaths, connected: p.connected
+    }));
+    this.replayRecorder.recordFrame(this.serverTick, players, {
+      redScore: this.state.redScore, blueScore: this.state.blueScore, remainingSeconds: this.state.remainingSeconds
+    });
+  }
+
+  private flushReplayChunk(complete = false, winner?: string): void {
+    const chunk = this.replayRecorder.createChunk(this.serverTick, complete, winner);
+    if (chunk) this.broadcast("replayChunk", chunk);
   }
 
   private handleEquip(client: Client, payload: unknown): void {
@@ -719,6 +755,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (player.weaponId === weaponId) return;
     player.weaponId = weaponId;
     player.ammo = player.ammoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
+    this.replayRecorder.recordEvent({ tick: this.serverTick, type: "equip", playerId: player.sessionId, weaponId });
     client.send("equipped", { weaponId });
     this.broadcast("feed", { text: player.name + " equipped " + WEAPONS[weaponId].label, kind: "weapon" });
   }
@@ -800,12 +837,14 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       x: shooterSnapshot.x, y: shooterSnapshot.y, z: shooterSnapshot.z,
       yaw: normalizedYaw, pitch, weaponId: weapon.id, hit: damageByTarget.size > 0
     });
+    this.replayRecorder.recordEvent({ tick: this.serverTick, type: "shot", playerId: shooter.sessionId, weaponId: weapon.id, x: shooterSnapshot.x, y: shooterSnapshot.y, z: shooterSnapshot.z, yaw: normalizedYaw, pitch, hit: damageByTarget.size > 0 });
     let totalDamage = 0;
     let killed = false;
     for (const [target, requestedDamage] of damageByTarget) {
       if (this.state.phase !== "live") break;
       const actualDamage = Math.min(target.health, requestedDamage);
       target.health = Math.max(0, target.health - requestedDamage);
+      this.replayRecorder.recordEvent({ tick: this.serverTick, type: "damage", attackerId: shooter.sessionId, targetId: target.sessionId, amount: actualDamage, remainingHealth: target.health });
       totalDamage += actualDamage;
       const victimClient = this.clients.find((candidate) => candidate.sessionId === target.sessionId);
       victimClient?.send("damage", {
@@ -814,16 +853,19 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       });
       if (target.health === 0) {
         killed = true;
-        this.registerKill(shooter, target, weapon.label);
+        this.registerKill(shooter, target, weapon.id, actualDamage);
       }
     }
     this.capturePlayerHistory(Date.now());
     if (totalDamage > 0) client.send("hit", { damage: totalDamage, killed });
   }
-  private registerKill(shooter: PlayerState, target: PlayerState, weaponLabel: string): void {
+  private registerKill(shooter: PlayerState, target: PlayerState, weaponId: WeaponId, damage: number): void {
     if (this.state.phase !== "live") return;
+    const weaponLabel = WEAPONS[weaponId].label;
     shooter.kills += 1;
     target.deaths += 1;
+    this.replayRecorder.recordEvent({ tick: this.serverTick, type: "kill", attackerId: shooter.sessionId, victimId: target.sessionId, weaponId, damage });
+    this.replayRecorder.recordEvent({ tick: this.serverTick, type: "death", playerId: target.sessionId, attackerId: shooter.sessionId, weaponId });
     target.vx = 0; target.vy = 0; target.vz = 0;
     target.grounded = true; target.jumpHeld = false;
     target.spawnProtectionUntil = 0;
@@ -859,6 +901,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
 
     this.clearReloadTimer(client.sessionId);
     this.reloading.add(client.sessionId);
+    this.replayRecorder.recordEvent({ tick: this.serverTick, type: "reload", playerId: player.sessionId, weaponId: weapon.id });
     this.broadcast("reload", { sessionId: client.sessionId, weaponId: weapon.id });
     const reloadTimer = this.clock.setTimeout(() => {
       this.reloadTimers.delete(client.sessionId);
@@ -933,6 +976,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
     this.state.inviteCode = "";
     void removePrivateRoom(this.roomId).catch(() => undefined);
+    this.captureReplayFrame();
+    this.replayRecorder.recordEvent({ tick: this.serverTick, type: "matchEnd", winner });
+    this.flushReplayChunk(true, winner);
     this.broadcast("matchEnd", this.buildMatchEndPayload());
     this.clock.setTimeout(() => {
       if (this.state.phase === "finished") void this.disconnect();
