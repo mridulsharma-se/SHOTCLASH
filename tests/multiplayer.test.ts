@@ -349,7 +349,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
-      await waitFor(() => roomA?.state?.players?.size === 3);
+      await waitFor(() => (roomA?.state as any)?.players?.size === 3);
       const state = roomA.state as any;
       await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
       await driveUntilZ(roomC, roomC.sessionId, -18.2);
@@ -405,7 +405,7 @@ describe("Colyseus multiplayer rooms", () => {
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
       room = await client.joinOrCreate("ffa", { name: "SpamTest", mode: "ffa", mapId: "industrial" });
-      await waitFor(() => room?.state?.players?.size === 1);
+      await waitFor(() => (room?.state as any)?.players?.size === 1);
       const state = room.state as any;
       for (let index = 0; index < 40; index += 1) sendShot(room, 0, 1.5);
       await new Promise((resolve) => setTimeout(resolve, 100));
