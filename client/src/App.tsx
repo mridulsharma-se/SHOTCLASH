@@ -692,7 +692,7 @@ export default function App() {
           <section className="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
             <div className="ammo-count">{infiniteAmmoActive ? "∞" : ammo.toString().padStart(2, "0")}<small>/ {infiniteAmmoActive ? "∞" : WEAPONS[weaponId].magazine}</small></div>
-            <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
+            <div className="ammo-caption">{infiniteAmmoActive ? "INFINITE AMMUNITION" : "1–5 SWITCH WEAPON · R RELOAD"}</div>
           </section>
         </div>
 
