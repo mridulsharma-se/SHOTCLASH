@@ -43,7 +43,8 @@ Last updated: 2026-12-16
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
 - [ ] Final textured weapon assets.
 - [ ] Generate, inspect and integrate the rigged/animated red/blue character GLBs.
-- [ ] Anti-cheat hardening, production hosting and monitoring.
+- [x] Docker image and Compose deployment path with same-origin static client/API/WebSocket serving and a health check.
+- [ ] Production hosting, monitoring and additional anti-cheat hardening.
 - [ ] PostgreSQL persistence, profiles and progression.
 
 ## Known limitations

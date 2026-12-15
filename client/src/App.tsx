@@ -19,7 +19,7 @@ type PlayerRow = {
   connected: boolean;
 };
 
-const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || "http://localhost:2567";
+const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:2567");
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");

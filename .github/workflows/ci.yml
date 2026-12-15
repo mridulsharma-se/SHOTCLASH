@@ -33,3 +33,5 @@ jobs:
         run: npm run test
       - name: Production build
         run: npm run build
+      - name: Build Docker image
+        run: docker build --tag shotclash-ci .

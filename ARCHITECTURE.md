@@ -9,7 +9,7 @@
 
 ## Simulation model
 
-The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server validates elapsed-time movement speed and jump height, rejects capsule positions that overlap the selected map blocker volumes, and sends exceptional corrections back to the local controller. It owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
+The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server validates elapsed-time movement speed and jump height, rejects capsule positions that overlap the selected map blocker volumes, and sends exceptional corrections back to the local controller. It owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns. The Docker deployment serves the built Vite app, health/invite endpoints and Colyseus WebSocket from the same persistent Node.js process.
 
 Remote players are rendered as modular team-colored Three.js characters with simple procedural limb swing; these are gameplay stand-ins, not rigged production character assets.
 
@@ -31,7 +31,7 @@ Current arena props, practice targets, remote-player stand-ins and first-person 
 
 ## Future expansion
 
-- Weapon balancing, shell ejection, detailed magazine/bolt reload animation and spatialized remote-player audio.
-- Map data separated from rendering and collision.
+- Fully server-simulated movement, full Rapier collision parity and lag compensation.
+- Generate, inspect and integrate the rigged/animated red/blue character GLBs and final textured weapon assets.
 - Persistent identities, progression, cosmetics, and PostgreSQL.
-- Dedicated server deployment, reconnect flow, monitoring, and anti-cheat.
+- Production hosting, monitoring and additional anti-cheat hardening.

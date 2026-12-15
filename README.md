@@ -72,6 +72,8 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 
 Deploy the Vite client as a static frontend and the Colyseus process as a persistent Node.js service. Set VITE_GAME_SERVER_URL to the public HTTP(S) endpoint of the Colyseus server (the SDK upgrades to WebSocket), and PORT on the game server. Do not deploy the authoritative game server as a static Vercel function.
 
+For a single-container deployment, run `docker compose up --build -d`. The container serves the built client, invite-code API, health endpoint and Colyseus WebSocket from port 2567. Set `VITE_GAME_SERVER_URL` at build time only when the browser and server use different public origins; leave it empty for same-origin deployment.
+
 ## Asset generation
 
 Procedural industrial surface textures and arena dressing are generated at runtime. Original Blender Python generators for the weapon pack and rigged red/blue soldier characters are included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
