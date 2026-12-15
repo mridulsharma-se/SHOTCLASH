@@ -17,6 +17,8 @@ export interface HistoricalPlayerSnapshot {
   lifeId: number;
   hitboxCenter: Vec3;
   hitboxRadius: number;
+  headCenter?: Vec3;
+  headRadius?: number;
 }
 
 /** A hard rewind ceiling prevents high-ping clients from extending history. */
@@ -30,7 +32,7 @@ export function validateShotTimestamp(clientTimestamp: unknown, serverNow: numbe
 }
 
 function copySnapshot(snapshot: HistoricalPlayerSnapshot): HistoricalPlayerSnapshot {
-  return { ...snapshot, hitboxCenter: { ...snapshot.hitboxCenter } };
+  return { ...snapshot, hitboxCenter: { ...snapshot.hitboxCenter }, headCenter: snapshot.headCenter ? { ...snapshot.headCenter } : undefined };
 }
 
 function interpolateAngle(from: number, to: number, alpha: number): number {
@@ -50,9 +52,11 @@ export class PlayerHistoryBuffer {
     const values = [
       snapshot.timestamp, snapshot.x, snapshot.y, snapshot.z, snapshot.yaw,
       snapshot.team, snapshot.lifeId, snapshot.hitboxCenter.x,
-      snapshot.hitboxCenter.y, snapshot.hitboxCenter.z, snapshot.hitboxRadius
+      snapshot.hitboxCenter.y, snapshot.hitboxCenter.z, snapshot.hitboxRadius,
+      ...(snapshot.headCenter ? [snapshot.headCenter.x, snapshot.headCenter.y, snapshot.headCenter.z, snapshot.headRadius ?? Number.NaN] : [])
     ];
-    if (!values.every(Number.isFinite) || snapshot.hitboxRadius <= 0) return;
+    if (!values.every(Number.isFinite) || snapshot.hitboxRadius <= 0
+      || (snapshot.headCenter !== undefined && (snapshot.headRadius === undefined || snapshot.headRadius <= 0))) return;
 
     const next = copySnapshot(snapshot);
     const last = this.snapshots[this.snapshots.length - 1];
@@ -102,7 +106,12 @@ export class PlayerHistoryBuffer {
         y: lerp(left.hitboxCenter.y, right.hitboxCenter.y),
         z: lerp(left.hitboxCenter.z, right.hitboxCenter.z)
       },
-      hitboxRadius: lerp(left.hitboxRadius, right.hitboxRadius)
+      hitboxRadius: lerp(left.hitboxRadius, right.hitboxRadius),
+      headCenter: left.headCenter && right.headCenter
+        ? { x: lerp(left.headCenter.x, right.headCenter.x), y: lerp(left.headCenter.y, right.headCenter.y), z: lerp(left.headCenter.z, right.headCenter.z) }
+        : left.headCenter ? { ...left.headCenter } : undefined,
+      headRadius: left.headRadius !== undefined && right.headRadius !== undefined
+        ? lerp(left.headRadius, right.headRadius) : left.headRadius
     };
   }
 }
