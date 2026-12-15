@@ -159,25 +159,39 @@ const PRACTICE_PLAYER_SPAWNS: readonly BotPoint[] = [
   { x: 0, z: 25 }, { x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }
 ];
 
-function disposeObject3DResources(root: THREE.Object3D): void {
-  const geometries = new Set<THREE.BufferGeometry>();
-  const materials = new Set<THREE.Material>();
-  const textures = new Set<THREE.Texture>();
-  const skeletons = new Set<THREE.Skeleton>();
+interface ObjectResourceDisposal {
+  geometries: Set<THREE.BufferGeometry>;
+  materials: Set<THREE.Material>;
+  textures: Set<THREE.Texture>;
+  skeletons: Set<THREE.Skeleton>;
+}
 
+function createObjectResourceDisposal(): ObjectResourceDisposal {
+  return {
+    geometries: new Set<THREE.BufferGeometry>(),
+    materials: new Set<THREE.Material>(),
+    textures: new Set<THREE.Texture>(),
+    skeletons: new Set<THREE.Skeleton>()
+  };
+}
+
+function disposeObject3DResources(
+  root: THREE.Object3D,
+  disposed: ObjectResourceDisposal = createObjectResourceDisposal()
+): void {
   root.traverse((object) => {
     const renderable = object as THREE.Object3D & {
       geometry?: THREE.BufferGeometry;
       material?: THREE.Material | THREE.Material[];
     };
     const geometry = renderable.geometry;
-    if (geometry && !geometries.has(geometry)) {
-      geometries.add(geometry);
+    if (geometry && !disposed.geometries.has(geometry)) {
+      disposed.geometries.add(geometry);
       geometry.dispose();
     }
 
-    if (object instanceof THREE.SkinnedMesh && !skeletons.has(object.skeleton)) {
-      skeletons.add(object.skeleton);
+    if (object instanceof THREE.SkinnedMesh && !disposed.skeletons.has(object.skeleton)) {
+      disposed.skeletons.add(object.skeleton);
       object.skeleton.dispose();
     }
 
@@ -185,11 +199,11 @@ function disposeObject3DResources(root: THREE.Object3D): void {
       ? Array.isArray(renderable.material) ? renderable.material : [renderable.material]
       : [];
     for (const material of objectMaterials) {
-      if (materials.has(material)) continue;
-      materials.add(material);
-      for (const value of Object.values(material)) {
-        if (value instanceof THREE.Texture && !textures.has(value)) {
-          textures.add(value);
+      if (disposed.materials.has(material)) continue;
+      disposed.materials.add(material);
+      for (const value of Object.values(material) as unknown[]) {
+        if (value instanceof THREE.Texture && !disposed.textures.has(value)) {
+          disposed.textures.add(value);
           value.dispose();
         }
       }
@@ -633,11 +647,11 @@ export class GameEngine {
     remote.lastServerTick = snapshot.serverTick;
   }
 
-  removeRemotePlayer(sessionId: string): void {
+  removeRemotePlayer(sessionId: string, disposed?: ObjectResourceDisposal): void {
     const remote = this.remotes.get(sessionId);
     if (!remote) return;
     this.scene.remove(remote.group);
-    disposeObject3DResources(remote.group);
+    disposeObject3DResources(remote.group, disposed);
     this.remotes.delete(sessionId);
   }
 
@@ -2097,7 +2111,8 @@ export class GameEngine {
     window.removeEventListener("keyup", this.handleKeyUp);
     window.removeEventListener("resize", this.handleResize);
 
-    for (const id of Array.from(this.remotes.keys())) this.removeRemotePlayer(id);
+    const disposedResources = createObjectResourceDisposal();
+    for (const id of Array.from(this.remotes.keys())) this.removeRemotePlayer(id, disposedResources);
     for (const casing of this.shellCasings) {
       this.scene.remove(casing.mesh);
       casing.mesh.geometry.dispose();
@@ -2115,11 +2130,11 @@ export class GameEngine {
     for (const bot of this.practiceBots) {
       bot.mixer?.stopAllAction();
       this.scene.remove(bot.group);
-      disposeObject3DResources(bot.group);
+      disposeObject3DResources(bot.group, disposedResources);
     }
     this.practiceBots.length = 0;
 
-    disposeObject3DResources(this.scene);
+    disposeObject3DResources(this.scene, disposedResources);
 
     this.renderer?.dispose();
     this.audio.dispose();
