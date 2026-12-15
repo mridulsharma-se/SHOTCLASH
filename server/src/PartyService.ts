@@ -68,7 +68,21 @@ interface PendingParty {
 }
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const PARTY_INVITES_HASH = "shotclash:party-invites";
 const SOLO_QUEUE_WAIT_MS = 9000;
+
+export interface PartyInviteCodeStore {
+  reserve: (code: string, roomId: string) => Promise<boolean>;
+  release: (code: string, roomId: string) => Promise<void>;
+}
+
+const defaultInviteCodeStore: PartyInviteCodeStore = {
+  reserve: (code, roomId) => matchMaker.presence.hset(PARTY_INVITES_HASH, code, roomId),
+  release: async (code, roomId) => {
+    const storedRoomId = await matchMaker.presence.hget(PARTY_INVITES_HASH, code);
+    if (storedRoomId === roomId) await matchMaker.presence.hdel(PARTY_INVITES_HASH, code);
+  }
+};
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options)
@@ -97,14 +111,17 @@ export class PartyService {
   private readonly flushingQueues = new Set<string>();
   private readonly partiesByMatchRoom = new Map<string, Set<string>>();
 
-  constructor(private readonly matchmaker: PartyMatchmaker = defaultMatchmaker) {}
+  constructor(
+    private readonly matchmaker: PartyMatchmaker = defaultMatchmaker,
+    private readonly inviteCodes: PartyInviteCodeStore = defaultInviteCodeStore
+  ) {}
 
-  createParty(roomId: string, mode: unknown, mapId: unknown): PartySnapshot {
+  async createParty(roomId: string, mode: unknown, mapId: unknown): Promise<PartySnapshot> {
     if (!roomId || this.partiesByRoom.has(roomId)) {
       throw new PartyServiceError("A party already exists for this room.");
     }
 
-    const inviteCode = this.createInviteCode();
+    const inviteCode = await this.createInviteCode(roomId);
     const party: PartyRecord = {
       roomId,
       inviteCode,
@@ -336,6 +353,7 @@ export class PartyService {
     this.partiesByRoom.delete(roomId);
     this.roomByInviteCode.delete(party.inviteCode);
     for (const member of party.members.values()) this.partyBySession.delete(member.sessionId);
+    void this.inviteCodes.release(party.inviteCode, roomId).catch(() => undefined);
     if (party.matchRoomId) {
       const parties = this.partiesByMatchRoom.get(party.matchRoomId);
       parties?.delete(roomId);
@@ -534,13 +552,14 @@ export class PartyService {
     };
   }
 
-  private createInviteCode(): string {
-    let code = "";
-    do {
+  private async createInviteCode(roomId: string): Promise<string> {
+    for (let attempt = 0; attempt < 32; attempt += 1) {
       const bytes = randomBytes(8);
-      code = Array.from(bytes, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join("");
-    } while (this.roomByInviteCode.has(code));
-    return code;
+      const code = Array.from(bytes, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join("");
+      if (this.roomByInviteCode.has(code)) continue;
+      if (await this.inviteCodes.reserve(code, roomId)) return code;
+    }
+    throw new PartyServiceError("Unable to allocate a unique party invite code. Please try again.");
   }
 
   private normalizeCode(value: string): string {
