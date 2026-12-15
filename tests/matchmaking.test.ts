@@ -109,25 +109,37 @@ describe("Colyseus public matchmaking and server browser", () => {
   }, 20000);
 
   it("Quick Match joins the most populated compatible public room", async () => {
-    const hostClient = new Client(serverUrl);
+    const firstHostClient = new Client(serverUrl);
+    const secondHostClient = new Client(serverUrl);
+    const secondGuestClient = new Client(serverUrl);
     const joiningClient = new Client(serverUrl);
-    let hostRoom: Awaited<ReturnType<typeof hostClient.joinOrCreate>> | undefined;
-    let joinedRoom: Awaited<ReturnType<typeof joiningClient.joinOrCreate>> | undefined;
+    let firstRoom: Awaited<ReturnType<typeof firstHostClient.create>> | undefined;
+    let secondRoom: Awaited<ReturnType<typeof secondHostClient.create>> | undefined;
+    let secondGuest: Awaited<ReturnType<typeof secondGuestClient.joinById>> | undefined;
+    let joinedRoom: Awaited<ReturnType<typeof joiningClient.joinById>> | undefined;
 
     try {
-      hostRoom = await hostClient.joinOrCreate("tdm", {
-        name: "TDMHost", mode: "tdm", mapId: "cargo"
+      firstRoom = await firstHostClient.create("tdm", {
+        name: "FirstTDMHost", mode: "tdm", mapId: "cargo"
       });
+      secondRoom = await secondHostClient.create("tdm", {
+        name: "SecondTDMHost", mode: "tdm", mapId: "cargo"
+      });
+      secondGuest = await secondGuestClient.joinById(secondRoom.roomId, { name: "SecondTDMGuest" });
+
       const matchmaking = new PublicMatchmakingService(joiningClient);
       joinedRoom = await matchmaking.quickMatch({
         name: "QuickJoiner", mode: "tdm", mapId: "cargo"
       });
 
-      expect(joinedRoom.roomId).toBe(hostRoom.roomId);
-      await waitFor(() => (hostRoom!.state as any).players.size === 2);
+      expect(joinedRoom.roomId).toBe(secondRoom.roomId);
+      await waitFor(() => (secondRoom!.state as any).players.size === 3);
+      expect((firstRoom.state as any).players.size).toBe(1);
     } finally {
       await joinedRoom?.leave();
-      await hostRoom?.leave();
+      await secondGuest?.leave();
+      await secondRoom?.leave();
+      await firstRoom?.leave();
     }
   }, 15000);
 
@@ -215,7 +227,7 @@ describe("RankedMatchmakingQueue", () => {
     expect(matches[0]).toMatchObject({
       mode: "tdm",
       region: "eu-west",
-      playerIds: ["player-1", "player-2", "player-0", "player-3"],
+      playerIds: ["player-0", "player-1", "player-2", "player-3"],
       averageRating: 1505,
       mapId: "cargo"
     });
