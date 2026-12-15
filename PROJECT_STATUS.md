@@ -23,11 +23,14 @@ Last updated: 2026-12-16
 - [x] CI workflow, environment example, architecture and contribution docs.
 - [x] Unit tests for shared combat math.
 - [x] Two-client Colyseus integration tests for FFA join, movement speed limits, weapon switching, hitscan kills, TDM teams and private room joins.
+- [x] Offline Training Range with five moving respawning targets, weapon switching, reloads, score and accuracy tracking.
+- [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
+- [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
+- [x] Menu settings for mouse sensitivity and fullscreen.
 
 ## Not yet implemented
 
 - [ ] Custom short private invite codes, configurable room settings and private TDM.
-- [x] Offline training range with five moving respawning targets, weapon switching, reloads, score and accuracy tracking.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Server-simulated movement, full physics collision parity and lag compensation.
 - [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
@@ -48,6 +51,7 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 
 - Added an offline practice mode that runs without the Colyseus server. Five moving targets respawn after hits; local ammo, reload, score and accuracy are tracked.
 - Converted the shotgun from a single ray into eight independently spread server-validated pellets. TDM friendly fire is disabled.
+- Added distinct procedural weapon viewmodels, per-weapon recoil, reload motion, ADS alignment, sniper zoom and menu sensitivity/fullscreen settings.
 - Added an integration test for shotgun pellet damage and one-shell ammunition consumption.
 
 ## Validation

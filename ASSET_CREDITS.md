@@ -1,0 +1,36 @@
+# SHOTCLASH asset credits
+
+## Current assets
+
+No third-party art, 3D models, textures, fonts, music or sound effects are currently bundled.
+
+The following visuals are generated procedurally at runtime in `client/src/game/GameEngine.ts`:
+
+- INDUSTRIAL-01 arena floor, walls, cover blocks, lighting accents and gantry.
+- Five moving practice targets and their stands.
+- First-person weapon viewmodels for the VX-4 CARBINE, LONGSHOT 7, BREACH-12, VECTOR-9 and SIDEKICK.
+- Simple remote-player capsule stand-ins.
+
+These are original project geometry rather than imported asset files. They are not rigged character assets or exported GLB models.
+
+## Future asset record format
+
+For every external or generated asset added to the repository, record:
+
+| Field | Required information |
+|---|---|
+| Asset | Repository path and in-game use |
+| Creator | Artist, studio or generation pipeline |
+| Source | Original URL or local generation script |
+| Licence | Exact licence and any attribution requirements |
+| Changes | Retopology, texture edits, rigging or other modifications |
+| Dependencies | Blender version, add-ons, source files and export settings |
+
+## Pipeline status
+
+- Procedural Three.js geometry: currently used in the game.
+- Blender Python export pipeline: not yet executed; Blender is not installed in the current development environment.
+- GLB/glTF production assets: not yet generated or integrated.
+- External assets: none currently used.
+
+Do not mark an asset as generated, licensed or integrated until its actual file and provenance have been checked.

@@ -75,6 +75,7 @@ Deploy the Vite client as a static frontend and the Colyseus process as a persis
 - ARCHITECTURE.md — runtime boundaries and multiplayer model
 - PROJECT_STATUS.md — implemented scope and known gaps
 - CONTRIBUTING.md — local workflow and coding conventions
+- ASSET_CREDITS.md — provenance and licensing notes for current and future game assets
 
 ## Current scope
 

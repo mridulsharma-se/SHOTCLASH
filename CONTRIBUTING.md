@@ -15,6 +15,7 @@
 - Dispose Three.js geometries, materials, renderers, event listeners, and animation frames when a game session ends.
 - Keep network messages compact and validate all incoming payloads.
 - Prefer deterministic, unit-testable shared gameplay math.
+- Add every external art, model, texture, font or audio source to ASSET_CREDITS.md before merging it.
 
 ## Pull requests
 

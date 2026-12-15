@@ -23,6 +23,10 @@ Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms 
 
 Three.js renders a low-poly industrial arena and first-person weapon. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport.
 
+## Asset provenance
+
+Current arena props, practice targets, remote-player stand-ins and first-person weapon silhouettes are procedural Three.js geometry authored in `client/src/game/GameEngine.ts`; no third-party model or texture files are currently bundled. Record every later GLB, texture, font or sound in `ASSET_CREDITS.md` with its author, source, licence and modifications. Blender is not installed in the current development environment, so Blender export scripts may be authored but their outputs must not be treated as generated until run and inspected.
+
 ## Future expansion
 
 - Shotgun pellet patterns, per-weapon recoil, reload animations, and weapon balancing.
