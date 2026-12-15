@@ -209,7 +209,7 @@ def main() -> None:
         "licence": "original procedural SHOTCLASH project geometry",
         "third_party_assets": [],
     }
-    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print("Exported SHOTCLASH rigged character pack to", output)
 
 
