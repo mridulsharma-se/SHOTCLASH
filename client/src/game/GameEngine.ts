@@ -5,6 +5,8 @@ import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shar
 import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
 import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
+import { getWeaponAdsPosition, WEAPON_VIEWMODELS } from "../../../shared/weaponViewmodels.js";
+import { loadWeaponModel, preloadWeaponAssets } from "./WeaponAssetLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   TRAINING_RANGE_CAMERA_HEIGHT,
@@ -224,6 +226,13 @@ export class GameEngine {
   private world!: RAPIER.World;
   private playerBody!: RAPIER.RigidBody;
   private weaponGroup!: THREE.Group;
+  private weaponFallbackRoot: THREE.Group | null = null;
+  private weaponModelRoot: THREE.Group | null = null;
+  private weaponHandsRoot: THREE.Group | null = null;
+  private weaponEffectsRoot: THREE.Group | null = null;
+  private weaponAdsMarker: [number, number, number] | null = null;
+  private weaponLoadGeneration = 0;
+  private sniperZoomFov = 38;
   private muzzleFlash!: THREE.Mesh;
   private muzzleLight!: THREE.PointLight;
   private readonly keys = new Set<string>();
@@ -307,6 +316,7 @@ export class GameEngine {
     this.buildArena();
     this.buildPhysics();
     this.buildWeapon();
+    preloadWeaponAssets();
     this.setupRenderer();
     this.bindEvents();
     this.animate();
@@ -341,6 +351,7 @@ export class GameEngine {
     this.firing = false;
     this.aiming = false;
     this.movementState = { ...this.movementState, vx: 0, vy: 0, vz: 0, jumpWasDown: false };
+    if (this.playerBody) this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     if (this.networked) {
       const neutralInput: MovementInput = {
         sequence: ++this.nextInputSequence,
@@ -1738,42 +1749,43 @@ export class GameEngine {
     this.world.createCollider(capsule, this.playerBody);
   }
 
-  private buildWeapon(weaponId: WeaponId = this.weaponId): void {
-    if (this.weaponGroup) {
-      this.camera.remove(this.weaponGroup);
-      this.weaponGroup.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose();
-          const material = object.material;
-          if (Array.isArray(material)) material.forEach((item) => item.dispose());
-          else material.dispose();
-        }
-      });
-    }
+  private clearWeaponViewmodel(): void {
+    if (this.weaponGroup) this.camera.remove(this.weaponGroup);
+    disposeObject3DResources(this.weaponFallbackRoot);
+    disposeObject3DResources(this.weaponHandsRoot);
+    disposeObject3DResources(this.weaponEffectsRoot);
+    if (this.weaponModelRoot && this.weaponGroup) this.weaponGroup.remove(this.weaponModelRoot);
+    this.weaponGroup?.clear();
+    this.weaponFallbackRoot = null;
+    this.weaponModelRoot = null;
+    this.weaponHandsRoot = null;
+    this.weaponEffectsRoot = null;
+    this.weaponAdsMarker = null;
+  }
 
-    this.weaponId = weaponId;
-    this.weaponGroup = new THREE.Group();
+  private createProceduralWeapon(weaponId: WeaponId): THREE.Group {
+    const root = new THREE.Group();
     const receiverMat = new THREE.MeshStandardMaterial({ color: 0x202a30, metalness: 0.76, roughness: 0.3 });
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x68777d, metalness: 0.82, roughness: 0.25 });
     const gripMat = new THREE.MeshStandardMaterial({ color: 0x11191e, metalness: 0.18, roughness: 0.84 });
     const accentMat = new THREE.MeshStandardMaterial({ color: 0xf07835, emissive: 0x6e2609, emissiveIntensity: 0.35, metalness: 0.38, roughness: 0.4 });
-    const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x344a55, metalness: 0.12, roughness: 0.88 });
 
-    const addBox = (size: [number, number, number], position: [number, number, number], material: THREE.Material, rotation: [number, number, number] = [0, 0, 0]): THREE.Mesh => {
+    const addBox = (size: [number, number, number], position: [number, number, number],
+      material: THREE.Material, rotation: [number, number, number] = [0, 0, 0]): THREE.Mesh => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
       mesh.position.set(...position);
       mesh.rotation.set(...rotation);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      this.weaponGroup.add(mesh);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      root.add(mesh);
       return mesh;
     };
     const addBarrel = (x: number, y: number, z: number, length: number, radius: number): THREE.Mesh => {
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.92, radius, length, 12), steelMat);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.92, radius, length, 16), steelMat);
       mesh.rotation.x = Math.PI / 2;
       mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      this.weaponGroup.add(mesh);
+      mesh.castShadow = false;
+      root.add(mesh);
       return mesh;
     };
     const addGrip = (x = 0, z = -0.2): void => {
@@ -1781,7 +1793,6 @@ export class GameEngine {
       addBox([0.105, 0.18, 0.12], [x, -0.31, z - 0.015], steelMat, [-0.12, 0, 0]);
     };
 
-    let muzzleZ = -1.15;
     if (weaponId === "assaultRifle") {
       addBox([0.22, 0.17, 0.68], [0, 0, -0.35], receiverMat);
       addBox([0.18, 0.13, 0.43], [0, -0.005, -0.73], steelMat);
@@ -1799,23 +1810,22 @@ export class GameEngine {
       addBox([0.2, 0.16, 0.48], [0, -0.015, 0.18], receiverMat);
       addBox([0.13, 0.24, 0.16], [0, -0.18, -0.45], steelMat, [-0.1, 0, 0]);
       addGrip();
-      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.42, 16), steelMat);
-      scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.2, -0.62); this.weaponGroup.add(scope);
+      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.42, 20), steelMat);
+      scope.rotation.x = Math.PI / 2;
+      scope.position.set(0, 0.2, -0.62);
+      root.add(scope);
       addBox([0.2, 0.06, 0.12], [0, 0.14, -0.62], receiverMat);
       addBox([0.1, 0.07, 0.08], [0, 0.25, -0.62], accentMat);
       addBox([0.045, 0.3, 0.055], [0, -0.22, -0.95], steelMat);
-      muzzleZ = -1.92;
     } else if (weaponId === "shotgun") {
       addBox([0.25, 0.2, 0.58], [0, 0, -0.34], receiverMat);
       addBox([0.28, 0.15, 0.31], [0, -0.005, -0.7], steelMat);
-      addBarrel(-0.065, 0.025, -0.96, 0.72, 0.046);
-      addBarrel(0.065, 0.025, -0.96, 0.72, 0.046);
+      addBarrel(0, 0.025, -0.96, 0.82, 0.046);
       addBox([0.18, 0.15, 0.36], [0, -0.015, 0.14], receiverMat);
       addBox([0.15, 0.2, 0.2], [0, -0.15, -0.34], steelMat);
       addGrip();
       addBox([0.045, 0.045, 0.58], [0, -0.12, -0.82], gripMat);
       addBox([0.1, 0.06, 0.13], [0, 0.14, -0.34], accentMat);
-      muzzleZ = -1.34;
     } else if (weaponId === "smg") {
       addBox([0.19, 0.15, 0.48], [0, 0, -0.28], receiverMat);
       addBox([0.15, 0.12, 0.27], [0, -0.005, -0.55], steelMat);
@@ -1825,7 +1835,6 @@ export class GameEngine {
       addGrip();
       addBox([0.12, 0.045, 0.16], [0, 0.115, -0.32], receiverMat);
       addBox([0.045, 0.07, 0.08], [0, 0.17, -0.32], accentMat);
-      muzzleZ = -0.96;
     } else {
       addBox([0.17, 0.13, 0.44], [0, 0.025, -0.31], receiverMat);
       addBox([0.15, 0.055, 0.32], [0, 0.105, -0.34], steelMat);
@@ -1833,29 +1842,97 @@ export class GameEngine {
       addGrip(0, -0.2);
       addBox([0.09, 0.17, 0.1], [0, -0.31, -0.23], steelMat);
       addBox([0.045, 0.025, 0.055], [0, 0.16, -0.47], accentMat);
-      muzzleZ = -0.82;
     }
+    return root;
+  }
 
-    // A compact stylized support hand and sleeve give the viewmodel depth without obscuring its silhouette.
+  private createWeaponHands(): THREE.Group {
+    const hands = new THREE.Group();
+    const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x344a55, metalness: 0.12, roughness: 0.88 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x11191e, metalness: 0.18, roughness: 0.84 });
     const supportSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 4, 8), sleeveMat);
     supportSleeve.position.set(-0.12, -0.3, -0.32);
     supportSleeve.rotation.set(Math.PI / 2.6, 0, 0.2);
-    this.weaponGroup.add(supportSleeve);
+    supportSleeve.castShadow = false;
+    hands.add(supportSleeve);
     const supportHand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.16), gripMat);
     supportHand.position.set(-0.08, -0.19, -0.55);
-    this.weaponGroup.add(supportHand);
+    supportHand.castShadow = false;
+    hands.add(supportHand);
+    return hands;
+  }
 
-    this.muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffc06a }));
-    this.muzzleFlash.position.set(0, 0.015, muzzleZ);
+  private buildWeapon(weaponId: WeaponId = this.weaponId): void {
+    const generation = ++this.weaponLoadGeneration;
+    this.clearWeaponViewmodel();
+    this.weaponId = weaponId;
+    const spec = WEAPON_VIEWMODELS[weaponId];
+
+    this.weaponGroup = new THREE.Group();
+    this.weaponFallbackRoot = this.createProceduralWeapon(weaponId);
+    this.weaponGroup.add(this.weaponFallbackRoot);
+    this.weaponHandsRoot = this.createWeaponHands();
+    this.weaponGroup.add(this.weaponHandsRoot);
+
+    this.weaponEffectsRoot = new THREE.Group();
+    this.muzzleFlash = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffc06a, toneMapped: false })
+    );
+    this.muzzleFlash.position.set(...spec.fallbackMuzzle);
+    this.muzzleFlash.scale.setScalar(spec.muzzleFlashScale);
     this.muzzleFlash.visible = false;
-    this.weaponGroup.add(this.muzzleFlash);
+    this.weaponEffectsRoot.add(this.muzzleFlash);
     this.muzzleLight = new THREE.PointLight(0xff8b3d, 0, 3, 2);
     this.muzzleLight.position.copy(this.muzzleFlash.position);
-    this.weaponGroup.add(this.muzzleLight);
+    this.weaponEffectsRoot.add(this.muzzleLight);
+    this.weaponGroup.add(this.weaponEffectsRoot);
 
-    this.weaponGroup.position.set(0.34, -0.29, -0.56);
+    this.weaponGroup.position.set(...spec.hipOffset);
     this.camera.add(this.weaponGroup);
     this.scene.add(this.camera);
+
+    void loadWeaponModel(weaponId).then((model) => {
+      if (this.disposed || generation !== this.weaponLoadGeneration || weaponId !== this.weaponId) return;
+
+      const muzzleAnchor = model.getObjectByName("SC_MUZZLE");
+      const adsAnchor = model.getObjectByName("SC_ADS");
+      if (!muzzleAnchor || !adsAnchor) {
+        throw new Error("GLB is missing SC_MUZZLE or SC_ADS attachment nodes");
+      }
+
+      model.updateMatrixWorld(true);
+      const muzzleLocal = model.worldToLocal(muzzleAnchor.getWorldPosition(new THREE.Vector3()));
+      const adsLocal = model.worldToLocal(adsAnchor.getWorldPosition(new THREE.Vector3()));
+      if (muzzleLocal.z >= -0.1 || adsLocal.y <= 0.1) {
+        throw new Error("GLB attachment axes are not aligned for the first-person camera");
+      }
+
+      model.scale.setScalar(spec.scale);
+      model.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.castShadow = false;
+          object.receiveShadow = false;
+          object.frustumCulled = false;
+        }
+      });
+
+      this.weaponModelRoot = model;
+      this.weaponAdsMarker = [adsLocal.x, adsLocal.y, adsLocal.z];
+      this.muzzleFlash.position.copy(muzzleLocal.multiplyScalar(spec.scale));
+      this.muzzleLight.position.copy(this.muzzleFlash.position);
+      this.weaponGroup.add(model);
+
+      if (this.weaponFallbackRoot) {
+        this.weaponGroup.remove(this.weaponFallbackRoot);
+        disposeObject3DResources(this.weaponFallbackRoot);
+        this.weaponFallbackRoot = null;
+      }
+    }).catch((error: unknown) => {
+      if (!this.disposed && generation === this.weaponLoadGeneration) {
+        console.warn(`[SHOTCLASH] ${spec.assetUrl} could not be loaded; retaining procedural fallback.`, error);
+      }
+    });
   }
 
   private bindEvents(): void {
@@ -1863,6 +1940,7 @@ export class GameEngine {
     this.canvas.addEventListener("mousedown", this.handleMouseDown);
     this.canvas.addEventListener("mouseup", this.handleMouseUp);
     this.canvas.addEventListener("contextmenu", this.handleContextMenu);
+    this.canvas.addEventListener("wheel", this.handleWheel, { passive: false });
     document.addEventListener("pointerlockchange", this.handlePointerLockChange);
     window.addEventListener("mousemove", this.handleMouseMove);
     window.addEventListener("keydown", this.handleKeyDown);
@@ -1901,11 +1979,11 @@ export class GameEngine {
     this.spawnShellCasing(now);
     if (this.trainingMode) this.handlePracticeShot();
     else this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
-    const recoilByWeapon: Record<WeaponId, number> = { assaultRifle: 0.055, sniper: 0.13, shotgun: 0.11, smg: 0.035, pistol: 0.075 };
-    const recoil = recoilByWeapon[this.weaponId];
+    const weaponViewmodel = WEAPON_VIEWMODELS[this.weaponId];
+    const recoil = weaponViewmodel.recoil;
     this.weaponRecoil = Math.min(0.18, this.weaponRecoil + recoil);
     this.cameraRecoil = Math.min(0.12, this.cameraRecoil + recoil * 0.3);
-    this.shootFlashUntil = now + 58;
+    this.shootFlashUntil = now + weaponViewmodel.muzzleFlashMs;
   }
 
   private handlePointerLockChange = (): void => {
@@ -1922,6 +2000,12 @@ export class GameEngine {
 
   private handleContextMenu = (event: MouseEvent): void => {
     event.preventDefault();
+  };
+
+  private handleWheel = (event: WheelEvent): void => {
+    if (!this.aiming || this.weaponId !== "sniper" || event.deltaY === 0) return;
+    event.preventDefault();
+    this.sniperZoomFov = THREE.MathUtils.clamp(this.sniperZoomFov + Math.sign(event.deltaY) * 2, 30, 56);
   };
 
   private handleMouseMove = (event: MouseEvent): void => {
@@ -2013,9 +2097,13 @@ export class GameEngine {
     this.camera.rotation.order = "YXZ";
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch + this.cameraRecoil;
-    const aimFov = this.weaponId === "sniper" ? 38 : 58;
-    this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, this.aiming ? aimFov : 76, 1 - Math.exp(-13 * delta));
-    this.camera.updateProjectionMatrix();
+    const aimFov = this.weaponId === "sniper" ? this.sniperZoomFov : WEAPON_VIEWMODELS[this.weaponId].aimFov;
+    const targetFov = this.aiming ? aimFov : 76;
+    const nextFov = THREE.MathUtils.lerp(this.camera.fov, targetFov, 1 - Math.exp(-13 * delta));
+    if (Math.abs(nextFov - this.camera.fov) > 0.01) {
+      this.camera.fov = nextFov;
+      this.camera.updateProjectionMatrix();
+    }
 
     const now = performance.now();
     const moving = Math.abs(velocity.x) + Math.abs(velocity.z) > 0.7;
@@ -2031,13 +2119,13 @@ export class GameEngine {
       : 0;
     if (this.reloadAnimationActive && reloadProgress >= 1) this.reloadAnimationActive = false;
     const reloadSwing = this.reloadAnimationActive ? Math.sin(reloadProgress * Math.PI) : 0;
-    const adsBlend = this.aiming ? 1 : 0;
-    const weaponX = THREE.MathUtils.lerp(0.34, 0.045, adsBlend);
-    const weaponY = THREE.MathUtils.lerp(-0.29, -0.235, adsBlend);
-    const weaponZ = THREE.MathUtils.lerp(-0.56, -0.49, adsBlend);
-    this.weaponGroup.position.x = THREE.MathUtils.lerp(this.weaponGroup.position.x, weaponX, 1 - Math.exp(-16 * delta));
-    this.weaponGroup.position.y = weaponY + bob - reloadSwing * 0.16;
-    this.weaponGroup.position.z = weaponZ + this.weaponRecoil * 0.75 + reloadSwing * 0.1;
+    const weaponViewmodel = WEAPON_VIEWMODELS[this.weaponId];
+    const adsOffset = getWeaponAdsPosition(this.weaponId, this.weaponAdsMarker);
+    const targetPosition = this.aiming ? adsOffset : weaponViewmodel.hipOffset;
+    const weaponBlend = 1 - Math.exp(-16 * delta);
+    this.weaponGroup.position.x = THREE.MathUtils.lerp(this.weaponGroup.position.x, targetPosition[0], weaponBlend);
+    this.weaponGroup.position.y = targetPosition[1] + bob - reloadSwing * 0.16;
+    this.weaponGroup.position.z = targetPosition[2] + this.weaponRecoil * 0.75 + reloadSwing * 0.1;
     this.weaponGroup.rotation.x = this.weaponRecoil * 0.72 - reloadSwing * 0.58;
     this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
     this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));
@@ -2049,7 +2137,7 @@ export class GameEngine {
 
     const flashActive = now < this.shootFlashUntil;
     this.muzzleFlash.visible = flashActive;
-    this.muzzleLight.intensity = flashActive ? 3.8 : 0;
+    this.muzzleLight.intensity = flashActive ? WEAPON_VIEWMODELS[this.weaponId].muzzleLightIntensity : 0;
 
     for (const remote of this.remotes.values()) {
       const renderAt = now - MOVEMENT.remoteInterpolationDelayMs;
@@ -2103,6 +2191,7 @@ export class GameEngine {
     this.canvas.removeEventListener("mousedown", this.handleMouseDown);
     this.canvas.removeEventListener("mouseup", this.handleMouseUp);
     this.canvas.removeEventListener("contextmenu", this.handleContextMenu);
+    this.canvas.removeEventListener("wheel", this.handleWheel);
     document.removeEventListener("pointerlockchange", this.handlePointerLockChange);
     window.removeEventListener("mousemove", this.handleMouseMove);
     window.removeEventListener("keydown", this.handleKeyDown);
@@ -2131,6 +2220,7 @@ export class GameEngine {
       disposeObject3DResources(bot.group, disposedResources);
     }
     this.practiceBots.length = 0;
+    this.clearWeaponViewmodel();
 
     disposeObject3DResources(this.scene, disposedResources);
 
