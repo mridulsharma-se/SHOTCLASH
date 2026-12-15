@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
+import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
@@ -52,12 +53,20 @@ export default function App() {
   const [activeMaxPlayers, setActiveMaxPlayers] = useState(8);
   const [redScore, setRedScore] = useState(0);
   const [blueScore, setBlueScore] = useState(0);
-  const [trainingStats, setTrainingStats] = useState<TrainingStats>({ score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30, weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100, botKills: 0, deaths: 0, botsAlive: 0 });
+  const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>("NORMAL");
+  const [combatFeedback, setCombatFeedback] = useState<{ text: string; kind: string } | null>(null);
+  const [trainingStats, setTrainingStats] = useState<TrainingStats>({
+    score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30,
+    weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
+    botKills: 0, deaths: 0, botsAlive: 0, lastEvent: null, eventId: 0
+  });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
   const feedId = useRef(0);
   const playersSignature = useRef("");
   const hitMarkerTimers = useRef(new Set<number>());
+  const lastTrainingEventId = useRef(0);
+  const combatFeedbackTimer = useRef<number | null>(null);
 
   const showHitMarker = (): void => {
     setHitMarker(true);
@@ -90,6 +99,7 @@ export default function App() {
       }
       engine = new GameEngine(canvasRef.current!, inviteDetails?.mapId ?? mapId);
       await engine.start();
+      engine.setBotDifficulty(botDifficulty);
       engine.setSensitivity(mouseSensitivity);
       engine.setAudioVolume(masterVolume);
       if (cancelled) {
@@ -108,6 +118,22 @@ export default function App() {
           setAmmo(stats.ammo);
           setWeaponId(stats.weaponId);
           if (stats.lastShotHit) showHitMarker();
+          if (stats.lastEvent && stats.eventId !== lastTrainingEventId.current) {
+            lastTrainingEventId.current = stats.eventId;
+            const feedback = stats.lastEvent === "kill"
+              ? { text: "ELIMINATION", kind: "kill" }
+              : stats.lastEvent === "damage"
+                ? { text: "TAKING FIRE", kind: "damage" }
+                : stats.lastEvent === "respawn"
+                  ? { text: "REDEPLOYED", kind: "respawn" }
+                  : { text: "HIT CONFIRMED", kind: "hit" };
+            setCombatFeedback(feedback);
+            if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
+            combatFeedbackTimer.current = window.setTimeout(() => {
+              setCombatFeedback(null);
+              combatFeedbackTimer.current = null;
+            }, stats.lastEvent === "damage" ? 620 : 820);
+          }
         }, { bots: gameMode === "bots" });
         return;
       }
@@ -304,11 +330,13 @@ export default function App() {
       bootController.abort();
       for (const timer of hitMarkerTimers.current) window.clearTimeout(timer);
       hitMarkerTimers.current.clear();
+      if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
+      combatFeedbackTimer.current = null;
       void room?.leave().catch(() => undefined);
       engine?.dispose();
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity, masterVolume, mapId, maxPlayers, scoreLimit, matchMinutes]);
+  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity, masterVolume, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
   useEffect(() => {
     if (screen !== "game" || gameMode === "practice" || gameMode === "bots") return;
@@ -343,7 +371,13 @@ export default function App() {
     setHitMarker(false);
     setRedScore(0);
     setBlueScore(0);
-    setTrainingStats({ score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30, weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100, botKills: 0, deaths: 0, botsAlive: 0 });
+    setTrainingStats({
+      score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30,
+      weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
+      botKills: 0, deaths: 0, botsAlive: 0, lastEvent: null, eventId: 0
+    });
+    lastTrainingEventId.current = 0;
+    setCombatFeedback(null);
     setActiveRoomCode("");
     setActiveMaxPlayers(8);
     setShowScoreboard(false);
@@ -400,7 +434,7 @@ export default function App() {
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
-          <div className="match-clock"><span className="live-dot" /> {activeMode === "practice" || activeMode === "bots" ? "LOCAL" : formattedTime} <small>{activeMode === "tdm" ? "TEAM DEATHMATCH" : activeMode === "practice" ? "TRAINING RANGE" : activeMode === "bots" ? "BOT SKIRMISH" : "FREE FOR ALL"}</small></div>
+          <div className="match-clock"><span className="live-dot" /> {activeMode === "practice" || activeMode === "bots" ? "LOCAL" : formattedTime} <small>{activeMode === "tdm" ? "TEAM DEATHMATCH" : activeMode === "practice" ? "TRAINING RANGE" : activeMode === "bots" ? "BOT SKIRMISH · " + botDifficulty : "FREE FOR ALL"}</small></div>
           <div className="hud-actions">
             {activeRoomCode ? <button className="room-code-button" title="Copy six-character private invite code" onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button> : <span className="connection-pill">{connection}</span>}
             <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
@@ -420,6 +454,8 @@ export default function App() {
             <div className={"feed-entry " + entry.kind} key={entry.id}>{entry.text}</div>
           ))}
         </div>
+
+        {combatFeedback && <div className={"combat-feedback " + combatFeedback.kind}>{combatFeedback.text}</div>}
 
         <div className={"crosshair " + (hitMarker ? "hit" : "")}>
           <i /><i /><i /><i />
@@ -518,6 +554,19 @@ export default function App() {
               <button className={gameMode === "bots" ? "selected" : ""} onClick={() => setGameMode("bots")}>BOT SKIRMISH</button>
             </div>
           </div>
+          {gameMode === "bots" && (
+            <div className="bot-difficulty-row">
+              <span>BOT DIFFICULTY</span>
+              <div className="bot-difficulty-options">
+                {(["EASY", "NORMAL", "HARD"] as const).map((level) => (
+                  <button key={level} className={botDifficulty === level ? "selected" : ""} onClick={() => setBotDifficulty(level)}>
+                    {level}
+                  </button>
+                ))}
+              </div>
+              <small>{botDifficulty === "EASY" ? "Relaxed reactions · forgiving aim" : botDifficulty === "HARD" ? "Sharper aim · tactical cover" : "Balanced reactions · fair firefights"}</small>
+            </div>
+          )}
           <button className="launch-button" onClick={enterArena}>
             <span>{gameMode === "practice" ? "ENTER TRAINING" : gameMode === "bots" ? "START BOT MATCH" : "DEPLOY NOW"}</span><b>→</b>
           </button>
