@@ -3,7 +3,7 @@ import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
 import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
-import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../../shared/arenaGeometry.js";
+import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
