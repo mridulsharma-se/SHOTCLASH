@@ -9,7 +9,7 @@
 
 ## Simulation model
 
-The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server clamps movement deltas against elapsed time, owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
+The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server validates elapsed-time movement speed and jump height, rejects capsule positions that overlap shared arena blocker volumes, and sends exceptional corrections back to the local controller. It owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
 
 The offline Training Range bypasses the room connection entirely. It uses shared weapon definitions, fire intervals, per-weapon magazines, spread and reload timings while raycasting against local moving targets. The shotgun uses eight independently spread pellets per shell in practice and multiplayer.
 

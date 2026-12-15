@@ -2,7 +2,7 @@ import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import { ARENA, WEAPONS, clamp, type WeaponId } from "../../shared/gameConfig.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
-import { ARENA_BLOCKERS } from "../../shared/arenaGeometry.js";
+import { ARENA_BLOCKERS, isPlayerPositionBlocked } from "../../shared/arenaGeometry.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -197,20 +197,55 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const values = [payload.x, payload.y, payload.z, payload.yaw];
     if (!values.every(Number.isFinite)) return;
 
-    const dx = payload.x - player.x;
-    const dy = payload.y - player.y;
-    const dz = payload.z - player.z;
-    const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
     const now = Date.now();
     const previousMoveAt = this.lastMoveAt.get(client.sessionId) ?? now - 50;
     const elapsedSeconds = clamp((now - previousMoveAt) / 1000, 0.01, 0.2);
     this.lastMoveAt.set(client.sessionId, now);
-    const maxDelta = 9.5 * elapsedSeconds + 0.08;
-    const scale = distance > maxDelta ? maxDelta / distance : 1;
-    player.x = clamp(player.x + dx * scale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
-    player.y = clamp(player.y + dy * scale, 0.82, 8);
-    player.z = clamp(player.z + dz * scale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
+
+    const dx = payload.x - player.x;
+    const dz = payload.z - player.z;
+    const horizontalDistance = Math.hypot(dx, dz);
+    const maxHorizontalDelta = 9.5 * elapsedSeconds + 0.08;
+    const horizontalScale = horizontalDistance > maxHorizontalDelta ? maxHorizontalDelta / horizontalDistance : 1;
+    const requestedVertical = payload.y - player.y;
+    const maxVerticalDelta = 6.8 * elapsedSeconds + 0.04;
+    const verticalDelta = clamp(requestedVertical, -maxVerticalDelta, maxVerticalDelta);
+    const speedClamped = horizontalDistance > maxHorizontalDelta || Math.abs(requestedVertical) > maxVerticalDelta;
+
+    const candidateX = clamp(player.x + dx * horizontalScale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
+    const candidateY = clamp(player.y + verticalDelta, 0.82, 2.25);
+    const candidateZ = clamp(player.z + dz * horizontalScale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
+    let nextX = player.x;
+    let nextZ = player.z;
+    let nextY = candidateY;
+    const blocked = isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: candidateZ });
+
+    if (!blocked) {
+      nextX = candidateX;
+      nextZ = candidateZ;
+    } else {
+      const xFirst = Math.abs(dx) >= Math.abs(dz);
+      if (xFirst) {
+        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: player.z })) nextX = candidateX;
+        if (!isPlayerPositionBlocked({ x: nextX, y: candidateY, z: candidateZ })) nextZ = candidateZ;
+      } else {
+        if (!isPlayerPositionBlocked({ x: player.x, y: candidateY, z: candidateZ })) nextZ = candidateZ;
+        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: nextZ })) nextX = candidateX;
+      }
+      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ })) {
+        nextX = player.x;
+        nextZ = player.z;
+      }
+      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ })) nextY = player.y;
+    }
+
+    player.x = nextX;
+    player.y = nextY;
+    player.z = nextZ;
     player.yaw = payload.yaw;
+    if (blocked || speedClamped) {
+      client.send("moveCorrection", { x: player.x, y: player.y, z: player.z, yaw: player.yaw });
+    }
   }
 
   private handleEquip(client: Client, payload: EquipPayload): void {

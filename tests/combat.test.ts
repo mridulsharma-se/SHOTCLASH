@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../shared/combat.js";
-import { ARENA_BLOCKERS } from "../shared/arenaGeometry.js";
+import { ARENA_BLOCKERS, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
 import { WEAPONS } from "../shared/gameConfig.js";
 
 describe("FPS combat math", () => {
+  it("blocks a standing player capsule inside central industrial cover", () => {
+    expect(isPlayerPositionBlocked({ x: 0, y: 0.92, z: 0 })).toBe(true);
+    expect(isPlayerPositionBlocked({ x: -12, y: 0.92, z: 0 })).toBe(false);
+    expect(isPlayerPositionBlocked({ x: 0, y: 2.25, z: 0 })).toBe(false);
+  });
+
   it("configures the shotgun as eight pellets per shell", () => {
     expect(WEAPONS.shotgun.pellets).toBe(8);
     expect(WEAPONS.shotgun.damage * WEAPONS.shotgun.pellets).toBe(96);

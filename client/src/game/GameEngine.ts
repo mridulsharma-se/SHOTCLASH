@@ -121,6 +121,17 @@ export class GameEngine {
     this.emitPracticeStats();
   }
 
+  reconcileLocalPosition(position: { x: number; y: number; z: number; yaw?: number }): void {
+    if (!this.playerBody) return;
+    const current = this.playerBody.translation();
+    const error = Math.hypot(position.x - current.x, position.y - current.y, position.z - current.z);
+    if (error < 0.12) return;
+    this.playerBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
+    const velocity = this.playerBody.linvel();
+    this.playerBody.setLinvel({ x: 0, y: velocity.y, z: 0 }, true);
+    if (typeof position.yaw === "number") this.yaw = position.yaw;
+  }
+
   setLocalPosition(position: { x: number; y: number; z: number; yaw?: number }): void {
     if (!this.playerBody) return;
     this.playerBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);

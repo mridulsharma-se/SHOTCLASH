@@ -196,6 +196,10 @@ export default function App() {
         setBlueScore((current) => current === nextBlue ? current : nextBlue);
       });
 
+      room.onMessage("moveCorrection", (position: { x: number; y: number; z: number; yaw: number }) => {
+        engine?.reconcileLocalPosition(position);
+      });
+
       room.onMessage("reload", (event: { sessionId: string; weaponId: WeaponId }) => {
         if (event.sessionId === room?.sessionId) {
           engine?.playReloadAnimation(WEAPONS[event.weaponId]?.reloadMs ?? 1000);

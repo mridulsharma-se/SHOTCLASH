@@ -111,6 +111,25 @@ describe("Colyseus multiplayer rooms", () => {
     }
   }, 15000);
 
+  it("rejects movement through solid industrial cover", async () => {
+    const client = new Client(serverUrl);
+    let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
+    try {
+      room = await client.joinOrCreate("ffa", { name: "Runner", mode: "ffa" });
+      const state = room.state as any;
+      await waitFor(() => state.players.size === 1);
+      await movePlayerTo(room, room.sessionId, -5, -5, 0);
+      for (let attempt = 0; attempt < 45; attempt += 1) {
+        room.send("move", { x: 0, y: 0.92, z: 0, yaw: 0 });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const player = state.players.get(room.sessionId);
+      const outsideX = Math.max(0, Math.abs(player.x) - 4);
+      const outsideZ = Math.max(0, Math.abs(player.z) - 4);
+      expect(outsideX * outsideX + outsideZ * outsideZ).toBeGreaterThanOrEqual(0.34 * 0.34 - 0.02);
+    } finally { await room?.leave(); }
+  }, 20000);
+
   it("applies eight shotgun pellets while consuming one shell", async () => {
     const clientA = new Client(serverUrl), clientB = new Client(serverUrl);
     let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;

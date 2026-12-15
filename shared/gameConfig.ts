@@ -79,7 +79,7 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
 export const ARENA = {
   halfExtent: 30,
   playerRadius: 0.34,
-  playerHeight: 1.9,
+  playerHeight: 1.6,
   maxPlayers: 8,
   scoreLimit: 20,
   matchSeconds: 300,

@@ -19,6 +19,7 @@ Last updated: 2026-12-16
 - [x] Shared configuration for five planned weapon classes.
 - [x] Server-side weapon selection, per-weapon fire cadence/ammo/reload, spread, damage, kills, deaths and respawn.
 - [x] Server-side line-of-sight checks against shared industrial-arena blocker volumes.
+- [x] Server-side movement speed/jump-envelope validation and capsule collision against shared arena cover, with client correction messages.
 - [x] Match timer, FFA kill limit, TDM team score limit and team spawns, private room create/join by room ID, kill feed, hit marker and scoreboard.
 - [x] CI workflow, environment example, architecture and contribution docs.
 - [x] Unit tests for shared combat math.
@@ -34,7 +35,7 @@ Last updated: 2026-12-16
 
 - [ ] Custom short private invite codes, configurable room settings and private TDM.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
-- [ ] Server-simulated movement, full physics collision parity and lag compensation.
+- [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
 - [ ] Final textured weapon assets, shell ejection and weapon audio.
 
 - [ ] Additional maps, polished character/weapon assets, audio and advanced effects.
@@ -43,7 +44,7 @@ Last updated: 2026-12-16
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side time-based speed/delta validation; the server does not yet simulate full player physics or map collision. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion are implemented; final textured assets, shell ejection and weapon audio remain outstanding. The map and character models use procedural geometry while final art assets are pending. The Blender weapon export script is authored but has not been executed in this environment.
+This is an early playable foundation, not a finished competitive FPS. Movement is locally predicted with server-side time-based speed, jump-envelope and arena-cover collision validation; the server does not yet simulate full player physics or full Rapier collision parity. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion are implemented; final textured assets, shell ejection and weapon audio remain outstanding. The map and character models use procedural geometry while final art assets are pending. The Blender weapon export script is authored but has not been executed in this environment.
 
 ## Recent milestone
 
