@@ -33,26 +33,6 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
   }
 }
 
-async function movePlayerTo(
-  room: any,
-  sessionId: string,
-  x: number,
-  z: number,
-  yaw: number
-): Promise<void> {
-  for (let attempt = 0; attempt < 120; attempt += 1) {
-    const player = room.state.players.get(sessionId);
-    if (!player) throw new Error("Player disappeared during movement test.");
-    if (Math.abs(player.x - x) < 0.05 && Math.abs(player.z - z) < 0.05) break;
-    room.send("move", { x, y: 0.92, z, yaw });
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  await waitFor(() => {
-    const player = room.state.players.get(sessionId);
-    return Boolean(player && Math.abs(player.x - x) < 0.05 && Math.abs(player.z - z) < 0.05);
-  });
-}
-
 describe("Colyseus multiplayer rooms", () => {
   beforeAll(async () => {
     const port = await getFreePort();
@@ -71,11 +51,13 @@ describe("Colyseus multiplayer rooms", () => {
     await gameServer?.gracefullyShutdown(false);
   }, 15000);
 
-  it("joins two players into one FFA room and synchronizes weapon changes", async () => {
+  it("joins FFA players, validates movement speed, switches weapons and confirms hitscan kills", async () => {
     const clientA = new Client(serverUrl);
     const clientB = new Client(serverUrl);
+    const clientC = new Client(serverUrl);
     let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
     let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
 
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Alpha", mode: "ffa" });
@@ -83,9 +65,19 @@ describe("Colyseus multiplayer rooms", () => {
       const stateA = roomA.state as any;
       const stateB = roomB.state as any;
 
-      await waitFor(() => stateA.players.size === 2 && stateB.players.size === 2);
       expect(stateA.mode).toBe("ffa");
-      expect(stateA.players.size).toBe(2);
+
+      const beforeMove = stateB.players.get(roomB.sessionId);
+      const beforeX = beforeMove.x;
+      const beforeZ = beforeMove.z;
+      roomB.send("move", { x: 25, y: 0.92, z: 0, yaw: 0 });
+      await waitFor(() => stateA.players.size === 2 && stateB.players.get(roomB!.sessionId)?.x !== beforeX);
+      const afterMove = stateB.players.get(roomB.sessionId);
+      expect(Math.hypot(afterMove.x - beforeX, afterMove.z - beforeZ)).toBeLessThanOrEqual(0.7);
+
+      roomC = await clientC.joinOrCreate("ffa", { name: "Charlie", mode: "ffa" });
+      const stateC = roomC.state as any;
+      await waitFor(() => stateA.players.size === 3 && stateC.players.size === 3);
 
       roomA.send("equip", { weaponId: "sniper" });
       await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "sniper");
@@ -93,26 +85,18 @@ describe("Colyseus multiplayer rooms", () => {
 
       roomA.send("equip", { weaponId: "assaultRifle" });
       await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "assaultRifle");
-      const beforeTeleport = stateA.players.get(roomA.sessionId);
-      const beforeTeleportX = beforeTeleport.x;
-      const beforeTeleportZ = beforeTeleport.z;
-      roomA.send("move", { x: 25, y: 0.92, z: 0, yaw: Math.PI / 2 });
-      await waitFor(() => stateA.players.get(roomA!.sessionId)?.x !== beforeTeleportX);
-      const afterTeleport = stateA.players.get(roomA.sessionId);
-      expect(Math.hypot(afterTeleport.x - beforeTeleportX, afterTeleport.z - beforeTeleportZ)).toBeLessThanOrEqual(0.7);
-      await movePlayerTo(roomA, roomA.sessionId, 25, 0, Math.PI / 2);
-      await movePlayerTo(roomB, roomB.sessionId, 15, 0, 0);
 
       for (let shot = 0; shot < 3; shot += 1) {
-        roomA.send("shoot", { yaw: Math.PI / 2, pitch: 0 });
+        roomA.send("shoot", { yaw: -Math.PI / 2, pitch: 0 });
         await new Promise((resolve) => setTimeout(resolve, 130));
       }
-      await waitFor(() => stateA.players.get(roomB!.sessionId)?.health === 0);
+      await waitFor(() => stateA.players.get(roomC!.sessionId)?.health === 0);
       expect(stateA.players.get(roomA.sessionId)?.kills).toBe(1);
       expect(stateA.players.get(roomA.sessionId)?.ammo).toBe(27);
     } finally {
       await roomA?.leave();
       await roomB?.leave();
+      await roomC?.leave();
     }
   }, 15000);
 
