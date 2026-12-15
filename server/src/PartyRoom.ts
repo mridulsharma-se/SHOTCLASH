@@ -99,7 +99,7 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   private readonly connectedClients = new Map<string, Client>();
 
   async onCreate(options: PartyCreateOptions): Promise<void> {
-    const created = partyService.createParty(this.roomId, options?.mode, options?.mapId);
+    const created = await partyService.createParty(this.roomId, options?.mode, options?.mapId);
     await this.setPrivate(true);
     await this.setMetadata({
       inviteCode: created.inviteCode,
