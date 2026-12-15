@@ -65,6 +65,7 @@ describe("Colyseus multiplayer rooms", () => {
       const stateA = roomA.state as any;
       const stateB = roomB.state as any;
 
+      await waitFor(() => stateA.players?.size === 2 && stateB.players?.size === 2);
       expect(stateA.mode).toBe("ffa");
 
       const beforeMove = stateB.players.get(roomB.sessionId);
