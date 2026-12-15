@@ -332,7 +332,7 @@ export class TrainingAcademySession {
         }
         break;
       case "cover-enter":
-        if (this.coverStartedAt === null) this.coverStartedAt = event.at;
+        if (this.coverStartedAt === null) this.coverStartedAt = Date.now();
         break;
       case "cover-exit":
         this.coverMs += Math.max(0, event.durationMs);
