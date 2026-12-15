@@ -140,6 +140,10 @@ def create_rig(team: str):
     return rig
 
 def bind_mesh(obj, rig, bone_name: str, material):
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    obj.select_set(False)
     obj.data.materials.append(material)
     if not obj.data.uv_layers:
         obj.data.uv_layers.new(name='UVMap')
