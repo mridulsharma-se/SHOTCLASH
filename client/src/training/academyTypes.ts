@@ -34,6 +34,7 @@ export type TrainingTelemetryEvent =
       hit: boolean;
       movingTargetHit: boolean;
       reactionMs: number | null;
+      shotIntervalMs: number | null;
       botHit: boolean;
       weaponId: WeaponId;
     }
@@ -82,6 +83,7 @@ export interface TrainingLessonSnapshot {
   accuracy: number;
   shots: number;
   hits: number;
+  rapidShots: number;
   averageReactionMs: number | null;
   distanceMeters: number;
   sprintSeconds: number;
