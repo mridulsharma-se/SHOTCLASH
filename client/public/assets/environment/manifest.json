@@ -27,15 +27,16 @@
     "assetsInspected": 20,
     "allPassed": true,
     "checks": [
-      "GLB header and JSON/BIN chunks",
-      "two embedded PNG atlases",
-      "UV coordinates",
-      "PBR materials",
-      "Y-up bounds",
-      "non-degenerate triangles",
-      "triangle budget"
+      "GLB 2.0 header and JSON/BIN chunks",
+      "two embedded 128x128 PNG atlases",
+      "UV coordinates within 0-1",
+      "PBR material texture references",
+      "finite position data and bounds",
+      "non-degenerate indexed triangles",
+      "triangle budget <= 5000",
+      "visual-only/no-collision metadata"
     ],
-    "inspectionTool": "structural GLB parser and trimesh scene loader"
+    "inspectionTool": "GitHub branch fetch plus structural GLB parser"
   },
   "assets": [
     {
@@ -505,8 +506,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 411640,
-      "sha256": "6852a3e90cc8b5892705b24bdaa2e4771175ee053c33e899f662b9419241c12f",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "a1e4495086ad329d85f4a59bc51856b3b056225cf5106cea832b87f1913f4e71",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "container_locking_mechanism",
@@ -515,13 +516,13 @@
       "intendedMap": "CARGO-02",
       "dimensionsMeters": {
         "x": 0.36,
-        "y": 0.43,
+        "y": 0.44,
         "z": 2.15
       },
       "exportedDimensionsMetersGlbYUp": {
         "x": 0.36,
         "y": 2.15,
-        "z": 0.43
+        "z": 0.44
       },
       "originPivot": "ground-centre",
       "pivotOffsetFromGroundCentreMeters": [
@@ -529,7 +530,7 @@
         0,
         0
       ],
-      "triangleCount": 1080,
+      "triangleCount": 1136,
       "texture": {
         "type": "embedded PBR texture atlas",
         "baseColor": "128x128 PNG shared worn-material atlas",
@@ -547,9 +548,9 @@
       "visualOnly": true,
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
-      "fileBytes": 257016,
-      "sha256": "dfebdfe644e7ae1e943bd8f9656d0da7dbbdfaa7947a9bf3963004219a534f43",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "fileBytes": 263064,
+      "sha256": "9935d153d436458b9b50864834a9f4a26a52d2276da57c1a8197e9694becc4e3",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "freight_pallet",
@@ -589,8 +590,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 245616,
-      "sha256": "661607c1f4dfdbcf291c4f27ebc3c6a7c3f8c83292e23c71561b1082b7d61768",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "e48aa384d45048ecdb56ef32a44b7ae2794911ba4270fd31854506f5642b17fb",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "wooden_shipping_crate",
@@ -632,8 +633,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 301340,
-      "sha256": "ec0732117d12f3648b588bdf3c2e0f40880ff60f93f74684d8da6fb162e97b7e",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "8c433f4fdce9027b6d694ae9e4f8014e7b848df3138ab6e907e09867197613bc",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "cargo_straps",
@@ -676,8 +677,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 273848,
-      "sha256": "20158e85dd10007495b04b3403ff48280536e042d5e237c0ffe3e6742fa9df48",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "2895748437363660d77d61016aff56d0743aae1e58f5a2083908d31de2a40e45",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "metal_drum",
@@ -700,7 +701,7 @@
         0,
         0
       ],
-      "triangleCount": 2304,
+      "triangleCount": 2208,
       "texture": {
         "type": "embedded PBR texture atlas",
         "baseColor": "128x128 PNG shared worn-material atlas",
@@ -713,16 +714,15 @@
           "label",
           "olive",
           "red",
-          "rust",
           "steel"
         ]
       },
       "visualOnly": true,
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
-      "fileBytes": 390860,
-      "sha256": "641f2caeaeb72a4fbfb65a5961ec9b3b5b9c6f0ae738a7701d97badf462fdb36",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "fileBytes": 379656,
+      "sha256": "bbc5c06355e2ae4893a8e08b261c90ad82664d7e5cf9e39ab34baf67272e15bf",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "container_corner_casting",
@@ -763,8 +763,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 204816,
-      "sha256": "e901acf99d18f54f2f2a692330efa1970a7c34b0af276de650be3da99e710775",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "6e7dd7561989deaedc8e1702a1b4d20e252e051f2d0f3124a34c97f12863e428",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "freight_labels_stencils",
@@ -805,8 +805,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 196716,
-      "sha256": "d7f1c97614dcf2f05d7aede6933a2098232d7c94683af0741f2cde6d5a5b5958",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "8e1688ccb69938d2d44423cbe6517f599e6e7c35724bec6df1f9317d1a3a99d2",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "stacked_cargo_bundles",
@@ -849,8 +849,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 309708,
-      "sha256": "986ae1942711bf8a2138806d5d4626f94eb3d82f7311bdb63156327fada896e1",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "029eac8b30153e8fb0e4aaadaad5e07157e4db142dc594dc659a9a579bf36657",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     },
     {
       "id": "industrial_loading_equipment",
@@ -894,8 +894,8 @@
       "collisionGeometry": false,
       "sightlineOrRouteChange": false,
       "fileBytes": 256096,
-      "sha256": "0eccddeda1e56ba9ac6177dbf502a33ba8a4cd839dd486f591d3d21476257ed4",
-      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+      "sha256": "71b75ceeb08e56653c83796bdb75dae06fc54ba753add14fad9d17dda36456ca",
+      "inspection": "Uploaded GitHub GLB fetched and parsed; embedded PNG atlases, PBR materials, UV coordinates, finite positions, dimensions and triangle budget verified."
     }
   ]
 }
