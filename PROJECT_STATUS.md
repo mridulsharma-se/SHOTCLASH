@@ -30,6 +30,7 @@ Last updated: 2026-12-16
 - [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
 - [x] Menu settings for mouse sensitivity, master volume and fullscreen.
 - [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps, with master volume control.
+- [x] Animated brass shell ejection and short-lived impact spark particles.
 - [x] Authored an original Blender Python generator for five weapon GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 
 ## Not yet implemented
@@ -37,7 +38,7 @@ Last updated: 2026-12-16
 - [x] Six-character private invite codes, configurable player caps/kill limits/match lengths, private FFA and private TDM.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
-- [ ] Final textured weapon assets, shell ejection and spatialized remote-player audio.
+- [ ] Final textured weapon assets and spatialized remote-player audio.
 
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.
 - [x] Second playable map, CARGO-02, with matching client geometry, local collision and server-side hit/movement blockers.

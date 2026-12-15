@@ -40,6 +40,22 @@ interface PracticeBot {
   patrolIndex: number; strafeSign: number; walkPhase: number; coverUntil: number;
 }
 
+interface ShellCasing {
+  mesh: THREE.Mesh;
+  velocity: THREE.Vector3;
+  expiresAt: number;
+}
+
+interface ImpactParticle {
+  mesh: THREE.Mesh;
+  velocity: THREE.Vector3;
+}
+
+interface ImpactEffect {
+  particles: ImpactParticle[];
+  expiresAt: number;
+}
+
 interface RemotePlayer {
   group: THREE.Group;
   target: THREE.Vector3;
@@ -72,6 +88,8 @@ export class GameEngine {
   private muzzleLight!: THREE.PointLight;
   private readonly keys = new Set<string>();
   private readonly remotes = new Map<string, RemotePlayer>();
+  private readonly shellCasings: ShellCasing[] = [];
+  private readonly impactEffects: ImpactEffect[] = [];
   private readonly moveDirection = new THREE.Vector3();
   private readonly forward = new THREE.Vector3();
   private readonly right = new THREE.Vector3();
@@ -495,6 +513,93 @@ export class GameEngine {
     addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantryMaterial, false);
   }
 
+  private spawnShellCasing(now: number): void {
+    const shellMaterial = new THREE.MeshStandardMaterial({ color: 0xd7a34e, metalness: 0.82, roughness: 0.26 });
+    const dimensions: Record<WeaponId, { radius: number; length: number }> = {
+      assaultRifle: { radius: 0.018, length: 0.095 },
+      sniper: { radius: 0.022, length: 0.14 },
+      shotgun: { radius: 0.03, length: 0.11 },
+      smg: { radius: 0.015, length: 0.075 },
+      pistol: { radius: 0.016, length: 0.08 }
+    };
+    const size = dimensions[this.weaponId];
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(size.radius, size.radius, size.length, 10), shellMaterial);
+    this.camera.updateMatrixWorld();
+    const localPosition = new THREE.Vector3(0.22, -0.15, -0.62);
+    this.camera.localToWorld(localPosition);
+    mesh.position.copy(localPosition);
+    mesh.rotation.set(Math.random() * 2, Math.random() * 2, Math.random() * 2);
+    mesh.castShadow = true;
+    this.scene.add(mesh);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion);
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
+    const velocity = right.multiplyScalar(1.5 + Math.random() * 0.8)
+      .addScaledVector(up, 1.0 + Math.random() * 0.7)
+      .addScaledVector(forward, 0.25 + Math.random() * 0.35);
+    this.shellCasings.push({ mesh, velocity, expiresAt: now + 3200 });
+  }
+
+  private spawnImpact(point: THREE.Vector3, color: number): void {
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 });
+    const particles: ImpactParticle[] = [];
+    for (let index = 0; index < 5; index += 1) {
+      const mesh = new THREE.Mesh(new THREE.TetrahedronGeometry(0.035 + Math.random() * 0.025), material);
+      mesh.position.copy(point);
+      this.scene.add(mesh);
+      const velocity = new THREE.Vector3(
+        (Math.random() - 0.5) * 3.2,
+        0.5 + Math.random() * 2.4,
+        (Math.random() - 0.5) * 3.2
+      );
+      particles.push({ mesh, velocity });
+    }
+    this.impactEffects.push({ particles, expiresAt: performance.now() + 420 });
+  }
+
+  private updateVisualEffects(delta: number, now: number): void {
+    for (let index = this.shellCasings.length - 1; index >= 0; index -= 1) {
+      const casing = this.shellCasings[index]!;
+      casing.velocity.y -= 9.8 * delta;
+      casing.mesh.position.addScaledVector(casing.velocity, delta);
+      casing.mesh.rotation.x += delta * 9;
+      casing.mesh.rotation.z += delta * 7;
+      if (casing.mesh.position.y < 0.055) {
+        casing.mesh.position.y = 0.055;
+        if (Math.abs(casing.velocity.y) > 0.45) casing.velocity.y = Math.abs(casing.velocity.y) * 0.28;
+        else casing.velocity.y = 0;
+        casing.velocity.x *= 0.72;
+        casing.velocity.z *= 0.72;
+      }
+      if (now >= casing.expiresAt) {
+        this.scene.remove(casing.mesh);
+        casing.mesh.geometry.dispose();
+        (casing.mesh.material as THREE.Material).dispose();
+        this.shellCasings.splice(index, 1);
+      }
+    }
+
+    for (let index = this.impactEffects.length - 1; index >= 0; index -= 1) {
+      const effect = this.impactEffects[index]!;
+      const life = Math.max(0, (effect.expiresAt - now) / 420);
+      for (const particle of effect.particles) {
+        particle.velocity.y -= 7.5 * delta;
+        particle.mesh.position.addScaledVector(particle.velocity, delta);
+        particle.mesh.rotation.x += delta * 10;
+        particle.mesh.rotation.y += delta * 13;
+        (particle.mesh.material as THREE.MeshBasicMaterial).opacity = life;
+      }
+      if (now >= effect.expiresAt) {
+        for (const particle of effect.particles) {
+          this.scene.remove(particle.mesh);
+          particle.mesh.geometry.dispose();
+        }
+        (effect.particles[0]?.mesh.material as THREE.Material | undefined)?.dispose();
+        this.impactEffects.splice(index, 1);
+      }
+    }
+  }
+
   private buildPracticeTargets(): void {
     if (this.practiceTargets.length > 0) return;
     const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x26343c, metalness: 0.72, roughness: 0.38 });
@@ -736,6 +841,7 @@ export class GameEngine {
       this.practiceRaycaster.setFromCamera(this.practiceNdc, this.camera);
       this.practiceRaycaster.far = weapon.range;
       const hit = this.practiceRaycaster.intersectObjects(activeTargets, false)[0];
+      if (hit) this.spawnImpact(hit.point, this.botMode ? 0xffa45c : 0x62c8ee);
       const targetIndex = hit?.object.userData.practiceTargetIndex;
       const botIndex = hit?.object.userData.practiceBotId;
       if (typeof targetIndex === "number") hitTargets.add(targetIndex);
@@ -964,6 +1070,7 @@ export class GameEngine {
     if (this.trainingMode && (this.practiceReloading || this.practiceAmmo <= 0)) return;
     this.lastLocalShotAt = now;
     this.audio.playShot(this.weaponId);
+    this.spawnShellCasing(now);
     if (this.trainingMode) this.handlePracticeShot();
     else this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
     const recoilByWeapon: Record<WeaponId, number> = { assaultRifle: 0.055, sniper: 0.13, shotgun: 0.11, smg: 0.035, pistol: 0.075 };
@@ -1136,6 +1243,7 @@ export class GameEngine {
       if (this.botMode) this.updatePracticeBots(delta, now);
       else this.updatePracticeTargets(now);
     }
+    this.updateVisualEffects(delta, now);
 
     if (now - this.lastNetworkAt >= 50) {
       this.lastNetworkAt = now;
@@ -1167,6 +1275,20 @@ export class GameEngine {
     window.removeEventListener("resize", this.handleResize);
 
     for (const id of Array.from(this.remotes.keys())) this.removeRemotePlayer(id);
+    for (const casing of this.shellCasings) {
+      this.scene.remove(casing.mesh);
+      casing.mesh.geometry.dispose();
+      (casing.mesh.material as THREE.Material).dispose();
+    }
+    this.shellCasings.length = 0;
+    for (const effect of this.impactEffects) {
+      for (const particle of effect.particles) {
+        this.scene.remove(particle.mesh);
+        particle.mesh.geometry.dispose();
+      }
+      (effect.particles[0]?.mesh.material as THREE.Material | undefined)?.dispose();
+    }
+    this.impactEffects.length = 0;
     for (const bot of this.practiceBots) {
       this.scene.remove(bot.group);
       bot.group.traverse((object) => {

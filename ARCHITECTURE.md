@@ -23,7 +23,7 @@ Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms 
 
 ## Rendering and physics
 
-Three.js renders INDUSTRIAL-01 or CARGO-02 and first-person weapons. The selected map ID chooses matching visual geometry and shared server-side blocker volumes. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies.
+Three.js renders INDUSTRIAL-01 or CARGO-02 and first-person weapons. The selected map ID chooses matching visual geometry and shared server-side blocker volumes. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies. The client also simulates short-lived brass shell casings and impact spark particles.
 
 ## Asset provenance
 

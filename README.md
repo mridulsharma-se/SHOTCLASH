@@ -60,7 +60,7 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 - Esc — release pointer lock
 - Tab — scoreboard
 
-Click the game canvas to capture the mouse. The browser may require a user gesture before pointer lock and audio are available. Weapon reports, hit confirms, reload clicks and footsteps use original synthesized Web Audio effects, with mouse sensitivity and master volume controls in Settings; no external sound files are bundled. Weapon reports, hit confirms, reload clicks and footsteps use original synthesized Web Audio effects; no external sound files are bundled.
+Click the game canvas to capture the mouse. The browser may require a user gesture before pointer lock and audio are available. Weapon reports, hit confirms, reload clicks and footsteps use original synthesized Web Audio effects, with mouse sensitivity and master volume controls in Settings; brass casings and hit sparks are generated procedurally. No external sound files are bundled. Weapon reports, hit confirms, reload clicks and footsteps use original synthesized Web Audio effects; no external sound files are bundled.
 
 ## Build and checks
 
