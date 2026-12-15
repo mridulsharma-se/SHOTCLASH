@@ -270,12 +270,16 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
 
-  async onAuth(client: Client, options: { inviteCode?: string }): Promise<boolean> {
+  onAuth(client: Client, options: any): boolean | Promise<boolean> {
+    return this.authorizeJoin(client, options);
+  }
+
+  private async authorizeJoin(
+    client: Client,
+    options: { inviteCode?: string }
+  ): Promise<boolean> {
     const existingPlayer = this.state.players.get(client.sessionId);
-    if (this.shuttingDown) return false;
-    if (this.state.phase === "finished") {
-      return Boolean(existingPlayer && !existingPlayer.connected);
-    }
+    if (!this.canAcceptJoin(client)) return false;
     if (!this.privateRoom) return true;
     if (this.hostSessionId === null) {
       this.hostSessionId = client.sessionId;
@@ -474,6 +478,36 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (typeof value !== "string") return "Rookie";
     const cleaned = value.replace(/[^a-zA-Z0-9 _-]/g, "").trim().slice(0, 16);
     return cleaned || "Rookie";
+  }
+
+  protected canAcceptJoin(client: Client): boolean {
+    const existingPlayer = this.state.players.get(client.sessionId);
+    if (this.shuttingDown) return false;
+    if (this.state.phase === "finished") return Boolean(existingPlayer && !existingPlayer.connected);
+    return true;
+  }
+
+  protected assignPlayerToTeam(sessionId: string, team: number): boolean {
+    const player = this.state.players.get(sessionId);
+    if (!player) return false;
+    const spawn = this.findSafeSpawn(team, sessionId);
+    if (!spawn) return false;
+    player.team = team;
+    player.x = spawn.x;
+    player.y = MOVEMENT.groundY;
+    player.z = spawn.z;
+    player.yaw = Math.atan2(spawn.x, spawn.z);
+    player.vx = 0; player.vy = 0; player.vz = 0;
+    player.grounded = true;
+    player.jumpHeld = false;
+    player.spawnProtectionUntil = Date.now() + MATCH.spawnProtectionMs;
+    this.activeInputs.set(sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
+    this.lastInputAt.set(sessionId, 0);
+    this.jumpWasDown.set(sessionId, false);
+    this.reloading.delete(sessionId);
+    this.clearReloadTimer(sessionId);
+    this.capturePlayerHistory(Date.now());
+    return true;
   }
 
   private assignTeam(): number {
