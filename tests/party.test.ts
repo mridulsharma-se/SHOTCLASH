@@ -10,6 +10,7 @@ import {
   MAX_PARTY_MEMBERS,
   PartyService,
   PartyServiceError,
+  type PartyInviteCodeStore,
   type PartySeatReservation
 } from "../server/src/PartyService.js";
 
@@ -41,6 +42,20 @@ function createMember(sessionId: string, name = sessionId) {
   return { sessionId, name };
 }
 
+function createMemoryInviteStore(): PartyInviteCodeStore {
+  const codes = new Map<string, string>();
+  return {
+    reserve: async (code, roomId) => {
+      if (codes.has(code)) return false;
+      codes.set(code, roomId);
+      return true;
+    },
+    release: async (code, roomId) => {
+      if (codes.get(code) === roomId) codes.delete(code);
+    }
+  };
+}
+
 function makeReservation(roomId: string, sessionId: string): PartySeatReservation {
   return {
     name: "party-ffa",
@@ -51,14 +66,14 @@ function makeReservation(roomId: string, sessionId: string): PartySeatReservatio
 }
 
 describe("PartyService", () => {
-  it("creates unique invite codes and enforces party capacity and invite validation", () => {
+  it("creates unique invite codes and enforces party capacity and invite validation", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
       joinById: async () => makeReservation("match", "reserved")
-    });
-    service.createParty("party-a", "ffa", "industrial");
+    }, createMemoryInviteStore());
+    await service.createParty("party-a", "ffa", "industrial");
     service.addLeader("party-a", createMember("a"));
-    service.createParty("party-b", "tdm", "cargo");
+    await service.createParty("party-b", "tdm", "cargo");
     service.addLeader("party-b", createMember("party-b-leader"));
 
     const partyA = service.getSnapshot("party-a")!;
@@ -76,12 +91,12 @@ describe("PartyService", () => {
     expect(service.findPartyByInviteCode(partyA.inviteCode)).toBeUndefined();
   });
 
-  it("restricts leader actions, tracks readiness, and transfers leadership on disconnect", () => {
+  it("restricts leader actions, tracks readiness, and transfers leadership on disconnect", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
       joinById: async () => makeReservation("match", "reserved")
-    });
-    service.createParty("party", "ffa", "industrial");
+    }, createMemoryInviteStore());
+    await service.createParty("party", "ffa", "industrial");
     service.addLeader("party", createMember("leader"));
     const code = service.getSnapshot("party")!.inviteCode;
     service.joinParty("party", code, createMember("member"));
@@ -98,12 +113,12 @@ describe("PartyService", () => {
     expect(snapshot.members.find((member) => member.sessionId === "leader")?.connected).toBe(false);
   });
 
-  it("cancels matchmaking when a squad member disconnects and requires everyone to ready again", () => {
+  it("cancels matchmaking when a squad member disconnects and requires everyone to ready again", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
       joinById: async () => makeReservation("match", "reserved")
-    });
-    service.createParty("party", "ffa", "cargo");
+    }, createMemoryInviteStore());
+    await service.createParty("party", "ffa", "cargo");
     service.addLeader("party", createMember("leader"));
     const code = service.getSnapshot("party")!.inviteCode;
     service.joinParty("party", code, createMember("member"));
@@ -135,7 +150,7 @@ describe("PartyService", () => {
         joinCalls.push(roomId);
         return makeReservation(roomId, "seat-" + ++nextSession);
       }
-    });
+    }, createMemoryInviteStore());
     const deliveries = new Map<string, PartySeatReservation>();
     const callbacks = {
       onStateChanged: () => undefined,
@@ -147,7 +162,7 @@ describe("PartyService", () => {
       ["party-one", ["one-leader", "one-wing"]],
       ["party-two", ["two-leader", "two-wing"]]
     ] as const) {
-      service.createParty(roomId, "tdm", "cargo");
+      await service.createParty(roomId, "tdm", "cargo");
       service.addLeader(roomId, createMember(members[0]));
       const code = service.getSnapshot(roomId)!.inviteCode;
       service.joinParty(roomId, code, createMember(members[1]));
