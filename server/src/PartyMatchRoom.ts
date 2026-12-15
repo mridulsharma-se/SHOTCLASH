@@ -1,6 +1,4 @@
 import { matchMaker, type Client } from "@colyseus/core";
-import { getArenaSpawn } from "../../shared/arenaGeometry.js";
-import type { ArenaMapId } from "../../shared/gameConfig.js";
 import { ArenaRoom } from "./ArenaRoom.js";
 import type { PartyRoom } from "./PartyRoom.js";
 
@@ -9,6 +7,8 @@ export class PartyMatchRoom extends ArenaRoom {
   private partyRoomIds: string[] = [];
   private readonly partyTeams = new Map<string, number>();
   private readonly partyTeamCounts: [number, number] = [0, 0];
+  private readonly sessionPartyIds = new Map<string, string>();
+  private readonly partyMembers = new Map<string, Set<string>>();
 
   async onCreate(options: {
     mode?: string;
@@ -25,7 +25,9 @@ export class PartyMatchRoom extends ArenaRoom {
   }
 
   async onAuth(_client: Client, options: { inviteCode?: string; partyId?: string }): Promise<boolean> {
-    return typeof options?.partyId === "string" && this.partyRoomIds.includes(options.partyId);
+    return this.canAcceptJoin(_client)
+      && typeof options?.partyId === "string"
+      && this.partyRoomIds.includes(options.partyId);
   }
 
   override onJoin(client: Client, options: { name?: string; partyId?: string }): void {
@@ -43,21 +45,32 @@ export class PartyMatchRoom extends ArenaRoom {
       this.partyTeams.set(options.partyId, team);
     }
 
-    const player = this.state.players.get(client.sessionId);
-    if (!player) return;
-    const ordinal = this.state.players.size - 1;
-    const spawn = getArenaSpawn(this.state.mapId as ArenaMapId, "tdm", ordinal, team);
-    player.team = team;
-    player.x = spawn.x;
-    player.y = 0.92;
-    player.z = spawn.z;
-    player.yaw = Math.atan2(spawn.x, spawn.z);
-    player.vx = 0;
-    player.vy = 0;
-    player.vz = 0;
-    player.grounded = true;
-    player.jumpHeld = false;
+    if (!this.assignPlayerToTeam(client.sessionId, team)) {
+      client.error(4003, "No safe team spawn is currently available.");
+      client.leave(4003, "No safe team spawn available");
+      return;
+    }
     this.partyTeamCounts[team] += 1;
+    this.sessionPartyIds.set(client.sessionId, options.partyId);
+    const members = this.partyMembers.get(options.partyId) ?? new Set<string>();
+    members.add(client.sessionId);
+    this.partyMembers.set(options.partyId, members);
+  }
+
+  override onLeave(client: Client): void {
+    const partyId = this.sessionPartyIds.get(client.sessionId);
+    const player = this.state.players.get(client.sessionId);
+    if (partyId && player && this.state.mode === "tdm") {
+      this.partyTeamCounts[player.team] = Math.max(0, this.partyTeamCounts[player.team] - 1);
+      const members = this.partyMembers.get(partyId);
+      members?.delete(client.sessionId);
+      if (!members || members.size === 0) {
+        this.partyMembers.delete(partyId);
+        this.partyTeams.delete(partyId);
+      }
+    }
+    this.sessionPartyIds.delete(client.sessionId);
+    super.onLeave(client);
   }
 
   override async onDispose(): Promise<void> {
