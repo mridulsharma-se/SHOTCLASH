@@ -258,7 +258,7 @@ interface BoxInstance {
 }
 
 function addInstancedBoxes(
-  scene: THREE.Scene,
+  scene: THREE.Object3D,
   size: [number, number, number],
   material: THREE.Material,
   instances: BoxInstance[]

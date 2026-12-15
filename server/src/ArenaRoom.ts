@@ -75,10 +75,10 @@ defineTypes(PlayerState, {
 class MapVoteOptionState extends Schema {
   declare votes: number;
   declare rotationRank: number;
-  constructor(votes = 0, rotationRank = 0) {
+  constructor() {
     super();
-    this.votes = votes;
-    this.rotationRank = rotationRank;
+    this.votes = 0;
+    this.rotationRank = 0;
   }
 }
 defineTypes(MapVoteOptionState, { votes: "number", rotationRank: "number" });
@@ -358,7 +358,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.mapVoteSession.start(ARENA_MAP_IDS, Array.from(this.state.players.keys()));
     this.state.mapVoteOptions.clear();
     this.mapRotation.getRotationOrder(ARENA_MAP_IDS).forEach((mapId, rotationRank) => {
-      this.state.mapVoteOptions.set(mapId, new MapVoteOptionState(0, rotationRank));
+      const option = new MapVoteOptionState();
+      option.rotationRank = rotationRank;
+      this.state.mapVoteOptions.set(mapId, option);
     });
     this.broadcast("matchEnd", { winner: winnerName });
     this.broadcastMapVoteUpdate();
@@ -436,7 +438,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.blockers = getArenaBlockers(nextMapId);
     this.mapRotation.record(nextMapId);
     this.state.recentMaps.push(nextMapId);
-    while (this.state.recentMaps.length > 5) this.state.recentMaps.deleteAt(0);
+    while (this.state.recentMaps.length > 5) this.state.recentMaps.shift();
 
     this.state.redScore = 0;
     this.state.blueScore = 0;
