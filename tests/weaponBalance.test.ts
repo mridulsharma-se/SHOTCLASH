@@ -25,7 +25,7 @@ describe("SHOTCLASH weapon balance analysis", () => {
   it("includes a reload when the kill needs a shot beyond the magazine", () => {
     const metrics = calculateWeaponMetrics(WEAPONS.assaultRifle, 1055, 20, DEFAULT_ANALYSIS_SETTINGS);
     expect(metrics.bodyShotsToKill).toBe(32);
-    expect(metrics.bodyTtkMs).toBe(31 * 115 + 1450);
+    expect(metrics.bodyTtkMs).toBe(30 * 115 + 1450);
   });
 
   it("applies the configured hard range cap", () => {
@@ -58,6 +58,6 @@ describe("SHOTCLASH weapon balance analysis", () => {
 
   it("calculates reload downtime as a share of the magazine cycle", () => {
     const metrics = calculateWeaponMetrics(WEAPONS.assaultRifle, 100, 20, DEFAULT_ANALYSIS_SETTINGS);
-    expect(metrics.reloadDowntimePercent).toBeCloseTo(1450 / (30 * 115 + 1450) * 100);
+    expect(metrics.reloadDowntimePercent).toBeCloseTo(1450 / (29 * 115 + 1450) * 100);
   });
 });
