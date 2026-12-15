@@ -75,7 +75,8 @@ function timeToKillMs(shots: number | null, weapon: WeaponConfig): number | null
   if (shots === null) return null;
   const shotsAfterFirst = Math.max(0, shots - 1);
   const reloadsBeforeKill = Math.floor(shotsAfterFirst / weapon.magazine);
-  return shotsAfterFirst * weapon.fireIntervalMs + reloadsBeforeKill * weapon.reloadMs;
+  const normalShotIntervals = shotsAfterFirst - reloadsBeforeKill;
+  return normalShotIntervals * weapon.fireIntervalMs + reloadsBeforeKill * weapon.reloadMs;
 }
 
 export function calculateWeaponMetrics(
@@ -92,7 +93,8 @@ export function calculateWeaponMetrics(
   const bodyShotsToKill = bodyDamagePerShot > 0 ? Math.ceil(safeHealth / bodyDamagePerShot) : null;
   const headShotsToKill = headDamagePerShot > 0 ? Math.ceil(safeHealth / headDamagePerShot) : null;
   const magazineDamage = bodyDamagePerShot * weapon.magazine;
-  const cycleDurationMs = weapon.magazine * weapon.fireIntervalMs + weapon.reloadMs;
+  // The first round fires immediately; reload starts after the last round in the magazine.
+  const cycleDurationMs = Math.max(0, weapon.magazine - 1) * weapon.fireIntervalMs + weapon.reloadMs;
 
   return {
     weaponId: weapon.id,
