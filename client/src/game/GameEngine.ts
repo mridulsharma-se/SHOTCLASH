@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
-import { WEAPONS, type WeaponId } from "../../../shared/gameConfig.js";
-import { ARENA_BLOCKERS, isPlayerPositionBlocked } from "../../../shared/arenaGeometry.js";
+import { WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
+import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
 
 export interface PlayerSnapshot {
@@ -58,6 +58,8 @@ function spawnsForPracticeBot(id: number): { x: number; z: number } {
 
 export class GameEngine {
   private readonly canvas: HTMLCanvasElement;
+  private readonly mapId: ArenaMapId;
+  private readonly arenaBlockers: readonly ArenaAabb[];
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(76, 1, 0.08, 180);
   private readonly clock = new THREE.Clock();
@@ -117,8 +119,10 @@ export class GameEngine {
   private reloadAnimationDuration = 0;
   private reloadAnimationActive = false;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, mapId: ArenaMapId = "industrial") {
     this.canvas = canvas;
+    this.mapId = mapId;
+    this.arenaBlockers = getArenaBlockers(mapId);
   }
 
   async start(): Promise<void> {
@@ -426,6 +430,34 @@ export class GameEngine {
     addBlock(-30, 3.8, 0, 1.2, 7.6, 60, darkConcrete);
     addBlock(30, 3.8, 0, 1.2, 7.6, 60, darkConcrete);
 
+    if (this.mapId === "cargo") {
+      const redContainer = new THREE.MeshStandardMaterial({ color: 0x8f4634, roughness: 0.72, metalness: 0.34 });
+      const blueContainer = new THREE.MeshStandardMaterial({ color: 0x315b70, roughness: 0.72, metalness: 0.34 });
+      const oliveContainer = new THREE.MeshStandardMaterial({ color: 0x596344, roughness: 0.78, metalness: 0.28 });
+      addBlock(-16, 1.2, -14, 12, 2.4, 4, redContainer);
+      addBlock(16, 1.2, -14, 12, 2.4, 4, blueContainer);
+      addBlock(0, 1.4, -2, 4.4, 2.8, 18, darkConcrete);
+      addBlock(-14, 1.2, 12, 10, 2.4, 4, oliveContainer);
+      addBlock(14, 1.2, 12, 10, 2.4, 4, redContainer);
+      addBlock(-8, 2, -22, 2.4, 4, 2.4, blueContainer);
+      addBlock(8, 2, 22, 2.4, 4, 2.4, oliveContainer);
+      addBlock(-22, 1, 0, 4, 2, 10, blueContainer);
+      addBlock(22, 1, 0, 4, 2, 10, redContainer);
+      const warning = new THREE.MeshStandardMaterial({ color: 0xe3a64e, emissive: 0x5b3109, emissiveIntensity: 0.24 });
+      for (const x of [-22, 22]) {
+        for (const z of [-3.5, 3.5]) addBlock(x, 2.08, z, 0.16, 0.08, 0.22, warning, false);
+      }
+      for (const z of [-14, 12]) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(58, 0.035, 0.18), warning);
+        stripe.position.set(0, 0.04, z);
+        this.scene.add(stripe);
+      }
+      const gantry = new THREE.MeshStandardMaterial({ color: 0x4b5960, metalness: 0.72, roughness: 0.38 });
+      addBlock(0, 7.1, -24, 22, 0.35, 0.45, gantry, false);
+      addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantry, false);
+      return;
+    }
+
     addBlock(-17, 1.15, -10, 8, 2.3, 2.4, concrete);
     addBlock(17, 1.15, 10, 8, 2.3, 2.4, concrete);
     addBlock(-17, 1.15, 10, 7, 2.3, 2.4, darkConcrete);
@@ -574,7 +606,7 @@ export class GameEngine {
     if (distance <= 0.1) return true;
     delta.normalize();
     const origin = { x: from.x, y: 1.35, z: from.z };
-    for (const blocker of ARENA_BLOCKERS) {
+    for (const blocker of this.arenaBlockers) {
       const hit = rayAabbIntersection(origin, { x: delta.x, y: 0, z: delta.z }, blocker, distance - 0.8);
       if (hit !== null) return false;
     }
@@ -594,7 +626,7 @@ export class GameEngine {
     for (const angle of choices) {
       const direction = desired.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
       const candidate = current.clone().addScaledVector(direction, step);
-      if (isPlayerPositionBlocked({ x: candidate.x, y: 0.92, z: candidate.z })) continue;
+      if (isPlayerPositionBlocked({ x: candidate.x, y: 0.92, z: candidate.z }, this.arenaBlockers)) continue;
       const score = -candidate.distanceTo(target) + direction.dot(desired) * 0.3;
       if (score > bestScore) { bestScore = score; best = candidate; }
     }
@@ -608,7 +640,7 @@ export class GameEngine {
   private findBotCover(bot: PracticeBot, player: THREE.Vector3): THREE.Vector3 | null {
     let best: THREE.Vector3 | null = null;
     let bestDistance = Number.POSITIVE_INFINITY;
-    for (const blocker of ARENA_BLOCKERS.slice(4)) {
+    for (const blocker of this.arenaBlockers.slice(4)) {
       const candidates = [
         [blocker.min.x - 1.15, (blocker.min.z + blocker.max.z) / 2],
         [blocker.max.x + 1.15, (blocker.min.z + blocker.max.z) / 2],

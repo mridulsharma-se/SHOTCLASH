@@ -1,4 +1,5 @@
 export type WeaponId = "assaultRifle" | "sniper" | "shotgun" | "smg" | "pistol";
+export type ArenaMapId = "industrial" | "cargo";
 
 export interface WeaponConfig {
   id: WeaponId;

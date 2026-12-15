@@ -2,7 +2,8 @@ import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import { ARENA, WEAPONS, clamp, type WeaponId } from "../../shared/gameConfig.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
-import { ARENA_BLOCKERS, isPlayerPositionBlocked } from "../../shared/arenaGeometry.js";
+import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../shared/arenaGeometry.js";
+import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -60,6 +61,10 @@ class ArenaState extends Schema {
   declare remainingSeconds: number;
   declare redScore: number;
   declare blueScore: number;
+  declare inviteCode: string;
+  declare maxPlayers: number;
+  declare scoreLimit: number;
+  declare mapId: string;
 
   constructor() {
     super();
@@ -69,6 +74,10 @@ class ArenaState extends Schema {
     this.remainingSeconds = ARENA.matchSeconds;
     this.redScore = 0;
     this.blueScore = 0;
+    this.inviteCode = "";
+    this.maxPlayers = ARENA.maxPlayers;
+    this.scoreLimit = ARENA.scoreLimit;
+    this.mapId = "industrial";
   }
 }
 
@@ -78,7 +87,11 @@ defineTypes(ArenaState, {
   phase: "string",
   remainingSeconds: "number",
   redScore: "number",
-  blueScore: "number"
+  blueScore: "number",
+  inviteCode: "string",
+  maxPlayers: "number",
+  scoreLimit: "number",
+  mapId: "string"
 });
 
 type MovePayload = { x: number; y: number; z: number; yaw: number };
@@ -92,9 +105,40 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private readonly lastShotAt = new Map<string, number>();
   private readonly lastMoveAt = new Map<string, number>();
   private readonly reloading = new Set<string>();
+  private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
+  private scoreLimit = ARENA.scoreLimit;
+  private matchSeconds = ARENA.matchSeconds;
 
-  onCreate(options: { mode?: string }): void {
+  onCreate(options: {
+    mode?: string;
+    privateRoom?: boolean;
+    mapId?: string;
+    settings?: { maxPlayers?: unknown; scoreLimit?: unknown; matchMinutes?: unknown };
+  }): void {
+    const settings = options?.settings ?? {};
+    const clampInteger = (value: unknown, min: number, max: number, fallback: number): number => {
+      const parsed = typeof value === "number" ? Math.round(value) : Number(value);
+      return Number.isFinite(parsed) ? clamp(parsed, min, max) : fallback;
+    };
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
+    this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
+    this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
+    this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
+    this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
+    this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
+    this.state.maxPlayers = this.maxClients;
+    this.state.scoreLimit = this.scoreLimit;
+    this.state.remainingSeconds = this.matchSeconds;
+    if (options?.privateRoom === true) {
+      this.state.inviteCode = registerPrivateRoom({
+        roomId: this.roomId,
+        mode: this.state.mode as "ffa" | "tdm",
+        mapId: this.state.mapId as "industrial" | "cargo",
+        maxPlayers: this.maxClients,
+        scoreLimit: this.scoreLimit,
+        matchSeconds: this.matchSeconds
+      });
+    }
     this.onMessage("move", (client, payload: MovePayload) => {
       this.handleMove(client, payload);
     });
@@ -113,11 +157,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.state.remainingSeconds = Math.max(0, this.state.remainingSeconds - 1);
       let winnerName: string | null = null;
       if (this.state.mode === "tdm") {
-        if (this.state.redScore >= ARENA.scoreLimit) winnerName = "RED TEAM";
-        else if (this.state.blueScore >= ARENA.scoreLimit) winnerName = "BLUE TEAM";
+        if (this.state.redScore >= this.scoreLimit) winnerName = "RED TEAM";
+        else if (this.state.blueScore >= this.scoreLimit) winnerName = "BLUE TEAM";
       } else {
         const winner = Array.from(this.state.players.values()).find(
-          (player) => player.kills >= ARENA.scoreLimit
+          (player) => player.kills >= this.scoreLimit
         );
         winnerName = winner?.name ?? null;
       }
@@ -158,6 +202,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.lastMoveAt.set(client.sessionId, Date.now());
     client.send("joined", { sessionId: client.sessionId });
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
+  }
+
+  onDispose(): void {
+    removePrivateRoom(this.roomId);
   }
 
   onLeave(client: Client): void {
@@ -218,7 +266,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     let nextX = player.x;
     let nextZ = player.z;
     let nextY = candidateY;
-    const blocked = isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: candidateZ });
+    const blocked = isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: candidateZ }, this.blockers);
 
     if (!blocked) {
       nextX = candidateX;
@@ -226,11 +274,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     } else {
       const xFirst = Math.abs(dx) >= Math.abs(dz);
       if (xFirst) {
-        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: player.z })) nextX = candidateX;
-        if (!isPlayerPositionBlocked({ x: nextX, y: candidateY, z: candidateZ })) nextZ = candidateZ;
+        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: player.z }, this.blockers)) nextX = candidateX;
+        if (!isPlayerPositionBlocked({ x: nextX, y: candidateY, z: candidateZ }, this.blockers)) nextZ = candidateZ;
       } else {
-        if (!isPlayerPositionBlocked({ x: player.x, y: candidateY, z: candidateZ })) nextZ = candidateZ;
-        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: nextZ })) nextX = candidateX;
+        if (!isPlayerPositionBlocked({ x: player.x, y: candidateY, z: candidateZ }, this.blockers)) nextZ = candidateZ;
+        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: nextZ }, this.blockers)) nextX = candidateX;
       }
       if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ })) {
         nextX = player.x;
@@ -281,7 +329,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       const pitch = clamp(payload.pitch + (Math.random() - 0.5) * weapon.spread, -1.35, 1.35);
       const direction = directionFromYawPitch(yaw, pitch);
       let nearestBlocker = weapon.range;
-      for (const blocker of ARENA_BLOCKERS) {
+      for (const blocker of this.blockers) {
         const distance = rayAabbIntersection(origin, direction, blocker, weapon.range);
         if (distance !== null && distance < nearestBlocker) nearestBlocker = distance;
       }
