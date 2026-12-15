@@ -296,6 +296,7 @@ export class GameEngine {
   private practiceScore = 0;
   private practiceHits = 0;
   private practiceShots = 0;
+  private lastPracticeTelemetryShotAt = 0;
   private onPracticeUpdate?: (stats: TrainingStats) => void;
   private onTrainingTelemetry?: (event: TrainingTelemetryEvent) => void;
   private practiceCoverActive = false;
@@ -417,6 +418,7 @@ export class GameEngine {
     this.practiceScore = 0;
     this.practiceHits = 0;
     this.practiceShots = 0;
+    this.lastPracticeTelemetryShotAt = 0;
     this.practiceHealth = 100;
     this.practiceBotKills = 0;
     this.practiceDeaths = 0;
@@ -1686,6 +1688,8 @@ export class GameEngine {
     if (this.practiceReloading || this.practiceAmmo <= 0) return;
     this.practiceAmmo -= 1; this.practiceShots += 1;
     const now = performance.now();
+    const shotIntervalMs = this.lastPracticeTelemetryShotAt === 0 ? null : Math.max(0, now - this.lastPracticeTelemetryShotAt);
+    this.lastPracticeTelemetryShotAt = now;
     const hitTargets = new Set<number>();
     const targetReactionTimes = new Map<number, number>();
     const botDamage = new Map<number, number>();
