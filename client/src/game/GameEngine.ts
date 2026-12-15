@@ -266,6 +266,11 @@ export class GameEngine {
   private lastFootstepAt = 0;
   private firing = false;
   private aiming = false;
+  private touchMode = false;
+  private touchForward = 0;
+  private touchStrafe = 0;
+  private touchJump = false;
+  private touchSprint = false;
   private disposed = false;
   private paused = false;
   private pointerLockObserved = false;
@@ -357,6 +362,7 @@ export class GameEngine {
     this.keys.clear();
     this.firing = false;
     this.aiming = false;
+    this.resetTouchInput();
     this.movementState = { ...this.movementState, vx: 0, vy: 0, vz: 0, jumpWasDown: false };
     if (this.networked) {
       const neutralInput: MovementInput = {
@@ -372,6 +378,10 @@ export class GameEngine {
 
   resume(): void {
     if (this.disposed) return;
+    if (this.touchMode) {
+      this.setPaused(false);
+      return;
+    }
     if (document.pointerLockElement === this.canvas) {
       this.setPaused(false);
       return;
@@ -718,21 +728,90 @@ export class GameEngine {
     this.sensitivity = THREE.MathUtils.clamp(value, 0.0005, 0.01);
   }
 
+  setTouchMode(enabled: boolean): void {
+    this.touchMode = enabled;
+    if (!enabled) this.resetTouchInput();
+  }
+
+  setTouchMovement(forward: number, strafe: number): void {
+    if (!this.touchMode) return;
+    this.touchForward = this.paused ? 0 : THREE.MathUtils.clamp(forward, -1, 1);
+    this.touchStrafe = this.paused ? 0 : THREE.MathUtils.clamp(strafe, -1, 1);
+  }
+
+  setTouchLook(deltaX: number, deltaY: number): void {
+    if (!this.touchMode || this.paused || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+    const aimScale = this.aiming ? 0.72 : 1;
+    const touchScale = 1.35;
+    this.yaw -= deltaX * this.sensitivity * touchScale * aimScale;
+    this.pitch -= deltaY * this.sensitivity * touchScale * aimScale;
+    this.pitch = THREE.MathUtils.clamp(this.pitch, -1.38, 1.38);
+  }
+
+  setTouchFiring(pressed: boolean): void {
+    this.firing = this.touchMode && !this.paused && pressed;
+    if (this.firing) this.fireWeapon();
+  }
+
+  setTouchAiming(pressed: boolean): void {
+    this.aiming = this.touchMode && !this.paused && pressed;
+  }
+
+  setTouchJump(pressed: boolean): void {
+    this.touchJump = this.touchMode && !this.paused && pressed;
+  }
+
+  setTouchSprint(pressed: boolean): void {
+    this.touchSprint = this.touchMode && !this.paused && pressed;
+  }
+
+  requestReload(): void {
+    if (this.paused) return;
+    if (this.trainingMode) this.reloadPracticeWeapon();
+    else this.handlers.onReload?.();
+  }
+
+  cycleWeapon(direction: -1 | 1): void {
+    if (this.paused) return;
+    const weaponIds = Object.keys(WEAPONS) as WeaponId[];
+    const currentIndex = weaponIds.indexOf(this.weaponId);
+    const nextIndex = (currentIndex + direction + weaponIds.length) % weaponIds.length;
+    const nextWeapon = weaponIds[nextIndex];
+    if (nextWeapon) this.selectWeapon(nextWeapon);
+  }
+
+  private selectWeapon(weaponId: WeaponId): void {
+    if (this.paused) return;
+    if (this.trainingMode) this.equipPracticeWeapon(weaponId);
+    else this.handlers.onEquip?.(weaponId);
+  }
+
+  private resetTouchInput(): void {
+    this.touchForward = 0;
+    this.touchStrafe = 0;
+    this.touchJump = false;
+    this.touchSprint = false;
+    this.firing = false;
+    this.aiming = false;
+  }
+
   setAudioVolume(value: number): void {
     this.audio.setVolume(value);
   }
 
   private setupRenderer(): void {
+    const mobile = (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0)
+      || window.matchMedia("(pointer: coarse)").matches;
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: !mobile,
       powerPreference: "high-performance"
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !mobile;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.resize();
   }
@@ -1991,7 +2070,7 @@ export class GameEngine {
   }
 
   private handleCanvasClick = (): void => {
-    if (this.paused) return;
+    if (this.paused || this.touchMode) return;
     if (document.pointerLockElement !== this.canvas) {
       this.canvas.requestPointerLock();
     }
@@ -2062,7 +2141,7 @@ export class GameEngine {
     if (this.paused) return;
     this.keys.add(event.code);
     if (event.code === "Space") event.preventDefault();
-    if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
+    if (event.code === "KeyR" && !event.repeat) this.requestReload();
     const weaponKeys: Record<string, WeaponId> = {
       Digit1: "assaultRifle",
       Digit2: "sniper",
@@ -2071,10 +2150,7 @@ export class GameEngine {
       Digit5: "pistol"
     };
     const selectedWeapon = weaponKeys[event.code];
-    if (selectedWeapon && !event.repeat) {
-      if (this.trainingMode) this.equipPracticeWeapon(selectedWeapon);
-      else this.handlers.onEquip?.(selectedWeapon);
-    }
+    if (selectedWeapon && !event.repeat) this.selectWeapon(selectedWeapon);
   };
 
   private handleKeyUp = (event: KeyboardEvent): void => {
@@ -2098,10 +2174,17 @@ export class GameEngine {
     const locked = this.botMode && this.practiceHealth <= 0;
     const input: MovementInput = {
       sequence: ++this.nextInputSequence,
-      forward: locked ? 0 : (this.keys.has("KeyW") ? 1 : 0) - (this.keys.has("KeyS") ? 1 : 0),
-      strafe: locked ? 0 : (this.keys.has("KeyD") ? 1 : 0) - (this.keys.has("KeyA") ? 1 : 0),
-      jump: !locked && this.keys.has("Space"),
-      sprint: !locked && (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")),
+      forward: locked ? 0 : THREE.MathUtils.clamp(
+        (this.keys.has("KeyW") ? 1 : 0) - (this.keys.has("KeyS") ? 1 : 0)
+          + (this.touchMode ? this.touchForward : 0), -1, 1
+      ),
+      strafe: locked ? 0 : THREE.MathUtils.clamp(
+        (this.keys.has("KeyD") ? 1 : 0) - (this.keys.has("KeyA") ? 1 : 0)
+          + (this.touchMode ? this.touchStrafe : 0), -1, 1
+      ),
+      jump: !locked && (this.keys.has("Space") || (this.touchMode && this.touchJump)),
+      sprint: !locked && (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")
+        || (this.touchMode && this.touchSprint)),
       yaw: this.yaw
     };
     if (this.networked) {
@@ -2150,7 +2233,7 @@ export class GameEngine {
     const now = performance.now();
     const moving = Math.abs(velocity.x) + Math.abs(velocity.z) > 0.7;
     const bob = moving ? Math.sin(performance.now() * 0.012) * 0.008 : 0;
-    const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+    const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || (this.touchMode && this.touchSprint);
     const footstepInterval = sprinting ? 285 : 390;
     if (moving && position.y < 1.12 && now - this.lastFootstepAt > footstepInterval) {
       this.audio.playFootstep(sprinting);

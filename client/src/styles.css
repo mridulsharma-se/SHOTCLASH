@@ -658,3 +658,231 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
   .party-hud { top: 56px; max-width: 90vw; flex-wrap: wrap; justify-content: center; gap: 5px 9px; }
   .party-hud-member { font-size: 6px; }
 }
+
+/* Touch-first controls. The overlay is only mounted on touch-capable devices. */
+.mobile-controls-host { position: absolute; inset: 0; pointer-events: none; }
+.mobile-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mobile-controls.is-active { display: block; }
+.mobile-look-zone {
+  position: absolute;
+  z-index: 1;
+  top: 14%;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.mobile-look-hint {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  color: rgba(214, 228, 235, .36);
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  pointer-events: none;
+}
+.mobile-joystick {
+  position: absolute;
+  z-index: 2;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: clamp(116px, 29vw, 154px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.mobile-joystick-base {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(198, 219, 229, .32);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(28, 45, 55, .62), rgba(8, 15, 20, .32));
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, .32), 0 8px 28px rgba(0, 0, 0, .18);
+  pointer-events: auto;
+  touch-action: none;
+}
+.mobile-joystick-base::before {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border: 1px dashed rgba(193, 215, 224, .18);
+  border-radius: 50%;
+}
+.mobile-joystick-knob {
+  position: relative;
+  z-index: 1;
+  width: 39%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 193, 151, .8);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 178, 126, .8), rgba(207, 89, 36, .68));
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .38), 0 0 18px rgba(240, 120, 53, .18);
+  pointer-events: none;
+  will-change: transform;
+}
+.mobile-joystick-label {
+  position: absolute;
+  bottom: -15px;
+  color: rgba(216, 229, 235, .62);
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+.mobile-action-cluster {
+  position: absolute;
+  z-index: 3;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: clamp(174px, 39vw, 228px);
+  height: clamp(180px, 38vh, 238px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.5vw, 9px);
+  pointer-events: none;
+}
+.mobile-control-button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid rgba(194, 216, 226, .34);
+  border-radius: 50%;
+  color: #eaf1f4;
+  background: rgba(9, 17, 23, .78);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .3), inset 0 0 16px rgba(160, 190, 204, .05);
+  font-size: clamp(8px, 2vw, 10px);
+  font-weight: 950;
+  letter-spacing: .07em;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .12s, border-color .12s, transform .12s;
+}
+.mobile-control-button.is-pressed {
+  transform: scale(.94);
+  border-color: rgba(255, 177, 127, .9);
+  background: rgba(190, 78, 30, .72);
+}
+.mobile-weapon-prev { grid-area: 1 / 1; font-size: 19px; color: #ffc29d; }
+.mobile-weapon-next { grid-area: 1 / 3; font-size: 19px; color: #ffc29d; }
+.mobile-sprint { grid-area: 2 / 1; }
+.mobile-reload { grid-area: 2 / 2; }
+.mobile-jump { grid-area: 2 / 3; }
+.mobile-ads { grid-area: 3 / 2; }
+.mobile-fire {
+  grid-area: 3 / 3;
+  border: 1px solid rgba(255, 176, 122, .86);
+  color: #fff5ee;
+  background: radial-gradient(circle at 35% 30%, rgba(240, 120, 53, .9), rgba(143, 52, 23, .88));
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .38), 0 0 20px rgba(240, 120, 53, .18);
+  font-size: clamp(10px, 2.4vw, 12px);
+}
+.mobile-scoreboard-trigger,
+.mobile-scoreboard-close { display: none; }
+.mobile-scoreboard-close {
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid rgba(191, 213, 224, .2);
+  color: #ffb17f;
+  background: rgba(240, 120, 53, .1);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+@media (pointer: coarse), (max-width: 780px) {
+  .game-screen { height: 100dvh; min-height: 100dvh; }
+  .game-canvas { touch-action: none; }
+  .hud-top {
+    gap: 7px;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  }
+  .hud-brand { gap: 5px; font-size: 8px; }
+  .hud-brand > span:last-child { display: none; }
+  .match-clock { font-size: 12px; }
+  .match-clock small { display: none; }
+  .hud-actions { gap: 5px; }
+  .connection-pill { max-width: 82px; overflow: hidden; font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
+  .room-code-button { max-width: 88px; padding: 6px; font-size: 6px; }
+  .hud-team-score { display: none; }
+  .mobile-scoreboard-trigger { display: inline-grid; place-items: center; }
+  .hud-bottom {
+    right: 10px;
+    bottom: calc(250px + env(safe-area-inset-bottom));
+    left: 10px;
+  }
+  .health-panel { width: min(38vw, 145px); padding: 8px; }
+  .weapon-panel { min-width: 110px; padding: 8px; }
+  .weapon-name { font-size: 10px; }
+  .ammo-count { font-size: 22px; }
+  .ammo-caption { font-size: 6px; }
+  .kill-feed {
+    top: calc(52px + env(safe-area-inset-top));
+    right: 8px;
+    max-width: 43vw;
+  }
+  .feed-entry { padding: 5px 6px; font-size: 6px; }
+  .practice-readout { top: calc(54px + env(safe-area-inset-top)); left: 8px; gap: 8px; padding: 7px 8px; }
+  .practice-readout span { font-size: 6px; }
+  .practice-readout b { font-size: 11px; }
+  .scoreboard-wrap {
+    z-index: 16;
+    padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .scoreboard {
+    width: min(520px, 100%);
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .scoreboard-heading { align-items: center; gap: 8px; margin-bottom: 12px; }
+  .scoreboard-heading h2 { font-size: 16px; }
+  .scoreboard-columns, .scoreboard-row {
+    grid-template-columns: minmax(0, 1fr) 26px 26px minmax(64px, auto);
+    gap: 5px;
+  }
+  .scoreboard-row { padding: 9px 6px; font-size: 8px; }
+  .scoreboard-columns { padding-inline: 6px; font-size: 7px; }
+  .mobile-scoreboard-close { display: inline-flex; }
+  .game-hint { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .mobile-joystick {
+    left: max(10px, env(safe-area-inset-left));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: clamp(98px, 22vh, 126px);
+  }
+  .mobile-action-cluster {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(7px + env(safe-area-inset-bottom));
+    width: min(34vw, 206px);
+    height: min(58vh, 190px);
+  }
+  .hud-bottom { bottom: calc(204px + env(safe-area-inset-bottom)); }
+  .practice-readout { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-control-button { transition: none; }
+}
+
+@media (max-width: 390px) and (pointer: coarse) {
+  .connection-pill { display: none; }
+  .room-code-button { max-width: 72px; }
+}
