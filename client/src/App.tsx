@@ -3,8 +3,15 @@ import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { TrainingAcademy, TrainingLessonHUD } from "./components/TrainingAcademy.js";
+import {
+  TrainingAcademySession, getNextTrainingLesson, getTrainingDifficultyConfig, getTrainingLesson,
+  loadAcademyProgress, persistAcademyProgress, recordLessonAttempt, recordLessonCompletion,
+  type AcademyProgress
+} from "./training/TrainingAcademySession.js";
+import type { TrainingDifficulty, TrainingLessonId, TrainingLessonSnapshot, TrainingTelemetryEvent } from "./training/academyTypes.js";
 
-type Screen = "menu" | "game";
+type Screen = "menu" | "game" | "academy";
 type FeedEntry = {
   id: number;
   text: string;
@@ -64,6 +71,7 @@ const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, "CUSTOM">, GraphicsSettin
 };
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
+  const [gameSessionKey, setGameSessionKey] = useState(0);
   const [nickname, setNickname] = useState(() => readStoredString("shotclash.nickname", "Rookie").slice(0, 16));
   const [mouseSensitivity, setMouseSensitivity] = useState(() => readStoredNumber("shotclash.sensitivity", 0.0021, 0.0005, 0.005));
   const [masterVolume, setMasterVolume] = useState(() => readStoredNumber("shotclash.volume", 0.38, 0, 1));
@@ -119,6 +127,14 @@ export default function App() {
     weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
     botKills: 0, deaths: 0, botsAlive: 0, lastEvent: null, eventId: 0
   });
+  const [activeLessonId, setActiveLessonId] = useState<TrainingLessonId | null>(null);
+  const [academyDifficulty, setAcademyDifficulty] = useState<TrainingDifficulty>("rookie");
+  const [academyProgress, setAcademyProgress] = useState<AcademyProgress>(() => loadAcademyProgress());
+  const [academySnapshot, setAcademySnapshot] = useState<TrainingLessonSnapshot | null>(null);
+  const activeLessonIdRef = useRef<TrainingLessonId | null>(null);
+  const academySessionRef = useRef<TrainingAcademySession | null>(null);
+  const academyCompletionRef = useRef(false);
+  const lastAcademyUiUpdate = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
   const partyRoomRef = useRef<Room | null>(null);
@@ -143,6 +159,43 @@ export default function App() {
     }, 115);
     hitMarkerTimers.current.add(timer);
   };
+
+  const publishAcademySnapshot = (snapshot: TrainingLessonSnapshot): void => {
+    setAcademySnapshot(snapshot);
+    const lessonId = activeLessonIdRef.current;
+    if (snapshot.completed && lessonId === snapshot.lessonId && !academyCompletionRef.current) {
+      academyCompletionRef.current = true;
+      setAcademyProgress((current) => {
+        const next = recordLessonCompletion(current, snapshot);
+        persistAcademyProgress(next);
+        return next;
+      });
+      engineRef.current?.setPaused(true);
+    }
+  };
+
+  const recordAcademyTelemetry = (event: TrainingTelemetryEvent): void => {
+    const session = academySessionRef.current;
+    if (!session) return;
+    const snapshot = session.record(event);
+    const now = performance.now();
+    if (snapshot.completed || now - lastAcademyUiUpdate.current >= 120) {
+      lastAcademyUiUpdate.current = now;
+      publishAcademySnapshot(snapshot);
+    }
+  };
+
+  const recordAcademyStats = (stats: TrainingStats): void => {
+    const session = academySessionRef.current;
+    if (!session) return;
+    const snapshot = session.recordStats({ health: stats.health, botKills: stats.botKills });
+    const now = performance.now();
+    if (snapshot.completed || now - lastAcademyUiUpdate.current >= 120) {
+      lastAcademyUiUpdate.current = now;
+      publishAcademySnapshot(snapshot);
+    }
+  };
+
   const applyGraphicsPreset = (preset: Exclude<GraphicsPreset, "CUSTOM">): void => {
     const g=GRAPHICS_PRESETS[preset];setGraphicsPreset(preset);setRenderScale(g.renderScale);setShadowQuality(g.shadowQuality);setTextureQuality(g.textureQuality);setEffectsQuality(g.effectsQuality);setFieldOfView(g.fieldOfView);
   };
@@ -358,6 +411,7 @@ export default function App() {
       engine = new GameEngine(canvasRef.current!, partyMatchMeta?.mapId ?? inviteDetails?.mapId ?? mapId);
       engine.setPauseHandler(paused=>{setIsPaused(paused);if(paused)setShowScoreboard(false);});
       engine.setDamageDirectionHandler(angle=>{setDamageDirection(angle);window.setTimeout(()=>setDamageDirection(null),520);});
+      engine.setTrainingTelemetryHandler(recordAcademyTelemetry);
       engine.setRuntimeStatusHandler(setRuntimeStatus);
       engine.setGamepadStatusHandler((connected,id)=>setGamepadStatus(connected?(id||"CONTROLLER CONNECTED"):""));
       engine.setGraphicsSettings({renderScale,shadowQuality,textureQuality,effectsQuality,fieldOfView});
@@ -380,6 +434,7 @@ export default function App() {
         setHealth(100);
         engine.setTrainingMode(true, (stats) => {
           setTrainingStats(stats);
+          recordAcademyStats(stats);
           setHealth(stats.health);
           setAmmo(stats.ammo);
           setWeaponId(stats.weaponId);
@@ -739,7 +794,7 @@ export default function App() {
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
+  }, [screen, gameSessionKey, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
   useEffect(() => {
     engineRef.current?.setSensitivity(mouseSensitivity);
@@ -815,6 +870,7 @@ export default function App() {
     setGameMode(mode);
     setActiveMode(mode);
     setPrivateAction(action);
+    setGameSessionKey((current) => current + 1);
     setScreen("game");
   };
 
@@ -932,6 +988,7 @@ export default function App() {
   };
 
   const leaveArena = (): void => {
+    const returnToAcademy = activeLessonIdRef.current !== null;
     roomRef.current?.leave();
     roomRef.current = null;
     setActiveRoomCode("");
@@ -942,7 +999,34 @@ export default function App() {
     setIsLaunching(false);
     launchLock.current = false;
     setShowSettings(false);
-    setScreen("menu");
+    if (returnToAcademy) {
+      activeLessonIdRef.current = null;
+      academySessionRef.current = null;
+      academyCompletionRef.current = false;
+      setActiveLessonId(null);
+      setAcademySnapshot(null);
+      setScreen("academy");
+    } else {
+      setScreen("menu");
+    }
+  };
+
+  const startAcademyLesson = (lessonId: TrainingLessonId, difficulty: TrainingDifficulty): void => {
+    const session = new TrainingAcademySession(lessonId, difficulty);
+    academySessionRef.current = session;
+    academyCompletionRef.current = false;
+    lastAcademyUiUpdate.current = 0;
+    activeLessonIdRef.current = lessonId;
+    setActiveLessonId(lessonId);
+    setAcademyDifficulty(difficulty);
+    setAcademySnapshot(session.getSnapshot());
+    setBotDifficulty(getTrainingDifficultyConfig(difficulty).botDifficulty);
+    setAcademyProgress((current) => {
+      const next = recordLessonAttempt(current, lessonId);
+      persistAcademyProgress(next);
+      return next;
+    });
+    beginMatch("public", getTrainingLesson(lessonId).mode === "bots" ? "bots" : "practice");
   };
 
   const pauseArena = (): void => {
@@ -973,6 +1057,17 @@ export default function App() {
   const isPartyLeader = Boolean(partyInfo && partyInfo.leaderSessionId === partySessionId);
   const partyAllReady = Boolean(partyInfo && partyInfo.members.length > 0
     && partyInfo.members.every((member) => member.ready && member.connected));
+
+  if (screen === "academy") {
+    return (
+      <TrainingAcademy
+        progress={academyProgress}
+        initialDifficulty={academyDifficulty}
+        onBack={() => setScreen("menu")}
+        onStart={startAcademyLesson}
+      />
+    );
+  }
 
   if (screen === "game") {
     return (
@@ -1072,7 +1167,7 @@ export default function App() {
           </div>
         )}
 
-        {!matchEnd && isPaused && !isBooting && (
+        {!matchEnd && isPaused && !isBooting && !academySnapshot?.completed && (
           <div className="overlay-shell">
             <section className="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
               <span className="eyebrow">SHOTCLASH · FIELD CONTROL</span>
@@ -1111,7 +1206,21 @@ export default function App() {
           </div>
         )}
 
-        <div className="game-hint">{activeMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : activeMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span><span>ESC PAUSE</span>{gamepadStatus&&<span>RT FIRE · LT AIM · A JUMP · B RELOAD · Y / D-PAD WEAPON</span>}</div>
+        <div className="game-hint">{activeLessonId ? "TRAINING LESSON ACTIVE · FOLLOW THE OBJECTIVES" : activeMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : activeMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span><span>ESC PAUSE</span>{gamepadStatus&&<span>RT FIRE · LT AIM · A JUMP · B RELOAD · Y / D-PAD WEAPON</span>}</div>
+        {activeLessonId && academySnapshot && !isBooting && (
+          <TrainingLessonHUD
+            lessonId={activeLessonId}
+            snapshot={academySnapshot}
+            onRepeat={() => startAcademyLesson(activeLessonId, academyDifficulty)}
+            onBack={leaveArena}
+            onNext={() => {
+              const nextLesson = getNextTrainingLesson(activeLessonId);
+              if (nextLesson) startAcademyLesson(nextLesson, academyDifficulty);
+              else leaveArena();
+            }}
+            hasNext={getNextTrainingLesson(activeLessonId) !== null}
+          />
+        )}
       </main>
     );
   }
@@ -1126,7 +1235,10 @@ export default function App() {
           <span className="brand-mark">SC</span><span>SHOT<span className="wordmark-light">CLASH</span></span>
         </a>
         <div className="header-meta"><span className="live-dot" /> BROWSER FPS <i /> EARLY ACCESS BUILD 0.1</div>
-        <a className="header-link" href="https://github.com/mridulsharma-se/SHOTCLASH" target="_blank" rel="noreferrer">GITHUB ↗</a>
+        <div className="menu-header-links">
+          <button className="header-academy-link" onClick={() => setScreen("academy")}>TRAINING ACADEMY ↗</button>
+          <a className="header-link" href="https://github.com/mridulsharma-se/SHOTCLASH" target="_blank" rel="noreferrer">GITHUB ↗</a>
+        </div>
       </header>
 
       <section className="menu-content">
