@@ -688,7 +688,7 @@ export default function App() {
 
   const createParty = async (): Promise<void> => {
     if (partyBusy || partyRoomRef.current) return;
-    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
       setError("Enter a callsign before creating a party.");
       return;
@@ -716,7 +716,7 @@ export default function App() {
       setError("Enter the complete eight-character party invite code.");
       return;
     }
-    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
       setError("Enter a callsign before joining a party.");
       return;
@@ -725,7 +725,7 @@ export default function App() {
     setError("");
     try {
       const response = await fetch(
-        SERVER_URL.replace(/\\/$/, "") + "/api/party/" + encodeURIComponent(code),
+        SERVER_URL.replace(/\/$/, "") + "/api/party/" + encodeURIComponent(code),
         { cache: "no-store" }
       );
       const payload = await response.json() as {
