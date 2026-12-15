@@ -206,6 +206,11 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   }
 
   onReconnect(client: Client): void {
+    const snapshot = partyService.getSnapshot(this.roomId);
+    if (!snapshot?.members.some((member) => member.sessionId === client.sessionId)) {
+      client.leave(4003, "You are no longer a member of this party.");
+      return;
+    }
     this.connectedClients.set(client.sessionId, client);
     partyService.setConnection(this.roomId, client.sessionId, true);
   }
