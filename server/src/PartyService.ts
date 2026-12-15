@@ -428,6 +428,9 @@ export class PartyService {
         }
       }
 
+      // No additional seat may be reserved after the exact party roster is allocated.
+      await matchMaker.remoteRoomCall(roomId, "lock");
+
       const matchParties = this.partiesByMatchRoom.get(roomId) ?? new Set<string>();
       for (const pending of selected) {
         const party = this.partiesByRoom.get(pending.roomId)!;
