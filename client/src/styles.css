@@ -658,3 +658,6 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
   .party-hud { top: 56px; max-width: 90vw; flex-wrap: wrap; justify-content: center; gap: 5px 9px; }
   .party-hud-member { font-size: 6px; }
 }
+
+.menu-header-links { display: flex; align-items: center; gap: 18px; }
+@media (max-width: 640px) { .menu-header-links { gap: 10px; } }

@@ -984,7 +984,7 @@ export default function App() {
           <span className="brand-mark">SC</span><span>SHOT<span className="wordmark-light">CLASH</span></span>
         </a>
         <div className="header-meta"><span className="live-dot" /> BROWSER FPS <i /> EARLY ACCESS BUILD 0.1</div>
-        <a className="header-link" href="https://github.com/mridulsharma-se/SHOTCLASH" target="_blank" rel="noreferrer">GITHUB ↗</a>
+        <nav className="menu-header-links"><a className="header-link" href="/weapon-balance">WEAPON LAB ↗</a><a className="header-link" href="https://github.com/mridulsharma-se/SHOTCLASH" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
       </header>
 
       <section className="menu-content">
