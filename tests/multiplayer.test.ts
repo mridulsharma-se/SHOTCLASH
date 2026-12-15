@@ -52,8 +52,8 @@ describe("Colyseus multiplayer rooms", () => {
     gameServer = new Server({
       transport: new WebSocketTransport({ server: httpServer })
     });
-    gameServer.define("ffa", ArenaRoom);
-    gameServer.define("tdm", ArenaRoom);
+    gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
+    gameServer.define("tdm", ArenaRoom).filterBy(["mapId"]);
     gameServer.define("private", ArenaRoom);
     await gameServer.listen(port);
     serverUrl = "http://127.0.0.1:" + port;
