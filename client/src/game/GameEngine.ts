@@ -4,6 +4,7 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
 import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
+import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -399,11 +400,8 @@ export class GameEngine {
     warmFill.position.set(17, 5, 13);
     this.scene.add(warmFill);
 
-    const floorMaterial = new THREE.MeshStandardMaterial({
-      color: 0x252e35,
-      roughness: 0.94,
-      metalness: 0.08
-    });
+    const surfaceMaterials = createIndustrialMaterials();
+    const floorMaterial = surfaceMaterials.floor;
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMaterial);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -416,8 +414,8 @@ export class GameEngine {
     gridMaterial.opacity = 0.22;
     this.scene.add(grid);
 
-    const concrete = new THREE.MeshStandardMaterial({ color: 0x3a464d, roughness: 0.82, metalness: 0.16 });
-    const darkConcrete = new THREE.MeshStandardMaterial({ color: 0x202a31, roughness: 0.88, metalness: 0.18 });
+    const concrete = surfaceMaterials.concrete;
+    const darkConcrete = surfaceMaterials.darkConcrete;
     const orange = new THREE.MeshStandardMaterial({
       color: 0xf07835,
       emissive: 0x5c2108,
@@ -482,6 +480,7 @@ export class GameEngine {
       const gantry = new THREE.MeshStandardMaterial({ color: 0x4b5960, metalness: 0.72, roughness: 0.38 });
       addBlock(0, 7.1, -24, 22, 0.35, 0.45, gantry, false);
       addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantry, false);
+      addIndustrialDressing(this.scene, this.mapId);
       return;
     }
 
@@ -520,6 +519,7 @@ export class GameEngine {
     const gantryMaterial = new THREE.MeshStandardMaterial({ color: 0x4b5960, metalness: 0.72, roughness: 0.38 });
     addBlock(0, 7.1, -24, 22, 0.35, 0.45, gantryMaterial, false);
     addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantryMaterial, false);
+    addIndustrialDressing(this.scene, this.mapId);
   }
 
   private spawnShellCasing(now: number): void {
