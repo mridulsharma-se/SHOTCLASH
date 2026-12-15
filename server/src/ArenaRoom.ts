@@ -6,6 +6,8 @@ import { neutralMovementInput, parseMovementInput, simulateMovementStep, type Mo
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/arenaGeometry.js";
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import { ScorestreakService } from "./ScorestreakService.js";
+import { SCORESTREAK_POINTS, isScorestreakId } from "../../shared/scorestreaks.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
@@ -134,6 +136,35 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
   private scoreLimit: number = ARENA.scoreLimit;
   private matchSeconds: number = ARENA.matchSeconds;
+  private readonly scorestreaks = new ScorestreakService({
+    getPlayer: (sessionId) => {
+      const player = this.state.players.get(sessionId);
+      return player ? { sessionId, name: player.name, x: player.x, z: player.z, yaw: player.yaw, team: player.team, health: player.health } : undefined;
+    },
+    getEnemies: (sessionId) => {
+      const source = this.state.players.get(sessionId);
+      if (!source) return [];
+      return Array.from(this.state.players.values())
+        .filter((candidate) => candidate.sessionId !== sessionId && candidate.health > 0
+          && (this.state.mode !== "tdm" || candidate.team !== source.team))
+        .map((candidate) => ({ sessionId: candidate.sessionId, x: candidate.x, z: candidate.z }));
+    },
+    sendToPlayer: (sessionId, message, payload) => {
+      this.clients.find((candidate) => candidate.sessionId === sessionId)?.send(message, payload);
+    },
+    broadcast: (message, payload) => this.broadcast(message, payload),
+    refillAmmo: (sessionId) => {
+      const player = this.state.players.get(sessionId);
+      if (!player) return;
+      for (const [weaponId, config] of Object.entries(WEAPONS)) {
+        const current = player.ammoByWeapon.get(weaponId) ?? 0;
+        const minimum = Math.ceil(config.magazine * 0.5);
+        player.ammoByWeapon.set(weaponId, weaponId === player.weaponId ? config.magazine : Math.max(current, minimum));
+      }
+      player.ammo = player.ammoByWeapon.get(player.weaponId) ?? WEAPONS.assaultRifle.magazine;
+      this.reloading.delete(sessionId);
+    }
+  });
 
   async onCreate(options: {
     mode?: string;
@@ -178,8 +209,15 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.onMessage("equip", (client, payload: unknown) => {
       this.handleEquip(client, payload);
     });
+    this.onMessage("scorestreak:activate", (client, payload: unknown) => {
+      this.handleScorestreakActivate(client, payload);
+    });
+    this.onMessage("scorestreak:sync", (client) => {
+      this.scorestreaks.sync(client.sessionId);
+    });
 
     this.clock.setInterval(() => this.simulateMovementTick(), 1000 / MOVEMENT.tickRate);
+    this.clock.setInterval(() => this.scorestreaks.tick(), SCORESTREAK_POINTS.intelUpdateMs);
 
     this.clock.setInterval(() => {
       if (this.state.phase !== "live") return;
@@ -207,6 +245,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       }
       if (winnerName) {
         this.state.phase = "finished";
+        this.scorestreaks.resetMatch();
         this.broadcast("matchEnd", { winner: winnerName });
       }
     }, 1000);
@@ -229,6 +268,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    this.scorestreaks.registerPlayer(client.sessionId);
     this.lifeGeneration.set(client.sessionId, 0);
     player.serverTick = this.serverTick;
     this.lastReceivedInputSequence.set(client.sessionId, 0);
@@ -241,6 +281,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   onBeforeShutdown(): void {
+    this.scorestreaks.resetMatch();
     const summary = this.createMatchSummary();
     this.state.phase = "shutting-down";
     this.broadcast("server-shutdown", {
@@ -253,6 +294,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   async onDispose(): Promise<void> {
+    this.scorestreaks.dispose();
     await removePrivateRoom(this.roomId);
     this.playerHistory.clear();
     this.lifeGeneration.clear();
@@ -286,6 +328,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(client.sessionId, 0);
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
+      this.scorestreaks.sync(client.sessionId);
     }
   }
 
@@ -294,6 +337,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (player) {
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });
     }
+    this.scorestreaks.removePlayer(client.sessionId);
     this.state.players.delete(client.sessionId);
     this.lastShotAt.delete(client.sessionId);
     this.lastShotSequence.delete(client.sessionId);
@@ -439,6 +483,27 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.capturePlayerHistory(now);
   }
 
+  /**
+   * Server-only integration point for future objective modes. Objective modules
+   * should call this only after the server validates a completed objective.
+   */
+  awardObjectivePoints(sessionId: string): void {
+    if (this.state.phase === "live") this.scorestreaks.awardObjective(sessionId);
+  }
+
+  private handleScorestreakActivate(client: Client, payload: unknown): void {
+    const now = Date.now();
+    if (!this.consumeCombatMessage(client.sessionId, now)) return;
+    if (this.state.phase !== "live" || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+    const ability = (payload as { ability?: unknown }).ability;
+    if (!isScorestreakId(ability)) {
+      client.send("scorestreak:error", { reason: "unknown-ability" });
+      return;
+    }
+    const result = this.scorestreaks.activate(client.sessionId, ability, now);
+    if (!result.ok) client.send("scorestreak:error", result);
+  }
+
   private handleEquip(client: Client, payload: unknown): void {
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
@@ -533,8 +598,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     let totalDamage = 0;
     let killed = false;
     for (const [target, requestedDamage] of damageByTarget) {
-      const actualDamage = Math.min(target.health, requestedDamage);
-      target.health = Math.max(0, target.health - requestedDamage);
+      const mitigatedDamage = Math.max(1, Math.round(requestedDamage * this.scorestreaks.getDamageMultiplier(target.sessionId, now)));
+      const actualDamage = Math.min(target.health, mitigatedDamage);
+      target.health = Math.max(0, target.health - mitigatedDamage);
       totalDamage += actualDamage;
       const victimClient = this.clients.find((candidate) => candidate.sessionId === target.sessionId);
       victimClient?.send("damage", {
@@ -552,6 +618,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private registerKill(shooter: PlayerState, target: PlayerState, weaponLabel: string): void {
     shooter.kills += 1;
     target.deaths += 1;
+    this.scorestreaks.awardKill(shooter.sessionId);
+    this.scorestreaks.resetOnDeath(target.sessionId);
     if (this.state.mode === "tdm") {
       if (shooter.team === 0) this.state.redScore += 1;
       else this.state.blueScore += 1;
