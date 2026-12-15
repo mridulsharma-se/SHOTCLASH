@@ -30,9 +30,9 @@ For every external or generated asset added to the repository, record:
 ## Pipeline status
 
 - Procedural Three.js geometry: currently used in the game.
-- Blender Python weapon-pack exporter: original geometry for all five weapon classes is authored at `tools/blender/generate_weapon_pack.py`. Feature-branch CI provisions official Blender 4.2.5, exports the GLBs, re-imports them for axis/pivot/bounds/material/triangle validation, renders inspection previews and commits outputs only after the checks pass.
+- Blender Python weapon-pack exporter: original geometry for all five weapon classes is authored at `tools/blender/generate_weapon_pack.py`. Feature-branch CI provisions official Blender 4.2.23, exports the GLBs, re-imports them for axis/pivot/bounds/material/triangle validation, renders inspection previews and commits outputs only after the checks pass.
 - Runtime weapon integration: `client/src/game/WeaponAssetLoader.ts` asynchronously caches GLTF scenes; `GameEngine` keeps the procedural fallback visible until the matching GLB and its `SC_MUZZLE` / `SC_ADS` nodes load successfully. Per-weapon ADS, recoil, muzzle flash and sniper zoom tuning is in `shared/weaponViewmodels.ts`.
-- Blender is not installed in the current development container; the feature-branch workflow provisions Blender 4.2.5 for reproducible generation and inspection.
+- Blender is not installed in the current development container; the feature-branch workflow provisions Blender 4.2.23 for reproducible generation and inspection.
 - GLB/glTF production outputs: pending the first successful feature-branch CI generation and visual inspection. Do not mark the pack complete until all five non-empty files, `manifest.json` and inspection renders are verified.
 - External assets: none currently used.
 - Runtime audio: original oscillator/noise synthesis in `client/src/game/GameAudio.ts`; no imported samples or third-party sound files.

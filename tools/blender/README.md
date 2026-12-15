@@ -54,7 +54,7 @@ Weapon-specific scale, hip placement, ADS target, recoil, muzzle flash and aim F
 
 ## CI generation and verification
 
-The feature-branch CI workflow installs the official Blender 4.2.5 Linux build, generates the five GLBs, re-imports and renders them, uploads the PNG previews as the `shotclash-weapon-previews` artifact, runs the TypeScript checks, tests and production build, then commits the validated GLBs and manifest to `feat/shotclash-complete-game`.
+The feature-branch CI workflow installs the official Blender 4.2.23 Linux build, generates the five GLBs, re-imports and renders them, uploads the PNG previews as the `shotclash-weapon-previews` artifact, runs the TypeScript checks, tests and production build, then commits the validated GLBs and manifest to `feat/shotclash-complete-game`.
 
 The workflow's asset commit is restricted to that feature branch. It does not push generated files to `main`.
 

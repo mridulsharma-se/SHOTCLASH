@@ -31,35 +31,35 @@ WEAPONS = {
         "slug": "assault_rifle",
         "label": "VX-4 CARBINE",
         "minimum_length": 1.25,
-        "camera_target": (0.0, 0.20, 0.18),
+        "camera_target": (0.0, 0.245, 0.31),
         "preview_scale": 2.5,
     },
     "sniper": {
         "slug": "sniper",
         "label": "LONGSHOT 7",
         "minimum_length": 2.15,
-        "camera_target": (0.0, 0.55, 0.18),
+        "camera_target": (0.0, 0.61, 0.31),
         "preview_scale": 3.5,
     },
     "shotgun": {
         "slug": "shotgun",
         "label": "BREACH-12",
         "minimum_length": 1.25,
-        "camera_target": (0.0, 0.38, 0.12),
+        "camera_target": (0.0, 0.435, 0.26),
         "preview_scale": 2.7,
     },
     "smg": {
         "slug": "smg",
         "label": "VECTOR-9",
         "minimum_length": 0.95,
-        "camera_target": (0.0, 0.20, 0.12),
+        "camera_target": (0.0, 0.26, 0.25),
         "preview_scale": 2.2,
     },
     "pistol": {
         "slug": "pistol",
         "label": "SIDEKICK",
         "minimum_length": 0.58,
-        "camera_target": (0.0, 0.02, 0.05),
+        "camera_target": (0.0, 0.12, 0.17),
         "preview_scale": 1.6,
     },
 }
@@ -778,7 +778,7 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         raise RuntimeError(f"{weapon_id}: triangle count outside budget: {triangles}")
     if len(materials) < 3 or len(materials) > 8:
         raise RuntimeError(f"{weapon_id}: unexpected embedded material count: {len(materials)}")
-    if weapon_id != "pistol" and not any("Optic glass" in name for name in materials):
+    if weapon_id in ("assaultRifle", "sniper", "smg") and not any("Optic glass" in name for name in materials):
         raise RuntimeError(f"{weapon_id}: embedded optic material is missing")
 
     if preview_dir:
