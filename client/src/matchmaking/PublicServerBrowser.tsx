@@ -163,7 +163,7 @@ export function PublicServerBrowser({
             <article className="public-room-card" key={room.roomId}>
               <div className="public-room-card-top">
                 <span className={"room-mode-tag " + room.mode}>{room.mode.toUpperCase()}</span>
-                <span className={"room-status-tag " + room.status}>{room.status === "waiting" ? "LOBBY" : room.status === "finished" ? "FINISHED" : "LIVE MATCH"}</span>
+                <span className={"room-status-tag " + room.status}>{room.status === "waiting" ? "LOBBY" : room.status === "starting" ? "STARTING" : room.status === "finished" ? "FINISHED" : "LIVE MATCH"}</span>
               </div>
               <h3>{modeLabel(room.mode)}</h3>
               <div className="public-room-meta">
