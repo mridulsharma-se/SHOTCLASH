@@ -247,6 +247,15 @@ function drawTeammates(
     context.arc(point.x, point.y, 3.2, 0, Math.PI * 2);
     context.fill();
     context.stroke();
+    if (teammate.name) {
+      context.font = "650 7px Inter, ui-sans-serif, sans-serif";
+      context.textAlign = "left";
+      context.textBaseline = "middle";
+      context.fillStyle = "rgba(218, 241, 248, 0.94)";
+      context.shadowColor = "rgba(0, 0, 0, 0.9)";
+      context.shadowBlur = 3;
+      context.fillText(teammate.name.slice(0, 12), point.x + 7, point.y - 6);
+    }
     context.restore();
   }
 }
