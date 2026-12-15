@@ -1751,9 +1751,9 @@ export class GameEngine {
 
   private clearWeaponViewmodel(): void {
     if (this.weaponGroup) this.camera.remove(this.weaponGroup);
-    disposeObject3DResources(this.weaponFallbackRoot);
-    disposeObject3DResources(this.weaponHandsRoot);
-    disposeObject3DResources(this.weaponEffectsRoot);
+    if (this.weaponFallbackRoot) disposeObject3DResources(this.weaponFallbackRoot);
+    if (this.weaponHandsRoot) disposeObject3DResources(this.weaponHandsRoot);
+    if (this.weaponEffectsRoot) disposeObject3DResources(this.weaponEffectsRoot);
     if (this.weaponModelRoot && this.weaponGroup) this.weaponGroup.remove(this.weaponModelRoot);
     this.weaponGroup?.clear();
     this.weaponFallbackRoot = null;
