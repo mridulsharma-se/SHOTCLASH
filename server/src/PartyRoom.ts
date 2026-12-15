@@ -100,7 +100,16 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   private readonly connectedClients = new Map<string, Client>();
 
   async onCreate(options: PartyCreateOptions): Promise<void> {
-    partyService.createParty(this.roomId, options?.mode, options?.mapId);
+    const created = partyService.createParty(this.roomId, options?.mode, options?.mapId);
+    await this.setPrivate(true);
+    await this.setMetadata({
+      inviteCode: created.inviteCode,
+      memberCount: 0,
+      maxMembers: MAX_PARTY_MEMBERS,
+      mode: created.mode,
+      mapId: created.mapId,
+      phase: "lobby"
+    });
     partyService.attachRoomCallbacks(this.roomId, {
       onStateChanged: () => this.syncState(),
       onMatchFound: (sessionId, reservation) => this.sendMatchReservation(sessionId, reservation),
@@ -199,6 +208,14 @@ export class PartyRoom extends Room<{ state: PartyState }> {
     this.connectedClients.clear();
   }
 
+  /** Called remotely by PartyMatchRoom when its match finishes and disposes. */
+  handleMatchRoomDisposed(matchRoomId: string): void {
+    const snapshot = partyService.getSnapshot(this.roomId);
+    if (!snapshot || snapshot.matchRoomId !== matchRoomId) return;
+    partyService.onMatchRoomDisposed(matchRoomId);
+    this.syncState();
+  }
+
   private syncState(): void {
     const snapshot = partyService.getSnapshot(this.roomId);
     if (!snapshot) return;
@@ -209,6 +226,14 @@ export class PartyRoom extends Room<{ state: PartyState }> {
     this.state.mode = snapshot.mode satisfies PartyMode;
     this.state.mapId = snapshot.mapId satisfies ArenaMapId;
     this.state.matchRoomId = snapshot.matchRoomId;
+    void this.setMetadata({
+      inviteCode: snapshot.inviteCode,
+      memberCount: snapshot.members.length,
+      maxMembers: snapshot.maxMembers,
+      mode: snapshot.mode,
+      mapId: snapshot.mapId,
+      phase: snapshot.phase
+    });
 
     const memberIds = new Set(snapshot.members.map((member) => member.sessionId));
     for (const sessionId of this.state.members.keys()) {
