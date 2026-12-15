@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Room, type Client } from "@colyseus/core";
-import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
+import { ArraySchema, MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import { ARENA, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 import { neutralMovementInput, parseMovementInput, simulateMovementStep, type MovementInput } from "../../shared/movement.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
@@ -9,6 +9,7 @@ import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { createDefaultMatchRules, normalizeMatchRules, type MatchRules } from "../../shared/matchRules.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -71,6 +72,49 @@ defineTypes(PlayerState, {
   connected: "boolean"
 });
 
+class MatchRulesState extends Schema {
+  declare startingHealth: number;
+  declare respawnDelayMs: number;
+  declare friendlyFire: boolean;
+  declare allowedWeapons: ArraySchema<string>;
+  declare headshotOnly: boolean;
+  declare infiniteAmmo: boolean;
+  declare lowGravity: boolean;
+  declare movementSpeedMultiplier: number;
+  declare matchDurationSeconds: number;
+  declare customModifiers: MapSchema<boolean>;
+
+  constructor() {
+    super();
+    const defaults = createDefaultMatchRules();
+    this.startingHealth = defaults.startingHealth;
+    this.respawnDelayMs = defaults.respawnDelayMs;
+    this.friendlyFire = defaults.friendlyFire;
+    this.allowedWeapons = new ArraySchema<string>();
+    for (const weaponId of defaults.allowedWeapons) this.allowedWeapons.push(weaponId);
+    this.headshotOnly = defaults.headshotOnly;
+    this.infiniteAmmo = defaults.infiniteAmmo;
+    this.lowGravity = defaults.lowGravity;
+    this.movementSpeedMultiplier = defaults.movementSpeedMultiplier;
+    this.matchDurationSeconds = defaults.matchDurationSeconds;
+    this.customModifiers = new MapSchema<boolean>();
+    for (const [id, enabled] of Object.entries(defaults.customModifiers)) this.customModifiers.set(id, enabled);
+  }
+}
+
+defineTypes(MatchRulesState, {
+  startingHealth: "number",
+  respawnDelayMs: "number",
+  friendlyFire: "boolean",
+  allowedWeapons: ["string"],
+  headshotOnly: "boolean",
+  infiniteAmmo: "boolean",
+  lowGravity: "boolean",
+  movementSpeedMultiplier: "number",
+  matchDurationSeconds: "number",
+  customModifiers: { map: "boolean" }
+});
+
 class ArenaState extends Schema {
   declare players: MapSchema<PlayerState>;
   declare mode: string;
@@ -82,6 +126,7 @@ class ArenaState extends Schema {
   declare maxPlayers: number;
   declare scoreLimit: number;
   declare mapId: string;
+  declare rules: MatchRulesState;
 
   constructor() {
     super();
@@ -95,6 +140,7 @@ class ArenaState extends Schema {
     this.maxPlayers = ARENA.maxPlayers;
     this.scoreLimit = ARENA.scoreLimit;
     this.mapId = "industrial";
+    this.rules = new MatchRulesState();
   }
 }
 
@@ -108,7 +154,8 @@ defineTypes(ArenaState, {
   inviteCode: "string",
   maxPlayers: "number",
   scoreLimit: "number",
-  mapId: "string"
+  mapId: "string",
+  rules: MatchRulesState
 });
 
 type MovementInputPayload = MovementInput;
@@ -134,29 +181,48 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
   private scoreLimit: number = ARENA.scoreLimit;
   private matchSeconds: number = ARENA.matchSeconds;
+  private matchRules: MatchRules = createDefaultMatchRules();
 
   async onCreate(options: {
     mode?: string;
     privateRoom?: boolean;
     mapId?: string;
-    settings?: { maxPlayers?: unknown; scoreLimit?: unknown; matchMinutes?: unknown };
+    settings?: unknown;
+    rules?: unknown;
   }): Promise<void> {
-    const settings = options?.settings ?? {};
-    const clampInteger = (value: unknown, min: number, max: number, fallback: number): number => {
-      const parsed = typeof value === "number" ? Math.round(value) : Number(value);
-      return Number.isFinite(parsed) ? clamp(parsed, min, max) : fallback;
-    };
+    const isPrivateRoom = options?.privateRoom === true;
+    this.matchRules = isPrivateRoom
+      ? normalizeMatchRules(options?.rules, options?.settings)
+      : createDefaultMatchRules();
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
     await this.setMetadata({ mapId: this.state.mapId });
-    this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
-    this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
-    this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
+
+    this.maxClients = this.matchRules.maxPlayers;
+    this.scoreLimit = this.matchRules.scoreLimit;
+    this.matchSeconds = this.matchRules.matchDurationSeconds;
     this.state.maxPlayers = this.maxClients;
     this.state.scoreLimit = this.scoreLimit;
     this.state.remainingSeconds = this.matchSeconds;
-    if (options?.privateRoom === true) {
+
+    const rulesState = this.state.rules;
+    rulesState.startingHealth = this.matchRules.startingHealth;
+    rulesState.respawnDelayMs = this.matchRules.respawnDelayMs;
+    rulesState.friendlyFire = this.matchRules.friendlyFire;
+    rulesState.allowedWeapons = new ArraySchema<string>();
+    for (const weaponId of this.matchRules.allowedWeapons) rulesState.allowedWeapons.push(weaponId);
+    rulesState.headshotOnly = this.matchRules.headshotOnly;
+    rulesState.infiniteAmmo = this.matchRules.infiniteAmmo;
+    rulesState.lowGravity = this.matchRules.lowGravity;
+    rulesState.movementSpeedMultiplier = this.matchRules.movementSpeedMultiplier;
+    rulesState.matchDurationSeconds = this.matchRules.matchDurationSeconds;
+    rulesState.customModifiers = new MapSchema<boolean>();
+    for (const [modifierId, enabled] of Object.entries(this.matchRules.customModifiers)) {
+      rulesState.customModifiers.set(modifierId, enabled);
+    }
+
+    if (isPrivateRoom) {
       this.state.inviteCode = await registerPrivateRoom({
         roomId: this.roomId,
         mode: this.state.mode as "ffa" | "tdm",
@@ -225,6 +291,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     player.yaw = Math.atan2(spawn.x, spawn.z);
     player.team = team;
     player.connected = true;
+    player.health = this.matchRules.startingHealth;
+    const initialWeaponId = this.matchRules.allowedWeapons[0] ?? "assaultRifle";
+    player.weaponId = initialWeaponId;
+    player.ammo = WEAPONS[initialWeaponId].magazine;
     for (const [weaponId, config] of Object.entries(WEAPONS)) {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
@@ -334,7 +404,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         alive: player.health > 0,
         lifeId: this.lifeGeneration.get(player.sessionId) ?? 0,
         hitboxCenter: { x: player.x, y: player.y + 0.35, z: player.z },
-        hitboxRadius: 0.72
+        hitboxRadius: 0.72,
+        headCenter: { x: player.x, y: player.y + 0.65, z: player.z },
+        headRadius: 0.23
       };
       history.push(snapshot);
     }
@@ -430,7 +502,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         yaw: player.yaw, grounded: player.grounded,
         jumpWasDown: this.jumpWasDown.get(sessionId) ?? player.jumpHeld
       };
-      const next = simulateMovementStep(currentState, input, this.blockers, MOVEMENT.fixedDeltaSeconds);
+      const next = simulateMovementStep(currentState, input, this.blockers, MOVEMENT.fixedDeltaSeconds, {
+        speedMultiplier: this.matchRules.movementSpeedMultiplier,
+        gravityMultiplier: this.matchRules.lowGravity ? 0.45 : 1
+      });
       player.x = next.x; player.y = next.y; player.z = next.z;
       player.vx = next.vx; player.vy = next.vy; player.vz = next.vz;
       player.yaw = next.yaw; player.grounded = next.grounded;
@@ -450,6 +525,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const requested = (payload as EquipPayload).weaponId;
     if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
     const weaponId = requested as WeaponId;
+    if (!this.matchRules.allowedWeapons.includes(weaponId)) return;
     if (player.weaponId === weaponId) return;
     player.weaponId = weaponId;
     player.ammo = player.ammoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
@@ -486,10 +562,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
 
     const weapon = WEAPONS[shooter.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
     const previousShot = this.lastShotAt.get(client.sessionId) ?? 0;
-    if (now - previousShot < weapon.fireIntervalMs || shooter.ammo <= 0) return;
+    if (now - previousShot < weapon.fireIntervalMs || (!this.matchRules.infiniteAmmo && shooter.ammo <= 0)) return;
     this.lastShotAt.set(client.sessionId, now);
-    shooter.ammo -= 1;
-    shooter.ammoByWeapon.set(weapon.id, shooter.ammo);
+    if (!this.matchRules.infiniteAmmo) {
+      shooter.ammo -= 1;
+      shooter.ammoByWeapon.set(weapon.id, shooter.ammo);
+    }
     client.send("shotAck", { ammo: shooter.ammo, weaponId: weapon.id });
 
     const normalizedYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
@@ -514,11 +592,15 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         const targetSnapshot = this.playerHistory.get(target.sessionId)?.getAt(shotTimestamp);
         const targetLife = this.lifeGeneration.get(target.sessionId) ?? 0;
         if (!targetSnapshot || !targetSnapshot.alive || targetSnapshot.lifeId !== targetLife) continue;
-        if (this.state.mode === "tdm" && targetSnapshot.team === shooterSnapshot.team) continue;
+        if (this.state.mode === "tdm" && !this.matchRules.friendlyFire && targetSnapshot.team === shooterSnapshot.team) continue;
 
-        const distance = raySphereIntersection(
-          origin, direction, targetSnapshot.hitboxCenter, targetSnapshot.hitboxRadius, weapon.range
-        );
+        const distance = this.matchRules.headshotOnly
+          ? targetSnapshot.headCenter && targetSnapshot.headRadius
+            ? raySphereIntersection(origin, direction, targetSnapshot.headCenter, targetSnapshot.headRadius, weapon.range)
+            : null
+          : raySphereIntersection(
+            origin, direction, targetSnapshot.hitboxCenter, targetSnapshot.hitboxRadius, weapon.range
+          );
         if (distance !== null && distance < nearestDistance) {
           nearest = target;
           nearestDistance = distance;
@@ -555,8 +637,14 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     shooter.kills += 1;
     target.deaths += 1;
     if (this.state.mode === "tdm") {
-      if (shooter.team === 0) this.state.redScore += 1;
-      else this.state.blueScore += 1;
+      if (shooter.team === target.team) {
+        if (shooter.team === 0) this.state.blueScore += 1;
+        else this.state.redScore += 1;
+      } else if (shooter.team === 0) {
+        this.state.redScore += 1;
+      } else {
+        this.state.blueScore += 1;
+      }
     }
     this.broadcast("feed", { attacker: shooter.name, victim: target.name, weapon: weaponLabel, kind: "kill" });
     const targetSessionId = target.sessionId;
@@ -573,20 +661,20 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.activeInputs.set(targetSessionId, neutralMovementInput(current.lastProcessedInput, current.yaw));
       this.lastInputAt.set(targetSessionId, 0);
       this.jumpWasDown.set(targetSessionId, false);
-      current.health = 100;
+      current.health = this.matchRules.startingHealth;
       this.lifeGeneration.set(current.sessionId, (this.lifeGeneration.get(current.sessionId) ?? 0) + 1);
       current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
       current.ammoByWeapon.set(current.weaponId, current.ammo);
       this.capturePlayerHistory(Date.now());
       this.broadcast("respawn", { sessionId: current.sessionId });
-    }, 1800);
+    }, this.matchRules.respawnDelayMs);
   }
 
   private handleReload(client: Client): void {
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
-    if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId) || this.matchRules.infiniteAmmo) return;
     const weapon = WEAPONS[player.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
     if (player.ammo === weapon.magazine) return;
 
