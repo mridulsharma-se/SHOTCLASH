@@ -210,14 +210,14 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     rulesState.startingHealth = this.matchRules.startingHealth;
     rulesState.respawnDelayMs = this.matchRules.respawnDelayMs;
     rulesState.friendlyFire = this.matchRules.friendlyFire;
-    rulesState.allowedWeapons = new ArraySchema<string>();
+    rulesState.allowedWeapons.splice(0, rulesState.allowedWeapons.length);
     for (const weaponId of this.matchRules.allowedWeapons) rulesState.allowedWeapons.push(weaponId);
     rulesState.headshotOnly = this.matchRules.headshotOnly;
     rulesState.infiniteAmmo = this.matchRules.infiniteAmmo;
     rulesState.lowGravity = this.matchRules.lowGravity;
     rulesState.movementSpeedMultiplier = this.matchRules.movementSpeedMultiplier;
     rulesState.matchDurationSeconds = this.matchRules.matchDurationSeconds;
-    rulesState.customModifiers = new MapSchema<boolean>();
+    rulesState.customModifiers.clear();
     for (const [modifierId, enabled] of Object.entries(this.matchRules.customModifiers)) {
       rulesState.customModifiers.set(modifierId, enabled);
     }
