@@ -16,6 +16,8 @@ const gameServer = new Server({
 
     app.get("/health", (_request, response) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
+      response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
       response.setHeader("Cache-Control", "no-store");
       response.status(200).json({ ok: true, service: "shotclash-server" });
     });
