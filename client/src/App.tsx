@@ -144,15 +144,20 @@ export default function App() {
       });
     });
     members.sort((a, b) => a.joinedAt - b.joinedAt);
+    const phase = state.phase as PartyPhase;
     setPartyInfo({
       inviteCode: state.inviteCode,
       leaderSessionId: state.leaderSessionId,
       maxMembers: state.maxMembers,
-      phase: state.phase as PartyPhase,
+      phase,
       mode: state.mode === "tdm" ? "tdm" : "ffa",
       mapId: state.mapId === "cargo" ? "cargo" : "industrial",
       members
     });
+    setPartyStatus(members.some((member) => !member.connected)
+      ? "RECONNECTING"
+      : phase === "searching" ? "SEARCHING FOR SQUAD MATCH"
+        : phase === "inMatch" ? "IN MATCH" : "CONNECTED");
   };
 
   const attachPartyRoom = (room: Room, client: Client): void => {
