@@ -35,7 +35,7 @@ const gameServer = new Server({
       response.status(200).json({ ok: true, service: "shotclash-server" });
     });
 
-    app.get("/api/invite/:code", (request: RouteRequest, response: RouteResponse) => {
+    app.get("/api/invite/:code", (request: ExpressRequest, response: ExpressResponse) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Cache-Control", "no-store");
       const invite = findPrivateRoom(request.params.code);
@@ -47,7 +47,7 @@ const gameServer = new Server({
     });
 
     // Keep Colyseus' own matchmaker and health routes for its router.
-    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (request: RouteRequest, response: RouteResponse, next: Next) => {
+    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (request: ExpressRequest, response: ExpressResponse, next: Next) => {
       let decodedPath: string;
       try {
         decodedPath = decodeURIComponent(request.path);
