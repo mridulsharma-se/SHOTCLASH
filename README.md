@@ -41,6 +41,7 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 - Public Free For All (FFA)
 - Public Team Deathmatch (TDM) with two teams, team spawns and team score limit
 - Offline Training Range with stationary and moving respawning targets, local score/accuracy tracking and weapon testing
+- Offline Bot Skirmish with three AI opponents, cover seeking, patrol movement, shooting, player damage and respawns
 - Private FFA rooms: create a room and share its room ID; friends join using that ID
 
 ## Controls

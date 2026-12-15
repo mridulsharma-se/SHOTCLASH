@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { WEAPONS, type WeaponId } from "../../../shared/gameConfig.js";
+import { ARENA_BLOCKERS, isPlayerPositionBlocked } from "../../../shared/arenaGeometry.js";
+import { rayAabbIntersection } from "../../../shared/combat.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -23,12 +25,19 @@ export interface TrainingStats {
   score: number; hits: number; shots: number; accuracy: number;
   ammo: number; magazine: number; weaponId: WeaponId;
   reloading: boolean; lastShotHit: boolean;
+  health: number; botKills: number; deaths: number; botsAlive: number;
 }
 
 interface PracticeTarget {
   group: THREE.Group; hitMesh: THREE.Mesh; baseX: number;
   amplitude: number; speed: number; phase: number;
   active: boolean; respawnAt: number;
+}
+
+interface PracticeBot {
+  id: number; group: THREE.Group; hitMeshes: THREE.Mesh[];
+  health: number; alive: boolean; respawnAt: number; nextShotAt: number;
+  patrolIndex: number; strafeSign: number; walkPhase: number; coverUntil: number;
 }
 
 interface RemotePlayer {
@@ -40,6 +49,11 @@ interface RemotePlayer {
   leftLeg: THREE.Group;
   rightLeg: THREE.Group;
   walkPhase: number;
+}
+
+function spawnsForPracticeBot(id: number): { x: number; z: number } {
+  const spawns = [{ x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }];
+  return spawns[id % spawns.length]!;
 }
 
 export class GameEngine {
@@ -75,6 +89,18 @@ export class GameEngine {
   private animationFrame = 0;
   private trainingMode = false;
   private readonly practiceTargets: PracticeTarget[] = [];
+  private readonly practiceBots: PracticeBot[] = [];
+  private botMode = false;
+  private practiceHealth = 100;
+  private practiceBotKills = 0;
+  private practiceDeaths = 0;
+  private practicePlayerRespawnAt = 0;
+  private readonly practicePatrolPoints = [
+    new THREE.Vector3(-25, 0, -25), new THREE.Vector3(0, 0, -25),
+    new THREE.Vector3(25, 0, -25), new THREE.Vector3(25, 0, 0),
+    new THREE.Vector3(25, 0, 25), new THREE.Vector3(0, 0, 25),
+    new THREE.Vector3(-25, 0, 25), new THREE.Vector3(-25, 0, 0)
+  ];
   private readonly practiceRaycaster = new THREE.Raycaster();
   private readonly practiceNdc = new THREE.Vector2();
   private readonly practiceAmmoByWeapon = new Map<WeaponId, number>();
@@ -112,8 +138,9 @@ export class GameEngine {
     this.handlers = handlers;
   }
 
-  setTrainingMode(enabled: boolean, onUpdate?: (stats: TrainingStats) => void): void {
+  setTrainingMode(enabled: boolean, onUpdate?: (stats: TrainingStats) => void, options: { bots?: boolean } = {}): void {
     this.trainingMode = enabled;
+    this.botMode = enabled && options.bots === true;
     this.onPracticeUpdate = onUpdate;
     if (!enabled) return;
     this.practiceAmmoByWeapon.clear();
@@ -125,7 +152,12 @@ export class GameEngine {
     this.practiceScore = 0;
     this.practiceHits = 0;
     this.practiceShots = 0;
-    this.buildPracticeTargets();
+    this.practiceHealth = 100;
+    this.practiceBotKills = 0;
+    this.practiceDeaths = 0;
+    this.practicePlayerRespawnAt = 0;
+    if (this.botMode) this.buildPracticeBots();
+    else this.buildPracticeTargets();
     this.emitPracticeStats();
   }
 
@@ -473,7 +505,188 @@ export class GameEngine {
     this.onPracticeUpdate?.({ score: this.practiceScore, hits: this.practiceHits, shots: this.practiceShots,
       accuracy: this.practiceShots === 0 ? 0 : Math.round(this.practiceHits / this.practiceShots * 100),
       ammo: this.practiceAmmo, magazine: weapon.magazine, weaponId: this.weaponId,
-      reloading: this.practiceReloading, lastShotHit });
+      reloading: this.practiceReloading, lastShotHit, health: this.practiceHealth,
+      botKills: this.practiceBotKills, deaths: this.practiceDeaths,
+      botsAlive: this.practiceBots.filter((bot) => bot.alive).length });
+  }
+
+  private buildPracticeBots(): void {
+    if (this.practiceBots.length > 0) return;
+    const armor = new THREE.MeshStandardMaterial({ color: 0x9c5937, roughness: 0.68, metalness: 0.22 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x17232b, roughness: 0.82, metalness: 0.16 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x68777d, roughness: 0.38, metalness: 0.7 });
+    const visor = new THREE.MeshStandardMaterial({ color: 0xffb47b, emissive: 0x7a2c0b, emissiveIntensity: 0.55, metalness: 0.5 });
+    const spawns = [{ x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }];
+    spawns.forEach((spawn, id) => {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.34), armor);
+      body.position.y = 1.16;
+      body.castShadow = true;
+      body.userData.practiceBotId = id;
+      group.add(body);
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.04), steel);
+      chest.position.set(0, 1.18, -0.19);
+      group.add(chest);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), dark);
+      head.position.y = 1.72;
+      head.userData.practiceBotId = id;
+      group.add(head);
+      const face = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.045), visor);
+      face.position.set(0, 1.73, -0.2);
+      group.add(face);
+      const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.45, 0.18), dark);
+      backpack.position.set(0, 1.22, 0.23);
+      group.add(backpack);
+      const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.42, 4, 8), dark);
+      leftArm.position.set(-0.39, 1.12, -0.02);
+      leftArm.rotation.z = 0.12;
+      group.add(leftArm);
+      const rightArm = leftArm.clone();
+      rightArm.position.x = 0.39;
+      rightArm.rotation.z = -0.12;
+      group.add(rightArm);
+      const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.48, 4, 8), dark);
+      leftLeg.position.set(-0.15, 0.43, 0);
+      group.add(leftLeg);
+      const rightLeg = leftLeg.clone();
+      rightLeg.position.x = 0.15;
+      group.add(rightLeg);
+      const weapon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.62), steel);
+      weapon.position.set(0.08, 1.08, -0.45);
+      group.add(weapon);
+      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), visor);
+      muzzle.position.set(0.08, 1.08, -0.78);
+      group.add(muzzle);
+      group.position.set(spawn.x, 0, spawn.z);
+      this.scene.add(group);
+      this.practiceBots.push({
+        id, group, hitMeshes: [body, head], health: 100, alive: true,
+        respawnAt: 0, nextShotAt: performance.now() + 900 + id * 350,
+        patrolIndex: (id * 2) % this.practicePatrolPoints.length,
+        strafeSign: id % 2 === 0 ? 1 : -1, walkPhase: 0, coverUntil: 0
+      });
+    });
+  }
+
+  private botHasLineOfSight(from: THREE.Vector3, to: THREE.Vector3): boolean {
+    const delta = to.clone().sub(from);
+    const distance = delta.length();
+    if (distance <= 0.1) return true;
+    delta.normalize();
+    const origin = { x: from.x, y: 1.35, z: from.z };
+    for (const blocker of ARENA_BLOCKERS) {
+      const hit = rayAabbIntersection(origin, { x: delta.x, y: 0, z: delta.z }, blocker, distance - 0.8);
+      if (hit !== null) return false;
+    }
+    return true;
+  }
+
+  private botMoveToward(bot: PracticeBot, target: THREE.Vector3, delta: number): void {
+    const current = bot.group.position;
+    const desired = target.clone().sub(current);
+    desired.y = 0;
+    if (desired.lengthSq() < 0.2) return;
+    desired.normalize();
+    const step = Math.min(3.25 * delta, 0.18);
+    const choices = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI * 0.75, -Math.PI * 0.75, Math.PI];
+    let best: THREE.Vector3 | null = null;
+    let bestScore = Number.NEGATIVE_INFINITY;
+    for (const angle of choices) {
+      const direction = desired.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+      const candidate = current.clone().addScaledVector(direction, step);
+      if (isPlayerPositionBlocked({ x: candidate.x, y: 0.92, z: candidate.z })) continue;
+      const score = -candidate.distanceTo(target) + direction.dot(desired) * 0.3;
+      if (score > bestScore) { bestScore = score; best = candidate; }
+    }
+    if (best) {
+      current.x = best.x;
+      current.z = best.z;
+      bot.walkPhase += delta * 10;
+    }
+  }
+
+  private findBotCover(bot: PracticeBot, player: THREE.Vector3): THREE.Vector3 | null {
+    let best: THREE.Vector3 | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (const blocker of ARENA_BLOCKERS.slice(4)) {
+      const candidates = [
+        [blocker.min.x - 1.15, (blocker.min.z + blocker.max.z) / 2],
+        [blocker.max.x + 1.15, (blocker.min.z + blocker.max.z) / 2],
+        [(blocker.min.x + blocker.max.x) / 2, blocker.min.z - 1.15],
+        [(blocker.min.x + blocker.max.x) / 2, blocker.max.z + 1.15]
+      ];
+      for (const [x, z] of candidates) {
+        if (x === undefined || z === undefined || isPlayerPositionBlocked({ x, y: 0.92, z })) continue;
+        const candidate = new THREE.Vector3(x, 0, z);
+        const distanceToPlayer = candidate.distanceTo(player);
+        if (distanceToPlayer < 5 || distanceToPlayer > 15 || this.botHasLineOfSight(player, candidate)) continue;
+        const distanceToBot = candidate.distanceTo(bot.group.position);
+        if (distanceToBot < bestDistance) { bestDistance = distanceToBot; best = candidate; }
+      }
+    }
+    return best;
+  }
+
+  private updatePracticeBots(delta: number, now: number): void {
+    const playerPosition = this.playerBody.translation();
+    const player = new THREE.Vector3(playerPosition.x, 0, playerPosition.z);
+    if (this.practiceHealth <= 0 && this.practicePlayerRespawnAt > 0 && now >= this.practicePlayerRespawnAt) {
+      this.playerBody.setTranslation({ x: 0, y: 0.98, z: 18 }, true);
+      this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      this.practiceHealth = 100;
+      this.practicePlayerRespawnAt = 0;
+      this.emitPracticeStats();
+    }
+    for (const bot of this.practiceBots) {
+      if (!bot.alive) {
+        if (now >= bot.respawnAt) {
+          const spawn = spawnsForPracticeBot(bot.id);
+          bot.group.position.set(spawn.x, 0, spawn.z);
+          bot.health = 100;
+          bot.alive = true;
+          bot.group.visible = true;
+          bot.nextShotAt = now + 900;
+        }
+        continue;
+      }
+      const botPosition = bot.group.position;
+      const distance = botPosition.distanceTo(player);
+      const seesPlayer = distance < 28 && this.botHasLineOfSight(botPosition, player);
+      let destination: THREE.Vector3 | null = null;
+
+      if (bot.health <= 45 && now >= bot.coverUntil) {
+        const cover = this.findBotCover(bot, player);
+        if (cover) { destination = cover; bot.coverUntil = now + 2200; }
+      }
+      if (!destination && seesPlayer) {
+        if (distance > 13) destination = player;
+        else if (distance < 7) destination = botPosition.clone().add(player.clone().sub(botPosition).normalize().multiplyScalar(-4));
+        else {
+          const radial = player.clone().sub(botPosition).normalize();
+          destination = botPosition.clone().add(new THREE.Vector3(-radial.z, 0, radial.x).multiplyScalar(bot.strafeSign * 5));
+        }
+      }
+      if (!destination) {
+        const patrol = this.practicePatrolPoints[bot.patrolIndex]!;
+        if (botPosition.distanceTo(patrol) < 2.2) bot.patrolIndex = (bot.patrolIndex + 1) % this.practicePatrolPoints.length;
+        destination = this.practicePatrolPoints[bot.patrolIndex]!;
+      }
+      this.botMoveToward(bot, destination, delta);
+      const aimDirection = player.clone().sub(botPosition);
+      bot.group.rotation.y = Math.atan2(-aimDirection.x, -aimDirection.z);
+      const moving = botPosition.distanceTo(destination) > 0.7;
+      bot.group.position.y = moving ? Math.abs(Math.sin(bot.walkPhase * 2)) * 0.025 : 0;
+
+      if (seesPlayer && distance < 25 && now >= bot.nextShotAt && this.practiceHealth > 0) {
+        bot.nextShotAt = now + 820 + Math.random() * 420;
+        this.practiceHealth = Math.max(0, this.practiceHealth - (8 + Math.floor(Math.random() * 5)));
+        if (this.practiceHealth === 0 && this.practicePlayerRespawnAt === 0) {
+          this.practiceDeaths += 1;
+          this.practicePlayerRespawnAt = now + 1700;
+        }
+        this.emitPracticeStats();
+      }
+    }
   }
 
   private handlePracticeShot(): void {
@@ -482,7 +695,9 @@ export class GameEngine {
     this.practiceAmmo -= 1; this.practiceShots += 1;
     const now = performance.now();
     const hitTargets = new Set<number>();
-    const activeTargets = this.practiceTargets.filter((target) => target.active).map((target) => target.hitMesh);
+    const botDamage = new Map<number, number>();
+    const activeTargets: THREE.Object3D[] = this.practiceTargets.filter((target) => target.active).map((target) => target.hitMesh);
+    if (this.botMode) for (const bot of this.practiceBots) if (bot.alive) activeTargets.push(...bot.hitMeshes);
     this.camera.updateMatrixWorld();
     for (let pellet = 0; pellet < weapon.pellets; pellet += 1) {
       this.practiceNdc.set((Math.random() - 0.5) * weapon.spread * 1.6, (Math.random() - 0.5) * weapon.spread * 1.6);
@@ -490,7 +705,9 @@ export class GameEngine {
       this.practiceRaycaster.far = weapon.range;
       const hit = this.practiceRaycaster.intersectObjects(activeTargets, false)[0];
       const targetIndex = hit?.object.userData.practiceTargetIndex;
+      const botIndex = hit?.object.userData.practiceBotId;
       if (typeof targetIndex === "number") hitTargets.add(targetIndex);
+      if (typeof botIndex === "number") botDamage.set(botIndex, (botDamage.get(botIndex) ?? 0) + weapon.damage);
     }
     for (const targetIndex of hitTargets) {
       const target = this.practiceTargets[targetIndex];
@@ -498,8 +715,22 @@ export class GameEngine {
       target.active = false; target.group.visible = false; target.respawnAt = now + 1100;
       this.practiceScore += 100;
     }
-    if (hitTargets.size > 0) this.practiceHits += 1;
-    this.emitPracticeStats(hitTargets.size > 0);
+    for (const [botIndex, damage] of botDamage) {
+      const bot = this.practiceBots[botIndex];
+      if (!bot?.alive) continue;
+      bot.health = Math.max(0, bot.health - damage);
+      this.practiceScore += 25;
+      if (bot.health === 0) {
+        bot.alive = false;
+        bot.group.visible = false;
+        bot.respawnAt = now + 3200;
+        this.practiceBotKills += 1;
+        this.practiceScore += 225;
+      }
+    }
+    const didHit = hitTargets.size > 0 || botDamage.size > 0;
+    if (didHit) this.practiceHits += 1;
+    this.emitPracticeStats(didHit);
   }
 
   private reloadPracticeWeapon(): void {
@@ -781,6 +1012,10 @@ export class GameEngine {
     this.moveDirection.addScaledVector(this.forward, forwardInput);
     this.moveDirection.addScaledVector(this.right, sideInput);
     if (this.moveDirection.lengthSq() > 0) this.moveDirection.normalize();
+    if (this.botMode && this.practiceHealth <= 0) {
+      this.playerBody.setLinvel({ x: 0, y: this.playerBody.linvel().y, z: 0 }, true);
+      return;
+    }
 
     const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
     const speed = sprinting ? 9.1 : 6.3;
@@ -865,7 +1100,10 @@ export class GameEngine {
       if (movingRemote) remote.group.position.y += Math.abs(Math.sin(remote.walkPhase * 2)) * 0.025;
       remote.group.rotation.y = THREE.MathUtils.lerp(remote.group.rotation.y, remote.targetYaw, 1 - Math.exp(-12 * delta));
     }
-    if (this.trainingMode) this.updatePracticeTargets(now);
+    if (this.trainingMode) {
+      if (this.botMode) this.updatePracticeBots(delta, now);
+      else this.updatePracticeTargets(now);
+    }
 
     if (now - this.lastNetworkAt >= 50) {
       this.lastNetworkAt = now;
@@ -897,6 +1135,18 @@ export class GameEngine {
     window.removeEventListener("resize", this.handleResize);
 
     for (const id of Array.from(this.remotes.keys())) this.removeRemotePlayer(id);
+    for (const bot of this.practiceBots) {
+      this.scene.remove(bot.group);
+      bot.group.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          const material = object.material;
+          if (Array.isArray(material)) material.forEach((item) => item.dispose());
+          else material.dispose();
+        }
+      });
+    }
+    this.practiceBots.length = 0;
 
     this.scene.traverse((object) => {
       if (object instanceof THREE.Mesh) {
