@@ -21,7 +21,7 @@ import {
 import "./Minimap.css";
 
 export interface MinimapProps {
-  mapId: ArenaMapId;
+  mapId?: ArenaMapId;
   /** Supply custom data to support a future map before adding it to the built-in registry. */
   mapData?: MinimapMapData;
   player: MinimapPlayerState;
@@ -368,7 +368,7 @@ export function Minimap(props: MinimapProps) {
   const rotationMode = props.onRotationModeChange
     ? props.rotationMode ?? localRotationMode
     : localRotationMode;
-  const mapData = props.mapData ?? getMinimapMapData(props.mapId);
+  const mapData = props.mapData ?? getMinimapMapData(props.mapId ?? "industrial");
 
   const frameRef = useRef<MinimapFrameState>({
     mapData,
