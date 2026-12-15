@@ -252,6 +252,16 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         matchSeconds: this.matchSeconds
       });
     }
+    await this.setMetadata({
+      mode: this.state.mode,
+      mapId: this.state.mapId,
+      isPublic: !this.privateRoom,
+      status: this.state.phase,
+      maxPlayers: this.maxClients,
+      scoreLimit: this.scoreLimit,
+      matchSeconds: this.matchSeconds
+    });
+
     this.onMessage("input", (client, payload: MovementInputPayload) => {
       this.handleInput(client, payload);
     });
@@ -581,6 +591,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     };
     if (!allowed[this.state.phase].includes(next)) return false;
     this.state.phase = next;
+    void this.setMetadata({ ...this.metadata, status: next }).catch(() => undefined);
     return true;
   }
 
