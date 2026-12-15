@@ -103,6 +103,7 @@ class FakeAudioContext {
   readonly currentTime = 4;
   state: AudioContextState = "suspended";
   resumeCount = 0;
+  suspendCount = 0;
   closeCount = 0;
   autoEndOnStop = autoEndOnStopForNewContexts;
 
@@ -138,6 +139,12 @@ class FakeAudioContext {
   resume(): Promise<void> {
     this.resumeCount += 1;
     this.state = "running";
+    return Promise.resolve();
+  }
+
+  suspend(): Promise<void> {
+    this.suspendCount += 1;
+    this.state = "suspended";
     return Promise.resolve();
   }
 
@@ -207,6 +214,27 @@ describe("GameAudio", () => {
     audio.dispose();
     expect(createdContext.nodes.every((node) => node.disconnectCount === 1)).toBe(true);
     expect(createdContext.closeCount).toBe(1);
+  });
+
+  it("keeps audio suspended after focus loss until a fresh user gesture", () => {
+    const audio = new GameAudio();
+    audio.playShot("assaultRifle");
+    const createdContext = context;
+    expect(createdContext).not.toBeNull();
+    if (!createdContext) throw new Error("AudioContext was not created.");
+    expect(createdContext.resumeCount).toBe(1);
+
+    audio.suspendForFocusLoss();
+    expect(createdContext.suspendCount).toBe(1);
+    expect(createdContext.state).toBe("suspended");
+    audio.playFootstep(false);
+    expect(createdContext.resumeCount).toBe(1);
+    expect(createdContext.state).toBe("suspended");
+
+    audio.resumeFromUserGesture();
+    expect(createdContext.resumeCount).toBe(2);
+    expect(createdContext.state).toBe("running");
+    audio.dispose();
   });
 
   it("disconnects in-flight nodes and closes the context during disposal", () => {
