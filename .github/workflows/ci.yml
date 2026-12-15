@@ -69,8 +69,11 @@ jobs:
       - name: Install Blender runtime libraries
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1
+          sudo apt-get update \
+            -o Dir::Etc::sourcelist="sources.list.d/ubuntu.sources" \
+            -o Dir::Etc::sourceparts="-" \
+            -o APT::Get::List-Cleanup="0"
+          sudo apt-get install -y --no-install-recommends libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1
       - name: Cache Blender 4.2.23 archive
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         uses: actions/cache@v4
