@@ -10,6 +10,11 @@ export interface MovementInput {
   yaw: number;
 }
 
+export interface MovementModifiers {
+  speedMultiplier?: number;
+  gravityMultiplier?: number;
+}
+
 export interface PlayerMovementState {
   x: number; y: number; z: number;
   vx: number; vy: number; vz: number;
@@ -62,7 +67,8 @@ export function simulateMovementStep(
   current: PlayerMovementState,
   rawInput: MovementInput,
   blockers: readonly ArenaAabb[],
-  deltaSeconds = MOVEMENT.fixedDeltaSeconds
+  deltaSeconds = MOVEMENT.fixedDeltaSeconds,
+  modifiers: MovementModifiers = {}
 ): PlayerMovementState {
   const dt = clamp(deltaSeconds, 0, MOVEMENT.fixedDeltaSeconds * 2);
   if (dt <= 0) return current;
@@ -75,7 +81,15 @@ export function simulateMovementStep(
   if (directionLength > 1) { directionX /= directionLength; directionZ /= directionLength; }
 
   const hasMovement = directionLength > 0.0001;
-  const targetSpeed = input.sprint ? MOVEMENT.sprintSpeed : MOVEMENT.walkSpeed;
+  const speedMultiplier = clamp(
+    typeof modifiers.speedMultiplier === "number" && Number.isFinite(modifiers.speedMultiplier) ? modifiers.speedMultiplier : 1,
+    0.5, 1.5
+  );
+  const gravityMultiplier = clamp(
+    typeof modifiers.gravityMultiplier === "number" && Number.isFinite(modifiers.gravityMultiplier) ? modifiers.gravityMultiplier : 1,
+    0.25, 1.5
+  );
+  const targetSpeed = (input.sprint ? MOVEMENT.sprintSpeed : MOVEMENT.walkSpeed) * speedMultiplier;
   const targetVx = hasMovement ? directionX * targetSpeed : 0;
   const targetVz = hasMovement ? directionZ * targetSpeed : 0;
   const acceleration = hasMovement
@@ -87,7 +101,7 @@ export function simulateMovementStep(
 
   let vy = current.vy, y = current.y, grounded = current.grounded;
   if (input.jump && !current.jumpWasDown && grounded) { vy = MOVEMENT.jumpVelocity; grounded = false; }
-  vy -= MOVEMENT.gravity * dt;
+  vy -= MOVEMENT.gravity * gravityMultiplier * dt;
   let proposedY = y + vy * dt;
   const halfHeight = ARENA.playerHeight / 2;
 
