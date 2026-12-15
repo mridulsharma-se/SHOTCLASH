@@ -163,7 +163,6 @@ export default function App() {
         let previousKills = player.kills;
         let previousDeaths = player.deaths;
         let previousWeaponId = player.weaponId;
-        let previousConnected = player.connected !== false;
         const syncPlayer = (): void => {
           if (!engine) return;
           const snapshot: PlayerSnapshot = {
@@ -192,7 +191,6 @@ export default function App() {
             previousKills = player.kills;
             previousDeaths = player.deaths;
             previousWeaponId = player.weaponId;
-            previousConnected = player.connected !== false;
           } else {
             engine.upsertRemotePlayer(sessionId, snapshot);
           }
