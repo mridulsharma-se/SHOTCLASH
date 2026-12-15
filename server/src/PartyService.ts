@@ -284,7 +284,11 @@ export class PartyService {
     if (!connected && party.phase === "searching") {
       this.cancelQueuedParty(party, "A squad connection was interrupted. Ready up again to restart matchmaking.");
     }
-    if (!connected && party.leaderSessionId === sessionId) this.transferLeadership(party);
+    if (!connected && party.leaderSessionId === sessionId) {
+      this.transferLeadership(party);
+    } else if (connected && !party.members.get(party.leaderSessionId)?.connected) {
+      this.transferLeadership(party);
+    }
     this.changed(party);
     return this.snapshot(party);
   }
