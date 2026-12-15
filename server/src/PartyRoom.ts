@@ -7,8 +7,7 @@ import {
   partyService,
   type PartyMode,
   type PartyPhase,
-  type PartySeatReservation,
-  type PartySnapshot
+  type PartySeatReservation
 } from "./PartyService.js";
 
 class PartyMemberState extends Schema {
