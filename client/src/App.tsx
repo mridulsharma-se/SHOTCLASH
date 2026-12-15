@@ -652,7 +652,7 @@ export default function App() {
     setShowScoreboard(false);
   };
 
-  const beginMatch = (action: "public" | "create" | "join", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
+  const beginMatch = (action: "public" | "create" | "join" | "party", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
     if (launchLock.current) return;
     const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
@@ -660,7 +660,7 @@ export default function App() {
       return;
     }
     if (action === "join" && !/^[A-Z0-9]{6}$/.test(roomCode.trim().toUpperCase())) {
-      setError("Enter the complete six-character invite code.");
+      setError("Enter the complete six-character private-room invite code.");
       return;
     }
     launchLock.current = true;
@@ -685,6 +685,107 @@ export default function App() {
   };
 
   const joinPrivateRoom = (): void => beginMatch("join", "ffa");
+
+  const createParty = async (): Promise<void> => {
+    if (partyBusy || partyRoomRef.current) return;
+    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    if (!cleanName) {
+      setError("Enter a callsign before creating a party.");
+      return;
+    }
+    setPartyBusy(true);
+    setError("");
+    try {
+      const client = new Client(SERVER_URL);
+      const mode: PartyMode = gameMode === "tdm" ? "tdm" : "ffa";
+      const room = await client.create("party", { name: cleanName, mode, mapId });
+      attachPartyRoom(room, client);
+      setGameMode(mode);
+      setPartyJoinCode("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to create a party.");
+    } finally {
+      setPartyBusy(false);
+    }
+  };
+
+  const joinParty = async (): Promise<void> => {
+    if (partyBusy || partyRoomRef.current) return;
+    const code = partyJoinCode.trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) {
+      setError("Enter the complete eight-character party invite code.");
+      return;
+    }
+    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    if (!cleanName) {
+      setError("Enter a callsign before joining a party.");
+      return;
+    }
+    setPartyBusy(true);
+    setError("");
+    try {
+      const response = await fetch(
+        SERVER_URL.replace(/\\/$/, "") + "/api/party/" + encodeURIComponent(code),
+        { cache: "no-store" }
+      );
+      const payload = await response.json() as {
+        roomId?: string; mode?: PartyMode; mapId?: ArenaMapId; error?: string;
+      };
+      if (!response.ok || !payload.roomId) {
+        throw new Error(payload.error || "That party invite code is invalid or the party is full.");
+      }
+      const client = new Client(SERVER_URL);
+      const room = await client.joinById(payload.roomId, { name: cleanName, inviteCode: code });
+      attachPartyRoom(room, client);
+      setGameMode(payload.mode === "tdm" ? "tdm" : "ffa");
+      setMapId(payload.mapId === "cargo" ? "cargo" : "industrial");
+      setPartyJoinCode("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to join that party.");
+    } finally {
+      setPartyBusy(false);
+    }
+  };
+
+  const leaveParty = (): void => {
+    const room = partyRoomRef.current;
+    partyRoomRef.current = null;
+    partyClientRef.current = null;
+    setPartyInfo(null);
+    setPartyStatus("NOT IN A PARTY");
+    if (room) void room.leave().catch(() => undefined);
+  };
+
+  const updatePartySettings = (mode: PartyMode, nextMapId: ArenaMapId): void => {
+    const room = partyRoomRef.current;
+    if (!room || !partyInfo || partyInfo.phase !== "lobby" || partyInfo.leaderSessionId !== room.sessionId) return;
+    room.send("party:updateSettings", { mode, mapId: nextMapId });
+    setGameMode(mode);
+    setMapId(nextMapId);
+  };
+
+  const togglePartyReady = (): void => {
+    const room = partyRoomRef.current;
+    const member = partyInfo?.members.find((entry) => entry.sessionId === room?.sessionId);
+    if (!room || !member || partyInfo?.phase !== "lobby") return;
+    room.send("party:ready", { ready: !member.ready });
+  };
+
+  const startPartyMatchmaking = (): void => {
+    const room = partyRoomRef.current;
+    if (!room || !partyInfo || partyInfo.leaderSessionId !== room.sessionId) return;
+    room.send("party:startMatchmaking");
+    setPartyStatus("SEARCHING FOR SQUAD MATCH");
+  };
+
+  const cancelPartyMatchmaking = (): void => {
+    partyRoomRef.current?.send("party:cancelMatchmaking");
+    setPartyStatus("CONNECTED");
+  };
+
+  const kickPartyMember = (sessionId: string): void => {
+    partyRoomRef.current?.send("party:kick", { sessionId });
+  };
 
   const leaveArena = (): void => {
     roomRef.current?.leave();
