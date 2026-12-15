@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../shared/combat.js";
-import { ARENA_BLOCKERS, CARGO_BLOCKERS, getArenaBlockers, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
+import { ARENA_BLOCKERS, CARGO_BLOCKERS, getArenaBlockers, getArenaSpawn, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
 import { WEAPONS } from "../shared/gameConfig.js";
+
+describe("map-aware spawn layouts", () => {
+  for (const mapId of ["industrial", "cargo"] as const) {
+    for (const mode of ["ffa", "tdm"] as const) {
+      it(`keeps all ${mapId} ${mode.toUpperCase()} player spawns clear of cover`, () => {
+        const blockers = getArenaBlockers(mapId);
+        for (let ordinal = 0; ordinal < 8; ordinal += 1) {
+          const spawn = getArenaSpawn(mapId, mode, ordinal, ordinal % 2);
+          expect(isPlayerPositionBlocked({ x: spawn.x, y: 0.92, z: spawn.z }, blockers)).toBe(false);
+        }
+      });
+    }
+  }
+});
 
 describe("FPS combat math", () => {
   it("blocks a standing player capsule inside central industrial cover", () => {
@@ -14,6 +28,22 @@ describe("FPS combat math", () => {
     expect(getArenaBlockers("cargo")).toBe(CARGO_BLOCKERS);
     expect(isPlayerPositionBlocked({ x: -16, y: 0.92, z: -14 }, CARGO_BLOCKERS)).toBe(true);
     expect(isPlayerPositionBlocked({ x: -16, y: 0.92, z: -14 }, ARENA_BLOCKERS)).toBe(false);
+  });
+
+  it("treats the upper cargo-container tiers as player and hitscan cover", () => {
+    const upperContainer = CARGO_BLOCKERS.find((blocker) =>
+      blocker.min.x === -22 && blocker.max.x === -10 &&
+      blocker.min.y === 2.4 && blocker.max.y === 4.8 &&
+      blocker.min.z === -16 && blocker.max.z === -12
+    );
+    expect(upperContainer).toBeDefined();
+    expect(isPlayerPositionBlocked({ x: -16, y: 3.2, z: -14 }, CARGO_BLOCKERS)).toBe(true);
+    expect(rayAabbIntersection(
+      { x: -16, y: 3.2, z: 0 },
+      { x: 0, y: 0, z: -1 },
+      upperContainer!,
+      100
+    )).toBeCloseTo(12);
   });
 
   it("configures the shotgun as eight pellets per shell", () => {
