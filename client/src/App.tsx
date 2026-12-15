@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
+import { ChatPanel } from "./components/ChatPanel.js";
+import type { ChatError, ChatMembership, ChatMessage } from "../../shared/chat.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
@@ -77,6 +79,11 @@ export default function App() {
   const [kills, setKills] = useState(0);
   const [deaths, setDeaths] = useState(0);
   const [players, setPlayers] = useState<PlayerRow[]>([]);
+  const [activeRoom, setActiveRoom] = useState<Room | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatMembership, setChatMembership] = useState<ChatMembership>({ partyId: null, memberCount: 0 });
+  const [chatStatus, setChatStatus] = useState("");
   const [feed, setFeed] = useState<FeedEntry[]>([]);
   const [showScoreboard, setShowScoreboard] = useState(false);
   const [hitMarker, setHitMarker] = useState(false);
@@ -107,6 +114,8 @@ export default function App() {
   });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
+  const chatWasPlaying = useRef(false);
+  const chatHadPointerLock = useRef(false);
   const partyRoomRef = useRef<Room | null>(null);
   const partyClientRef = useRef<Client | null>(null);
   const pendingPartyReservationRef = useRef<unknown>(null);
@@ -129,6 +138,26 @@ export default function App() {
     }, 115);
     hitMarkerTimers.current.add(timer);
   };
+
+  const handleChatOpenChange = useCallback((nextOpen: boolean): void => {
+    if (nextOpen) {
+      if (chatOpen) return;
+      chatWasPlaying.current = !isPaused && !matchEnd;
+      chatHadPointerLock.current = document.pointerLockElement === canvasRef.current;
+      setChatOpen(true);
+      if (chatHadPointerLock.current) document.exitPointerLock();
+      else if (chatWasPlaying.current) engineRef.current?.setPaused(true);
+      return;
+    }
+    if (!chatOpen) return;
+    setChatOpen(false);
+    if (chatWasPlaying.current) {
+      if (chatHadPointerLock.current) engineRef.current?.resume();
+      else engineRef.current?.setPaused(false);
+    }
+    chatWasPlaying.current = false;
+    chatHadPointerLock.current = false;
+  }, [chatOpen, isPaused, matchEnd]);
 
   const refreshPartyInfo = (room: Room): void => {
     const state = room.state as any;
@@ -248,6 +277,8 @@ export default function App() {
     setIsBooting(true);
     setIsPaused(false);
     setConnection("INITIALIZING GAME");
+    setActiveRoom(null);
+    setChatOpen(false);
 
     let cancelled = false;
     const bootController = new AbortController();
@@ -351,6 +382,7 @@ export default function App() {
       }
 
       roomRef.current = room;
+      setActiveRoom(room);
       setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
       setActiveRoomCode(privateAction === "public" || privateAction === "party" ? "" : (room.state.inviteCode || room.roomId));
       setActiveMaxPlayers(room.state.maxPlayers ?? 8);
@@ -488,6 +520,21 @@ export default function App() {
         feedTimers.current.add(timer);
       });
 
+      room.onMessage("chat:message", (message: ChatMessage) => {
+        if (!message || typeof message.id !== "string") return;
+        setChatMessages((current) => [...current.filter((item) => item.id !== message.id), message].slice(-80));
+      });
+      room.onMessage("chat:membership", (membership: ChatMembership) => {
+        setChatMembership(membership ?? { partyId: null, memberCount: 0 });
+      });
+      room.onMessage("chat:error", (chatError: ChatError) => {
+        setChatStatus(chatError?.message || "Chat message rejected by the server.");
+      });
+      room.onMessage("chat:report:ack", () => {
+        setChatStatus("Report submitted. Thank you.");
+      });
+      room.send("chat:sync", {});
+
       room.onMessage("hit", (event: { damage?: number; killed?: boolean }) => {
         if (cancelled) return;
         engine?.playHitConfirm();
@@ -593,6 +640,13 @@ export default function App() {
       engine?.dispose();
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
+      setActiveRoom(null);
+      setChatOpen(false);
+      setChatMessages([]);
+      setChatMembership({ partyId: null, memberCount: 0 });
+      setChatStatus("");
+      chatWasPlaying.current = false;
+      chatHadPointerLock.current = false;
     };
   }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
@@ -620,7 +674,28 @@ export default function App() {
     };
   }, [screen, gameMode, isPaused, matchEnd]);
 
+  useEffect(() => {
+    if (screen !== "game" || !activeRoom || chatOpen || isPaused || matchEnd) return;
+    const openChatOnEnter = (event: KeyboardEvent): void => {
+      if (event.code !== "Enter" || event.repeat) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      handleChatOpenChange(true);
+    };
+    window.addEventListener("keydown", openChatOnEnter, true);
+    return () => window.removeEventListener("keydown", openChatOnEnter, true);
+  }, [screen, activeRoom, chatOpen, isPaused, matchEnd, handleChatOpenChange]);
+
   const resetMatchUi = (): void => {
+    setActiveRoom(null);
+    setChatOpen(false);
+    setChatMessages([]);
+    setChatMembership({ partyId: null, memberCount: 0 });
+    setChatStatus("");
+    chatWasPlaying.current = false;
+    chatHadPointerLock.current = false;
     serverShuttingDown.current = false;
     setError("");
     setFeed([]);
@@ -792,6 +867,8 @@ export default function App() {
   const leaveArena = (): void => {
     roomRef.current?.leave();
     roomRef.current = null;
+    setActiveRoom(null);
+    setChatOpen(false);
     setActiveRoomCode("");
     setPrivateAction("public");
     setActiveMode("ffa");
@@ -873,6 +950,23 @@ export default function App() {
           ))}
         </div>
 
+        {activeRoom && (
+          <ChatPanel
+            room={activeRoom}
+            players={players}
+            messages={chatMessages}
+            membership={chatMembership}
+            status={chatStatus}
+            onStatusChange={setChatStatus}
+            localSessionId={activeRoom.sessionId}
+            mode={activeMode === "tdm" ? "tdm" : "ffa"}
+            open={chatOpen}
+            enabled={!matchEnd}
+            onOpenChange={handleChatOpenChange}
+          />
+        )}
+
+
         {combatFeedback && <div className={"combat-feedback " + combatFeedback.kind}>{combatFeedback.text}</div>}
 
         <div className={"crosshair " + (hitMarker ? "hit" : "")} aria-hidden="true">
@@ -927,7 +1021,7 @@ export default function App() {
           </div>
         )}
 
-        {!matchEnd && isPaused && !isBooting && (
+        {!matchEnd && isPaused && !isBooting && !chatOpen && (
           <div className="overlay-shell">
             <section className="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
               <span className="eyebrow">SHOTCLASH · FIELD CONTROL</span>

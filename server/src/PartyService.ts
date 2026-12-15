@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { matchMaker } from "@colyseus/core";
 import { ARENA, type ArenaMapId } from "../../shared/gameConfig.js";
+import { partyChatHub } from "./PartyChatHub.js";
 
 export type PartyMode = "ffa" | "tdm";
 export type PartyPhase = "lobby" | "searching" | "inMatch";
@@ -56,6 +57,7 @@ interface PartyRecord {
   mapId: ArenaMapId;
   matchRoomId: string;
   members: Map<string, PartyMember>;
+  matchSessionIds: Map<string, string>;
   callbacks?: PartyRoomCallbacks;
 }
 
@@ -113,7 +115,8 @@ export class PartyService {
       mode: mode === "tdm" ? "tdm" : "ffa",
       mapId: mapId === "cargo" ? "cargo" : "industrial",
       matchRoomId: "",
-      members: new Map()
+      members: new Map(),
+      matchSessionIds: new Map()
     };
 
     this.partiesByRoom.set(roomId, party);
@@ -239,6 +242,11 @@ export class PartyService {
     if (!party || !party.members.has(sessionId)) return party ? this.snapshot(party) : undefined;
 
     if (party.phase === "searching") this.cancelQueuedParty(party, "A party member left. Matchmaking was cancelled.");
+    const matchSessionId = party.matchSessionIds.get(sessionId);
+    if (matchSessionId) {
+      partyChatHub.removeMembership(matchSessionId);
+      party.matchSessionIds.delete(sessionId);
+    }
     party.members.delete(sessionId);
     this.partyBySession.delete(sessionId);
 
@@ -322,6 +330,8 @@ export class PartyService {
     for (const roomId of partyRooms) {
       const party = this.partiesByRoom.get(roomId);
       if (!party || party.matchRoomId !== matchRoomId) continue;
+      for (const matchSessionId of party.matchSessionIds.values()) partyChatHub.removeMembership(matchSessionId);
+      party.matchSessionIds.clear();
       party.matchRoomId = "";
       party.phase = "lobby";
       for (const member of party.members.values()) member.ready = false;
@@ -336,6 +346,8 @@ export class PartyService {
     this.partiesByRoom.delete(roomId);
     this.roomByInviteCode.delete(party.inviteCode);
     for (const member of party.members.values()) this.partyBySession.delete(member.sessionId);
+    for (const matchSessionId of party.matchSessionIds.values()) partyChatHub.removeMembership(matchSessionId);
+    party.matchSessionIds.clear();
     if (party.matchRoomId) {
       const parties = this.partiesByMatchRoom.get(party.matchRoomId);
       parties?.delete(roomId);
@@ -419,6 +431,16 @@ export class PartyService {
         this.changed(party);
       }
       this.partiesByMatchRoom.set(roomId, matchParties);
+
+      for (const delivery of deliveries) {
+        const party = this.partiesByRoom.get(delivery.pending.roomId);
+        const member = party?.members.get(delivery.sessionId);
+        const matchSessionId = delivery.reservation.sessionId;
+        if (party && member && typeof matchSessionId === "string") {
+          party.matchSessionIds.set(delivery.sessionId, matchSessionId);
+          partyChatHub.setMembership(matchSessionId, party.roomId, member.name);
+        }
+      }
 
       for (const delivery of deliveries) {
         const party = this.partiesByRoom.get(delivery.pending.roomId);

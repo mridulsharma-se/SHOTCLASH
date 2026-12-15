@@ -6,6 +6,7 @@ import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { PartyRoom } from "../server/src/PartyRoom.js";
 import { PartyMatchRoom } from "../server/src/PartyMatchRoom.js";
+import { partyChatHub } from "../server/src/PartyChatHub.js";
 import {
   MAX_PARTY_MEMBERS,
   PartyService,
@@ -161,10 +162,15 @@ describe("PartyService", () => {
     expect(createCalls).toEqual(["party-tdm"]);
     expect(joinCalls).toEqual(["party-match-1", "party-match-1", "party-match-1"]);
     expect(Array.from(deliveries.values()).every((reservation) => reservation.room.roomId === "party-match-1")).toBe(true);
+    for (const [partySessionId, reservation] of deliveries) {
+      const expectedParty = partySessionId.startsWith("one-") ? "party-one" : "party-two";
+      expect(partyChatHub.getPartyId(reservation.sessionId)).toBe(expectedParty);
+    }
     expect(service.getSnapshot("party-one")?.phase).toBe("inMatch");
     expect(service.getSnapshot("party-two")?.phase).toBe("inMatch");
 
     service.onMatchRoomDisposed("party-match-1");
+    for (const reservation of deliveries.values()) expect(partyChatHub.getPartyId(reservation.sessionId)).toBeNull();
     expect(service.getSnapshot("party-one")?.phase).toBe("lobby");
     expect(service.getSnapshot("party-two")?.phase).toBe("lobby");
   });

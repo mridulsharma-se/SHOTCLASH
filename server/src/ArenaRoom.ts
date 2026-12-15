@@ -9,6 +9,7 @@ import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { ChatService, type ChatRoomLike } from "./ChatService.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -134,6 +135,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
   private scoreLimit: number = ARENA.scoreLimit;
   private matchSeconds: number = ARENA.matchSeconds;
+  private chatService: ChatService | null = null;
 
   async onCreate(options: {
     mode?: string;
@@ -156,6 +158,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.maxPlayers = this.maxClients;
     this.state.scoreLimit = this.scoreLimit;
     this.state.remainingSeconds = this.matchSeconds;
+    this.chatService = new ChatService(this as unknown as ChatRoomLike);
+    this.chatService.register();
     if (options?.privateRoom === true) {
       this.state.inviteCode = await registerPrivateRoom({
         roomId: this.roomId,
@@ -229,6 +233,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    this.chatService?.attach(client, player.name);
     this.lifeGeneration.set(client.sessionId, 0);
     player.serverTick = this.serverTick;
     this.lastReceivedInputSequence.set(client.sessionId, 0);
@@ -253,6 +258,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   async onDispose(): Promise<void> {
+    this.chatService?.dispose();
+    this.chatService = null;
     await removePrivateRoom(this.roomId);
     this.playerHistory.clear();
     this.lifeGeneration.clear();
@@ -270,6 +277,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = false;
+      this.chatService?.detach(client.sessionId);
       this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(client.sessionId, 0);
       this.jumpWasDown.set(client.sessionId, false);
@@ -283,6 +291,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = true;
+      this.chatService?.attach(client, player.name);
       this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(client.sessionId, 0);
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
@@ -290,6 +299,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   onLeave(client: Client): void {
+    this.chatService?.removePlayer(client.sessionId);
     const player = this.state.players.get(client.sessionId);
     if (player) {
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });

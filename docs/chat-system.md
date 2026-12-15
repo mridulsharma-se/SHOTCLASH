@@ -23,7 +23,7 @@ The server normalizes and length-checks every message, filters basic profanity, 
 
 ## Connecting PartyService
 
-Party chat is bridged through PartyChatHub. After PartyService has authoritatively validated a member, import partyChatHub from server/src/PartyChatHub.js and call setMembership(sessionId, partyId, playerName) when assigned, and removeMembership(sessionId) when removed. Call these only from trusted server-side code; never accept partyId from a chat payload. ArenaRoom re-subscribes the session on reconnect, and the client sends chat:sync after installing its listeners.
+PartyService automatically registers each reserved match session with PartyChatHub after all squad seats have been validated, and removes those memberships when a player leaves or the match room is disposed. ChatService subscribes each ArenaRoom session and the client sends chat:sync after installing its listeners. Do not accept partyId from any client chat payload.
 
 The hub is process-local. If SHOTCLASH is deployed across multiple server processes, replace its delivery loop with shared pub/sub while keeping the same interface.
 
