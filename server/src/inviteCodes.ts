@@ -40,8 +40,10 @@ export async function registerPrivateRoom(info: PrivateRoomInfo): Promise<string
   throw new Error("Unable to allocate a unique private invite code.");
 }
 
-export async function findPrivateRoom(code: string): Promise<PrivateRoomInfo | undefined> {
+export async function findPrivateRoom(code: string | undefined | null): Promise<PrivateRoomInfo | undefined> {
+  if (typeof code !== "string") return undefined;
   const normalizedCode = code.trim().toUpperCase();
+  if (!/^[A-F0-9]{6}$/.test(normalizedCode)) return undefined;
   const presence = matchMaker.presence;
   const storedValue = await presence.hget(INVITES_HASH, normalizedCode);
   if (!storedValue) return undefined;
