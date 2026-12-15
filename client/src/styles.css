@@ -700,3 +700,73 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
 @media (max-width: 780px) {
   .launch-card { max-height: none; overflow: visible; }
 }
+
+
+.mode-objective-readout {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  z-index: 18;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  max-width: min(760px, calc(100% - 32px));
+  transform: translateX(-50%);
+  border: 1px solid rgba(191, 213, 224, .18);
+  background: rgba(6, 13, 18, .88);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .24);
+  pointer-events: none;
+}
+.mode-objective-readout > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 120px;
+  padding: 10px 14px;
+  border-right: 1px solid rgba(191, 213, 224, .12);
+}
+.mode-objective-readout > div:last-child { border-right: 0; }
+.mode-objective-readout span {
+  color: #82949d;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.mode-objective-readout b {
+  color: #f1f5f6;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+.gun-game-readout > div:first-child b { color: #ffad78; }
+.ctf-readout > div:first-child b { color: #f29a5c; }
+.ctf-readout > div:nth-child(2) b { color: #68b8e5; }
+.hardpoint-readout > div:nth-child(2) b { color: #ffad78; }
+.private-mode-note {
+  display: block;
+  margin-top: 5px;
+  color: #788992;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+@media (max-width: 640px) {
+  .mode-objective-readout {
+    top: 64px;
+    max-width: calc(100% - 16px);
+    width: max-content;
+  }
+  .mode-objective-readout > div {
+    min-width: 0;
+    max-width: 34vw;
+    padding: 8px 7px;
+  }
+  .mode-objective-readout span { font-size: 6px; }
+  .mode-objective-readout b {
+    overflow: hidden;
+    font-size: 7px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
