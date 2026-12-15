@@ -340,7 +340,9 @@ export default function App() {
       }
 
       setConnection("CONNECTING TO ARENA");
-      const client = new Client(SERVER_URL);
+      const client = privateAction === "party" && partyClientRef.current
+        ? partyClientRef.current
+        : new Client(SERVER_URL);
       if (privateAction === "party") {
         room = await client.consumeSeatReservation(partyReservation as any);
         pendingPartyReservationRef.current = null;
