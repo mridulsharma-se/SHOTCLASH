@@ -64,7 +64,7 @@ describe("PartyService", () => {
     expect(service.findPartyByInviteCode(partyA.inviteCode)?.roomId).toBe("party-a");
     expect(() => service.joinParty("party-a", "INVALID0", createMember("x"))).toThrow(PartyServiceError);
 
-    service.joinParty("party-a", partyA.inviteCode, createMember("b"));
+    service.joinParty("party-a", partyA.inviteCode, createMember("party-a-member"));
     service.joinParty("party-a", partyA.inviteCode, createMember("c"));
     service.joinParty("party-a", partyA.inviteCode, createMember("d"));
     expect(service.getSnapshot("party-a")?.members).toHaveLength(MAX_PARTY_MEMBERS);
@@ -200,12 +200,14 @@ describe("Colyseus party rooms", () => {
     try {
       const partyOne = await clients[0]!.create("party", { name: "Alpha", mode: "ffa", mapId: "industrial" });
       partyRooms[0] = partyOne;
+      await waitFor(() => Boolean((partyOne.state as any).inviteCode));
       const codeOne = (partyOne.state as any).inviteCode as string;
       const wingOne = await clients[1]!.joinById(partyOne.roomId, { name: "Bravo", inviteCode: codeOne });
       partyRooms[1] = wingOne;
 
       const partyTwo = await clients[2]!.create("party", { name: "Charlie", mode: "ffa", mapId: "industrial" });
       partyRooms[2] = partyTwo;
+      await waitFor(() => Boolean((partyTwo.state as any).inviteCode));
       const codeTwo = (partyTwo.state as any).inviteCode as string;
       const wingTwo = await clients[3]!.joinById(partyTwo.roomId, { name: "Delta", inviteCode: codeTwo });
       partyRooms[3] = wingTwo;
@@ -226,6 +228,10 @@ describe("Colyseus party rooms", () => {
       partyTwo.send("party:startMatchmaking");
 
       await waitFor(() => reservations.size === 4, 10000);
+      expect(partyChatHub.getPartyId(reservations.get(0).sessionId)).toBe(partyOne.roomId);
+      expect(partyChatHub.getPartyId(reservations.get(1).sessionId)).toBe(partyOne.roomId);
+      expect(partyChatHub.getPartyId(reservations.get(2).sessionId)).toBe(partyTwo.roomId);
+      expect(partyChatHub.getPartyId(reservations.get(3).sessionId)).toBe(partyTwo.roomId);
       for (let index = 0; index < clients.length; index += 1) {
         matchRooms[index] = await clients[index]!.consumeSeatReservation(reservations.get(index));
       }

@@ -10,13 +10,6 @@ type ChatPanelProps = {
   mode: "ffa" | "tdm"; open: boolean; enabled: boolean; onOpenChange: (open: boolean) => void;
 };
 
-function readMutedPlayers(): string[] {
-  try {
-    const stored = window.localStorage.getItem("shotclash.chat.muted");
-    const parsed: unknown = stored ? JSON.parse(stored) : [];
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string").slice(0, 100) : [];
-  } catch { return []; }
-}
 function formatTimestamp(timestamp: number): string {
   return Number.isFinite(timestamp)
     ? new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
@@ -28,7 +21,7 @@ export function ChatPanel({
   mode, open, enabled, onOpenChange
 }: ChatPanelProps) {
   const [channel, setChannel] = useState<ChatChannel>("global");
-  const [mutedIds, setMutedIds] = useState<string[]>(readMutedPlayers);
+  const [mutedIds, setMutedIds] = useState<string[]>([]);
   const [unread, setUnread] = useState(0);
   const [draft, setDraft] = useState("");
   const [reporting, setReporting] = useState<ChatMessage | null>(null);
@@ -61,9 +54,6 @@ export function ChatPanel({
     }
     lastSeenMessageId.current = newestId;
   }, [messages, localSessionId]);
-  useEffect(() => {
-    try { window.localStorage.setItem("shotclash.chat.muted", JSON.stringify(mutedIds)); } catch { /* Storage may be unavailable. */ }
-  }, [mutedIds]);
   useEffect(() => {
     if (open) { setUnread(0); inputRef.current?.focus(); }
   }, [open]);
@@ -100,7 +90,7 @@ export function ChatPanel({
   };
   const mutePlayer = (sessionId: string, name: string): void => {
     setMutedIds((current) => current.includes(sessionId) ? current : [...current, sessionId].slice(-100));
-    onStatusChange(name + " muted for this account.");
+    onStatusChange(name + " muted for this match.");
   };
   const submitReport = (event: FormEvent): void => {
     event.preventDefault();

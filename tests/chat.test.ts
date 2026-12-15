@@ -57,6 +57,13 @@ describe("chat input validation and moderation", () => {
     expect(bravo.messages("chat:message")[0].id).toBe(a.id);
     expect(charlie.messages("chat:message")).toHaveLength(1);
   });
+  it("rejects messages once the match is no longer live", () => {
+    const { room, alpha } = setup();
+    room.state.phase = "finished";
+    room.dispatch(alpha, "chat:send", { channel: "global", message: "after the match" });
+    expect(alpha.messages("chat:message")).toHaveLength(0);
+    expect(alpha.messages("chat:error")[0].code).toBe("CHANNEL_UNAVAILABLE");
+  });
   it("routes TDM team messages only to teammates and disables team chat in FFA", () => {
     const tdm = setup("tdm");
     tdm.room.dispatch(tdm.alpha, "chat:send", { channel: "team", message: "push left" });
