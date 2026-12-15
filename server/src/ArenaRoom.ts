@@ -1,4 +1,4 @@
-import { Room, type Client } from "colyseus";
+import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import { ARENA, WEAPONS, clamp, type WeaponId } from "../../shared/gameConfig.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
