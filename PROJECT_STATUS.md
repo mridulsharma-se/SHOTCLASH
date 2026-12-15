@@ -33,7 +33,7 @@ Last updated: 2026-12-16
 - [x] Animated brass shell ejection and short-lived impact spark particles.
 - [x] Authored original Blender Python generators for five weapon GLBs and rigged/animated red/blue soldier GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.
-- [x] Second map CARGO-02 with matching client geometry, local collision and server-side hit/movement blockers.
+- [x] Second map CARGO-02 with matching client geometry, local collision and server-side hit/movement blockers; public matchmaking filters by selected map.
 - [x] Colyseus automatic reconnect window (25 seconds), disconnected-player state, reconnect notifications and client connection status.
 - [x] Integrated procedural arena dressing with surface textures, industrial signs, trusses, fixtures, wall vents and cargo-container details.
 

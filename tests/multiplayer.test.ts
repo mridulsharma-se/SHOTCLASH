@@ -159,6 +159,23 @@ describe("Colyseus multiplayer rooms", () => {
     }
   }, 25000);
 
+  it("keeps public matchmaking separated by selected map", async () => {
+    const clientA = new Client(serverUrl);
+    const clientB = new Client(serverUrl);
+    let cargoRoom: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
+    let industrialRoom: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    try {
+      cargoRoom = await clientA.joinOrCreate("ffa", { name: "Cargo", mode: "ffa", mapId: "cargo" });
+      industrialRoom = await clientB.joinOrCreate("ffa", { name: "Industrial", mode: "ffa", mapId: "industrial" });
+      expect(cargoRoom.roomId).not.toBe(industrialRoom.roomId);
+      expect((cargoRoom.state as any).mapId).toBe("cargo");
+      expect((industrialRoom.state as any).mapId).toBe("industrial");
+    } finally {
+      await cargoRoom?.leave();
+      await industrialRoom?.leave();
+    }
+  }, 20000);
+
   it("creates TDM teams and joins a configurable private TDM room by invite", async () => {
     const clientA = new Client(serverUrl);
     const clientB = new Client(serverUrl);

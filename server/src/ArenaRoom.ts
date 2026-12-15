@@ -112,7 +112,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private scoreLimit: number = ARENA.scoreLimit;
   private matchSeconds: number = ARENA.matchSeconds;
 
-  onCreate(options: {
+  async onCreate(options: {
     mode?: string;
     privateRoom?: boolean;
     mapId?: string;
@@ -126,6 +126,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
+    await this.setMetadata({ mapId: this.state.mapId });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
     this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
     this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
