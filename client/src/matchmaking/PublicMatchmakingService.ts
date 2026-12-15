@@ -3,7 +3,7 @@ import type { ArenaMapId } from "../../../shared/gameConfig.js";
 
 export type SupportedPublicGameMode = "ffa" | "tdm";
 export type PublicGameMode = string & {};
-export type PublicRoomStatus = "waiting" | "live" | "finished";
+export type PublicRoomStatus = "waiting" | "starting" | "live" | "finished";
 
 export interface PublicRoomMetadata {
   isPublic?: boolean;
@@ -75,6 +75,7 @@ function asMapId(value: unknown): ArenaMapId {
 function asStatus(metadata: PublicRoomMetadata): PublicRoomStatus {
   const value = String(metadata.status ?? metadata.phase ?? "live").toLowerCase();
   if (value === "waiting" || value === "lobby") return "waiting";
+  if (value === "starting" || value === "deploying") return "starting";
   if (value === "finished" || value === "complete" || value === "ended") return "finished";
   return "live";
 }
