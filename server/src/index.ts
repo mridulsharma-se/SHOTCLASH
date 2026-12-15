@@ -9,7 +9,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ArenaRoom } from "./ArenaRoom.js";
 import { PartyRoom } from "./PartyRoom.js";
 import { PartyMatchRoom } from "./PartyMatchRoom.js";
-import { partyService } from "./PartyService.js";
+import { MAX_PARTY_MEMBERS, partyService } from "./PartyService.js";
 import { findPrivateRoom } from "./inviteCodes.js";
 
 const port = Number(process.env.PORT ?? 2567);
@@ -140,11 +140,11 @@ const gameServer = new Server({
             mapId?: "industrial" | "cargo"; phase?: string;
           } | undefined;
           if (room && metadata?.phase === "lobby"
-            && (metadata.memberCount ?? 4) < (metadata.maxMembers ?? 4)) {
+            && (metadata.memberCount ?? MAX_PARTY_MEMBERS) < (metadata.maxMembers ?? MAX_PARTY_MEMBERS)) {
             party = {
               roomId: room.roomId,
               memberCount: metadata.memberCount ?? 0,
-              maxMembers: metadata.maxMembers ?? 4,
+              maxMembers: metadata.maxMembers ?? MAX_PARTY_MEMBERS,
               mode: metadata.mode === "tdm" ? "tdm" : "ffa",
               mapId: metadata.mapId === "cargo" ? "cargo" : "industrial"
             };
