@@ -87,7 +87,14 @@ const defaultInviteCodeStore: PartyInviteCodeStore = {
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options),
-  lock: async (roomId) => { await matchMaker.remoteRoomCall(roomId, "lock"); }
+  lock: async (roomId) => {
+    const localRoom = matchMaker.getLocalRoomById(roomId);
+    if (localRoom) {
+      localRoom.lock();
+      return;
+    }
+    await matchMaker.remoteRoomCall(roomId, "lock");
+  }
 };
 
 export class PartyServiceError extends Error {
@@ -431,7 +438,7 @@ export class PartyService {
       }
 
       // No additional seat may be reserved after the exact party roster is allocated.
-      await matchMaker.remoteRoomCall(roomId, "lock");
+      await this.matchmaker.lock(roomId);
 
       const matchParties = this.partiesByMatchRoom.get(roomId) ?? new Set<string>();
       for (const pending of selected) {
