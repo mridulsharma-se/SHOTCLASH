@@ -3,18 +3,33 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { existsSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { ArenaRoom } from "./ArenaRoom.js";
-import { findPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import { findPrivateRoom } from "./inviteCodes.js";
 
 const port = Number(process.env.PORT ?? 2567);
 const distRoot = resolve(process.cwd(), "dist");
 const indexPath = resolve(distRoot, "index.html");
+
+type RouteRequest = {
+  method: string;
+  path: string;
+  params: Record<string, string>;
+};
+type RouteResponse = {
+  headersSent: boolean;
+  setHeader(name: string, value: string): void;
+  status(code: number): RouteResponse;
+  json(body: unknown): void;
+  sendFile(path: string, callback?: (error?: Error) => void): void;
+  destroy(error?: Error): void;
+};
+type RouteNext = (error?: Error) => void;
 
 const gameServer = new Server({
   transport: new WebSocketTransport(),
   express: (app) => {
     app.disable("x-powered-by");
 
-    app.get("/health", (_request, response) => {
+    app.get("/health", (_request: RouteRequest, response: RouteResponse) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
       response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -22,7 +37,7 @@ const gameServer = new Server({
       response.status(200).json({ ok: true, service: "shotclash-server" });
     });
 
-    app.get("/api/invite/:code", (request, response) => {
+    app.get("/api/invite/:code", (request: RouteRequest, response: RouteResponse) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Cache-Control", "no-store");
       const invite = findPrivateRoom(request.params.code);
@@ -34,7 +49,7 @@ const gameServer = new Server({
     });
 
     // Keep Colyseus' own matchmaker and health routes for its router.
-    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (request, response, next) => {
+    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (request: RouteRequest, response: RouteResponse, next: RouteNext) => {
       let decodedPath: string;
       try {
         decodedPath = decodeURIComponent(request.path);
@@ -59,7 +74,7 @@ const gameServer = new Server({
 
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Cache-Control", filePath === indexPath ? "no-store" : "public, max-age=31536000, immutable");
-      response.sendFile(filePath, (error) => {
+      response.sendFile(filePath, (error?: Error) => {
         if (!error) return;
         if (response.headersSent) {
           response.destroy(error);
@@ -76,7 +91,6 @@ gameServer.define("tdm", ArenaRoom).filterBy(["mode", "mapId"]);
 gameServer.define("private", ArenaRoom);
 
 gameServer.onShutdown(() => {
-  removePrivateRoom();
   console.log("SHOTCLASH server shut down.");
 });
 
