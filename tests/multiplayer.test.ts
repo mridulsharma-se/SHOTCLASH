@@ -87,11 +87,11 @@ function sendMovementInput(
   return sequence;
 }
 async function moveWithInput(
-  room: any, sessionId: string, forward: number, yaw: number, durationMs: number
+  room: any, sessionId: string, forward: number, yaw: number, durationMs: number, strafe = 0
 ): Promise<void> {
   const inputCount = Math.max(1, Math.ceil(durationMs / 50));
   for (let index = 0; index < inputCount; index += 1) {
-    const sequence = sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw });
+    const sequence = sendMovementInput(room, sessionId, { forward, strafe, jump: false, sprint: true, yaw });
     await waitFor(() => (room.state?.players?.get(sessionId)?.lastProcessedInput ?? 0) >= sequence, 1000);
   }
 }
