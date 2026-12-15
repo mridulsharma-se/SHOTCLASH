@@ -156,7 +156,7 @@ const gameServer = new Server({
       })().catch(next);
     });
 
-    app.get("/api/public-rooms", (request, response, next) => {
+    app.get("/api/public-rooms", (_request, response, next) => {
       void (async () => {
         if (!serverInitialized || shuttingDown) {
           response.status(503).json({ error: "The game server is not accepting public room listings." });
