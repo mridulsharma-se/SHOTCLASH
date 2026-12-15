@@ -165,7 +165,12 @@ export default function App() {
     partyClientRef.current = client;
     setPartyStatus("CONNECTED");
     refreshPartyInfo(room);
-    room.state.onChange(() => refreshPartyInfo(room));
+    const refresh = (): void => refreshPartyInfo(room);
+    room.state.onChange(refresh);
+    const members = (room.state as any).members;
+    members?.onAdd?.(refresh);
+    members?.onChange?.(refresh);
+    members?.onRemove?.(refresh);
     room.onMessage("party:error", (payload: { message?: string }) => {
       setPartyStatus("CONNECTED");
       setError(payload.message || "Party action could not be completed.");
