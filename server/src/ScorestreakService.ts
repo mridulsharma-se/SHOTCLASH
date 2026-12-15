@@ -86,9 +86,9 @@ export class ScorestreakService {
     this.sync(sessionId, now);
   }
 
-  removePlayer(sessionId: string): void {
+  removePlayer(sessionId: string, now = Date.now()): void {
     const state = this.states.get(sessionId);
-    if ((state?.activeUntil.emergencySupport ?? 0) > Date.now()) {
+    if ((state?.activeUntil.emergencySupport ?? 0) > now) {
       this.adapter.broadcast("scorestreak:effectEnd", { sessionId, ability: "emergencySupport" });
     }
     this.states.delete(sessionId);

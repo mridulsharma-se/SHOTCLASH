@@ -129,7 +129,7 @@ describe("ScorestreakService", () => {
     h.addPlayer("alpha", 0);
     h.awardKills("alpha", 5);
     expect(h.service.activate("alpha", "emergencySupport", 1000)).toEqual({ ok: true });
-    h.service.removePlayer("alpha");
+    h.service.removePlayer("alpha", 2000);
     expect(h.broadcasts.some((entry) => entry.message === "scorestreak:effectEnd"
       && entry.payload.sessionId === "alpha" && entry.payload.ability === "emergencySupport")).toBe(true);
     expect(h.service.getDamageMultiplier("alpha", 2000)).toBe(1);
