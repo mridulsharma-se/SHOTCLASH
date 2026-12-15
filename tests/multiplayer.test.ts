@@ -662,8 +662,8 @@ describe("Colyseus multiplayer rooms", () => {
       expect(hostState.players.get(host.sessionId)?.weaponId).toBe("pistol");
 
       let shotAccepted = false;
-      host.onMessage("shot", () => { shotAccepted = true; });
-      sendShot(host, 0, 0);
+      host.onMessage("shotAck", () => { shotAccepted = true; });
+      sendShot(host, 0, 0, Date.now() - 10);
       await waitFor(() => shotAccepted);
       expect(hostState.players.get(host.sessionId)?.ammo).toBe(12);
     } finally {
