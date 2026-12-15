@@ -35,7 +35,6 @@ export default function App() {
   const [matchSeconds, setMatchSeconds] = useState(300);
   const [matchEnd, setMatchEnd] = useState("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const engineRef = useRef<GameEngine | null>(null);
   const roomRef = useRef<Room | null>(null);
   const feedId = useRef(0);
 
@@ -48,7 +47,6 @@ export default function App() {
 
     const boot = async (): Promise<void> => {
       engine = new GameEngine(canvasRef.current!);
-      engineRef.current = engine;
       await engine.start();
       if (cancelled) {
         engine.dispose();
@@ -167,7 +165,6 @@ export default function App() {
       room?.leave();
       engine?.dispose();
       roomRef.current = null;
-      engineRef.current = null;
     };
   }, [screen, nickname]);
 

@@ -17,7 +17,7 @@
   "dependencies": {
     "@colyseus/schema": "^3.0.0",
     "@colyseus/ws-transport": "^0.16.5",
-    "@dimforge/rapier3d-compat": "^0.17.3",
+    "@dimforge/rapier3d-compat": "^0.21.0",
     "colyseus": "^0.16.5",
     "colyseus.js": "^0.16.20",
     "react": "^19.1.0",

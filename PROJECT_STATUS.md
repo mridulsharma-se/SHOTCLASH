@@ -9,22 +9,34 @@ Last updated: 2026-12-16
 - [x] Development branch created: feat/shotclash-complete-game.
 - [ ] First playable milestone merged to main.
 
-## Implemented in the initial development commit
+## Implemented in the development branch
 
-- [x] Vite + React + TypeScript client scaffold.
-- [x] Colyseus server and eight-player arena room foundation.
-- [x] Shared weapon configuration for five planned weapon classes.
-- [x] Shared ray/sphere hit-test and yaw/pitch direction math.
-- [x] Server-side rifle ammo, fire cadence, damage, kills, deaths, and respawn foundation.
+- [x] Vite + React + TypeScript client scaffold and custom competitive menu/HUD.
+- [x] Three.js industrial arena with original geometric layout, lighting, fog, cover and a first-person rifle viewmodel.
+- [x] Rapier local capsule physics, WASD movement, mouse look, sprint, jump and pointer lock.
+- [x] Colyseus room foundation with an eight-player cap and synchronized player state.
+- [x] Remote player interpolation and guest nicknames.
+- [x] Shared configuration for five planned weapon classes.
+- [x] Server-side rifle fire cadence, ammo, reload, ray/sphere hit checks, damage, kills, deaths and respawn foundation.
+- [x] Match timer, kill limit, kill feed, hit marker and scoreboard.
 - [x] CI workflow, environment example, architecture and contribution docs.
-- [ ] Complete client game engine and visual interface.
-- [ ] Browser-to-server multiplayer smoke test.
-- [ ] Production deployment and security review.
+- [x] Unit tests for shared combat math.
+
+## Not yet implemented
+
+- [ ] Install dependencies and run typecheck, unit tests and production build.
+- [ ] Two-browser multiplayer smoke test.
+- [ ] Server-simulated movement, map-occlusion hit validation and lag compensation.
+- [ ] Weapon selection and unique behavior for sniper, shotgun, SMG and pistol.
+- [ ] Team Deathmatch and private room codes.
+- [ ] Additional maps, polished character/weapon assets, audio and advanced effects.
+- [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.
+- [ ] PostgreSQL persistence, profiles and progression.
 
 ## Known limitations
 
-This is an early playable-foundation milestone. Movement is client-predicted with server delta clamping; it is not yet fully server-simulated. Server hit validation currently uses player spheres and does not yet include map occlusion or lag compensation. Only the assault rifle is wired into the initial combat loop. Additional weapons, game modes, maps, account persistence, reconnect handling, and anti-cheat remain future work.
+This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side position-delta clamping; it is not fully server-authoritative. Hits are validated against server-known player spheres but do not yet account for walls, cover or lag compensation. The first combat loop is assault-rifle-only. The map and character models use procedural geometry while final art assets are pending.
 
 ## Validation
 
-Validation must be reported only after commands have actually been run in an environment with Node.js and npm. GitHub source writes alone do not prove that dependencies install, TypeScript compiles, or the browser build succeeds.
+The source files and Git commits were written through the connected GitHub integration. A local clone/build could not be run in this session because the execution environment could not resolve github.com. Do not treat the build or multiplayer smoke test as passed until run locally or by GitHub Actions.

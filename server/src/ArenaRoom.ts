@@ -1,4 +1,4 @@
-import { Client, Room } from "colyseus";
+import { Room, type Client } from "colyseus";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import { ARENA, WEAPONS, clamp } from "../../shared/gameConfig.js";
 import { directionFromYawPitch, raySphereIntersection } from "../../shared/combat.js";
@@ -95,6 +95,7 @@ export class ArenaRoom extends Room<ArenaState> {
     player.x = spawn.x;
     player.y = 0.92;
     player.z = spawn.z;
+    player.yaw = Math.atan2(spawn.x, spawn.z);
     player.team = ordinal % 2;
     this.state.players.set(client.sessionId, player);
     client.send("joined", { sessionId: client.sessionId });
@@ -143,8 +144,6 @@ export class ArenaRoom extends Room<ArenaState> {
     const dz = payload.z - player.z;
     const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-    // The client sends a position snapshot at 20 Hz. Clamp unusually large
-    // deltas rather than accepting teleport-sized updates.
     const maxDelta = 1.15;
     const scale = distance > maxDelta ? maxDelta / distance : 1;
     player.x = clamp(player.x + dx * scale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
@@ -166,6 +165,7 @@ export class ArenaRoom extends Room<ArenaState> {
     this.lastShotAt.set(client.sessionId, now);
     shooter.ammo -= 1;
     client.send("shotAck", { ammo: shooter.ammo });
+    this.broadcast("shot", { sessionId: shooter.sessionId, yaw: payload.yaw, pitch: payload.pitch });
 
     const yaw = payload.yaw;
     const pitch = clamp(payload.pitch, -1.35, 1.35);
@@ -214,6 +214,7 @@ export class ArenaRoom extends Room<ArenaState> {
       current.x = spawn.x;
       current.y = 0.92;
       current.z = spawn.z;
+      current.yaw = Math.atan2(spawn.x, spawn.z);
       current.health = 100;
       current.ammo = weapon.magazine;
       this.broadcast("respawn", { sessionId: current.sessionId });

@@ -2,13 +2,13 @@
 
 **Drop in. Lock on. Dominate.**
 
-SHOTCLASH is an original, stylized competitive browser FPS. The first milestone focuses on a responsive first-person controller, an original industrial arena, a configurable rifle, and an authoritative Colyseus room.
+SHOTCLASH is an original, stylized competitive browser FPS. The first milestone focuses on responsive first-person movement, an original industrial arena, a rifle combat loop, and an authoritative Colyseus room foundation.
 
 ## Stack
 
 - React + TypeScript + Vite
 - Three.js for rendering
-- Rapier 3D for player physics and collision
+- Rapier 3D for local player physics and collision
 - Colyseus + WebSockets for multiplayer rooms
 - Shared TypeScript combat and weapon configuration
 - Vitest for gameplay math tests
@@ -41,6 +41,7 @@ The client runs on port 5173. The Colyseus server runs on port 2567.
 - WASD — move
 - Mouse — look
 - Left click — fire
+- Right click — aim
 - R — reload
 - Space — jump
 - Shift — sprint
@@ -67,4 +68,4 @@ Deploy the Vite client as a static frontend and the Colyseus process as a persis
 
 ## Current scope
 
-The repository is being developed on feat/shotclash-complete-game. The first milestone is a playable foundation, not a claim that every planned weapon, map, mode, anti-cheat feature, or production deployment is complete.
+The repository is being developed on feat/shotclash-complete-game. This is an early playable foundation, not a claim that every planned weapon, map, mode, anti-cheat feature, or production deployment is complete.

@@ -283,7 +283,7 @@ export class GameEngine {
         .setTranslation(0, 0.98, 18)
         .setLinearDamping(0.35)
         .setAngularDamping(8)
-        .setEnabledRotations(false, false, false)
+        .lockRotations()
     );
     const capsule = RAPIER.ColliderDesc.capsule(0.48, 0.32)
       .setFriction(0.02)
