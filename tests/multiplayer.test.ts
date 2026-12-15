@@ -72,8 +72,8 @@ describe("Colyseus multiplayer rooms", () => {
     let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
 
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Alpha", mode: "ffa" });
-      roomB = await clientB.joinOrCreate("ffa", { name: "Bravo", mode: "ffa" });
+      roomA = await clientA.joinOrCreate("ffa", { name: "Alpha", mode: "ffa", mapId: "industrial" });
+      roomB = await clientB.joinOrCreate("ffa", { name: "Bravo", mode: "ffa", mapId: "industrial" });
       const stateA = roomA.state as any;
       const stateB = roomB.state as any;
 
@@ -88,7 +88,7 @@ describe("Colyseus multiplayer rooms", () => {
       const afterMove = stateB.players.get(roomB.sessionId);
       expect(Math.hypot(afterMove.x - beforeX, afterMove.z - beforeZ)).toBeLessThanOrEqual(2.1);
 
-      roomC = await clientC.joinOrCreate("ffa", { name: "Charlie", mode: "ffa" });
+      roomC = await clientC.joinOrCreate("ffa", { name: "Charlie", mode: "ffa", mapId: "industrial" });
       const stateC = roomC.state as any;
       await waitFor(() => stateA.players.size === 3 && stateC.players.size === 3);
 
@@ -117,7 +117,7 @@ describe("Colyseus multiplayer rooms", () => {
     const client = new Client(serverUrl);
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
-      room = await client.joinOrCreate("ffa", { name: "Runner", mode: "ffa" });
+      room = await client.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
       const state = room.state as any;
       await waitFor(() => state?.players?.size === 1);
       let corrections = 0;
@@ -139,9 +139,9 @@ describe("Colyseus multiplayer rooms", () => {
     let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
     let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa" });
-      roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa" });
-      roomC = await clientC.joinOrCreate("ffa", { name: "Target", mode: "ffa" });
+      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
+      roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
+      roomC = await clientC.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
       const stateA = roomA.state as any;
       await waitFor(() => stateA?.players?.size === 3);
       await movePlayerTo(roomC, roomC.sessionId, -12, -18, -Math.PI / 2);
@@ -185,8 +185,8 @@ describe("Colyseus multiplayer rooms", () => {
     let privateGuest: Awaited<ReturnType<typeof clientB.joinById>> | undefined;
 
     try {
-      tdmA = await clientA.joinOrCreate("tdm", { name: "Red", mode: "tdm" });
-      tdmB = await clientB.joinOrCreate("tdm", { name: "Blue", mode: "tdm" });
+      tdmA = await clientA.joinOrCreate("tdm", { name: "Red", mode: "tdm", mapId: "industrial" });
+      tdmB = await clientB.joinOrCreate("tdm", { name: "Blue", mode: "tdm", mapId: "industrial" });
       const tdmStateA = tdmA.state as any;
       const tdmStateB = tdmB.state as any;
       await waitFor(() => tdmStateA.players.size === 2 && tdmStateB.players.size === 2);
