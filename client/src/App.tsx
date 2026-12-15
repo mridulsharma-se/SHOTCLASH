@@ -124,6 +124,7 @@ export default function App() {
   const [activeMaxPlayers, setActiveMaxPlayers] = useState(8);
   const [redScore, setRedScore] = useState(0);
   const [blueScore, setBlueScore] = useState(0);
+  const [remoteShots, setRemoteShots] = useState(0);
   const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>("NORMAL");
   const [combatFeedback, setCombatFeedback] = useState<{ text: string; kind: string } | null>(null);
   const [trainingStats, setTrainingStats] = useState<TrainingStats>({
