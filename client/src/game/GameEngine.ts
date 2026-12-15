@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
-import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
+import { neutralMovementInput, simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
+import { applyGamepadDeadZone, normalizeMovementAxes, readGamepadTrigger } from "./gamepadInput.js";
 import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
 import { getWeaponAdsPosition, WEAPON_VIEWMODELS } from "../../../shared/weaponViewmodels.js";
@@ -48,6 +49,13 @@ export interface NetworkHandlers {
   onReload?: () => void;
   onEquip?: (weaponId: WeaponId) => void;
 }
+
+export type GraphicsQuality = "LOW" | "MEDIUM" | "HIGH";
+export type ShadowQuality = "OFF" | GraphicsQuality;
+export interface GraphicsSettings { renderScale: number; shadowQuality: ShadowQuality; textureQuality: GraphicsQuality; effectsQuality: GraphicsQuality; fieldOfView: number; }
+export interface GamepadSettings { deadZone: number; lookSensitivity: number; }
+export interface RuntimeStatus { kind: "info" | "warning" | "error"; message: string; }
+const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = { renderScale: 1, shadowQuality: "MEDIUM", textureQuality: "MEDIUM", effectsQuality: "MEDIUM", fieldOfView: 90 };
 
 type PracticeEvent = "hit" | "kill" | "damage" | "respawn";
 
@@ -224,7 +232,8 @@ export class GameEngine {
   private readonly mapId: ArenaMapId;
   private readonly arenaBlockers: readonly ArenaAabb[];
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(76, 1, 0.08, 180);
+  private readonly camera = new THREE.PerspectiveCamera(90, 1, 0.08, 180);
+  private keyLight: THREE.DirectionalLight | null = null;
   private readonly clock = new THREE.Clock();
   private readonly audio = new GameAudio();
   private renderer!: THREE.WebGLRenderer;
@@ -242,6 +251,25 @@ export class GameEngine {
   private muzzleLight!: THREE.PointLight;
   private readonly keys = new Set<string>();
   private readonly remotes = new Map<string, RemotePlayer>();
+  private focused = true;
+  private contextLost = false;
+  private animationRunning = false;
+  private eventsBound = false;
+  private started = false;
+  private mouseFiring = false;
+  private mouseAiming = false;
+  private gamepadFiring = false;
+  private gamepadAiming = false;
+  private gamepadJump = false;
+  private gamepadNeedsNeutral = false;
+  private gamepadConnected = false;
+  private gamepadIndex: number | null = null;
+  private readonly gamepadMove = new THREE.Vector2();
+  private readonly gamepadPreviousButtons = new Set<number>();
+  private gamepadSettings: GamepadSettings = { deadZone: 0.16, lookSensitivity: 2.2 };
+  private graphicsSettings: GraphicsSettings = { ...DEFAULT_GRAPHICS_SETTINGS };
+  private runtimeStatusHandler: ((status: RuntimeStatus | null) => void) | null = null;
+  private gamepadStatusHandler: ((connected: boolean, id?: string) => void) | null = null;
   private readonly characterAssets = new CharacterAssets();
   private readonly shellCasings: ShellCasing[] = [];
   private readonly impactEffects: ImpactEffect[] = [];
@@ -315,23 +343,60 @@ export class GameEngine {
   }
 
   async start(): Promise<void> {
+    if (this.started || this.disposed) return;
+    this.started = true;
     await RAPIER.init();
     if (this.disposed) return;
-
-    this.world = new RAPIER.World({ x: 0, y: -19.5, z: 0 });
-    this.buildArena();
-    this.buildPhysics();
-    this.buildWeapon();
-    preloadWeaponAssets();
-    void this.characterAssets.preload();
-    this.setupRenderer();
-    this.bindEvents();
-    this.animate();
+    try {
+      this.focused = !document.hidden && document.hasFocus();
+      this.world = new RAPIER.World({ x: 0, y: -19.5, z: 0 });
+      this.buildArena();
+      this.buildPhysics();
+      this.buildWeapon();
+      preloadWeaponAssets();
+      void this.characterAssets.preload().then(() => this.applyGraphicsSettings()).catch(() => undefined);
+      this.bindEvents();
+      this.setupRenderer();
+      this.resetFrameTiming();
+      this.detectConnectedGamepad();
+      if (!this.focused) {
+        this.setPaused(true);
+        this.reportRuntimeStatus({ kind: "info", message: "The game is paused while this tab is inactive. Return here and press Resume to continue." });
+      }
+      this.startAnimationLoop();
+    } catch (error) {
+      this.stopAnimationLoop();
+      this.unbindEvents();
+      try { this.renderer?.dispose(); } catch { /* WebGL may already be unavailable. */ }
+      this.renderer = undefined as unknown as THREE.WebGLRenderer;
+      this.reportRuntimeStatus({ kind: "error", message: "SHOTCLASH could not initialize its renderer. " + (error instanceof Error ? error.message : "Unknown graphics error.") });
+      throw error;
+    }
   }
 
   setNetworkHandlers(handlers: NetworkHandlers): void {
     this.handlers = handlers;
     this.networked = typeof handlers.onInput === "function";
+    if (this.paused) this.sendNeutralMovementInput();
+  }
+  setRuntimeStatusHandler(handler: (status: RuntimeStatus | null) => void): void { this.runtimeStatusHandler = handler; }
+  setGamepadStatusHandler(handler: (connected: boolean, id?: string) => void): void {
+    this.gamepadStatusHandler = handler;
+    if (this.gamepadConnected && this.gamepadIndex !== null && typeof navigator !== "undefined") {
+      const pad = navigator.getGamepads?.()[this.gamepadIndex];
+      handler(true, pad?.id);
+    }
+  }
+  setGraphicsSettings(settings: GraphicsSettings): void {
+    this.graphicsSettings = {
+      renderScale: THREE.MathUtils.clamp(settings.renderScale, 0.5, 1.5),
+      shadowQuality: settings.shadowQuality, textureQuality: settings.textureQuality,
+      effectsQuality: settings.effectsQuality, fieldOfView: THREE.MathUtils.clamp(settings.fieldOfView, 70, 110)
+    };
+    this.applyGraphicsSettings();
+  }
+  setGamepadSettings(settings: GamepadSettings): void {
+    this.gamepadSettings = { deadZone: THREE.MathUtils.clamp(settings.deadZone, 0.05, 0.4), lookSensitivity: THREE.MathUtils.clamp(settings.lookSensitivity, 0.5, 5) };
   }
 
   setPauseHandler(handler?: (paused: boolean) => void): void {
@@ -345,46 +410,35 @@ export class GameEngine {
   setPaused(paused: boolean): void {
     if (this.disposed) return;
     if (!paused) {
-      if (this.paused) {
-        this.paused = false;
-        this.onPauseChange?.(false);
-      }
+      if (this.paused) { this.paused = false; this.resetFrameTiming(); this.onPauseChange?.(false); }
       return;
     }
     if (this.paused) return;
     this.paused = true;
     this.onPauseChange?.(true);
     this.keys.clear();
-    this.firing = false;
-    this.aiming = false;
+    this.mouseFiring = this.mouseAiming = false;
+    this.gamepadFiring = this.gamepadAiming = this.gamepadJump = false;
+    this.gamepadMove.set(0, 0);
+    this.gamepadNeedsNeutral = true;
+    this.gamepadPreviousButtons.clear();
+    this.firing = this.aiming = false;
     this.movementState = { ...this.movementState, vx: 0, vy: 0, vz: 0, jumpWasDown: false };
-    if (this.networked) {
-      const neutralInput: MovementInput = {
-        sequence: ++this.nextInputSequence,
-        forward: 0, strafe: 0, jump: false, sprint: false, yaw: this.yaw
-      };
-      this.inputHistory.push(neutralInput);
-      if (this.inputHistory.length > MOVEMENT.maxInputHistory) this.inputHistory.shift();
-      this.handlers.onInput?.(neutralInput);
-    }
-    if (document.pointerLockElement === this.canvas) document.exitPointerLock();
+    if (this.playerBody) this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    if (this.networked) this.sendNeutralMovementInput();
+    this.audio.suspendForFocusLoss();
+    this.resetFrameTiming();
+    if (document.pointerLockElement === this.canvas) { try { document.exitPointerLock(); } catch { /* Already unlocked. */ } }
   }
-
   resume(): void {
-    if (this.disposed) return;
-    if (document.pointerLockElement === this.canvas) {
-      this.setPaused(false);
-      return;
-    }
+    if (this.disposed || this.contextLost || document.hidden) return;
+    this.audio.resumeFromUserGesture();
+    this.resetFrameTiming();
+    if (document.pointerLockElement === this.canvas) { this.setPaused(false); return; }
     try {
-      void Promise.resolve(this.canvas.requestPointerLock()).catch(() => {
-        if (!this.paused) this.setPaused(true);
-        else this.onPauseChange?.(true);
-      });
-    } catch {
-      if (!this.paused) this.setPaused(true);
-      else this.onPauseChange?.(true);
-    }
+      const request = this.canvas.requestPointerLock();
+      void Promise.resolve(request).catch(() => this.showPointerLockFailure());
+    } catch { this.showPointerLockFailure(); }
   }
 
   getDamageDirection(origin: { x: number; z: number }): number {
@@ -698,6 +752,7 @@ export class GameEngine {
       remote.character = character;
       remote.group.add(character.root);
       character.setLocomotion(remote.movementSpeed);
+      this.applyGraphicsSettings();
     });
   }
 
@@ -723,17 +778,45 @@ export class GameEngine {
   }
 
   private setupRenderer(): void {
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: true,
-      powerPreference: "high-performance"
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: "high-performance" });
+      this.renderer = renderer;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      this.applyGraphicsSettings();
+    } catch (error) {
+      try { renderer?.dispose(); } catch { /* WebGL context creation failed. */ }
+      this.renderer = undefined as unknown as THREE.WebGLRenderer;
+      this.reportRuntimeStatus({ kind: "error", message: "WebGL initialization failed. Enable hardware acceleration or try another browser. " + (error instanceof Error ? error.message : "") });
+      throw error;
+    }
+  }
+  private applyGraphicsSettings(): void {
+    const renderer = this.renderer;
+    if (this.disposed || !renderer) return;
+    const resolution = this.graphicsSettings.shadowQuality === "OFF" ? 0 : this.graphicsSettings.shadowQuality === "LOW" ? 512 : this.graphicsSettings.shadowQuality === "MEDIUM" ? 1024 : 2048;
+    renderer.shadowMap.enabled = resolution > 0;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (this.keyLight) {
+      this.keyLight.castShadow = resolution > 0;
+      if (resolution > 0) this.keyLight.shadow.mapSize.set(resolution, resolution);
+      if (this.keyLight.shadow.map) { this.keyLight.shadow.map.dispose(); this.keyLight.shadow.map = null; }
+      this.keyLight.shadow.needsUpdate = true;
+    }
+    const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+    const anisotropy = this.graphicsSettings.textureQuality === "LOW" ? 1 : this.graphicsSettings.textureQuality === "MEDIUM" ? Math.min(4, maxAnisotropy) : maxAnisotropy;
+    this.scene.traverse(object => {
+      const material = (object as THREE.Mesh).material;
+      if (!material) return;
+      for (const item of Array.isArray(material) ? material : [material]) {
+        for (const value of Object.values(item)) if (value instanceof THREE.Texture && value.anisotropy !== anisotropy) { value.anisotropy = anisotropy; value.needsUpdate = true; }
+      }
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * this.graphicsSettings.renderScale, 2));
+    this.camera.fov = this.graphicsSettings.fieldOfView;
+    this.camera.updateProjectionMatrix();
     this.resize();
   }
 
@@ -745,6 +828,7 @@ export class GameEngine {
     this.scene.add(hemisphere);
 
     const keyLight = new THREE.DirectionalLight(0xffe0bd, 3.2);
+    this.keyLight = keyLight;
     keyLight.position.set(-16, 28, 12);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -898,6 +982,7 @@ export class GameEngine {
   }
 
   private spawnShellCasing(now: number): void {
+    if (this.graphicsSettings.effectsQuality === "LOW") return;
     const shellMaterial = new THREE.MeshStandardMaterial({ color: 0xd7a34e, metalness: 0.82, roughness: 0.26 });
     const dimensions: Record<WeaponId, { radius: number; length: number }> = {
       assaultRifle: { radius: 0.018, length: 0.095 },
@@ -925,9 +1010,11 @@ export class GameEngine {
   }
 
   private spawnImpact(point: THREE.Vector3, color: number): void {
+    if (this.graphicsSettings.effectsQuality === "LOW") return;
     const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 });
     const particles: ImpactParticle[] = [];
-    for (let index = 0; index < 5; index += 1) {
+    const particleCount = this.graphicsSettings.effectsQuality === "HIGH" ? 5 : 3;
+    for (let index = 0; index < particleCount; index += 1) {
       const mesh = new THREE.Mesh(new THREE.TetrahedronGeometry(0.035 + Math.random() * 0.025), material);
       mesh.position.copy(point);
       this.scene.add(mesh);
@@ -1322,6 +1409,7 @@ export class GameEngine {
       bot.character = character;
       bot.group.add(character.root);
       character.setDead(!bot.alive);
+      this.applyGraphicsSettings();
     });
   }
 
@@ -1978,40 +2066,76 @@ export class GameEngine {
   }
 
   private bindEvents(): void {
+    if (this.eventsBound) return;
+    this.eventsBound = true;
     this.canvas.addEventListener("click", this.handleCanvasClick);
     this.canvas.addEventListener("mousedown", this.handleMouseDown);
-    this.canvas.addEventListener("mouseup", this.handleMouseUp);
     this.canvas.addEventListener("contextmenu", this.handleContextMenu);
     this.canvas.addEventListener("wheel", this.handleWheel, { passive: false });
+    this.canvas.addEventListener("webglcontextlost", this.handleWebGLContextLost);
+    this.canvas.addEventListener("webglcontextrestored", this.handleWebGLContextRestored);
+    this.canvas.addEventListener("webglcontextcreationerror", this.handleWebGLContextCreationError);
     document.addEventListener("pointerlockchange", this.handlePointerLockChange);
+    document.addEventListener("pointerlockerror", this.handlePointerLockError);
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    document.addEventListener("fullscreenchange", this.handleFullscreenChange);
+    window.addEventListener("mouseup", this.handleMouseUp);
     window.addEventListener("mousemove", this.handleMouseMove);
     window.addEventListener("keydown", this.handleKeyDown);
     window.addEventListener("keyup", this.handleKeyUp);
     window.addEventListener("resize", this.handleResize);
+    window.addEventListener("blur", this.handleWindowBlur);
+    window.addEventListener("focus", this.handleWindowFocus);
+    window.addEventListener("gamepadconnected", this.handleGamepadConnected);
+    window.addEventListener("gamepaddisconnected", this.handleGamepadDisconnected);
+  }
+  private unbindEvents(): void {
+    if (!this.eventsBound) return;
+    this.eventsBound = false;
+    this.canvas.removeEventListener("click", this.handleCanvasClick);
+    this.canvas.removeEventListener("mousedown", this.handleMouseDown);
+    this.canvas.removeEventListener("contextmenu", this.handleContextMenu);
+    this.canvas.removeEventListener("wheel", this.handleWheel);
+    this.canvas.removeEventListener("webglcontextlost", this.handleWebGLContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.handleWebGLContextRestored);
+    this.canvas.removeEventListener("webglcontextcreationerror", this.handleWebGLContextCreationError);
+    document.removeEventListener("pointerlockchange", this.handlePointerLockChange);
+    document.removeEventListener("pointerlockerror", this.handlePointerLockError);
+    document.removeEventListener("visibilitychange", this.handleVisibilityChange);
+    document.removeEventListener("fullscreenchange", this.handleFullscreenChange);
+    window.removeEventListener("mouseup", this.handleMouseUp);
+    window.removeEventListener("mousemove", this.handleMouseMove);
+    window.removeEventListener("keydown", this.handleKeyDown);
+    window.removeEventListener("keyup", this.handleKeyUp);
+    window.removeEventListener("resize", this.handleResize);
+    window.removeEventListener("blur", this.handleWindowBlur);
+    window.removeEventListener("focus", this.handleWindowFocus);
+    window.removeEventListener("gamepadconnected", this.handleGamepadConnected);
+    window.removeEventListener("gamepaddisconnected", this.handleGamepadDisconnected);
   }
 
   private handleCanvasClick = (): void => {
-    if (this.paused) return;
-    if (document.pointerLockElement !== this.canvas) {
-      this.canvas.requestPointerLock();
-    }
+    if (this.paused || this.contextLost || !this.focused || this.disposed) return;
+    this.audio.resumeFromUserGesture();
+    if (document.pointerLockElement === this.canvas) return;
+    try { const request = this.canvas.requestPointerLock(); if (request && typeof (request as Promise<void>).catch === "function") void (request as Promise<void>).catch(() => this.showPointerLockFailure()); }
+    catch { this.showPointerLockFailure(); }
   };
 
   private handleMouseDown = (event: MouseEvent): void => {
-    if (this.paused || document.pointerLockElement !== this.canvas) return;
-    if (event.button === 0) {
-      this.firing = true;
-      this.fireWeapon();
-    }
-    if (event.button === 2) this.aiming = true;
+    if (this.paused || this.contextLost || !this.focused || document.pointerLockElement !== this.canvas) return;
+    if (event.button === 0) { this.mouseFiring = true; this.firing = true; this.fireWeapon(); }
+    if (event.button === 2) { this.mouseAiming = true; this.aiming = true; }
   };
-
   private handleMouseUp = (event: MouseEvent): void => {
-    if (event.button === 0) this.firing = false;
-    if (event.button === 2) this.aiming = false;
+    if (event.button === 0) this.mouseFiring = false;
+    if (event.button === 2) this.mouseAiming = false;
+    this.firing = this.mouseFiring || this.gamepadFiring;
+    this.aiming = this.mouseAiming || this.gamepadAiming;
   };
 
   private fireWeapon(): void {
+    if (this.paused || this.contextLost || !this.focused || this.disposed) return;
     const now = performance.now();
     const weapon = WEAPONS[this.weaponId];
     if (now - this.lastLocalShotAt < weapon.fireIntervalMs) return;
@@ -2031,11 +2155,14 @@ export class GameEngine {
   private handlePointerLockChange = (): void => {
     if (document.pointerLockElement === this.canvas) {
       this.pointerLockObserved = true;
-      if (this.paused) this.setPaused(false);
+      this.audio.resumeFromUserGesture();
+      if (this.paused && this.focused && !this.contextLost) this.setPaused(false);
+      this.reportRuntimeStatus(null);
       return;
     }
-    this.firing = false;
-    this.aiming = false;
+    this.mouseFiring = this.mouseAiming = false;
+    this.firing = this.gamepadFiring;
+    this.aiming = this.gamepadAiming;
     this.keys.clear();
     if (this.pointerLockObserved && !this.paused && !this.disposed) this.setPaused(true);
   };
@@ -2051,7 +2178,7 @@ export class GameEngine {
   };
 
   private handleMouseMove = (event: MouseEvent): void => {
-    if (this.paused || document.pointerLockElement !== this.canvas) return;
+    if (this.paused || this.contextLost || !this.focused || document.pointerLockElement !== this.canvas) return;
     const aimScale = this.aiming ? 0.72 : 1;
     this.yaw -= event.movementX * this.sensitivity * aimScale;
     this.pitch -= event.movementY * this.sensitivity * aimScale;
@@ -2059,7 +2186,9 @@ export class GameEngine {
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
-    if (this.paused) return;
+    if (this.paused || this.contextLost || !this.focused) return;
+    if (event.code === "Escape" && !event.repeat) { this.setPaused(true); return; }
+    this.audio.resumeFromUserGesture();
     this.keys.add(event.code);
     if (event.code === "Space") event.preventDefault();
     if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
@@ -2086,7 +2215,7 @@ export class GameEngine {
   };
 
   private resize(): void {
-    if (!this.renderer) return;
+    if (!this.renderer || this.contextLost) return;
     const width = Math.max(1, this.canvas.clientWidth);
     const height = Math.max(1, this.canvas.clientHeight);
     this.camera.aspect = width / height;
@@ -2096,13 +2225,15 @@ export class GameEngine {
 
   private updateMovement(delta: number): void {
     const locked = this.botMode && this.practiceHealth <= 0;
+    const axes = normalizeMovementAxes(
+      (this.keys.has("KeyW") ? 1 : 0) - (this.keys.has("KeyS") ? 1 : 0) + this.gamepadMove.y,
+      (this.keys.has("KeyD") ? 1 : 0) - (this.keys.has("KeyA") ? 1 : 0) + this.gamepadMove.x
+    );
     const input: MovementInput = {
       sequence: ++this.nextInputSequence,
-      forward: locked ? 0 : (this.keys.has("KeyW") ? 1 : 0) - (this.keys.has("KeyS") ? 1 : 0),
-      strafe: locked ? 0 : (this.keys.has("KeyD") ? 1 : 0) - (this.keys.has("KeyA") ? 1 : 0),
-      jump: !locked && this.keys.has("Space"),
-      sprint: !locked && (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")),
-      yaw: this.yaw
+      forward: locked ? 0 : axes.forward, strafe: locked ? 0 : axes.strafe,
+      jump: !locked && (this.keys.has("Space") || this.gamepadJump),
+      sprint: !locked && (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")), yaw: this.yaw
     };
     if (this.networked) {
       this.inputHistory.push(input);
@@ -2117,15 +2248,129 @@ export class GameEngine {
     }, true);
   }
 
-  private animate = (): void => {
-    if (this.disposed) return;
-    this.animationFrame = requestAnimationFrame(this.animate);
-    if (this.paused) {
-      this.renderer.render(this.scene, this.camera);
+  private reportRuntimeStatus(status: RuntimeStatus | null): void { this.runtimeStatusHandler?.(status); }
+  private showPointerLockFailure(): void {
+    const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+    const message = /Firefox/i.test(ua) ? "Firefox blocked mouse capture. Click Resume again and allow pointer lock."
+      : /Safari/i.test(ua) && !/Chrome|Chromium/i.test(ua) ? "Safari requires a direct click on Resume to grant pointer lock."
+      : /Chrome|Chromium|Edg/i.test(ua) ? "Your browser blocked mouse capture. Click Resume again, then click inside the arena."
+      : "Mouse capture was blocked. Click Resume again to retry pointer lock.";
+    this.reportRuntimeStatus({ kind: "warning", message });
+  }
+  private handlePointerLockError = (): void => { this.showPointerLockFailure(); };
+  private handleWindowBlur = (): void => {
+    if (this.disposed || !this.focused) return;
+    this.focused = false; this.gamepadNeedsNeutral = true; this.gamepadPreviousButtons.clear();
+    if (!this.paused) this.setPaused(true);
+    this.audio.suspendForFocusLoss(); this.resetFrameTiming(); this.stopAnimationLoop();
+    this.reportRuntimeStatus({ kind: "info", message: "Game paused because the window lost focus. Return here and press Resume; held inputs were cleared." });
+  };
+  private handleWindowFocus = (): void => { if (!document.hidden) this.handleFocusReturned(); };
+  private handleVisibilityChange = (): void => { if (document.hidden) this.handleWindowBlur(); else if (document.hasFocus()) this.handleFocusReturned(); };
+  private handleFocusReturned(): void {
+    if (this.disposed || this.contextLost || this.focused || document.hidden) return;
+    this.focused = true; this.gamepadNeedsNeutral = true; this.gamepadPreviousButtons.clear(); this.resetFrameTiming();
+    this.reportRuntimeStatus({ kind: "info", message: "Focus restored. The match remains paused; press Resume to safely recapture the mouse." });
+    this.startAnimationLoop();
+  }
+  private handleWebGLContextLost = (event: Event): void => {
+    event.preventDefault(); if (this.disposed || this.contextLost) return;
+    this.contextLost = true; this.stopAnimationLoop(); if (!this.paused) this.setPaused(true);
+    this.audio.suspendForFocusLoss();
+    this.reportRuntimeStatus({ kind: "warning", message: "Graphics context lost. Rendering is paused while the browser restores WebGL; your match state is preserved." });
+  };
+  private handleWebGLContextRestored = (): void => {
+    if (this.disposed || !this.contextLost) return;
+    try {
+      try { this.renderer?.dispose(); } catch { /* Lost contexts may reject disposal. */ }
+      this.renderer = undefined as unknown as THREE.WebGLRenderer; this.contextLost = false;
+      this.setupRenderer(); this.resetFrameTiming();
+      this.reportRuntimeStatus({ kind: "info", message: "Graphics restored. Your match is preserved; press Resume to continue." });
+      this.startAnimationLoop();
+    } catch (error) {
+      this.contextLost = true;
+      this.reportRuntimeStatus({ kind: "error", message: "Graphics recovery failed. Reload SHOTCLASH to try again. " + (error instanceof Error ? error.message : "") });
+    }
+  };
+  private handleWebGLContextCreationError = (event: Event): void => {
+    const detail = (event as WebGLContextEvent).statusMessage;
+    this.reportRuntimeStatus({ kind: "error", message: "The browser could not create WebGL. Enable hardware acceleration or try another browser. " + (detail || "") });
+  };
+  private handleFullscreenChange = (): void => { this.resize(); };
+  private handleGamepadConnected = (event: GamepadEvent): void => {
+    this.gamepadIndex = event.gamepad.index; this.gamepadConnected = true; this.gamepadNeedsNeutral = true;
+    this.gamepadPreviousButtons.clear(); this.gamepadStatusHandler?.(true, event.gamepad.id);
+  };
+  private handleGamepadDisconnected = (event: GamepadEvent): void => {
+    if (this.gamepadIndex !== event.gamepad.index) return;
+    this.gamepadIndex = null; this.gamepadConnected = false; this.gamepadMove.set(0, 0);
+    this.gamepadJump = this.gamepadFiring = this.gamepadAiming = false;
+    this.firing = this.mouseFiring; this.aiming = this.mouseAiming; this.gamepadPreviousButtons.clear();
+    this.gamepadStatusHandler?.(false);
+  };
+  private detectConnectedGamepad(): void {
+    if (typeof navigator === "undefined" || !navigator.getGamepads) return;
+    try {
+      const pad = Array.from(navigator.getGamepads()).find((item): item is Gamepad => Boolean(item?.connected));
+      if (pad) { this.gamepadIndex = pad.index; this.gamepadConnected = true; this.gamepadNeedsNeutral = true; this.gamepadStatusHandler?.(true, pad.id); }
+    } catch { /* Browser may gate controller polling until a gesture. */ }
+  }
+  private updateGamepadInput(delta: number): void {
+    if (this.paused || this.contextLost || !this.focused || !navigator.getGamepads) return;
+    let pads: (Gamepad | null)[];
+    try { pads = Array.from(navigator.getGamepads()); } catch { return; }
+    let pad = this.gamepadIndex === null ? null : pads[this.gamepadIndex] ?? null;
+    if (!pad?.connected) {
+      pad = pads.find((item): item is Gamepad => Boolean(item?.connected)) ?? null;
+      if (pad) { this.gamepadIndex = pad.index; if (!this.gamepadConnected) { this.gamepadConnected = true; this.gamepadStatusHandler?.(true, pad.id); } }
+      else {
+        if (this.gamepadConnected) this.gamepadStatusHandler?.(false);
+        this.gamepadConnected = false; this.gamepadIndex = null; this.gamepadMove.set(0, 0);
+        this.gamepadJump = this.gamepadFiring = this.gamepadAiming = false;
+        this.firing = this.mouseFiring; this.aiming = this.mouseAiming; return;
+      }
+    }
+    const lx = Number.isFinite(pad.axes[0]) ? pad.axes[0]! : 0, ly = Number.isFinite(pad.axes[1]) ? pad.axes[1]! : 0;
+    const rx = Number.isFinite(pad.axes[2]) ? pad.axes[2]! : 0, ry = Number.isFinite(pad.axes[3]) ? pad.axes[3]! : 0;
+    const trigger = (i: number): number => readGamepadTrigger(pad!.buttons[i]);
+    const pressed = (i: number): boolean => Boolean(pad!.buttons[i]?.pressed);
+    const neutralButtons = [0,1,3,6,7,14,15].every(i => !pressed(i) && trigger(i) < 0.12);
+    if (this.gamepadNeedsNeutral) {
+      this.gamepadMove.set(0,0); this.gamepadJump = this.gamepadFiring = this.gamepadAiming = false;
+      this.firing = this.mouseFiring; this.aiming = this.mouseAiming; this.gamepadPreviousButtons.clear();
+      if (neutralButtons && [lx,ly,rx,ry].every(v => Math.abs(v) < 0.12)) this.gamepadNeedsNeutral = false;
       return;
     }
+    this.gamepadMove.set(applyGamepadDeadZone(lx,this.gamepadSettings.deadZone),-applyGamepadDeadZone(ly,this.gamepadSettings.deadZone));
+    const lookX=applyGamepadDeadZone(rx,this.gamepadSettings.deadZone),lookY=applyGamepadDeadZone(ry,this.gamepadSettings.deadZone);
+    const nextAiming=trigger(6)>0.22,aimScale=this.mouseAiming||nextAiming?0.72:1;
+    this.yaw-=lookX*this.gamepadSettings.lookSensitivity*delta*aimScale;
+    this.pitch=THREE.MathUtils.clamp(this.pitch-lookY*this.gamepadSettings.lookSensitivity*delta*aimScale,-1.38,1.38);
+    const previousFiring=this.gamepadFiring; this.gamepadFiring=trigger(7)>0.22; this.gamepadAiming=nextAiming; this.gamepadJump=pressed(0);
+    this.firing=this.mouseFiring||this.gamepadFiring; this.aiming=this.mouseAiming||this.gamepadAiming;
+    if(this.gamepadFiring&&!previousFiring)this.fireWeapon();
+    const justPressed=(i:number):boolean=>pressed(i)&&!this.gamepadPreviousButtons.has(i);
+    if(justPressed(1)){if(this.trainingMode)this.reloadPracticeWeapon();else this.handlers.onReload?.();}
+    const weapons=Object.keys(WEAPONS) as WeaponId[],current=weapons.indexOf(this.weaponId);
+    if(justPressed(3)||justPressed(15)){const next=weapons[(current+1)%weapons.length]!;if(this.trainingMode)this.equipPracticeWeapon(next);else this.handlers.onEquip?.(next);}
+    else if(justPressed(14)){const prev=weapons[(current-1+weapons.length)%weapons.length]!;if(this.trainingMode)this.equipPracticeWeapon(prev);else this.handlers.onEquip?.(prev);}
+    this.gamepadPreviousButtons.clear();for(const i of [0,1,3,14,15])if(pressed(i))this.gamepadPreviousButtons.add(i);
+  }
+  private resetFrameTiming(): void { this.accumulator=0; this.clock.start(); }
+  private startAnimationLoop(): void { if(this.disposed||this.contextLost||!this.focused||this.animationRunning)return;this.animationRunning=true;this.resetFrameTiming();this.animationFrame=requestAnimationFrame(this.animate); }
+  private stopAnimationLoop(): void { this.animationRunning=false;if(this.animationFrame)cancelAnimationFrame(this.animationFrame);this.animationFrame=0; }
+  private sendNeutralMovementInput(): void {
+    const input=neutralMovementInput(++this.nextInputSequence,this.yaw);if(!this.networked)return;
+    this.inputHistory.push(input);if(this.inputHistory.length>MOVEMENT.maxInputHistory)this.inputHistory.shift();
+    try{this.handlers.onInput?.(input);}catch{/* The room will resynchronize on reconnect. */}
+  }
 
-    const delta = Math.min(this.clock.getDelta(), 0.1);
+  private animate = (): void => {
+    if (this.disposed || !this.animationRunning || this.contextLost || !this.focused) return;
+    this.animationFrame = requestAnimationFrame(this.animate);
+    if (this.paused) { this.renderer.render(this.scene, this.camera); return; }
+    const delta = Math.min(this.clock.getDelta(), 0.05);
+    this.updateGamepadInput(delta);
     this.accumulator += delta;
     while (this.accumulator >= MOVEMENT.fixedDeltaSeconds) {
       this.updateMovement(MOVEMENT.fixedDeltaSeconds);
@@ -2140,7 +2385,7 @@ export class GameEngine {
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch + this.cameraRecoil;
     const aimFov = this.weaponId === "sniper" ? this.sniperZoomFov : WEAPON_VIEWMODELS[this.weaponId].aimFov;
-    const targetFov = this.aiming ? aimFov : 76;
+    const targetFov = this.aiming ? aimFov : this.graphicsSettings.fieldOfView;
     const nextFov = THREE.MathUtils.lerp(this.camera.fov, targetFov, 1 - Math.exp(-13 * delta));
     if (Math.abs(nextFov - this.camera.fov) > 0.01) {
       this.camera.fov = nextFov;
@@ -2236,19 +2481,10 @@ export class GameEngine {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    cancelAnimationFrame(this.animationFrame);
+    this.stopAnimationLoop();
     if (this.practiceReloadTimer !== null) window.clearTimeout(this.practiceReloadTimer);
-    document.exitPointerLock?.();
-    this.canvas.removeEventListener("click", this.handleCanvasClick);
-    this.canvas.removeEventListener("mousedown", this.handleMouseDown);
-    this.canvas.removeEventListener("mouseup", this.handleMouseUp);
-    this.canvas.removeEventListener("contextmenu", this.handleContextMenu);
-    this.canvas.removeEventListener("wheel", this.handleWheel);
-    document.removeEventListener("pointerlockchange", this.handlePointerLockChange);
-    window.removeEventListener("mousemove", this.handleMouseMove);
-    window.removeEventListener("keydown", this.handleKeyDown);
-    window.removeEventListener("keyup", this.handleKeyUp);
-    window.removeEventListener("resize", this.handleResize);
+    try { document.exitPointerLock?.(); } catch { /* Already unlocked. */ }
+    this.unbindEvents();
 
     const disposedResources = createObjectResourceDisposal();
     for (const id of Array.from(this.remotes.keys())) this.removeRemotePlayer(id, disposedResources);
@@ -2285,6 +2521,8 @@ export class GameEngine {
     this.audio.dispose();
     this.onPauseChange = undefined;
     this.onDamageDirection = undefined;
+    this.runtimeStatusHandler = null;
+    this.gamepadStatusHandler = null;
     this.world?.free();
   }
 }

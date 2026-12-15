@@ -7,17 +7,24 @@ export class GameAudio {
   private master: GainNode | null = null;
   private volume = 0.38;
   private disposed = false;
+  private focusSuspended = false;
   private readonly activeSources = new Set<AudioScheduledSourceNode>();
   private readonly activeNodes = new Set<AudioNode>();
 
   private getContext(): AudioContext | null {
-    if (this.disposed || typeof window === "undefined" || !("AudioContext" in window)) return null;
-
+    if (this.disposed || this.focusSuspended || typeof window === "undefined") return null;
+    const AudioContextConstructor = window.AudioContext
+      ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextConstructor) return null;
+    if (this.context?.state === "closed") {
+      this.context = null;
+      this.master = null;
+    }
     if (!this.context) {
       let context: AudioContext | null = null;
       let master: GainNode | null = null;
       try {
-        context = new AudioContext();
+        context = new AudioContextConstructor();
         master = context.createGain();
         master.gain.value = this.volume;
         master.connect(context.destination);
@@ -29,11 +36,24 @@ export class GameAudio {
         return null;
       }
     }
-
-    if (this.context.state === "suspended") {
-      void this.context.resume().catch(() => undefined);
-    }
+    if (this.context.state === "suspended") void this.context.resume().catch(() => undefined);
     return this.context;
+  }
+
+  /** Prevent ambient sounds from unlocking audio after the page loses focus. */
+  suspendForFocusLoss(): void {
+    this.focusSuspended = true;
+    const context = this.context;
+    if (context && context.state !== "closed" && context.state !== "suspended") {
+      void context.suspend().catch(() => undefined);
+    }
+  }
+
+  /** Resume only from a fresh user gesture, as required by browser autoplay policies. */
+  resumeFromUserGesture(): void {
+    if (this.disposed) return;
+    this.focusSuspended = false;
+    this.getContext();
   }
 
   private disconnectNodes(nodes: readonly AudioNode[]): void {

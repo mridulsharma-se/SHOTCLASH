@@ -43,9 +43,9 @@ function isOriginAllowed(origin: string | undefined, requestHost?: string): bool
 
 // Colyseus matchmaker routes bypass the custom Express middleware, so apply the
 // same exact-origin policy through its supported CORS hook as well.
-matchMaker.controller.getCorsHeaders = (headers): Record<string, string> => {
+matchMaker.controller.getCorsHeaders = (headers) => {
   const origin = headers.get("origin");
-  if (!origin) return { "Access-Control-Allow-Origin": "*" };
+  if (!origin) return { "Access-Control-Allow-Origin": "*", "Vary": "Origin" };
   const allowed = isOriginAllowed(origin, headers.get("host") ?? undefined);
   return {
     "Access-Control-Allow-Origin": allowed ? origin : "null",

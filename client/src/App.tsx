@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
-import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
+import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { ChatPanel } from "./components/ChatPanel.js";
 import type { ChatError, ChatMembership, ChatMessage } from "../../shared/chat.js";
@@ -52,19 +52,33 @@ function readStoredString(key: string, fallback: string): string {
 
 function readStoredNumber(key: string, fallback: number, min: number, max: number): number {
   if (typeof window === "undefined") return fallback;
-  try {
-    const stored = window.localStorage.getItem(key);
-    if (stored === null) return fallback;
-    const value = Number(stored);
-    return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
-  } catch { return fallback; }
+  try { const stored = window.localStorage.getItem(key); if (stored === null) return fallback; const value = Number(stored); return Number.isFinite(value) && value >= min && value <= max ? value : fallback; }
+  catch { return fallback; }
 }
-
+function readStoredEnum<T extends string>(key: string, fallback: T, allowed: readonly T[]): T {
+  const value = readStoredString(key, fallback); return allowed.includes(value as T) ? value as T : fallback;
+}
+type GraphicsPreset = "LOW" | "MEDIUM" | "HIGH" | "CUSTOM";
+const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, "CUSTOM">, GraphicsSettings> = {
+  LOW: { renderScale: 0.75, shadowQuality: "LOW", textureQuality: "LOW", effectsQuality: "LOW", fieldOfView: 90 },
+  MEDIUM: { renderScale: 1, shadowQuality: "MEDIUM", textureQuality: "MEDIUM", effectsQuality: "MEDIUM", fieldOfView: 90 },
+  HIGH: { renderScale: 1.25, shadowQuality: "HIGH", textureQuality: "HIGH", effectsQuality: "HIGH", fieldOfView: 90 }
+};
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [nickname, setNickname] = useState(() => readStoredString("shotclash.nickname", "Rookie").slice(0, 16));
   const [mouseSensitivity, setMouseSensitivity] = useState(() => readStoredNumber("shotclash.sensitivity", 0.0021, 0.0005, 0.005));
   const [masterVolume, setMasterVolume] = useState(() => readStoredNumber("shotclash.volume", 0.38, 0, 1));
+  const [graphicsPreset, setGraphicsPreset] = useState<GraphicsPreset>(() => readStoredEnum("shotclash.graphicsPreset", "MEDIUM", ["LOW", "MEDIUM", "HIGH", "CUSTOM"] as const));
+  const [renderScale, setRenderScale] = useState(() => readStoredNumber("shotclash.renderScale", 1, 0.5, 1.5));
+  const [shadowQuality, setShadowQuality] = useState<ShadowQuality>(() => readStoredEnum("shotclash.shadowQuality", "MEDIUM", ["OFF", "LOW", "MEDIUM", "HIGH"] as const));
+  const [textureQuality, setTextureQuality] = useState<GraphicsQuality>(() => readStoredEnum("shotclash.textureQuality", "MEDIUM", ["LOW", "MEDIUM", "HIGH"] as const));
+  const [effectsQuality, setEffectsQuality] = useState<GraphicsQuality>(() => readStoredEnum("shotclash.effectsQuality", "MEDIUM", ["LOW", "MEDIUM", "HIGH"] as const));
+  const [fieldOfView, setFieldOfView] = useState(() => readStoredNumber("shotclash.fov", 90, 70, 110));
+  const [gamepadDeadZone, setGamepadDeadZone] = useState(() => readStoredNumber("shotclash.gamepadDeadZone", 0.16, 0.05, 0.4));
+  const [gamepadLookSensitivity, setGamepadLookSensitivity] = useState(() => readStoredNumber("shotclash.gamepadLookSensitivity", 2.2, 0.5, 5));
+  const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatus | null>(null);
+  const [gamepadStatus, setGamepadStatus] = useState("");
   const [showSettings, setShowSettings] = useState(false);
   const [connection, setConnection] = useState("CHECKING SERVER");
   const [serverStatus, setServerStatus] = useState<ServerStatus>("checking");
@@ -138,7 +152,52 @@ export default function App() {
     }, 115);
     hitMarkerTimers.current.add(timer);
   };
-
+  const applyGraphicsPreset = (preset: Exclude<GraphicsPreset, "CUSTOM">): void => {
+    const g=GRAPHICS_PRESETS[preset];setGraphicsPreset(preset);setRenderScale(g.renderScale);setShadowQuality(g.shadowQuality);setTextureQuality(g.textureQuality);setEffectsQuality(g.effectsQuality);setFieldOfView(g.fieldOfView);
+  };
+  const markGraphicsCustom=():void=>setGraphicsPreset("CUSTOM");
+  const renderSettingsPanel=(prefix:string)=>(
+    <div className="settings-panel settings-panel-expanded">
+      <div className="settings-group"><div className="settings-group-title">INPUT & AUDIO</div>
+        <label htmlFor={prefix+"-mouse-sensitivity"}><span>MOUSE SENSITIVITY</span><b>{(mouseSensitivity*1000).toFixed(1)}</b></label>
+        <input id={prefix+"-mouse-sensitivity"} type="range" min="0.0005" max="0.005" step="0.0001" value={mouseSensitivity} onChange={e=>setMouseSensitivity(Number(e.target.value))}/>
+        <label htmlFor={prefix+"-master-volume"}><span>MASTER VOLUME</span><b>{Math.round(masterVolume*100)}%</b></label>
+        <input id={prefix+"-master-volume"} type="range" min="0" max="1" step="0.05" value={masterVolume} onChange={e=>setMasterVolume(Number(e.target.value))}/>
+      </div>
+      <div className="settings-group"><div className="settings-group-title">GRAPHICS · LOCAL VISUAL QUALITY ONLY</div>
+        <label htmlFor={prefix+"-graphics-preset"}><span>PRESET</span><b>{graphicsPreset}</b></label>
+        <select id={prefix+"-graphics-preset"} value={graphicsPreset} onChange={e=>{const p=e.target.value as GraphicsPreset;if(p==="CUSTOM")setGraphicsPreset(p);else applyGraphicsPreset(p);}}>
+          <option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option><option value="CUSTOM">CUSTOM</option>
+        </select>
+        <label htmlFor={prefix+"-render-scale"}><span>RENDER RESOLUTION</span><b>{Math.round(renderScale*100)}%</b></label>
+        <input id={prefix+"-render-scale"} type="range" min="0.5" max="1.5" step="0.05" value={renderScale} onChange={e=>{setRenderScale(Number(e.target.value));markGraphicsCustom();}}/>
+        <label htmlFor={prefix+"-shadow-quality"}><span>SHADOW QUALITY</span><b>{shadowQuality}</b></label>
+        <select id={prefix+"-shadow-quality"} value={shadowQuality} onChange={e=>{setShadowQuality(e.target.value as ShadowQuality);markGraphicsCustom();}}>
+          <option value="OFF">OFF</option><option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option>
+        </select>
+        <label htmlFor={prefix+"-texture-quality"}><span>TEXTURE FILTERING</span><b>{textureQuality}</b></label>
+        <select id={prefix+"-texture-quality"} value={textureQuality} onChange={e=>{setTextureQuality(e.target.value as GraphicsQuality);markGraphicsCustom();}}>
+          <option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option>
+        </select>
+        <label htmlFor={prefix+"-effects-quality"}><span>EFFECTS QUALITY</span><b>{effectsQuality}</b></label>
+        <select id={prefix+"-effects-quality"} value={effectsQuality} onChange={e=>{setEffectsQuality(e.target.value as GraphicsQuality);markGraphicsCustom();}}>
+          <option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option>
+        </select>
+        <label htmlFor={prefix+"-fov"}><span>FIELD OF VIEW</span><b>{fieldOfView}°</b></label>
+        <input id={prefix+"-fov"} type="range" min="70" max="110" step="1" value={fieldOfView} onChange={e=>{setFieldOfView(Number(e.target.value));markGraphicsCustom();}}/>
+        <small className="settings-note">Rendering options do not change movement, hitboxes, map geometry or collision.</small>
+      </div>
+      <div className="settings-group"><div className="settings-group-title">GAMEPAD</div>
+        <div className="gamepad-state">{gamepadStatus?"CONNECTED · "+gamepadStatus:"NO CONTROLLER DETECTED · CONNECT A STANDARD GAMEPAD"}</div>
+        <label htmlFor={prefix+"-gamepad-deadzone"}><span>STICK DEAD ZONE</span><b>{Math.round(gamepadDeadZone*100)}%</b></label>
+        <input id={prefix+"-gamepad-deadzone"} type="range" min="0.05" max="0.4" step="0.01" value={gamepadDeadZone} onChange={e=>setGamepadDeadZone(Number(e.target.value))}/>
+        <label htmlFor={prefix+"-gamepad-sensitivity"}><span>LOOK SENSITIVITY</span><b>{gamepadLookSensitivity.toFixed(1)}×</b></label>
+        <input id={prefix+"-gamepad-sensitivity"} type="range" min="0.5" max="5" step="0.1" value={gamepadLookSensitivity} onChange={e=>setGamepadLookSensitivity(Number(e.target.value))}/>
+        <small className="settings-note">Left stick move · right stick look · RT fire · LT aim · A jump · B reload · Y / D-pad switch weapon.</small>
+      </div>
+      <button onClick={toggleFullscreen}>TOGGLE FULLSCREEN ↗</button>
+    </div>
+  );
   const handleChatOpenChange = useCallback((nextOpen: boolean): void => {
     if (nextOpen) {
       if (chatOpen) return;
@@ -173,15 +232,20 @@ export default function App() {
       });
     });
     members.sort((a, b) => a.joinedAt - b.joinedAt);
+    const phase = state.phase as PartyPhase;
     setPartyInfo({
       inviteCode: state.inviteCode,
       leaderSessionId: state.leaderSessionId,
       maxMembers: state.maxMembers,
-      phase: state.phase as PartyPhase,
+      phase,
       mode: state.mode === "tdm" ? "tdm" : "ffa",
       mapId: state.mapId === "cargo" ? "cargo" : "industrial",
       members
     });
+    setPartyStatus(members.some((member) => !member.connected)
+      ? "RECONNECTING"
+      : phase === "searching" ? "SEARCHING FOR SQUAD MATCH"
+        : phase === "inMatch" ? "IN MATCH" : "CONNECTED");
   };
 
   const attachPartyRoom = (room: Room, client: Client): void => {
@@ -189,7 +253,12 @@ export default function App() {
     partyClientRef.current = client;
     setPartyStatus("CONNECTED");
     refreshPartyInfo(room);
-    room.state.onChange(() => refreshPartyInfo(room));
+    const refresh = (): void => refreshPartyInfo(room);
+    room.state.onChange(refresh);
+    const members = (room.state as any).members;
+    members?.onAdd?.(refresh);
+    members?.onChange?.(refresh);
+    members?.onRemove?.(refresh);
     room.onMessage("party:error", (payload: { message?: string }) => {
       setPartyStatus("CONNECTED");
       setError(payload.message || "Party action could not be completed.");
@@ -245,8 +314,10 @@ export default function App() {
       try {
         const baseUrl = SERVER_URL.endsWith("/") ? SERVER_URL.slice(0, -1) : SERVER_URL;
         const response = await fetch(baseUrl + "/health", { signal: controller.signal });
-        const payload = await response.json() as { status?: string; ok?: boolean };
-        if (!response.ok || (payload.ok !== true && payload.status !== "ok")) throw new Error("Game server health check failed.");
+        const payload = await response.json() as { status?: string; ok?: boolean; ready?: boolean };
+        if (!response.ok || (payload.ready !== true && payload.ok !== true && payload.status !== "ok" && payload.status !== "ready")) {
+          throw new Error("Game server health check failed.");
+        }
         if (mounted) setServerStatus("online");
       } catch {
         if (mounted) setServerStatus("offline");
@@ -269,8 +340,20 @@ export default function App() {
       window.localStorage.setItem("shotclash.sensitivity", String(mouseSensitivity));
       window.localStorage.setItem("shotclash.volume", String(masterVolume));
       window.localStorage.setItem("shotclash.map", mapId);
+      window.localStorage.setItem("shotclash.graphicsPreset",graphicsPreset);
+      window.localStorage.setItem("shotclash.renderScale",String(renderScale));
+      window.localStorage.setItem("shotclash.shadowQuality",shadowQuality);
+      window.localStorage.setItem("shotclash.textureQuality",textureQuality);
+      window.localStorage.setItem("shotclash.effectsQuality",effectsQuality);
+      window.localStorage.setItem("shotclash.fov",String(fieldOfView));
+      window.localStorage.setItem("shotclash.gamepadDeadZone",String(gamepadDeadZone));
+      window.localStorage.setItem("shotclash.gamepadLookSensitivity",String(gamepadLookSensitivity));
     } catch { /* Browser storage may be unavailable. */ }
-  }, [nickname, mouseSensitivity, masterVolume, mapId]);
+  }, [nickname,mouseSensitivity,masterVolume,mapId,graphicsPreset,renderScale,shadowQuality,textureQuality,effectsQuality,fieldOfView,gamepadDeadZone,gamepadLookSensitivity]);
+  useEffect(()=>{
+    engineRef.current?.setGraphicsSettings({renderScale,shadowQuality,textureQuality,effectsQuality,fieldOfView});
+    engineRef.current?.setGamepadSettings({deadZone:gamepadDeadZone,lookSensitivity:gamepadLookSensitivity});
+  },[renderScale,shadowQuality,textureQuality,effectsQuality,fieldOfView,gamepadDeadZone,gamepadLookSensitivity]);
 
   useEffect(() => {
     if (screen !== "game" || !canvasRef.current) return;
@@ -304,17 +387,15 @@ export default function App() {
         inviteDetails = { roomId: payload.roomId, mode: payload.mode ?? "ffa", mapId: payload.mapId ?? "industrial" };
       }
       engine = new GameEngine(canvasRef.current!, partyMatchMeta?.mapId ?? inviteDetails?.mapId ?? mapId);
-      await engine.start();
-      engineRef.current = engine;
-      engine.setPauseHandler((paused) => {
-        setIsPaused(paused);
-        if (paused) setShowScoreboard(false);
-      });
-      engine.setDamageDirectionHandler((angle) => {
-        setDamageDirection(angle);
-        window.setTimeout(() => setDamageDirection(null), 520);
-      });
+      engine.setPauseHandler(paused=>{setIsPaused(paused);if(paused)setShowScoreboard(false);});
+      engine.setDamageDirectionHandler(angle=>{setDamageDirection(angle);window.setTimeout(()=>setDamageDirection(null),520);});
+      engine.setRuntimeStatusHandler(setRuntimeStatus);
+      engine.setGamepadStatusHandler((connected,id)=>setGamepadStatus(connected?(id||"CONTROLLER CONNECTED"):""));
+      engine.setGraphicsSettings({renderScale,shadowQuality,textureQuality,effectsQuality,fieldOfView});
+      engine.setGamepadSettings({deadZone:gamepadDeadZone,lookSensitivity:gamepadLookSensitivity});
       engine.setPaused(true);
+      await engine.start();
+      engineRef.current=engine;
       engine.setBotDifficulty(botDifficulty);
       engine.setSensitivity(mouseSensitivity);
       engine.setAudioVolume(masterVolume);
@@ -359,7 +440,9 @@ export default function App() {
       }
 
       setConnection("CONNECTING TO ARENA");
-      const client = new Client(SERVER_URL);
+      const client = privateAction === "party" && partyClientRef.current
+        ? partyClientRef.current
+        : new Client(SERVER_URL);
       if (privateAction === "party") {
         room = await client.consumeSeatReservation(partyReservation as any);
         pendingPartyReservationRef.current = null;
@@ -608,9 +691,10 @@ export default function App() {
     };
 
     boot().catch((cause: unknown) => {
-      if (cancelled) return;
-      const message = cause instanceof Error ? cause.message : "Unable to connect to the game server.";
-      const roomFull = /full|capacity|maximum clients/i.test(message);
+      if(cancelled)return;
+      const message=cause instanceof Error?cause.message:"Unable to connect to the game server.";
+      engine?.dispose();if(engineRef.current===engine)engineRef.current=null;
+      const roomFull=/full|capacity|maximum clients/i.test(message);
       const invalidInvite = /invite code|invite not found|room has closed|room closed/i.test(message);
       const localMode = gameMode === "practice" || gameMode === "bots";
       setError(roomFull
@@ -708,11 +792,8 @@ export default function App() {
     setDeaths(0);
     setMatchEnd("");
     setHitMarker(false);
-    setDamageDirection(null);
-    setIsPaused(false);
-    setIsBooting(false);
-    setIsLaunching(false);
-    setShowSettings(false);
+    setDamageDirection(null);setIsPaused(false);setRuntimeStatus(null);setGamepadStatus("");
+    setIsBooting(false);setIsLaunching(false);setShowSettings(false);
     setRedScore(0);
     setBlueScore(0);
     setTrainingStats({
@@ -890,9 +971,11 @@ export default function App() {
     engineRef.current?.resume();
   };
 
-  const toggleFullscreen = (): void => {
-    if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.();
-    else void document.exitFullscreen?.();
+  const toggleFullscreen=():void=>{
+    try{const op=document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();
+      if(!op){setRuntimeStatus({kind:"warning",message:"Fullscreen is unavailable in this browser or document context."});return;}
+      void Promise.resolve(op).catch(()=>setRuntimeStatus({kind:"warning",message:"The browser blocked fullscreen. Try again from a direct click."}));
+    }catch{setRuntimeStatus({kind:"warning",message:"The browser could not change fullscreen mode."});}
   };
 
   const formattedTime = Math.floor(matchSeconds / 60).toString().padStart(2, "0")
@@ -910,7 +993,7 @@ export default function App() {
   if (screen === "game") {
     return (
       <main className={"game-screen" + (damageDirection !== null ? " damage-active" : "")}>
-        <canvas ref={canvasRef} className="game-canvas" aria-label="SHOTCLASH 3D arena" />
+        <canvas ref={canvasRef} className="game-canvas" tabIndex={0} aria-label="SHOTCLASH 3D arena" />
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
@@ -918,6 +1001,7 @@ export default function App() {
           {activeMode === "tdm" && <div className="hud-team-score"><b className="red-score">RED {redScore}</b><span>—</span><b className="blue-score">BLUE {blueScore}</b></div>}
           <div className="hud-actions">
             {activeRoomCode && <button className="room-code-button" title="Copy private invite code" aria-label={"Copy room code " + activeRoomCode} onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button>}
+            {gamepadStatus&&<span className="gamepad-pill" title={gamepadStatus}>GAMEPAD READY</span>}
             <span className={"connection-pill " + (connection.startsWith("ONLINE") ? "online" : connection.startsWith("RECONNECTING") ? "reconnecting" : "")}>{connection}</span>
             <button className="icon-button pause-trigger" onClick={pauseArena} title="Pause match" aria-label="Pause match">Ⅱ</button>
           </div>
@@ -1027,17 +1111,10 @@ export default function App() {
               <span className="eyebrow">SHOTCLASH · FIELD CONTROL</span>
               <h2 id="pause-title">MATCH PAUSED</h2>
               <p>{connection === "DISCONNECTED" ? "Connection lost. Return to the menu and retry the arena." : "Movement and local simulation are frozen until you resume."}</p>
+              {runtimeStatus&&<div className={"runtime-status "+runtimeStatus.kind} role={runtimeStatus.kind==="error"?"alert":"status"} aria-live="polite">{runtimeStatus.message}</div>}
               <button className="overlay-primary" onClick={resumeArena} disabled={connection === "DISCONNECTED"}>RESUME MATCH <b>→</b></button>
               <button className="overlay-secondary" onClick={() => setShowSettings((current) => !current)}>{showSettings ? "CLOSE SETTINGS" : "SETTINGS"}</button>
-              {showSettings && (
-                <div className="pause-settings">
-                  <label htmlFor="pause-sensitivity"><span>MOUSE SENSITIVITY</span><b>{(mouseSensitivity * 1000).toFixed(1)}</b></label>
-                  <input id="pause-sensitivity" type="range" min="0.0005" max="0.005" step="0.0001" value={mouseSensitivity} onChange={(event) => setMouseSensitivity(Number(event.target.value))} />
-                  <label htmlFor="pause-volume"><span>MASTER VOLUME</span><b>{Math.round(masterVolume * 100)}%</b></label>
-                  <input id="pause-volume" type="range" min="0" max="1" step="0.05" value={masterVolume} onChange={(event) => setMasterVolume(Number(event.target.value))} />
-                  <button className="overlay-secondary" onClick={toggleFullscreen}>TOGGLE FULLSCREEN</button>
-                </div>
-              )}
+              {showSettings&&renderSettingsPanel("pause")}
               <button className="overlay-quiet" onClick={leaveArena}>LEAVE MATCH</button>
             </section>
           </div>
@@ -1058,7 +1135,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="game-hint">{activeMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : activeMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span><span>ESC PAUSE</span></div>
+        <div className="game-hint">{activeMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : activeMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span><span>ESC PAUSE</span>{gamepadStatus&&<span>RT FIRE · LT AIM · A JUMP · B RELOAD · Y / D-PAD WEAPON</span>}</div>
       </main>
     );
   }
@@ -1169,7 +1246,7 @@ export default function App() {
             </div>
             {!partyInfo ? (
               <>
-                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode}>
+                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode || serverStatus !== "online"}>
                   {partyBusy ? "CONNECTING..." : "CREATE PARTY"} <b>+</b>
                 </button>
                 <div className="party-join-row">
@@ -1179,9 +1256,9 @@ export default function App() {
                     value={partyJoinCode}
                     onChange={(event) => setPartyJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     placeholder="8-CHARACTER PARTY CODE"
-                    disabled={partyBusy || isLaunching}
+                    disabled={partyBusy || isLaunching || serverStatus !== "online"}
                   />
-                  <button onClick={() => void joinParty()} disabled={partyBusy || isLaunching || partyJoinCode.length !== 8}>JOIN</button>
+                  <button onClick={() => void joinParty()} disabled={partyBusy || isLaunching || serverStatus !== "online" || partyJoinCode.length !== 8}>JOIN</button>
                 </div>
                 <p className="party-help">Create a squad, share its invite code, and queue together.</p>
               </>
@@ -1252,22 +1329,9 @@ export default function App() {
           <button className="settings-toggle" onClick={() => setShowSettings((current) => !current)}>
             {showSettings ? "CLOSE SETTINGS −" : "MOUSE / DISPLAY SETTINGS +"}
           </button>
-          {showSettings && (
-            <div className="settings-panel">
-              <label htmlFor="mouse-sensitivity">
-                <span>MOUSE SENSITIVITY</span><b>{(mouseSensitivity * 1000).toFixed(1)}</b>
-              </label>
-              <input id="mouse-sensitivity" type="range" min="0.0005" max="0.005" step="0.0001"
-                value={mouseSensitivity} onChange={(event) => setMouseSensitivity(Number(event.target.value))} />
-              <label htmlFor="master-volume">
-                <span>MASTER VOLUME</span><b>{Math.round(masterVolume * 100)}%</b>
-              </label>
-              <input id="master-volume" type="range" min="0" max="1" step="0.05"
-                value={masterVolume} onChange={(event) => setMasterVolume(Number(event.target.value))} />
-              <button onClick={toggleFullscreen}>TOGGLE FULLSCREEN ↗</button>
-            </div>
-          )}
-          {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+          {showSettings&&renderSettingsPanel("menu")}
+          {error&&<div className="error-message" role="alert" aria-live="assertive">{error}</div>}
+          {runtimeStatus?.kind==="error"&&<div className="runtime-status error" role="alert">{runtimeStatus.message}</div>}
         </div>
       </section>
 
