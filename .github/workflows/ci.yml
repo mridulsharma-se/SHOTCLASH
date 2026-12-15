@@ -97,7 +97,7 @@ jobs:
             -o Dir::Etc::sourcelist="sources.list.d/ubuntu.sources" \
             -o Dir::Etc::sourceparts="-" \
             -o APT::Get::List-Cleanup="0"
-          sudo apt-get install -y --no-install-recommends libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1
+          sudo apt-get install -y --no-install-recommends libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1 libegl1 libegl-mesa0
       - name: Cache Blender 4.2.23 archive
         if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         uses: actions/cache@v4
