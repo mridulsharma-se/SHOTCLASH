@@ -63,9 +63,9 @@ export class GameAudio {
       onEnded?.();
     };
 
+    source.addEventListener("ended", cleanup, { once: true });
     this.activeSources.add(source);
     for (const node of nodes) this.activeNodes.add(node);
-    source.addEventListener("ended", cleanup, { once: true });
     return cleanup;
   }
 
