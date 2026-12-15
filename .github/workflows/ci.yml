@@ -42,7 +42,12 @@ jobs:
             if curl --fail --silent http://127.0.0.1:2567/health > /dev/null; then break; fi
             sleep 1
           done
-          curl --fail --silent --show-error http://127.0.0.1:2567/health | grep -q '"status":"ok"'
+          health_response="$(curl --fail --silent --show-error http://127.0.0.1:2567/health)"
+          if [[ "$health_response" != *'"status":"ok"'* ]]; then
+            echo "Unexpected health response: $health_response"
+            docker logs shotclash-smoke
+            exit 1
+          fi
           docker exec shotclash-smoke test -f /app/dist/index.html
           curl --fail --silent --show-error -D /tmp/shotclash-headers http://127.0.0.1:2567/ -o /tmp/shotclash-index.html
           if ! grep -q 'id="root"' /tmp/shotclash-index.html; then
