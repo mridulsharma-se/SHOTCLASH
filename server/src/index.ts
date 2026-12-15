@@ -7,30 +7,18 @@ import { findPrivateRoom } from "./inviteCodes.js";
 
 const port = Number(process.env.PORT ?? 2567);
 const distRoot = resolve(process.cwd(), "dist");
-const contentTypes: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".glb": "model/gltf-binary",
-  ".wasm": "application/wasm"
-};
+const indexPath = resolve(distRoot, "index.html");
 
 const gameServer = new Server({
   transport: new WebSocketTransport(),
   express: (app) => {
     app.use((request, response, next) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
+      response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      response.setHeader("Access-Control-Allow-Headers", "Content-Type");
       response.setHeader("Cache-Control", "no-store");
+
       if (request.method === "OPTIONS") {
-        response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
         response.status(204).end();
         return;
       }
@@ -41,10 +29,10 @@ const gameServer = new Server({
       response.status(200).json({ status: "ok", service: "shotclash" });
     });
 
-    app.get("/api/invite/:code", (request, response) => {
+    app.get("/api/invite/:code", (request, response, next) => {
       const code = request.params.code ?? "";
       if (!/^[A-Za-z0-9]{6}$/.test(code)) {
-        response.status(404).json({ error: "Invite code not found or room closed." });
+        next();
         return;
       }
       const invite = findPrivateRoom(code);
@@ -54,7 +42,7 @@ const gameServer = new Server({
     });
 
     app.use((request, response, next) => {
-      if (request.method !== "GET") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
         next();
         return;
       }
@@ -74,7 +62,6 @@ const gameServer = new Server({
         return;
       }
 
-      const indexPath = resolve(distRoot, "index.html");
       const filePath = existsSync(requestedPath) && statSync(requestedPath).isFile()
         ? requestedPath
         : indexPath;
@@ -83,6 +70,21 @@ const gameServer = new Server({
         return;
       }
 
+      const contentTypes: Record<string, string> = {
+        ".html": "text/html; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".svg": "image/svg+xml",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".ico": "image/x-icon",
+        ".woff2": "font/woff2",
+        ".glb": "model/gltf-binary",
+        ".wasm": "application/wasm"
+      };
       const extension = extname(filePath).toLowerCase();
       response.setHeader("Content-Type", contentTypes[extension] ?? "application/octet-stream");
       response.setHeader(
