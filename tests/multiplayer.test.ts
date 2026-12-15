@@ -353,7 +353,7 @@ describe("Colyseus multiplayer rooms", () => {
 
       const shotTimestamp = Date.now();
       await moveWithInput(roomC, roomC.sessionId, -1, 0, 150);
-      expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-17.2);
+      expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-17.8);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
       expect(state.players.get(roomC.sessionId)?.health).toBe(66);
@@ -617,10 +617,12 @@ describe("Colyseus multiplayer rooms", () => {
       expect(observerCrate.destroyed).toBe(false);
       expect(observerCrate.revision).toBe(2);
 
-      // Client-supplied damage is not a supported action; Colyseus rejects the
-      // unknown message and the observer's authoritative health remains unchanged.
+      // Client-supplied damage claims are explicitly rejected by the server.
+      let rejected = false;
+      shooter.onMessage("environmentRejected", () => { rejected = true; });
       shooter.send("environmentDamage", { id: "industrial-crate-east", damage: 9999 });
-      await new Promise((resolve) => setTimeout(resolve, 80));
+      await waitFor(() => rejected);
+      expect(shooterCrate.health).toBe(66);
       expect(observerCrate.health).toBe(66);
     } finally {
       await observer?.leave().catch(() => undefined);

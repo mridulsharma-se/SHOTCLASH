@@ -210,6 +210,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.onMessage("shoot", (client, payload: unknown) => {
       this.handleShoot(client, payload);
     });
+    this.onMessage("environmentDamage", (client) => {
+      if (!this.consumeCombatMessage(client.sessionId, Date.now())) return;
+      client.send("environmentRejected", { reason: "server-authoritative" });
+    });
     this.onMessage("reload", (client) => {
       this.handleReload(client);
     });
