@@ -13,6 +13,16 @@ describe("map-aware spawn layouts", () => {
           expect(isPlayerPositionBlocked({ x: spawn.x, y: 0.92, z: spawn.z }, blockers)).toBe(false);
         }
       });
+      if (mode === "tdm") {
+        it(`mirrors ${mapId} TDM spawn pairs across the arena center`, () => {
+          for (let ordinal = 0; ordinal < 8; ordinal += 2) {
+            const teamZero = getArenaSpawn(mapId, "tdm", ordinal, 0);
+            const teamOne = getArenaSpawn(mapId, "tdm", ordinal + 1, 1);
+            expect(teamOne.x).toBe(-teamZero.x);
+            expect(teamOne.z).toBe(-teamZero.z);
+          }
+        });
+      }
     }
   }
 });
