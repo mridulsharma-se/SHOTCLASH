@@ -119,3 +119,7 @@ The inspection render pass re-imports each exported GLB into a clean Blender sce
 
 
 The feature-branch CI asset filter watches this directory, so changes to either generator, the instance smoke test, or this guide rerun the Blender export and validation pipeline for both team characters.
+
+### CI generation and review
+
+The feature-branch workflow provisions Blender 4.2.23 LTS from the official Blender mirror when files under `tools/blender/` or the generated weapon/character asset directories change. It re-imports the exported GLBs, validates attachment nodes and geometry budgets, and uploads individual inspection renders so the models can be reviewed before the workflow commits them.
