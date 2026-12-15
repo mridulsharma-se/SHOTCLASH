@@ -69,7 +69,8 @@ describe("PartyService", () => {
   it("creates unique invite codes and enforces party capacity and invite validation", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
-      joinById: async () => makeReservation("match", "reserved")
+      joinById: async () => makeReservation("match", "reserved"),
+      lock: async () => undefined
     }, createMemoryInviteStore());
     await service.createParty("party-a", "ffa", "industrial");
     service.addLeader("party-a", createMember("a"));
@@ -94,7 +95,8 @@ describe("PartyService", () => {
   it("restricts leader actions, tracks readiness, and transfers leadership on disconnect", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
-      joinById: async () => makeReservation("match", "reserved")
+      joinById: async () => makeReservation("match", "reserved"),
+      lock: async () => undefined
     }, createMemoryInviteStore());
     await service.createParty("party", "ffa", "industrial");
     service.addLeader("party", createMember("leader"));
@@ -116,7 +118,8 @@ describe("PartyService", () => {
   it("cancels matchmaking when a squad member disconnects and requires everyone to ready again", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
-      joinById: async () => makeReservation("match", "reserved")
+      joinById: async () => makeReservation("match", "reserved"),
+      lock: async () => undefined
     }, createMemoryInviteStore());
     await service.createParty("party", "ffa", "cargo");
     service.addLeader("party", createMember("leader"));
@@ -149,7 +152,8 @@ describe("PartyService", () => {
       joinById: async (roomId) => {
         joinCalls.push(roomId);
         return makeReservation(roomId, "seat-" + ++nextSession);
-      }
+      },
+      lock: async () => undefined
     }, createMemoryInviteStore());
     const deliveries = new Map<string, PartySeatReservation>();
     const callbacks = {
