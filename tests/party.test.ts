@@ -324,10 +324,10 @@ describe("Colyseus party rooms", () => {
       expect((matchRooms[0]!.state as any).maxPlayers).toBe(8);
       expect((matchRooms[0]!.state as any).mode).toBe("tdm");
       const players = (matchRooms[0]!.state as any).players;
-      const alphaTeam = players.get(partyOne.sessionId).team;
-      const bravoTeam = players.get(wingOne.sessionId).team;
-      const charlieTeam = players.get(partyTwo.sessionId).team;
-      const deltaTeam = players.get(wingTwo.sessionId).team;
+      const alphaTeam = players.get(reservations.get(0).sessionId).team;
+      const bravoTeam = players.get(reservations.get(1).sessionId).team;
+      const charlieTeam = players.get(reservations.get(2).sessionId).team;
+      const deltaTeam = players.get(reservations.get(3).sessionId).team;
       expect(alphaTeam).toBe(bravoTeam);
       expect(charlieTeam).toBe(deltaTeam);
       expect(alphaTeam).not.toBe(charlieTeam);
