@@ -636,7 +636,7 @@ describe("Colyseus multiplayer rooms", () => {
       expect(hostState.players.get(host.sessionId)?.health).toBe(150);
       expect(hostState.players.get(host.sessionId)?.weaponId).toBe("pistol");
       expect(hostState.rules.customModifiers.size).toBe(0);
-      expect(findPrivateRoom(hostState.inviteCode)).toMatchObject({
+      expect(await findPrivateRoom(hostState.inviteCode)).toMatchObject({
         roomId: host.roomId, mode: "ffa", mapId: "cargo", maxPlayers: 4, scoreLimit: 7, matchSeconds: 480
       });
 
