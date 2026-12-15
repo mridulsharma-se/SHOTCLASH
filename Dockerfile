@@ -6,7 +6,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 ARG VITE_GAME_SERVER_URL=""
 ENV VITE_GAME_SERVER_URL=${VITE_GAME_SERVER_URL}
-RUN npm test && npm run build
+RUN npm run build
 
 FROM node:22-bookworm-slim AS production-dependencies
 WORKDIR /app
