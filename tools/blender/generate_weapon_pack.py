@@ -262,7 +262,7 @@ def add_trigger(parts: list, name: str, y: float, z: float, mats: dict):
 def add_grip(parts: list, name: str, y: float, z: float, mats: dict,
              width: float = 0.14, length: float = 0.22, height: float = 0.28):
     parts.append(add_box(f"{name} / polymer grip core", (width, length, height),
-                         (0.0, y, z), mats["polymer"], 0.025,
+                         (0.0, y, z), mats["rubber"], 0.025,
                          (math.radians(-8), 0.0, 0.0)))
     for index in range(6):
         offset = (index - 2.5) * height / 7
@@ -310,6 +310,10 @@ def add_muzzle_brake(parts: list, name: str, y: float, z: float,
                                 (0.0, y, z), mats["graphite"], 28))
     parts.append(add_cylinder_y(f"{name} / crown ring", radius * 1.12, 0.025,
                                 (0.0, y + 0.065, z), mats["steel"], 28))
+    parts.append(add_cylinder_y(f"{name} / recessed bore", radius * 0.48, 0.012,
+                                (0.0, y + 0.073, z), mats["rubber"], 28))
+    parts.append(add_cylinder_y(f"{name} / inner bore lip", radius * 0.72, 0.009,
+                                (0.0, y + 0.078, z), mats["steel"], 28))
     for side in (-1, 1):
         for row in (-1, 1):
             parts.append(add_box(f"{name} / side port", (0.012, 0.045, 0.018),
@@ -325,7 +329,7 @@ def add_bipod(parts: list, name: str, y: float, z: float, mats: dict):
                              (side * 0.09, y + 0.035, z - 0.27), mats["steel"],
                              0.008, (math.radians(12), side * math.radians(9), 0.0)))
         parts.append(add_box(f"{name} / rubber foot {side:+d}", (0.06, 0.07, 0.045),
-                             (side * 0.09, y + 0.08, z - 0.48), mats["polymer"], 0.01))
+                             (side * 0.09, y + 0.08, z - 0.48), mats["rubber"], 0.01))
 
 
 def add_stock(parts: list, name: str, mats: dict, compact: bool = False):
@@ -338,7 +342,7 @@ def add_stock(parts: list, name: str, mats: dict, compact: bool = False):
                          mats["polymer"], 0.035))
     parts.append(add_box(f"{name} / rubber butt pad", (0.205, 0.045, 0.22),
                          (0.0, -0.69 if not compact else -0.58, 0.13),
-                         mats["graphite"], 0.014))
+                         mats["rubber"], 0.014))
     if not compact:
         parts.append(add_box(f"{name} / cheek riser", (0.17, 0.26, 0.055),
                              (0.0, -0.43, 0.255), mats["polymer"], 0.018))
@@ -370,6 +374,88 @@ def add_shell(parts: list, name: str, x: float, y: float, z: float, mats: dict):
     parts.append(add_cylinder_x(f"{name} / brass head", 0.026, 0.025,
                                 (x + (0.075 if x > 0 else -0.075), y, z),
                                 mats["brass"], 16))
+
+
+def add_branding_and_wear(parts: list, weapon_id: str, mats: dict):
+    """Add restrained SHOTCLASH ID plates and physical edge-scuff accents."""
+    specs = {
+        "assaultRifle": (0.118, 0.08, 0.22),
+        "sniper": (0.128, 0.08, 0.20),
+        "shotgun": (0.143, 0.10, 0.20),
+        "smg": (0.108, 0.05, 0.20),
+        "pistol": (0.093, 0.02, 0.22),
+    }
+    side_x, receiver_y, receiver_z = specs[weapon_id]
+    parts.append(add_box(f"SC / {weapon_id} SHOTCLASH crest plate",
+                         (0.006, 0.145, 0.052),
+                         (side_x, receiver_y, receiver_z + 0.055),
+                         mats["graphite"], 0.003))
+    # A compact orange SC monogram: three separate machined strokes.
+    parts.append(add_box(f"SC / {weapon_id} crest vertical",
+                         (0.004, 0.008, 0.032),
+                         (side_x + 0.004, receiver_y - 0.047, receiver_z + 0.055),
+                         mats["orange"], 0.001))
+    parts.append(add_box(f"SC / {weapon_id} crest upper",
+                         (0.004, 0.025, 0.006),
+                         (side_x + 0.004, receiver_y - 0.032, receiver_z + 0.068),
+                         mats["orange"], 0.001))
+    parts.append(add_box(f"SC / {weapon_id} crest lower",
+                         (0.004, 0.021, 0.006),
+                         (side_x + 0.004, receiver_y - 0.030, receiver_z + 0.043),
+                         mats["orange"], 0.001))
+    scratches = (
+        (-0.075, 0.012, 0.034), (-0.018, -0.010, 0.052),
+        (0.052, 0.014, 0.028), (0.105, -0.012, 0.041),
+        (0.158, 0.008, 0.025), (0.205, -0.008, 0.032),
+    )
+    for index, (offset_y, offset_z, length) in enumerate(scratches):
+        parts.append(add_box(f"SC / {weapon_id} receiver edge scuff {index + 1}",
+                             (0.0025, length, 0.0025),
+                             (side_x + 0.008, receiver_y + offset_y,
+                              receiver_z + offset_z),
+                             mats["steel"] if index % 2 == 0 else mats["graphite"],
+                             0.0004,
+                             (math.radians((index % 3 - 1) * 7), 0.0, 0.0)))
+    for index, offset_y in enumerate((-0.12, 0.17)):
+        parts.append(add_box(f"SC / {weapon_id} worn receiver corner {index + 1}",
+                             (0.003, 0.018, 0.006),
+                             (side_x + 0.006, receiver_y + offset_y, receiver_z + 0.082),
+                             mats["steel"], 0.0006))
+
+
+def uv_unwrap_object(obj):
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.018,
+                             correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def join_mesh_group(objects: list, name: str):
+    if not objects:
+        return None
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    joined = bpy.context.object
+    joined.name = name
+    return joined
+
+
+def world_center(objects: list):
+    corners = []
+    for obj in objects:
+        corners.extend(obj.matrix_world @ Vector(corner) for corner in obj.bound_box)
+    if not corners:
+        return Vector((0.0, 0.0, 0.0))
+    minimum = Vector(tuple(min(point[index] for point in corners) for index in range(3)))
+    maximum = Vector(tuple(max(point[index] for point in corners) for index in range(3)))
+    return (minimum + maximum) * 0.5
 
 
 def add_marker(name: str, location: tuple[float, float, float], root):
