@@ -829,7 +829,7 @@ export default function App() {
 
         {combatFeedback && <div className={"combat-feedback " + combatFeedback.kind}>{combatFeedback.text}</div>}
 
-        {spectatorState.mode === "inactive" && <div className={"crosshair " + (hitMarker ? "hit" : "")} aria-hidden="true"}>
+        {spectatorState.mode === "inactive" && <div className={"crosshair " + (hitMarker ? "hit" : "")} aria-hidden="true">
           <i /><i /><i /><i />
           {hitMarker && <b>×</b>}
         </div>}
