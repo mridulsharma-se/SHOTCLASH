@@ -23,7 +23,7 @@ export class PartyMatchRoom extends ArenaRoom {
   override async onDispose(): Promise<void> {
     await super.onDispose();
     await Promise.all(this.partyRoomIds.map((partyRoomId) =>
-      matchMaker.remoteRoomCall<PartyRoom, "handleMatchRoomDisposed">(
+      matchMaker.remoteRoomCall<PartyRoom>(
         partyRoomId,
         "handleMatchRoomDisposed",
         [this.roomId]
