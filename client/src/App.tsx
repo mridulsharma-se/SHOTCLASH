@@ -23,6 +23,25 @@ type PlayerRow = {
 const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:2567");
 
 type ServerStatus = "checking" | "online" | "offline";
+type PartyMode = "ffa" | "tdm";
+type PartyPhase = "lobby" | "searching" | "inMatch";
+type PartyMemberRow = {
+  sessionId: string;
+  name: string;
+  ready: boolean;
+  connected: boolean;
+  joinedAt: number;
+};
+type PartyInfo = {
+  inviteCode: string;
+  leaderSessionId: string;
+  maxMembers: number;
+  phase: PartyPhase;
+  mode: PartyMode;
+  mapId: ArenaMapId;
+  members: PartyMemberRow[];
+};
+type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };
 
 function readStoredString(key: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
@@ -69,8 +88,12 @@ export default function App() {
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [scoreLimit, setScoreLimit] = useState(20);
   const [matchMinutes, setMatchMinutes] = useState(5);
-  const [privateAction, setPrivateAction] = useState<"public" | "create" | "join">("public");
+  const [privateAction, setPrivateAction] = useState<"public" | "create" | "join" | "party">("public");
   const [roomCode, setRoomCode] = useState("");
+  const [partyInfo, setPartyInfo] = useState<PartyInfo | null>(null);
+  const [partyJoinCode, setPartyJoinCode] = useState("");
+  const [partyBusy, setPartyBusy] = useState(false);
+  const [partyStatus, setPartyStatus] = useState("NOT IN A PARTY");
   const [activeRoomCode, setActiveRoomCode] = useState("");
   const [activeMaxPlayers, setActiveMaxPlayers] = useState(8);
   const [redScore, setRedScore] = useState(0);
@@ -84,6 +107,10 @@ export default function App() {
   });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
+  const partyRoomRef = useRef<Room | null>(null);
+  const partyClientRef = useRef<Client | null>(null);
+  const pendingPartyReservationRef = useRef<unknown>(null);
+  const pendingPartyMatchRef = useRef<PartyMatchMeta | null>(null);
   const serverShuttingDown = useRef(false);
   const engineRef = useRef<GameEngine | null>(null);
   const launchLock = useRef(false);
@@ -101,6 +128,79 @@ export default function App() {
       setHitMarker(false);
     }, 115);
     hitMarkerTimers.current.add(timer);
+  };
+
+  const refreshPartyInfo = (room: Room): void => {
+    const state = room.state as any;
+    if (!state?.members) return;
+    const members: PartyMemberRow[] = [];
+    state.members.forEach((member: any, sessionId: string) => {
+      members.push({
+        sessionId,
+        name: member.name,
+        ready: member.ready,
+        connected: member.connected !== false,
+        joinedAt: member.joinedAt
+      });
+    });
+    members.sort((a, b) => a.joinedAt - b.joinedAt);
+    setPartyInfo({
+      inviteCode: state.inviteCode,
+      leaderSessionId: state.leaderSessionId,
+      maxMembers: state.maxMembers,
+      phase: state.phase as PartyPhase,
+      mode: state.mode === "tdm" ? "tdm" : "ffa",
+      mapId: state.mapId === "cargo" ? "cargo" : "industrial",
+      members
+    });
+  };
+
+  const attachPartyRoom = (room: Room, client: Client): void => {
+    partyRoomRef.current = room;
+    partyClientRef.current = client;
+    setPartyStatus("CONNECTED");
+    refreshPartyInfo(room);
+    room.state.onChange(() => refreshPartyInfo(room));
+    room.onMessage("party:error", (payload: { message?: string }) => {
+      setError(payload.message || "Party action could not be completed.");
+    });
+    room.onMessage("party:matchmakingError", (payload: { message?: string }) => {
+      setPartyStatus("CONNECTED");
+      setError(payload.message || "Party matchmaking could not be completed.");
+    });
+    room.onMessage("party:kicked", (payload: { message?: string }) => {
+      setError(payload.message || "You were removed from the party.");
+      if (partyRoomRef.current === room) {
+        partyRoomRef.current = null;
+        partyClientRef.current = null;
+        setPartyInfo(null);
+        setPartyStatus("NOT IN A PARTY");
+      }
+      void room.leave().catch(() => undefined);
+    });
+    room.onMessage("party:matchFound", (reservation: unknown) => {
+      if (launchLock.current || !reservation) return;
+      const state = room.state as any;
+      const matchMeta: PartyMatchMeta = {
+        mode: state.mode === "tdm" ? "tdm" : "ffa",
+        mapId: state.mapId === "cargo" ? "cargo" : "industrial"
+      };
+      pendingPartyReservationRef.current = reservation;
+      pendingPartyMatchRef.current = matchMeta;
+      setGameMode(matchMeta.mode);
+      setMapId(matchMeta.mapId);
+      beginMatch("party", matchMeta.mode);
+    });
+    room.onDrop(() => setPartyStatus("RECONNECTING"));
+    room.onReconnect(() => setPartyStatus("CONNECTED"));
+    room.onLeave((code) => {
+      if (partyRoomRef.current !== room) return;
+      partyRoomRef.current = null;
+      partyClientRef.current = null;
+      setPartyInfo(null);
+      setPartyStatus("NOT IN A PARTY");
+      if (code !== 4000 && code !== 4003) setError("Party connection ended. Create or join the party again.");
+    });
   };
 
   useEffect(() => {
