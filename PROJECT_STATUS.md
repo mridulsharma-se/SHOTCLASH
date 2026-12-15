@@ -39,6 +39,7 @@ Last updated: 2026-12-16
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
 - [ ] Final textured weapon assets, shell ejection and spatialized remote-player audio.
 
+- [ ] Basic AI bots with navigation, player detection, cover use and an offline bot-skirmish mode.
 - [ ] Additional maps, rigged/animated production character assets and advanced visual effects.
 - [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.
 - [ ] PostgreSQL persistence, profiles and progression.
@@ -51,10 +52,10 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 
 - Added an offline practice mode that runs without the Colyseus server. Five targets (three moving, two stationary) respawn after hits; local ammo, reload, score and accuracy are tracked.
 - Converted the shotgun from a single ray into eight independently spread server-validated pellets. TDM friendly fire is disabled.
-- Added distinct procedural weapon viewmodels, per-weapon recoil, reload motion, ADS alignment, sniper zoom, stylized animated third-person characters, menu sensitivity/fullscreen settings and synthesized weapon/footstep audio.
+- Added distinct procedural weapon viewmodels, per-weapon recoil, reload motion, ADS alignment, sniper zoom, stylized animated third-person characters, menu sensitivity/master-volume/fullscreen settings and synthesized weapon/footstep audio.
 - Added server-side cover collision checks, jump-envelope validation and local correction messages.
 - Added an integration test for shotgun pellet damage and one-shell ammunition consumption.
 
 ## Validation
 
-GitHub Actions run 49649042325 completed successfully: npm install reported zero vulnerabilities; full and production npm audits passed; TypeScript typecheck, Blender generator syntax validation, combat and two-client Colyseus integration tests, and Vite production build all passed. A local browser session was not available in this environment, so in-browser presentation, pointer-lock behavior and latency still require hands-on verification.
+GitHub Actions run 49649255531 completed successfully: npm install reported zero vulnerabilities; full and production npm audits passed; TypeScript typecheck, Blender generator syntax validation, combat and two-client Colyseus integration tests, and Vite production build all passed. A local browser session was not available in this environment, so in-browser presentation, pointer-lock behavior and latency still require hands-on verification.
