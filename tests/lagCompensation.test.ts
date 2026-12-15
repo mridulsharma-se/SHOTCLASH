@@ -22,12 +22,15 @@ function makeSnapshot(overrides: Partial<HistoricalPlayerSnapshot> = {}): Histor
     alive: true,
     lifeId: 0,
     hitboxCenter: { x: 0, y: 1.27, z: 0 },
-    hitboxRadius: 0.72
+    hitboxRadius: 0.72,
+    headCenter: { x: 0, y: 1.57, z: 0 },
+    headRadius: 0.23
   };
   return {
     ...base,
     ...overrides,
-    hitboxCenter: { ...base.hitboxCenter, ...(overrides.hitboxCenter ?? {}) }
+    hitboxCenter: { ...base.hitboxCenter, ...(overrides.hitboxCenter ?? {}) },
+    headCenter: { ...base.headCenter!, ...(overrides.headCenter ?? {}) }
   };
 }
 
@@ -53,6 +56,8 @@ describe("bounded lag-compensation history", () => {
     expect(at?.hitboxCenter.x).toBeCloseTo(5);
     expect(Math.abs(at?.yaw ?? 0)).toBeCloseTo(Math.PI, 2);
     expect(at?.hitboxRadius).toBe(0.72);
+    expect(at?.headCenter?.x).toBeCloseTo(5);
+    expect(at?.headRadius).toBe(0.23);
   });
 
   it("does not interpolate across a death/respawn life boundary", () => {
