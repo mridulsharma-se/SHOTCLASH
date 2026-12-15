@@ -390,7 +390,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="game-hint">{gameMode === "practice" ? "HIT THE MOVING TARGETS" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span></div>
+        <div className="game-hint">{gameMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span></div>
       </main>
     );
   }

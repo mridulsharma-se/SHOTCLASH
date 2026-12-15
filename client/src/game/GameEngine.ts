@@ -427,9 +427,9 @@ export class GameEngine {
     const plateMaterial = new THREE.MeshStandardMaterial({ color: 0xd8e0df, metalness: 0.28, roughness: 0.52 });
     const ringMaterial = new THREE.MeshStandardMaterial({ color: 0xf07835, emissive: 0x7c2b08, emissiveIntensity: 0.45, metalness: 0.32, roughness: 0.42 });
     const centerMaterial = new THREE.MeshStandardMaterial({ color: 0x15232b, emissive: 0x102b35, emissiveIntensity: 0.55, metalness: 0.55, roughness: 0.3 });
-    [-6, -3, 0, 3, 6].forEach((baseX, index) => {
+    [-4, -2, 0, 2, 4].forEach((baseX, index) => {
       const group = new THREE.Group();
-      group.position.set(baseX, 0, -23.5);
+      group.position.set(baseX, 0, -5.5);
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.45, 0.1), frameMaterial);
       post.position.set(0, 0.72, 0.02); group.add(post);
       const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.1, 32), plateMaterial);
@@ -446,7 +446,7 @@ export class GameEngine {
       base.position.set(0, 0.08, 0.02); group.add(base);
       this.scene.add(group);
       this.practiceTargets.push({ group, hitMesh: plate, baseX,
-        amplitude: index % 2 === 0 ? 1.05 : 0.7, speed: 0.72 + index * 0.11,
+        amplitude: index === 0 || index === 4 ? 0 : index % 2 === 0 ? 1.05 : 0.7, speed: 0.72 + index * 0.11,
         phase: index * 1.37, active: true, respawnAt: 0 });
     });
   }

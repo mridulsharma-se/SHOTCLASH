@@ -13,7 +13,7 @@ The browser owns presentation and immediate local movement prediction. It sends 
 
 Remote players are rendered as modular team-colored Three.js characters with simple procedural limb swing; these are gameplay stand-ins, not rigged production character assets.
 
-The offline Training Range bypasses the room connection entirely. It uses shared weapon definitions, fire intervals, per-weapon magazines, spread and reload timings while raycasting against local moving targets. The shotgun uses eight independently spread pellets per shell in practice and multiplayer.
+The offline Training Range bypasses the room connection entirely. It uses shared weapon definitions, fire intervals, per-weapon magazines, spread and reload timings while raycasting against local stationary and moving targets. The shotgun uses eight independently spread pellets per shell in practice and multiplayer.
 
 This is an MVP authority boundary, not a complete anti-cheat system. Production work should move toward server-simulated movement inputs, full physics collision parity, lag compensation, rate limiting, and telemetry.
 
