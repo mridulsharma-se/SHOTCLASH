@@ -438,8 +438,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "CargoShooter", mode: "ffa", mapId: "cargo" });
       roomB = await clientB.joinOrCreate("ffa", { name: "CargoTarget", mode: "ffa", mapId: "cargo" });
-      const state = roomA.state as any;
-      await waitFor(() => state.players.size === 2);
+      const state = await waitForPlayers(roomA, 2);
       sendShot(roomA, -Math.PI / 2, 0);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(state.players.get(roomB.sessionId)?.health).toBe(100);
@@ -479,8 +478,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Reloading", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
-      const state = roomA.state as any;
-      await waitFor(() => state.players.size === 2);
+      const state = await waitForPlayers(roomA, 2);
       roomA.send("equip", { weaponId: "shotgun" });
       await waitFor(() => state.players.get(roomA!.sessionId)?.weaponId === "shotgun");
       sendShot(roomA, -Math.PI / 2, 0);
