@@ -3,6 +3,7 @@ import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import type { EnvironmentalExplosion, EnvironmentalObjectSnapshot } from "../../shared/environment.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -464,6 +465,38 @@ export default function App() {
         refreshRows();
       });
 
+      const boundEnvironmentObjects = new Set<any>();
+      const syncEnvironment = (): void => {
+        if (!room) return;
+        const snapshots: EnvironmentalObjectSnapshot[] = [];
+        room.state.environmentObjects?.forEach((object: any) => {
+          snapshots.push({
+            id: object.id,
+            kind: object.kind,
+            mapId: room!.state.mapId === "cargo" ? "cargo" : "industrial",
+            x: object.x, y: object.y, z: object.z,
+            halfX: object.halfX, halfY: object.halfY, halfZ: object.halfZ,
+            maxHealth: object.maxHealth,
+            health: object.health,
+            explosive: object.explosive,
+            destroyed: object.destroyed,
+            revision: object.revision
+          });
+        });
+        engine?.setEnvironmentObjects(snapshots);
+      };
+      const bindEnvironmentObject = (object: any): void => {
+        if (!boundEnvironmentObjects.has(object)) {
+          boundEnvironmentObjects.add(object);
+          object.onChange(syncEnvironment);
+        }
+        syncEnvironment();
+      };
+      room.state.environmentObjects.onAdd(bindEnvironmentObject);
+      room.state.environmentObjects.onRemove(syncEnvironment);
+      room.state.environmentObjects.forEach(bindEnvironmentObject);
+      syncEnvironment();
+
       room.state.onChange(() => {
         const nextSeconds = room?.state.remainingSeconds ?? 300;
         const nextRed = room?.state.redScore ?? 0;
@@ -479,6 +512,14 @@ export default function App() {
 
       room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
         if (event.sessionId !== room?.sessionId) engine?.playRemoteShot(event.sessionId, event.weaponId, event);
+      });
+
+      room.onMessage("environmentImpact", (event: { id: string; damage: number }) => {
+        engine?.playEnvironmentImpact(event);
+      });
+
+      room.onMessage("environmentExplosion", (event: EnvironmentalExplosion) => {
+        engine?.playEnvironmentExplosion(event);
       });
 
       room.onMessage("reload", (event: { sessionId: string; weaponId: WeaponId }) => {

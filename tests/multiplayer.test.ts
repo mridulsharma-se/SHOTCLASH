@@ -85,6 +85,24 @@ async function moveWithInput(
   }
 }
 
+async function driveUntilZ(room: any, sessionId: string, targetZ: number): Promise<void> {
+  const startZ = room.state?.players?.get(sessionId)?.z;
+  if (!Number.isFinite(startZ)) throw new Error("Lag-compensation test target did not spawn.");
+  const direction = targetZ > startZ ? 1 : -1;
+  const forward = direction > 0 ? -1 : 1; // yaw 0: forward is -Z, backward is +Z.
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const player = room.state?.players?.get(sessionId);
+    if (player && (direction > 0 ? player.z >= targetZ : player.z <= targetZ)) return;
+    sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  const player = room.state?.players?.get(sessionId);
+  throw new Error(
+    "Timed out accelerating test target to lag-compensation position: " +
+    JSON.stringify({ targetZ, z: player?.z, vz: player?.vz, ack: player?.lastProcessedInput })
+  );
+}
+
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
   for (let attempt = 0; attempt < 300; attempt += 1) {
     const player = room.state?.players?.get(sessionId);
@@ -330,16 +348,12 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 3);
+      await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
+      await driveUntilZ(roomC, roomC.sessionId, -18.2);
 
-      // Build sprint speed in the clear east-west lane, away from central cover.
-      await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 1200);
-      const historicalX = state.players.get(roomC.sessionId)?.x;
-      expect(historicalX).toBeGreaterThan(25.5);
       const shotTimestamp = Date.now();
-
-      // Continue along the same lane so the present-time target is outside the historical ray.
-      await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 150);
-      expect(state.players.get(roomC.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
+      await moveWithInput(roomC, roomC.sessionId, -1, 0, 150);
+      expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-17.2);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
       expect(state.players.get(roomC.sessionId)?.health).toBe(66);
@@ -348,7 +362,7 @@ describe("Colyseus multiplayer rooms", () => {
       await roomB?.leave();
       await roomC?.leave();
     }
-  }, 25000);
+  }, 35000);
 
   it("rejects future, expired and replayed shots and enforces weapon cadence", async () => {
     const clientA = new Client(serverUrl), clientB = new Client(serverUrl);
@@ -580,4 +594,38 @@ describe("Colyseus multiplayer rooms", () => {
       await tdmB?.leave();
     }
   }, 20000);
+  it("replicates server-owned destructible object damage to every player and ignores client damage claims", async () => {
+    const observerClient = new Client(serverUrl);
+    const shooterClient = new Client(serverUrl);
+    let observer: Awaited<ReturnType<typeof observerClient.joinOrCreate>> | undefined;
+    let shooter: Awaited<ReturnType<typeof shooterClient.joinOrCreate>> | undefined;
+    try {
+      observer = await observerClient.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
+      shooter = await shooterClient.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
+      const observerState = observer.state as any;
+      const shooterState = shooter.state as any;
+      await waitFor(() => observerState.environmentObjects?.size === 5 && shooterState.environmentObjects?.size === 5);
+
+      const observerCrate = observerState.environmentObjects.get("industrial-crate-east");
+      const shooterCrate = shooterState.environmentObjects.get("industrial-crate-east");
+      expect(observerCrate.health).toBe(100);
+      expect(shooterCrate.health).toBe(100);
+
+      // The second FFA spawn is (18, 18), directly facing this crate at (14, 14).
+      sendShot(shooter, Math.PI / 4, -0.1);
+      await waitFor(() => observerCrate.health === 66 && shooterCrate.health === 66);
+      expect(observerCrate.destroyed).toBe(false);
+      expect(observerCrate.revision).toBe(2);
+
+      // Client-supplied damage is not a supported action; Colyseus rejects the
+      // unknown message and the observer's authoritative health remains unchanged.
+      shooter.send("environmentDamage", { id: "industrial-crate-east", damage: 9999 });
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      expect(observerCrate.health).toBe(66);
+    } finally {
+      await observer?.leave().catch(() => undefined);
+      await shooter?.leave().catch(() => undefined);
+    }
+  }, 20000);
+
 });

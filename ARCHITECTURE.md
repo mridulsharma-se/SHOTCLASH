@@ -72,3 +72,9 @@ Multiple replicas require the same REDIS_URL on every process, SHOTCLASH_REPLICA
 Colyseus handles SIGTERM and SIGINT. The server marks readiness false before draining; Colyseus excludes the process from matchmaking and locks its rooms. Each room sends a shutdown summary to connected clients, stops accepting gameplay actions, retains the scoreboard during an eight-second drain window, then disconnects. Colyseus subsequently disposes rooms and closes the transport. Match state is not durably persisted: the summary is delivered to connected clients, not written to a database.
 
 See DEPLOYMENT.md for the operational configuration and reverse-proxy example.
+
+## Server-authoritative destructible environment
+
+Each match room creates a fresh `EnvironmentalInteraction` registry from the selected map's curated prop list in `shared/environment.ts`. Existing arena meshes and static AABBs are unchanged. Wooden crates, explosive barrels, and reinforced cover have independent health and stable IDs. The server raycasts each weapon shot against static map blockers and live destructibles, applies weapon damage, resolves chained barrel explosions, and replicates health/revision/destruction through the Colyseus `environmentObjects` MapSchema. Client messages cannot request object damage.
+
+Live destructibles are appended to the server and client movement blocker lists. Destroying an object removes its AABB from the next authoritative server simulation step and from client prediction when the replicated state arrives. The client-only `DestructibleObject` and `EnvironmentalInteraction` modules render damage wear, impact particles, debris, and explosion flashes; they never decide damage. A new Colyseus match room initializes pristine object health and collision, so destruction cannot leak between matches.

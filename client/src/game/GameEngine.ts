@@ -25,6 +25,8 @@ import {
 } from "./BotAI.js";
 import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
 import { CharacterAssets, type CharacterInstance } from "./CharacterAssets.js";
+import { EnvironmentalInteraction } from "./EnvironmentalInteraction.js";
+import type { EnvironmentalExplosion, EnvironmentalObjectSnapshot } from "../../../shared/environment.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -222,7 +224,9 @@ function disposeObject3DResources(
 export class GameEngine {
   private readonly canvas: HTMLCanvasElement;
   private readonly mapId: ArenaMapId;
-  private readonly arenaBlockers: readonly ArenaAabb[];
+  private readonly staticArenaBlockers: readonly ArenaAabb[];
+  private arenaBlockers: readonly ArenaAabb[];
+  private readonly environment = new EnvironmentalInteraction();
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(76, 1, 0.08, 180);
   private readonly clock = new THREE.Clock();
@@ -276,7 +280,7 @@ export class GameEngine {
   private trainingMode = false;
   private readonly practiceTargets: PracticeTarget[] = [];
   private readonly practiceBots: PracticeBot[] = [];
-  private readonly practiceNavigationGrid: NavigationGrid;
+  private practiceNavigationGrid: NavigationGrid;
   private botDifficulty: BotDifficulty = "NORMAL";
   private practiceEventId = 0;
   private practiceLastEvent: PracticeEvent | null = null;
@@ -310,7 +314,8 @@ export class GameEngine {
   constructor(canvas: HTMLCanvasElement, mapId: ArenaMapId = "industrial") {
     this.canvas = canvas;
     this.mapId = mapId;
-    this.arenaBlockers = getArenaBlockers(mapId);
+    this.staticArenaBlockers = getArenaBlockers(mapId);
+    this.arenaBlockers = this.staticArenaBlockers;
     this.practiceNavigationGrid = createNavigationGrid(this.arenaBlockers);
   }
 
@@ -320,6 +325,8 @@ export class GameEngine {
 
     this.world = new RAPIER.World({ x: 0, y: -19.5, z: 0 });
     this.buildArena();
+    this.environment.build(this.scene, this.mapId);
+    this.refreshEnvironmentCollision();
     this.buildPhysics();
     this.buildWeapon();
     preloadWeaponAssets();
@@ -332,6 +339,23 @@ export class GameEngine {
   setNetworkHandlers(handlers: NetworkHandlers): void {
     this.handlers = handlers;
     this.networked = typeof handlers.onInput === "function";
+  }
+
+  setEnvironmentObjects(snapshots: readonly EnvironmentalObjectSnapshot[]): void {
+    if (this.environment.sync(snapshots)) this.refreshEnvironmentCollision();
+  }
+
+  playEnvironmentImpact(event: { id: string; damage: number }): void {
+    this.environment.playImpact(event.id, event.damage);
+  }
+
+  playEnvironmentExplosion(event: EnvironmentalExplosion): void {
+    this.environment.playExplosion(event);
+  }
+
+  private refreshEnvironmentCollision(): void {
+    this.arenaBlockers = [...this.staticArenaBlockers, ...this.environment.getCollisionBlockers()];
+    this.practiceNavigationGrid = createNavigationGrid(this.arenaBlockers);
   }
 
   setPauseHandler(handler?: (paused: boolean) => void): void {
@@ -2229,6 +2253,7 @@ export class GameEngine {
       else this.updatePracticeTargets(now);
     }
     this.updateVisualEffects(delta, now);
+    this.environment.update(delta);
 
     this.renderer.render(this.scene, this.camera);
   };
@@ -2277,6 +2302,7 @@ export class GameEngine {
     }
     this.practiceBots.length = 0;
     this.clearWeaponViewmodel();
+    this.environment.dispose();
 
     this.characterAssets.dispose();
     disposeObject3DResources(this.scene, disposedResources);
