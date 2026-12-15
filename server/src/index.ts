@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import type { Express, NextFunction, Request, Response } from "express";
+import type { Application, NextFunction, Request, Response } from "express";
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { existsSync, statSync } from "node:fs";
@@ -14,8 +14,18 @@ const httpServer = createServer();
 
 const gameServer = new Server({
   transport: new WebSocketTransport({ server: httpServer }),
-  express: (app: Express) => {
+  express: (app: Application) => {
     app.disable("x-powered-by");
+    app.use((_request: Request, response: Response, next: NextFunction) => {
+      response.setHeader("Access-Control-Allow-Origin", "*");
+      response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      if (_request.method === "OPTIONS") {
+        response.status(204).end();
+        return;
+      }
+      next();
+    });
 
     app.get("/health", (_request: Request, response: Response) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
