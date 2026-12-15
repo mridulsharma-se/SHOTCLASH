@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
+import { MobileInputController } from "./game/MobileInputController.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 
@@ -106,6 +107,7 @@ export default function App() {
     botKills: 0, deaths: 0, botsAlive: 0, lastEvent: null, eventId: 0
   });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const mobileControlsHostRef = useRef<HTMLDivElement | null>(null);
   const roomRef = useRef<Room | null>(null);
   const partyRoomRef = useRef<Room | null>(null);
   const partyClientRef = useRef<Client | null>(null);
@@ -113,6 +115,7 @@ export default function App() {
   const pendingPartyMatchRef = useRef<PartyMatchMeta | null>(null);
   const serverShuttingDown = useRef(false);
   const engineRef = useRef<GameEngine | null>(null);
+  const mobileInputRef = useRef<MobileInputController | null>(null);
   const launchLock = useRef(false);
   const feedId = useRef(0);
   const playersSignature = useRef("");
@@ -252,6 +255,7 @@ export default function App() {
     let cancelled = false;
     const bootController = new AbortController();
     let engine: GameEngine | null = null;
+    let mobileInput: MobileInputController | null = null;
     let room: Room | null = null;
 
     const boot = async (): Promise<void> => {
@@ -277,7 +281,10 @@ export default function App() {
       engineRef.current = engine;
       engine.setPauseHandler((paused) => {
         setIsPaused(paused);
-        if (paused) setShowScoreboard(false);
+        if (paused) {
+          setShowScoreboard(false);
+          mobileInputRef.current?.releaseAll();
+        }
       });
       engine.setDamageDirectionHandler((angle) => {
         setDamageDirection(angle);
@@ -290,6 +297,26 @@ export default function App() {
       if (cancelled) {
         engine.dispose();
         return;
+      }
+
+      const mobileHost = mobileControlsHostRef.current;
+      if (mobileHost) {
+        mobileInput = new MobileInputController(mobileHost, {
+          onMove: (forward, strafe) => engine?.setTouchMovement(forward, strafe),
+          onLook: (deltaX, deltaY) => engine?.setTouchLook(deltaX, deltaY),
+          onFire: (pressed) => engine?.setTouchFiring(pressed),
+          onAim: (pressed) => engine?.setTouchAiming(pressed),
+          onJump: (pressed) => engine?.setTouchJump(pressed),
+          onSprint: (pressed) => engine?.setTouchSprint(pressed),
+          onReload: () => engine?.requestReload(),
+          onWeaponCycle: (direction) => engine?.cycleWeapon(direction)
+        });
+        engine.setTouchMode(mobileInput.enabled);
+        if (mobileInput.enabled) mobileInputRef.current = mobileInput;
+        else {
+          mobileInput.destroy();
+          mobileInput = null;
+        }
       }
 
       if (gameMode === "practice" || gameMode === "bots") {
@@ -590,6 +617,8 @@ export default function App() {
       if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
       combatFeedbackTimer.current = null;
       void room?.leave().catch(() => undefined);
+      mobileInput?.destroy();
+      if (mobileInputRef.current === mobileInput) mobileInputRef.current = null;
       engine?.dispose();
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
@@ -834,6 +863,7 @@ export default function App() {
     return (
       <main className={"game-screen" + (damageDirection !== null ? " damage-active" : "")}>
         <canvas ref={canvasRef} className="game-canvas" aria-label="SHOTCLASH 3D arena" />
+        <div ref={mobileControlsHostRef} className="mobile-controls-host" />
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
@@ -842,6 +872,9 @@ export default function App() {
           <div className="hud-actions">
             {activeRoomCode && <button className="room-code-button" title="Copy private invite code" aria-label={"Copy room code " + activeRoomCode} onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button>}
             <span className={"connection-pill " + (connection.startsWith("ONLINE") ? "online" : connection.startsWith("RECONNECTING") ? "reconnecting" : "")}>{connection}</span>
+            {activeMode !== "practice" && activeMode !== "bots" && (
+              <button className="icon-button mobile-scoreboard-trigger" onClick={() => setShowScoreboard((current) => !current)} title="Toggle scoreboard" aria-label="Toggle scoreboard" aria-pressed={showScoreboard}>≡</button>
+            )}
             <button className="icon-button pause-trigger" onClick={pauseArena} title="Pause match" aria-label="Pause match">Ⅱ</button>
           </div>
         </header>
@@ -904,6 +937,7 @@ export default function App() {
               <div className="scoreboard-heading">
                 <div><span className="eyebrow">LIVE MATCH</span><h2>ARENA SCOREBOARD</h2></div>
                 <span className="player-count">{players.length} / {activeMaxPlayers} PLAYERS</span>
+                <button className="mobile-scoreboard-close" onClick={() => setShowScoreboard(false)} aria-label="Close scoreboard">CLOSE ×</button>
               </div>
               {activeMode === "tdm" && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
               <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
