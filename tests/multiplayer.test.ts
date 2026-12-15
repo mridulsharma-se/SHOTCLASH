@@ -809,7 +809,12 @@ describe("Colyseus multiplayer rooms", () => {
         privateRoom: true,
         mapId: "cargo"
       });
+      const inviteDeadline = Date.now() + 5000;
+      while (!/^[A-F0-9]{6}$/.test((room.state as any).inviteCode ?? "") && Date.now() < inviteDeadline) {
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
       const code = (room.state as any).inviteCode as string;
+      expect(code).toMatch(/^[A-F0-9]{6}$/);
       expect(await findPrivateRoom(code)).toBeDefined();
       await room.leave();
       room = undefined;
