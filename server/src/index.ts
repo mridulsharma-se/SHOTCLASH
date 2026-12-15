@@ -21,27 +21,13 @@ const port = Number(process.env.PORT ?? 2567);
 const distRoot = resolve(process.cwd(), "dist");
 const indexPath = resolve(distRoot, "index.html");
 
-type RouteRequest = {
-  method: string;
-  path: string;
-  params: Record<string, string>;
-};
-type RouteResponse = {
-  headersSent: boolean;
-  setHeader(name: string, value: string): void;
-  status(code: number): RouteResponse;
-  json(body: unknown): void;
-  sendFile(path: string, callback?: (error?: Error) => void): void;
-  destroy(error?: Error): void;
-};
-type RouteNext = (error?: Error) => void;
 
 const gameServer = new Server({
   transport: new WebSocketTransport(),
   express: (app) => {
     app.disable("x-powered-by");
 
-    app.get("/health", (_request: RouteRequest, response: RouteResponse) => {
+    app.get("/health", (_request: ExpressRequest, response: ExpressResponse) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
       response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -61,7 +47,7 @@ const gameServer = new Server({
     });
 
     // Keep Colyseus' own matchmaker and health routes for its router.
-    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (request: RouteRequest, response: RouteResponse, next: RouteNext) => {
+    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (request: RouteRequest, response: RouteResponse, next: Next) => {
       let decodedPath: string;
       try {
         decodedPath = decodeURIComponent(request.path);
