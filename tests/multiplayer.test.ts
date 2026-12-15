@@ -168,6 +168,7 @@ describe("Colyseus multiplayer rooms", () => {
       cargoRoom = await clientA.joinOrCreate("ffa", { name: "Cargo", mode: "ffa", mapId: "cargo" });
       industrialRoom = await clientB.joinOrCreate("ffa", { name: "Industrial", mode: "ffa", mapId: "industrial" });
       expect(cargoRoom.roomId).not.toBe(industrialRoom.roomId);
+      await waitFor(() => (cargoRoom!.state as any).mapId === "cargo" && (industrialRoom!.state as any).mapId === "industrial");
       expect((cargoRoom.state as any).mapId).toBe("cargo");
       expect((industrialRoom.state as any).mapId).toBe("industrial");
     } finally {
