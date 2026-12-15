@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { Client } from "@colyseus/sdk";
 
 const baseUrl = process.env.SHOTCLASH_SMOKE_URL ?? "http://127.0.0.1:2567";
@@ -16,7 +17,8 @@ try {
   assert.match(await frontend.text(), /id="root"/, "frontend HTML should contain the app root");
 
   hostRoom = await hostClient.create("private", {
-    name: "DockerHost", mode: "ffa", privateRoom: true, mapId: "industrial",
+    name: "DockerHost", mode: "ffa", privateRoom: true, inviteProtected: true,
+    hostAccessToken: randomBytes(32).toString("hex"), mapId: "industrial",
     settings: { maxPlayers: 4, scoreLimit: 5, matchMinutes: 3 }
   });
   const inviteCode = hostRoom.state.inviteCode;
@@ -26,7 +28,7 @@ try {
   const invite = await inviteResponse.json();
   assert.equal(invite.roomId, hostRoom.roomId, "invite lookup should resolve the correct room");
 
-  guestRoom = await new Client(baseUrl).joinById(invite.roomId, { name: "DockerGuest" });
+  guestRoom = await new Client(baseUrl).joinById(invite.roomId, { name: "DockerGuest", inviteCode });
   assert.equal(guestRoom.roomId, hostRoom.roomId, "guest should connect through the WebSocket transport");
   console.log("SHOTCLASH container smoke checks passed.");
 } finally {
