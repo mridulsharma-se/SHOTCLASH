@@ -2,44 +2,53 @@
 
 ## Runtime layout
 
-- client/src: React menus, HUD, Three.js scene, Rapier-backed local controller, offline target-range simulation, and Colyseus client connection.
-- server/src: Colyseus room lifecycle, shared match state, time-based movement/jump and cover-collision validation, fire-rate/ammo checks, hit validation, scoring, and respawn.
-- shared: weapon definitions, arena constants, vector helpers, and ray/sphere combat math.
-- tests: deterministic combat math tests and two-client Colyseus integration tests.
+- `client/src`: React menus and HUD, Three.js rendering, local fixed-step movement prediction, offline Training Range/Bot Skirmish, and the Colyseus client.
+- `server/src`: Colyseus room lifecycle, the authoritative 60 Hz movement simulation, server-owned combat/ammunition, scoring, respawns, and private-room lifecycle.
+- `shared`: weapon definitions, arena constants, map collision AABBs and spawns, deterministic movement simulation, combat math, and training-range configuration.
+- `tests`: deterministic combat and movement tests, map-spawn/collision regressions, and multi-client Colyseus integration tests.
 
-## Simulation model
+## Movement authority boundary
 
-The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server validates elapsed-time movement speed and jump height, rejects capsule positions that overlap the selected map blocker volumes, and sends exceptional corrections back to the local controller. It owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns. The Docker deployment serves the built Vite app, health/invite endpoints and Colyseus WebSocket from the same persistent Node.js process.
+Multiplayer movement is input-authoritative, not position-authoritative.
 
-Remote players are rendered as modular team-colored Three.js characters with simple procedural limb swing; these are gameplay stand-ins, not rigged production character assets.
+1. The client samples WASD, jump, sprint, and yaw on its fixed 60 Hz simulation step. It sends a compact input packet containing normalized `forward`/`strafe` axes, boolean jump/sprint state, yaw, and a monotonically increasing `sequence`. It never sends a requested position or velocity.
+2. The server accepts only finite, well-formed input packets with a strictly increasing sequence. Duplicate, stale, malformed, and implausibly large sequence jumps are discarded. The newest accepted held-input state is consumed by a controlled 60 Hz room tick. A short input timeout switches stalled or disconnected clients to neutral input.
+3. The server is the sole owner of multiplayer position, velocity, grounded/jump state, gravity, acceleration, sprint limits, collision resolution, and respawn position. It simulates movement using `shared/movement.ts` and the selected map's shared AABB blockers. The client cannot command a teleport, set velocity, choose a jump impulse, or bypass cover by submitting coordinates.
+4. Movement constants (`MOVEMENT`) and the deterministic step function are shared by client prediction and server simulation. The server stores authoritative position, velocity, grounded/jump-held state, `lastProcessedInput`, and `serverTick` in the Colyseus player schema.
+5. The local client predicts immediately at 60 Hz using the same movement step, keeps a bounded history of unacknowledged inputs, and reconciles against newer authoritative server ticks. It discards inputs through `lastProcessedInput`, restores the authoritative movement state, then replays the remaining inputs. This preserves responsive controls without weakening server validation.
+6. Remote players are rendered from a bounded buffer of authoritative snapshots, interpolated approximately 100 ms behind the newest received state. Older/out-of-order snapshots are ignored; local reconciliation also rejects stale server ticks.
 
-The offline Training Range and Bot Skirmish bypass the room connection entirely. Bot Skirmish runs three local AI opponents with patrol points, collision-aware steering around arena cover, line-of-sight detection, cover seeking when damaged, timed attacks and respawns. It uses shared weapon definitions, fire intervals, per-weapon magazines, spread and reload timings while raycasting against local stationary and moving targets. The shotgun uses eight independently spread pellets per shell in practice and multiplayer.
+The simulation uses a fixed 1/60-second timestep, acceleration/deceleration, normalized diagonal input, sprint speed limits, jump-edge detection, gravity, vertical floor/cover collision, and horizontal capsule-vs-AABB sliding. INDUSTRIAL-01 and CARGO-02 use their own collision sets from `shared/arenaGeometry.ts`. Rapier remains part of the client scene/arena setup, but the local player's movement is driven by the shared deterministic controller so prediction and server collision rules match.
 
-This is an MVP authority boundary, not a complete anti-cheat system. Production work should move toward server-simulated movement inputs, full physics collision parity, lag compensation, rate limiting, and telemetry.
+The server also owns fire cadence, ammunition, hitscan ray/blocker occlusion, damage, kills, deaths, and respawns. Clients send aim angles for firing; they do not authoritatively report hits or damage. This is a stronger movement authority boundary, not a complete anti-cheat system: production hardening can still add lag compensation, telemetry, server-side aim plausibility checks, and rate-limit monitoring.
 
-## Networking
+## Networking and reconnection
 
-Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms joined by six-character invite codes resolved by the game server HTTP endpoint. Private room settings include player cap, score limit and match duration. Rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. On unexpected drops the server reserves the player seat for 25 seconds using Colyseus reconnection support; player state is marked disconnected and restored on reconnect. Permanent leave cleanup runs only after consent or reconnection expiry. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
+Colyseus 0.18 exposes public FFA/TDM rooms and private rooms joined by six-character invite codes. Public matchmaking is filtered by selected map ID. Player state is synchronized through Schema; the movement acknowledgement and server tick travel with the authoritative player state. On unexpected drops the server reserves the same player seat for 25 seconds, marks the player disconnected, clears held input, and preserves match state and sequence history. The SDK automatically retries temporary drops; successful reconnection resumes the same session/player instead of creating a duplicate. Permanent leave cleanup removes the player and all per-session movement/combat state. The client keeps its input sequence alive through a reconnect and resumes sending from the next sequence. The client uses `VITE_GAME_SERVER_URL`; the server listens on `PORT`.
 
-## Rendering and physics
+## Rendering, maps, and collision contract
 
-Three.js renders INDUSTRIAL-01 or CARGO-02 and first-person weapons. The selected map ID chooses matching visual geometry and shared server-side blocker volumes. Public matchmaking filters rooms by map ID so clients cannot accidentally join a match running a different arena. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. INDUSTRIAL-01 uses seeded floor/wall color and relief textures, brushed-metal surfaces and original factory dressing; CARGO-02 uses distinct double-stacked freight containers with instanced corrugation, corner hardware, door details and generated cargo markings. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies. Remote shot events carry the shooter position so clients can spatialize gunfire with Web Audio HRTF panners. The client also simulates short-lived brass shell casings and impact spark particles.
+Three.js renders INDUSTRIAL-01 or CARGO-02 and the first-person weapons. The selected map ID selects matching visual geometry and shared gameplay blocker volumes. The local controller and server both use the same AABB movement collision function; hitscan occlusion uses those same blockers. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport.
 
-## Arena layout and collision contract
+- INDUSTRIAL-01 retains its original central-cover layout. Perimeter pipes, service cabinets, extraction fans, cable trays, suspended hoist, hazard bands, and aisle markings are presentation-only; they do not add player or hitscan blockers.
+- CARGO-02 is a freight-yard layout with four symmetric double-stacked container rows. Upper tiers are intentional solid cover and have matching AABBs in `shared/arenaGeometry.ts`, so movement and hitscan occlusion agree.
+- Cargo corrugation, roof ribs, corner castings, door panels, locking rods, serial stencils, paint bands, dock bumpers, and crane details are visual dressing only. Repeated rib and hardware geometry uses `THREE.InstancedMesh`; floor markings are thin decals above the floor, not colliders.
+- `getArenaSpawn(mapId, mode, ordinal, team)` in `shared/arenaGeometry.ts` is the single source for multiplayer spawn selection. Cargo FFA avoids the old side-container spawn points; TDM uses mirrored team lanes. The geometry tests check all eight FFA/TDM spawn slots on both maps against the corresponding blockers and verify mirrored TDM pairs.
+- Any future solid cover must be reflected in the rendered arena, the matching map AABBs, and a regression test. Decorative dressing remains non-collidable unless deliberately promoted to gameplay cover.
 
-- INDUSTRIAL-01 retains its original central-cover layout. Its new perimeter pipes, service cabinets, extraction fans, cable trays, suspended hoist, hazard bands and aisle markings are presentation-only; they do not add player or hitscan blockers.
-- CARGO-02 is a freight-yard layout with four symmetric double-stacked container rows. The upper tiers occupy Y=2.4–4.8 and are intentional solid cover. Each upper container is created through the same Rapier-backed `addBlock` path as the lower containers and has a matching AABB in `shared/arenaGeometry.ts`, so local movement, server movement validation and hitscan occlusion agree.
-- Cargo container corrugation, roof ribs, corner castings, door panels, locking rods, serial stencils, paint bands, dock bumpers and crane details are visual dressing only. Repeated rib and hardware geometry uses `THREE.InstancedMesh` batches; floor markings are thin decals above the floor, not colliders.
-- `getArenaSpawn(mapId, mode, ordinal, team)` in `shared/arenaGeometry.ts` is the single source for multiplayer spawn selection. Cargo FFA uses four left/right-mirrored flank lanes clear of the container rows; TDM teams spawn on opposite sides of the same Z lane. The geometry test suite checks all eight FFA/TDM spawn slots on both maps against the corresponding blockers and verifies lane symmetry.
-- Any future solid cover must be added in all three places together: the rendered/Rapier arena in `GameEngine.buildArena()`, the matching map AABBs in `shared/arenaGeometry.ts`, and a regression test. Decorative dressing must remain non-collidable unless deliberately promoted to gameplay cover.
+## Combat and offline modes
+
+The server owns weapon ammunition and cadence, checks hits against server-known player positions and shared blocker volumes, applies damage, and owns kills/deaths/respawns. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms, and footsteps. Remote shot events carry shooter position so clients can spatialize gunfire with Web Audio HRTF panners. The client simulates short-lived brass shell casings and impact sparks.
+
+The offline Training Range and Bot Skirmish bypass the room connection entirely. They use the same local movement controller and shared map collision volumes. Bot Skirmish runs three local AI opponents with waypoint/A* navigation, collision-aware movement around arena cover, line-of-sight detection, tactical cover seeking, difficulty-based aiming and firing, and respawns. Training targets and bots use shared weapon definitions, fire intervals, magazines, spread, and reload timings.
 
 ## Asset provenance
 
-Current arena props, map dressing, practice targets, remote-player stand-ins and first-person weapon silhouettes are original procedural Three.js geometry and canvas textures authored in `client/src/game/GameEngine.ts` and `client/src/game/IndustrialDressing.ts`; no third-party model or texture files are currently bundled. Record every later GLB, texture, font or sound in `ASSET_CREDITS.md` with its author, source, licence and modifications. Blender is not installed in the current development environment. Original weapon and rigged-character exporters are authored at `tools/blender/generate_weapon_pack.py` and `tools/blender/generate_character_pack.py`; their GLB outputs remain ungenerated until the scripts are run and inspected.
+Current arena props, practice targets, remote-player stand-ins, and first-person weapon silhouettes are procedural Three.js geometry authored in `client/src/game/GameEngine.ts`; no third-party model or texture files are currently bundled. Record every later GLB, texture, font, or sound in `ASSET_CREDITS.md` with its author, source, licence, and modifications. Original weapon and rigged-character exporters are authored at `tools/blender/generate_weapon_pack.py` and `tools/blender/generate_character_pack.py`; their GLB outputs remain ungenerated until the scripts are run and inspected.
 
 ## Future expansion
 
-- Fully server-simulated movement, full Rapier collision parity and lag compensation.
-- Generate, inspect and integrate the rigged/animated red/blue character GLBs and final textured weapon assets.
+- Lag compensation and hitbox rewind for high-latency matches.
+- Server-side aim plausibility checks, telemetry, and production anti-cheat monitoring.
 - Persistent identities, progression, cosmetics, and PostgreSQL.
-- Production hosting, monitoring and additional anti-cheat hardening.
+- Production hosting, monitoring, and additional automated network-condition testing.

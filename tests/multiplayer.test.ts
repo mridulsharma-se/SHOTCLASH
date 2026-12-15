@@ -192,6 +192,47 @@ describe("Colyseus multiplayer rooms", () => {
     } finally { await room?.leave(); }
   }, 20000);
 
+  it("preserves the same player, match state, and input sequence across reconnection", async () => {
+    const clientA = new Client(serverUrl);
+    const clientB = new Client(serverUrl);
+    let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
+    let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    let resumed: any;
+    try {
+      roomA = await clientA.joinOrCreate("ffa", { name: "Reconnect", mode: "ffa", mapId: "industrial" });
+      roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
+      const stateB = roomB.state as any;
+      await waitFor(() => stateB.players?.size === 2);
+      const sessionId = roomA.sessionId;
+      const token = roomA.reconnectionToken;
+      roomA.send("input", { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: false, yaw: 0 });
+      await waitFor(() => stateB.players.get(sessionId)?.lastProcessedInput >= 1);
+      roomA.send("equip", { weaponId: "sniper" });
+      await waitFor(() => stateB.players.get(sessionId)?.weaponId === "sniper");
+
+      (roomA as any).reconnection.enabled = false;
+      await roomA.leave(false);
+      roomA = undefined;
+      await waitFor(() => stateB.players.get(sessionId)?.connected === false);
+
+      resumed = await clientA.reconnect(token);
+      await waitFor(() => stateB.players.get(sessionId)?.connected === true);
+      expect(resumed.sessionId).toBe(sessionId);
+      expect(stateB.players.size).toBe(2);
+      expect(stateB.players.get(sessionId)?.weaponId).toBe("sniper");
+      expect(stateB.players.get(sessionId)?.lastProcessedInput).toBeGreaterThanOrEqual(1);
+
+      resumed.send("input", { sequence: 2, forward: 0, strafe: 1, jump: false, sprint: false, yaw: 0 });
+      await waitFor(() => stateB.players.get(sessionId)?.lastProcessedInput >= 2);
+      expect(stateB.players.size).toBe(2);
+      expect(stateB.players.get(sessionId)?.lastProcessedInput).toBe(2);
+    } finally {
+      await resumed?.leave();
+      await roomA?.leave();
+      await roomB?.leave();
+    }
+  }, 20000);
+
   it("removes a permanently departed player without duplicating the remaining player", async () => {
     const clientA = new Client(serverUrl);
     const clientB = new Client(serverUrl);

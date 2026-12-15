@@ -341,7 +341,6 @@ export class GameEngine {
     this.firing = false;
     this.aiming = false;
     this.movementState = { ...this.movementState, vx: 0, vy: 0, vz: 0, jumpWasDown: false };
-    if (this.playerBody) this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     if (this.networked) {
       const neutralInput: MovementInput = {
         sequence: ++this.nextInputSequence,
