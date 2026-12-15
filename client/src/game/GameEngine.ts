@@ -2191,7 +2191,7 @@ export class GameEngine {
       type: "movement", deltaMs: delta * 1000,
       distanceDelta: Math.hypot(this.movementState.x - previousX, this.movementState.z - previousZ),
       sprinting: input.sprint && (input.forward !== 0 || input.strafe !== 0),
-      jumpPressed: input.jump && !jumpWasDown, aiming: this.aiming
+      jumpPressed: input.jump && !jumpWasDown && this.movementState.vy > 0, aiming: this.aiming
     });
     this.playerBody.setTranslation({
       x: this.movementState.x, y: this.movementState.y, z: this.movementState.z
