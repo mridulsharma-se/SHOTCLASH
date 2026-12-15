@@ -408,7 +408,6 @@ export class PartyService {
             mapId: pending.mapId,
             partyId: pending.roomId,
             partyRoomIds: selected.map((entry) => entry.roomId),
-            partyMemberSessionIds: selected.flatMap((entry) => entry.memberSessionIds),
             settings
           };
           const reservation = roomId
