@@ -32,6 +32,8 @@ Last updated: 2026-12-16
 - [ ] Server-simulated movement, full physics collision parity and lag compensation.
 - [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
+- [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
+- [x] Menu settings for mouse sensitivity and fullscreen.
 - [ ] Final textured weapon assets, shell ejection and weapon audio.
 
 - [ ] Additional maps, polished character/weapon assets, audio and advanced effects.

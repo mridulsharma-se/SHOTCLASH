@@ -625,8 +625,9 @@ export class GameEngine {
 
   private handleMouseMove = (event: MouseEvent): void => {
     if (document.pointerLockElement !== this.canvas) return;
-    this.yaw -= event.movementX * this.sensitivity;
-    this.pitch -= event.movementY * this.sensitivity;
+    const aimScale = this.aiming ? 0.72 : 1;
+    this.yaw -= event.movementX * this.sensitivity * aimScale;
+    this.pitch -= event.movementY * this.sensitivity * aimScale;
     this.pitch = THREE.MathUtils.clamp(this.pitch, -1.38, 1.38);
   };
 
@@ -716,7 +717,8 @@ export class GameEngine {
     this.camera.rotation.order = "YXZ";
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch + this.cameraRecoil;
-    this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, this.aiming ? 58 : 76, 1 - Math.exp(-13 * delta));
+    const aimFov = this.weaponId === "sniper" ? 38 : 58;
+    this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, this.aiming ? aimFov : 76, 1 - Math.exp(-13 * delta));
     this.camera.updateProjectionMatrix();
 
     const now = performance.now();
@@ -727,8 +729,13 @@ export class GameEngine {
       : 0;
     if (this.reloadAnimationActive && reloadProgress >= 1) this.reloadAnimationActive = false;
     const reloadSwing = this.reloadAnimationActive ? Math.sin(reloadProgress * Math.PI) : 0;
-    this.weaponGroup.position.y = -0.29 + bob - reloadSwing * 0.16;
-    this.weaponGroup.position.z = -0.56 + this.weaponRecoil * 0.75 + reloadSwing * 0.1;
+    const adsBlend = this.aiming ? 1 : 0;
+    const weaponX = THREE.MathUtils.lerp(0.34, 0.045, adsBlend);
+    const weaponY = THREE.MathUtils.lerp(-0.29, -0.235, adsBlend);
+    const weaponZ = THREE.MathUtils.lerp(-0.56, -0.49, adsBlend);
+    this.weaponGroup.position.x = THREE.MathUtils.lerp(this.weaponGroup.position.x, weaponX, 1 - Math.exp(-16 * delta));
+    this.weaponGroup.position.y = weaponY + bob - reloadSwing * 0.16;
+    this.weaponGroup.position.z = weaponZ + this.weaponRecoil * 0.75 + reloadSwing * 0.1;
     this.weaponGroup.rotation.x = this.weaponRecoil * 0.72 - reloadSwing * 0.58;
     this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
     this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));

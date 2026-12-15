@@ -23,6 +23,8 @@ const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || "http://localhost:256
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [nickname, setNickname] = useState("Rookie");
+  const [mouseSensitivity, setMouseSensitivity] = useState(0.0021);
+  const [showSettings, setShowSettings] = useState(false);
   const [connection, setConnection] = useState("SERVER READY");
   const [error, setError] = useState("");
   const [health, setHealth] = useState(100);
@@ -58,6 +60,7 @@ export default function App() {
     const boot = async (): Promise<void> => {
       engine = new GameEngine(canvasRef.current!);
       await engine.start();
+      engine.setSensitivity(mouseSensitivity);
       if (cancelled) {
         engine.dispose();
         return;
@@ -238,7 +241,7 @@ export default function App() {
       engine?.dispose();
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode]);
+  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity]);
 
   useEffect(() => {
     if (screen !== "game" || gameMode === "practice") return;
@@ -306,6 +309,11 @@ export default function App() {
     setActiveRoomCode("");
     setPrivateAction("public");
     setScreen("menu");
+  };
+
+  const toggleFullscreen = (): void => {
+    if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.();
+    else void document.exitFullscreen?.();
   };
 
   const formattedTime = Math.floor(matchSeconds / 60).toString().padStart(2, "0")
@@ -439,6 +447,19 @@ export default function App() {
               <button onClick={joinPrivateRoom}>JOIN</button>
             </div>
           </div>
+          <button className="settings-toggle" onClick={() => setShowSettings((current) => !current)}>
+            {showSettings ? "CLOSE SETTINGS −" : "MOUSE / DISPLAY SETTINGS +"}
+          </button>
+          {showSettings && (
+            <div className="settings-panel">
+              <label htmlFor="mouse-sensitivity">
+                <span>MOUSE SENSITIVITY</span><b>{(mouseSensitivity * 1000).toFixed(1)}</b>
+              </label>
+              <input id="mouse-sensitivity" type="range" min="0.0005" max="0.005" step="0.0001"
+                value={mouseSensitivity} onChange={(event) => setMouseSensitivity(Number(event.target.value))} />
+              <button onClick={toggleFullscreen}>TOGGLE FULLSCREEN ↗</button>
+            </div>
+          )}
           {error && <div className="error-message">{error}</div>}
         </div>
       </section>

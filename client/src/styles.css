@@ -223,3 +223,29 @@ button { cursor: pointer; }
   .practice-readout { top: 62px; left: 10px; gap: 11px; padding: 8px 10px; }
   .practice-readout b { font-size: 12px; }
 }
+
+
+.settings-toggle {
+  align-self: flex-start;
+  padding: 7px 0 0;
+  border: 0;
+  color: #91a2aa;
+  background: transparent;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .13em;
+}
+.settings-toggle:hover { color: #ffb17f; }
+.settings-panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid rgba(171,194,206,.16);
+  background: rgba(4,9,13,.42);
+}
+.settings-panel label { display: flex; justify-content: space-between; grid-column: 1 / -1; color: #9aabb3; font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+.settings-panel label b { color: #ffb17f; font-variant-numeric: tabular-nums; }
+.settings-panel input[type="range"] { grid-column: 1 / -1; width: 100%; height: 18px; padding: 0; accent-color: #f07835; }
+.settings-panel button { grid-column: 1 / -1; justify-self: start; padding: 7px 9px; border: 1px solid rgba(171,194,206,.2); color: #c7d2d7; background: rgba(10,17,23,.8); font-size: 7px; font-weight: 850; letter-spacing: .12em; }
