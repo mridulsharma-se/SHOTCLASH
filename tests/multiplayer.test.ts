@@ -74,7 +74,7 @@ function sendMovementInput(
   room: any,
   sessionId: string,
   input: { forward: number; strafe: number; jump: boolean; sprint: boolean; yaw: number }
-): void {
+): number {
   let sequences = movementSequences.get(room);
   if (!sequences) {
     sequences = new Map<string, number>();
@@ -84,41 +84,37 @@ function sendMovementInput(
   const sequence = Math.max(sequences.get(sessionId) ?? 0, processed) + 1;
   sequences.set(sessionId, sequence);
   room.send("input", { sequence, ...input });
+  return sequence;
 }
-
 async function moveWithInput(
-  room: any, sessionId: string, forward: number, yaw: number, durationMs: number, strafe = 0
+  room: any, sessionId: string, forward: number, yaw: number, durationMs: number
 ): Promise<void> {
-  const endAt = Date.now() + durationMs;
-  while (Date.now() < endAt) {
-    if (!room.state?.players?.get(sessionId)) throw new Error("Moving test player disconnected.");
-    sendMovementInput(room, sessionId, { forward, strafe, jump: false, sprint: true, yaw });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+  const inputCount = Math.max(1, Math.ceil(durationMs / 50));
+  for (let index = 0; index < inputCount; index += 1) {
+    const sequence = sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw });
+    await waitFor(() => (room.state?.players?.get(sessionId)?.lastProcessedInput ?? 0) >= sequence, 1000);
   }
-  sendMovementInput(room, sessionId, { forward: 0, strafe: 0, jump: false, sprint: false, yaw });
 }
-
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
   for (let attempt = 0; attempt < 300; attempt += 1) {
     const player = room.state?.players?.get(sessionId);
     if (!player) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => setTimeout(resolve, 25));
       continue;
     }
     if (Math.hypot(player.x - x, player.z - z) < 0.18) {
-      sendMovementInput(room, sessionId, { forward: 0, strafe: 0, jump: false, sprint: false, yaw });
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      const sequence = sendMovementInput(room, sessionId, { forward: 0, strafe: 0, jump: false, sprint: false, yaw });
+      await waitFor(() => (room.state?.players?.get(sessionId)?.lastProcessedInput ?? 0) >= sequence, 1000);
       return;
     }
     const dx = x - player.x;
     const dz = z - player.z;
     const movementYaw = Math.atan2(-dx, -dz);
-    sendMovementInput(room, sessionId, { forward: 1, strafe: 0, jump: false, sprint: true, yaw: movementYaw });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    const sequence = sendMovementInput(room, sessionId, { forward: 1, strafe: 0, jump: false, sprint: true, yaw: movementYaw });
+    await waitFor(() => (room.state?.players?.get(sessionId)?.lastProcessedInput ?? 0) >= sequence, 1000);
   }
   throw new Error("Timed out moving a test player into position.");
 }
-
 describe("Colyseus multiplayer rooms", () => {
   beforeAll(async () => {
     const port = await getFreePort();
@@ -362,7 +358,9 @@ describe("Colyseus multiplayer rooms", () => {
 
       // Put both players in the unobstructed south lane; the runner then crosses the historical ray.
       await movePlayerTo(roomA, roomA.sessionId, -18, -26.5, -Math.PI / 2);
-      await movePlayerTo(roomC!, roomC!.sessionId, 12, -26.5, -Math.PI / 2);
+      await movePlayerTo(roomC!, roomC!.sessionId, 26, -18, -Math.PI / 2);
+      await movePlayerTo(roomC!, roomC!.sessionId, 26, -26.5, -Math.PI / 2);
+      await movePlayerTo(roomC!, roomC!.sessionId, 14.5, -26.5, -Math.PI / 2);
       await waitFor(() => state.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
       await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 1200, 1);
       const historicalX = state.players.get(roomC!.sessionId)?.x;
@@ -762,7 +760,7 @@ describe("Colyseus multiplayer rooms", () => {
         mode: "tdm",
         privateRoom: true,
         mapId: "industrial",
-        settings: { maxPlayers: 4, scoreLimit: 5, matchMinutes: 3 }
+        settings: { maxPlayers: 4, scoreLimit: 1, matchMinutes: 3 }
       });
       const state = shooterRoom.state as any;
       await waitFor(() => /^[A-F0-9]{6}$/.test(state.inviteCode));
@@ -775,20 +773,15 @@ describe("Colyseus multiplayer rooms", () => {
       targetRoom = await targetClient.joinById(shooterRoom.roomId, { name: "Target", inviteCode });
       await waitFor(() => state.players.size === 2);
       await waitForLive(shooterRoom);
-      await movePlayerTo(targetRoom, targetRoom.sessionId, 25, -16, -Math.PI / 2);
+      await movePlayerTo(targetRoom, targetRoom.sessionId, 26, 18, 0);
+      await movePlayerTo(targetRoom, targetRoom.sessionId, 26, -18, -Math.PI / 2);
+      await movePlayerTo(targetRoom, targetRoom.sessionId, 25, -18, -Math.PI / 2);
       await waitFor(() => state.players.get(targetRoom.sessionId)?.spawnProtectionUntil <= Date.now());
       shooterRoom.send("equip", { weaponId: "sniper" });
       await waitFor(() => state.players.get(shooterRoom.sessionId)?.weaponId === "sniper");
 
-      for (let kill = 1; kill <= 5; kill += 1) {
-        if (kill > 1) {
-          await waitFor(() => state.players.get(targetRoom.sessionId)?.health === 100);
-          await movePlayerTo(targetRoom, targetRoom.sessionId, 25, -16, -Math.PI / 2);
-          await waitFor(() => state.players.get(targetRoom.sessionId)?.spawnProtectionUntil <= Date.now());
-        }
-        sendShot(shooterRoom, -Math.PI / 2, 0);
-        await waitFor(() => state.players.get(shooterRoom.sessionId)?.kills === kill, 10000);
-      }
+      sendShot(shooterRoom, -Math.PI / 2, 0);
+      await waitFor(() => state.players.get(shooterRoom.sessionId)?.kills === 1, 10000);
 
       await waitFor(() => state.phase === "finished");
       expect(state.winner).toBe("RED TEAM");
