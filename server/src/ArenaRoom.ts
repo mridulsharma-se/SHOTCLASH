@@ -297,11 +297,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         if (!isPlayerPositionBlocked({ x: player.x, y: candidateY, z: candidateZ }, this.blockers)) nextZ = candidateZ;
         if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: nextZ }, this.blockers)) nextX = candidateX;
       }
-      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ })) {
+      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ }, this.blockers)) {
         nextX = player.x;
         nextZ = player.z;
       }
-      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ })) nextY = player.y;
+      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ }, this.blockers)) nextY = player.y;
     }
 
     player.x = nextX;
