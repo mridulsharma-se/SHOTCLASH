@@ -74,6 +74,11 @@ The versioned shared format stores positions in centimetres and angles in millir
 
 client/src/game/ReplayPlayer.ts reconstructs positions and angles deterministically between snapshots, applies server-tick combat events during forward playback, and supports seek, pause, rewind, and 0.25×–4× speed. The Three.js adapter only applies reconstructed state to the existing arena scene; it does not serialize rendering data. First- and third-person perspectives share the same replay clock. Offline Training Range and Bot Skirmish do not use the Colyseus room recorder and are not included in this multiplayer replay stream.
 
+
+## Replay validation
+
+Run `npm test -- tests/replay.test.ts` for focused replay format, quantization, interpolation, seeking, timeline, and import-validation coverage. `npm run build` runs the repository typecheck and production server/client builds.
+
 ## Future expansion
 
 - Server-side aim plausibility checks, latency/clock telemetry, and production anti-cheat monitoring.
