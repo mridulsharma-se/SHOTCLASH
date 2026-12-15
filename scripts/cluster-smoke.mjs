@@ -22,6 +22,14 @@ function startServer(port) {
   return child;
 }
 
+async function waitForCondition(condition, label) {
+  const deadline = Date.now() + 5000;
+  while (!condition()) {
+    if (Date.now() >= deadline) throw new Error("Timed out waiting for " + label);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
 async function waitForReady(port) {
   const url = "http://127.0.0.1:" + port;
   for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -71,6 +79,7 @@ try {
     settings: { maxPlayers: 4, scoreLimit: 10, matchMinutes: 3 }
   });
   const privateRoomId = privateHost.roomId;
+  await waitForCondition(() => /^[A-F0-9]{6}$/.test(String(privateHost?.state?.inviteCode ?? "")), "private invite code");
   const inviteCode = privateHost.state.inviteCode;
   assert.match(inviteCode, /^[A-F0-9]{6}$/);
 
