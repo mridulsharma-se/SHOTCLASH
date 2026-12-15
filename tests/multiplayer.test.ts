@@ -874,8 +874,8 @@ describe("Colyseus multiplayer rooms", () => {
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
       room = await client.joinOrCreate("hardpoint", { name: "Controller", mode: "hardpoint", mapId: "industrial" });
+      await waitFor(() => (room.state as any)?.players?.size === 1);
       const state = room.state as any;
-      await waitFor(() => state.players.size === 1);
       await waitForLive(room);
       const player = state.players.get(room.sessionId);
       expect(player.team).toBe(0);
