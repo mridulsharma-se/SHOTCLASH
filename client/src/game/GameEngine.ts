@@ -289,8 +289,16 @@ export class GameEngine {
     } else {
       // Offline target practice uses a dedicated lane, independent of either live map's spawn layout.
       const spawn = TRAINING_RANGE_SPAWN;
+      this.movementState = {
+        x: spawn.x, y: spawn.y, z: spawn.z,
+        vx: 0, vy: 0, vz: 0, yaw: spawn.yaw,
+        grounded: true, jumpWasDown: false
+      };
+      this.inputHistory.length = 0;
+      this.lastAckedInput = 0;
+      this.nextInputSequence = 0;
+      this.lastServerTick = -1;
       this.playerBody.setTranslation({ x: spawn.x, y: spawn.y, z: spawn.z }, true);
-      this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
       this.yaw = spawn.yaw;
       this.pitch = TRAINING_RANGE_PITCH;
       this.keys.clear();
