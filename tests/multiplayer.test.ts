@@ -551,7 +551,7 @@ describe("Colyseus multiplayer rooms", () => {
       tdmB = undefined;
 
       privateHost = await clientA.create("private", {
-        name: "Host", mode: "tdm", privateRoom: true, mapId: "cargo",
+        name: "Host", mode: "tdm", privateRoom: true, inviteProtected: true, mapId: "cargo",
         hostAccessToken: "c".repeat(64),
         settings: { maxPlayers: 4, scoreLimit: 10, matchMinutes: 3 }
       });
