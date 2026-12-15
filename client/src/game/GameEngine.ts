@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
-import { WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
+import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
+import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
 import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
 import {
@@ -23,10 +24,17 @@ export interface PlayerSnapshot {
   z: number;
   yaw: number;
   team: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  grounded: boolean;
+  jumpHeld: boolean;
+  lastProcessedInput: number;
+  serverTick: number;
 }
 
 export interface NetworkHandlers {
-  onMove?: (position: { x: number; y: number; z: number; yaw: number }) => void;
+  onInput?: (input: MovementInput) => void;
   onShoot?: (aim: { yaw: number; pitch: number }) => void;
   onReload?: () => void;
   onEquip?: (weaponId: WeaponId) => void;
@@ -67,10 +75,21 @@ interface ImpactEffect {
   expiresAt: number;
 }
 
+interface RemoteSnapshot {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  serverTick: number;
+  receivedAt: number;
+}
+
 interface RemotePlayer {
   group: THREE.Group;
   target: THREE.Vector3;
   targetYaw: number;
+  snapshots: RemoteSnapshot[];
+  lastServerTick: number;
   leftArm: THREE.Group;
   rightArm: THREE.Group;
   leftLeg: THREE.Group;
@@ -103,15 +122,21 @@ export class GameEngine {
   private readonly remotes = new Map<string, RemotePlayer>();
   private readonly shellCasings: ShellCasing[] = [];
   private readonly impactEffects: ImpactEffect[] = [];
-  private readonly moveDirection = new THREE.Vector3();
-  private readonly forward = new THREE.Vector3();
-  private readonly right = new THREE.Vector3();
   private yaw = 0;
   private pitch = 0;
   private sensitivity = 0.0021;
   private weaponId: WeaponId = "assaultRifle";
-  private lastNetworkAt = 0;
   private accumulator = 0;
+  private networked = false;
+  private movementState: PlayerMovementState = {
+    x: 0, y: MOVEMENT.groundY, z: 18,
+    vx: 0, vy: 0, vz: 0, yaw: 0,
+    grounded: true, jumpWasDown: false
+  };
+  private readonly inputHistory: MovementInput[] = [];
+  private nextInputSequence = 0;
+  private lastAckedInput = 0;
+  private lastServerTick = -1;
   private shootFlashUntil = 0;
   private lastLocalShotAt = Number.NEGATIVE_INFINITY;
   private lastFootstepAt = 0;
@@ -171,6 +196,7 @@ export class GameEngine {
 
   setNetworkHandlers(handlers: NetworkHandlers): void {
     this.handlers = handlers;
+    this.networked = typeof handlers.onInput === "function";
   }
 
   setTrainingMode(enabled: boolean, onUpdate?: (stats: TrainingStats) => void, options: { bots?: boolean } = {}): void {
@@ -223,22 +249,49 @@ export class GameEngine {
     this.emitPracticeStats();
   }
 
-  reconcileLocalPosition(position: { x: number; y: number; z: number; yaw?: number }): void {
-    if (!this.playerBody) return;
-    const current = this.playerBody.translation();
-    const error = Math.hypot(position.x - current.x, position.y - current.y, position.z - current.z);
-    if (error < 0.12) return;
-    this.playerBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
-    const velocity = this.playerBody.linvel();
-    this.playerBody.setLinvel({ x: 0, y: velocity.y, z: 0 }, true);
-    if (typeof position.yaw === "number") this.yaw = position.yaw;
+  reconcileMovement(snapshot: PlayerSnapshot): void {
+    if (!this.playerBody || snapshot.serverTick <= this.lastServerTick) return;
+    this.lastServerTick = snapshot.serverTick;
+    this.lastAckedInput = Math.max(this.lastAckedInput, snapshot.lastProcessedInput);
+    while (this.inputHistory.length > 0 && this.inputHistory[0]!.sequence <= this.lastAckedInput) {
+      this.inputHistory.shift();
+    }
+
+    this.movementState = {
+      x: snapshot.x, y: snapshot.y, z: snapshot.z,
+      vx: snapshot.vx, vy: snapshot.vy, vz: snapshot.vz,
+      yaw: snapshot.yaw, grounded: snapshot.grounded,
+      jumpWasDown: snapshot.jumpHeld
+    };
+    for (const input of this.inputHistory) {
+      this.movementState = simulateMovementStep(
+        this.movementState, input, this.arenaBlockers, MOVEMENT.fixedDeltaSeconds
+      );
+    }
+    this.playerBody.setTranslation({
+      x: this.movementState.x, y: this.movementState.y, z: this.movementState.z
+    }, true);
   }
 
-  setLocalPosition(position: { x: number; y: number; z: number; yaw?: number }): void {
+  setLocalPosition(position: {
+    x: number; y: number; z: number; yaw?: number;
+    vx?: number; vy?: number; vz?: number; grounded?: boolean; jumpHeld?: boolean;
+    lastProcessedInput?: number; serverTick?: number;
+  }): void {
     if (!this.playerBody) return;
-    this.playerBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
-    this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.lastAckedInput = Math.max(this.lastAckedInput, position.lastProcessedInput ?? 0);
+    this.nextInputSequence = Math.max(this.nextInputSequence, this.lastAckedInput);
+    this.inputHistory.length = 0;
+    if (typeof position.serverTick === "number") this.lastServerTick = position.serverTick;
     if (typeof position.yaw === "number") this.yaw = position.yaw;
+    this.movementState = {
+      x: position.x, y: position.y, z: position.z,
+      vx: position.vx ?? 0, vy: position.vy ?? 0, vz: position.vz ?? 0,
+      yaw: position.yaw ?? this.yaw,
+      grounded: position.grounded ?? true,
+      jumpWasDown: position.jumpHeld ?? false
+    };
+    this.playerBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
   }
 
   setWeaponVisual(weaponId: WeaponId): void {
@@ -373,8 +426,10 @@ export class GameEngine {
       this.scene.add(group);
       remote = {
         group,
-        target: new THREE.Vector3(snapshot.x, snapshot.y - 0.92, snapshot.z),
+        target: new THREE.Vector3(snapshot.x, snapshot.y - MOVEMENT.groundY, snapshot.z),
         targetYaw: snapshot.yaw,
+        snapshots: [],
+        lastServerTick: -1,
         leftArm,
         rightArm,
         leftLeg,
@@ -383,10 +438,18 @@ export class GameEngine {
         muzzleFlash,
         muzzleFlashUntil: 0
       };
+      group.position.copy(remote.target);
       this.remotes.set(sessionId, remote);
     }
-    remote.target.set(snapshot.x, snapshot.y - 0.92, snapshot.z);
+    if (snapshot.serverTick <= remote.lastServerTick) return;
+    remote.target.set(snapshot.x, snapshot.y - MOVEMENT.groundY, snapshot.z);
     remote.targetYaw = snapshot.yaw;
+    remote.snapshots.push({
+      x: snapshot.x, y: snapshot.y, z: snapshot.z, yaw: snapshot.yaw,
+      serverTick: snapshot.serverTick, receivedAt: performance.now()
+    });
+    if (remote.snapshots.length > 12) remote.snapshots.shift();
+    remote.lastServerTick = snapshot.serverTick;
   }
 
   removeRemotePlayer(sessionId: string): void {
@@ -959,8 +1022,7 @@ export class GameEngine {
     const playerPosition = this.playerBody.translation();
     const player = new THREE.Vector3(playerPosition.x, 0, playerPosition.z);
     if (this.practiceHealth <= 0 && this.practicePlayerRespawnAt > 0 && now >= this.practicePlayerRespawnAt) {
-      this.playerBody.setTranslation({ x: 0, y: 0.98, z: 18 }, true);
-      this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      this.setLocalPosition({ x: 0, y: MOVEMENT.groundY, z: 18, yaw: this.yaw });
       this.practiceHealth = 100;
       this.practicePlayerRespawnAt = 0;
       this.emitPracticeStats();
@@ -1106,12 +1168,15 @@ export class GameEngine {
     this.world.createCollider(RAPIER.ColliderDesc.cuboid(30, 0.5, 30).setFriction(0.92), floorBody);
 
     this.playerBody = this.world.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic()
-        .setTranslation(0, 0.98, 18)
-        .setLinearDamping(0.35)
-        .setAngularDamping(8)
+      RAPIER.RigidBodyDesc.kinematicPositionBased()
+        .setTranslation(0, MOVEMENT.groundY, 18)
         .lockRotations()
     );
+    this.movementState = {
+      x: 0, y: MOVEMENT.groundY, z: 18,
+      vx: 0, vy: 0, vz: 0, yaw: 0,
+      grounded: true, jumpWasDown: false
+    };
     const capsule = RAPIER.ColliderDesc.capsule(0.48, 0.32)
       .setFriction(0.02)
       .setRestitution(0)
@@ -1309,14 +1374,7 @@ export class GameEngine {
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     this.keys.add(event.code);
-    if (event.code === "Space") {
-      event.preventDefault();
-      const position = this.playerBody.translation();
-      const velocity = this.playerBody.linvel();
-      if (position.y < 1.08 && velocity.y < 1.2) {
-        this.playerBody.applyImpulse({ x: 0, y: 6.6, z: 0 }, true);
-      }
-    }
+    if (event.code === "Space") event.preventDefault();
     if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
     const weaponKeys: Record<string, WeaponId> = {
       Digit1: "assaultRifle",
@@ -1350,31 +1408,25 @@ export class GameEngine {
   }
 
   private updateMovement(delta: number): void {
-    const forwardInput = (this.keys.has("KeyW") ? 1 : 0) - (this.keys.has("KeyS") ? 1 : 0);
-    const sideInput = (this.keys.has("KeyD") ? 1 : 0) - (this.keys.has("KeyA") ? 1 : 0);
-
-    this.forward.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-    this.right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-    this.moveDirection.set(0, 0, 0);
-    this.moveDirection.addScaledVector(this.forward, forwardInput);
-    this.moveDirection.addScaledVector(this.right, sideInput);
-    if (this.moveDirection.lengthSq() > 0) this.moveDirection.normalize();
-    if (this.botMode && this.practiceHealth <= 0) {
-      this.playerBody.setLinvel({ x: 0, y: this.playerBody.linvel().y, z: 0 }, true);
-      return;
+    const locked = this.botMode && this.practiceHealth <= 0;
+    const input: MovementInput = {
+      sequence: ++this.nextInputSequence,
+      forward: locked ? 0 : (this.keys.has("KeyW") ? 1 : 0) - (this.keys.has("KeyS") ? 1 : 0),
+      strafe: locked ? 0 : (this.keys.has("KeyD") ? 1 : 0) - (this.keys.has("KeyA") ? 1 : 0),
+      jump: !locked && this.keys.has("Space"),
+      sprint: !locked && (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")),
+      yaw: this.yaw
+    };
+    if (this.networked) {
+      this.inputHistory.push(input);
+      if (this.inputHistory.length > MOVEMENT.maxInputHistory) this.inputHistory.shift();
+      this.handlers.onInput?.(input);
     }
-
-    const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
-    const speed = sprinting ? 9.1 : 6.3;
-    const velocity = this.playerBody.linvel();
-    const blend = 1 - Math.exp(-14 * delta);
-    const targetX = this.moveDirection.x * speed;
-    const targetZ = this.moveDirection.z * speed;
-
-    this.playerBody.setLinvel({
-      x: THREE.MathUtils.lerp(velocity.x, targetX, blend),
-      y: velocity.y,
-      z: THREE.MathUtils.lerp(velocity.z, targetZ, blend)
+    this.movementState = simulateMovementStep(
+      this.movementState, input, this.arenaBlockers, delta
+    );
+    this.playerBody.setTranslation({
+      x: this.movementState.x, y: this.movementState.y, z: this.movementState.z
     }, true);
   }
 
@@ -1382,17 +1434,16 @@ export class GameEngine {
     if (this.disposed) return;
     this.animationFrame = requestAnimationFrame(this.animate);
 
-    const delta = Math.min(this.clock.getDelta(), 0.05);
+    const delta = Math.min(this.clock.getDelta(), 0.1);
     this.accumulator += delta;
-    while (this.accumulator >= 1 / 60) {
+    while (this.accumulator >= MOVEMENT.fixedDeltaSeconds) {
+      this.updateMovement(MOVEMENT.fixedDeltaSeconds);
       this.world.step();
-      this.accumulator -= 1 / 60;
+      this.accumulator -= MOVEMENT.fixedDeltaSeconds;
     }
 
-    this.updateMovement(delta);
-
     const position = this.playerBody.translation();
-    const velocity = this.playerBody.linvel();
+    const velocity = this.movementState;
     this.camera.position.set(position.x, position.y + 0.55, position.z);
     this.camera.rotation.order = "YXZ";
     this.camera.rotation.y = this.yaw;
@@ -1436,33 +1487,43 @@ export class GameEngine {
     this.muzzleLight.intensity = flashActive ? 3.8 : 0;
 
     for (const remote of this.remotes.values()) {
+      const renderAt = now - MOVEMENT.remoteInterpolationDelayMs;
+      const snapshots = remote.snapshots;
+      while (snapshots.length > 2 && snapshots[1]!.receivedAt <= renderAt) snapshots.shift();
+      const first = snapshots[0];
+      const second = snapshots[1];
+      let baseY = remote.group.position.y;
+      if (first && second) {
+        const span = Math.max(1, second.receivedAt - first.receivedAt);
+        const alpha = THREE.MathUtils.clamp((renderAt - first.receivedAt) / span, 0, 1);
+        const yawDelta = Math.atan2(Math.sin(second.yaw - first.yaw), Math.cos(second.yaw - first.yaw));
+        remote.group.position.set(
+          THREE.MathUtils.lerp(first.x, second.x, alpha),
+          THREE.MathUtils.lerp(first.y, second.y, alpha) - MOVEMENT.groundY,
+          THREE.MathUtils.lerp(first.z, second.z, alpha)
+        );
+        baseY = remote.group.position.y;
+        remote.group.rotation.y = first.yaw + yawDelta * alpha;
+      } else {
+        remote.group.position.lerp(remote.target, 1 - Math.exp(-12 * delta));
+        remote.group.rotation.y = THREE.MathUtils.lerp(remote.group.rotation.y, remote.targetYaw, 1 - Math.exp(-12 * delta));
+        baseY = remote.group.position.y;
+      }
       const movingRemote = remote.group.position.distanceTo(remote.target) > 0.035;
-      remote.muzzleFlash.visible = performance.now() < remote.muzzleFlashUntil;
+      remote.muzzleFlash.visible = now < remote.muzzleFlashUntil;
       if (movingRemote) remote.walkPhase += delta * 10.5;
       const stride = movingRemote ? Math.sin(remote.walkPhase) * 0.42 : 0;
       remote.leftLeg.rotation.x = THREE.MathUtils.lerp(remote.leftLeg.rotation.x, stride, 1 - Math.exp(-14 * delta));
       remote.rightLeg.rotation.x = THREE.MathUtils.lerp(remote.rightLeg.rotation.x, -stride, 1 - Math.exp(-14 * delta));
       remote.leftArm.rotation.x = THREE.MathUtils.lerp(remote.leftArm.rotation.x, -stride * 0.55, 1 - Math.exp(-14 * delta));
       remote.rightArm.rotation.x = THREE.MathUtils.lerp(remote.rightArm.rotation.x, stride * 0.55, 1 - Math.exp(-14 * delta));
-      remote.group.position.lerp(remote.target, 1 - Math.exp(-12 * delta));
-      if (movingRemote) remote.group.position.y += Math.abs(Math.sin(remote.walkPhase * 2)) * 0.025;
-      remote.group.rotation.y = THREE.MathUtils.lerp(remote.group.rotation.y, remote.targetYaw, 1 - Math.exp(-12 * delta));
+      remote.group.position.y = baseY + (movingRemote ? Math.abs(Math.sin(remote.walkPhase * 2)) * 0.025 : 0);
     }
     if (this.trainingMode) {
       if (this.botMode) this.updatePracticeBots(delta, now);
       else this.updatePracticeTargets(now);
     }
     this.updateVisualEffects(delta, now);
-
-    if (now - this.lastNetworkAt >= 50) {
-      this.lastNetworkAt = now;
-      this.handlers.onMove?.({
-        x: position.x,
-        y: position.y,
-        z: position.z,
-        yaw: this.yaw
-      });
-    }
 
     this.renderer.render(this.scene, this.camera);
   };

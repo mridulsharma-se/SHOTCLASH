@@ -139,7 +139,7 @@ export default function App() {
       setBlueScore(room.state.blueScore ?? 0);
       setMatchSeconds(room.state.remainingSeconds ?? 300);
       engine.setNetworkHandlers({
-        onMove: (position) => room?.send("move", position),
+        onInput: (input) => { try { room?.send("input", input); } catch { /* reconnect will resume with the next sequence */ } },
         onShoot: (aim) => room?.send("shoot", aim),
         onReload: () => room?.send("reload"),
         onEquip: (selectedWeapon) => room?.send("equip", { weaponId: selectedWeapon })
@@ -185,11 +185,20 @@ export default function App() {
             y: player.y,
             z: player.z,
             yaw: player.yaw,
-            team: player.team
+            team: player.team,
+            vx: player.vx,
+            vy: player.vy,
+            vz: player.vz,
+            grounded: player.grounded,
+            jumpHeld: player.jumpHeld,
+            lastProcessedInput: player.lastProcessedInput,
+            serverTick: player.serverTick
           };
           if (sessionId === room?.sessionId) {
             if (!initialized || (previousHealth <= 0 && player.health > 0)) {
               engine.setLocalPosition(snapshot);
+            } else {
+              engine.reconcileMovement(snapshot);
             }
             if (!initialized || player.health !== previousHealth) setHealth(player.health);
             if (!initialized || player.ammo !== previousAmmo) setAmmo(player.ammo);
@@ -235,10 +244,6 @@ export default function App() {
         if (privateAction !== "public" && inviteCode) setActiveRoomCode(inviteCode);
         const nextMaxPlayers = room?.state.maxPlayers ?? 8;
         setActiveMaxPlayers((current) => current === nextMaxPlayers ? current : nextMaxPlayers);
-      });
-
-      room.onMessage("moveCorrection", (position: { x: number; y: number; z: number; yaw: number }) => {
-        engine?.reconcileLocalPosition(position);
       });
 
       room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
