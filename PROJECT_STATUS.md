@@ -27,9 +27,11 @@ Last updated: 2026-12-16
 ## Not yet implemented
 
 - [ ] Custom short private invite codes, configurable room settings and private TDM.
+- [x] Offline training range with five moving respawning targets, weapon switching, reloads, score and accuracy tracking.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Server-simulated movement, full physics collision parity and lag compensation.
-- [ ] Shotgun multi-pellet behavior, weapon-specific recoil tuning, reload animations and polished per-weapon assets.
+- [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
+- [ ] Weapon-specific recoil tuning, reload animations and polished per-weapon assets.
 
 - [ ] Additional maps, polished character/weapon assets, audio and advanced effects.
 - [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.
@@ -37,7 +39,13 @@ Last updated: 2026-12-16
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side time-based speed/delta validation; the server does not yet simulate full player physics or map collision. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; shotgun pellet patterns and weapon-specific recoil/animations still need work. The map and character models use procedural geometry while final art assets are pending.
+This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side time-based speed/delta validation; the server does not yet simulate full player physics or map collision. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific recoil and reload animations still need work. The map and character models use procedural geometry while final art assets are pending.
+
+## Recent milestone
+
+- Added an offline practice mode that runs without the Colyseus server. Five moving targets respawn after hits; local ammo, reload, score and accuracy are tracked.
+- Converted the shotgun from a single ray into eight independently spread server-validated pellets. TDM friendly fire is disabled.
+- Added an integration test for shotgun pellet damage and one-shell ammunition consumption.
 
 ## Validation
 

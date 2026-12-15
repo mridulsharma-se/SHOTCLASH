@@ -10,6 +10,7 @@ export interface WeaponConfig {
   range: number;
   spread: number;
   automatic: boolean;
+  pellets: number;
 }
 
 export const WEAPONS: Record<WeaponId, WeaponConfig> = {
@@ -22,7 +23,8 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     reloadMs: 1450,
     range: 100,
     spread: 0.012,
-    automatic: true
+    automatic: true,
+    pellets: 1
   },
   sniper: {
     id: "sniper",
@@ -33,7 +35,8 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     reloadMs: 1900,
     range: 180,
     spread: 0.001,
-    automatic: false
+    automatic: false,
+    pellets: 1
   },
   shotgun: {
     id: "shotgun",
@@ -44,7 +47,8 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     reloadMs: 1750,
     range: 28,
     spread: 0.075,
-    automatic: false
+    automatic: false,
+    pellets: 8
   },
   smg: {
     id: "smg",
@@ -55,7 +59,8 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     reloadMs: 1250,
     range: 62,
     spread: 0.022,
-    automatic: true
+    automatic: true,
+    pellets: 1
   },
   pistol: {
     id: "pistol",
@@ -66,7 +71,8 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     reloadMs: 1050,
     range: 65,
     spread: 0.009,
-    automatic: false
+    automatic: false,
+    pellets: 1
   }
 };
 

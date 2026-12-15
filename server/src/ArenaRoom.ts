@@ -230,78 +230,64 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const shooter = this.state.players.get(client.sessionId);
     if (!shooter || this.state.phase !== "live" || shooter.health <= 0 || this.reloading.has(client.sessionId)) return;
     if (!payload || !Number.isFinite(payload.yaw) || !Number.isFinite(payload.pitch)) return;
-
     const weapon = WEAPONS[shooter.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
     const now = Date.now();
     const previousShot = this.lastShotAt.get(client.sessionId) ?? 0;
     if (now - previousShot < weapon.fireIntervalMs || shooter.ammo <= 0) return;
-
     this.lastShotAt.set(client.sessionId, now);
     shooter.ammo -= 1;
     shooter.ammoByWeapon.set(weapon.id, shooter.ammo);
     client.send("shotAck", { ammo: shooter.ammo, weaponId: weapon.id });
 
-    const yaw = payload.yaw + (Math.random() - 0.5) * weapon.spread;
-    const pitch = clamp(payload.pitch + (Math.random() - 0.5) * weapon.spread, -1.35, 1.35);
     const origin = { x: shooter.x, y: shooter.y + 0.52, z: shooter.z };
-    const direction = directionFromYawPitch(yaw, pitch);
-
-    let nearestBlocker = weapon.range;
-    for (const blocker of ARENA_BLOCKERS) {
-      const distance = rayAabbIntersection(origin, direction, blocker, weapon.range);
-      if (distance !== null && distance < nearestBlocker) nearestBlocker = distance;
-    }
-
-    let nearest: PlayerState | null = null;
-    let nearestDistance = nearestBlocker;
-    for (const target of this.state.players.values()) {
-      if (target.sessionId === shooter.sessionId || target.health <= 0) continue;
-      const distance = raySphereIntersection(
-        origin,
-        direction,
-        { x: target.x, y: target.y + 0.35, z: target.z },
-        0.72,
-        weapon.range
-      );
-      if (distance !== null && distance < nearestDistance) {
-        nearest = target;
-        nearestDistance = distance;
+    const damageByTarget = new Map<PlayerState, number>();
+    for (let pellet = 0; pellet < weapon.pellets; pellet += 1) {
+      const yaw = payload.yaw + (Math.random() - 0.5) * weapon.spread;
+      const pitch = clamp(payload.pitch + (Math.random() - 0.5) * weapon.spread, -1.35, 1.35);
+      const direction = directionFromYawPitch(yaw, pitch);
+      let nearestBlocker = weapon.range;
+      for (const blocker of ARENA_BLOCKERS) {
+        const distance = rayAabbIntersection(origin, direction, blocker, weapon.range);
+        if (distance !== null && distance < nearestBlocker) nearestBlocker = distance;
       }
+      let nearest: PlayerState | null = null;
+      let nearestDistance = nearestBlocker;
+      for (const target of this.state.players.values()) {
+        if (target.sessionId === shooter.sessionId || target.health <= 0) continue;
+        if (this.state.mode === "tdm" && target.team === shooter.team) continue;
+        const distance = raySphereIntersection(origin, direction,
+          { x: target.x, y: target.y + 0.35, z: target.z }, 0.72, weapon.range);
+        if (distance !== null && distance < nearestDistance) { nearest = target; nearestDistance = distance; }
+      }
+      if (nearest) damageByTarget.set(nearest, (damageByTarget.get(nearest) ?? 0) + weapon.damage);
     }
 
-    this.broadcast("shot", {
-      sessionId: shooter.sessionId,
-      yaw: payload.yaw,
-      pitch: payload.pitch,
-      weaponId: weapon.id,
-      hit: nearest !== null
-    });
-    if (!nearest) return;
+    this.broadcast("shot", { sessionId: shooter.sessionId, yaw: payload.yaw, pitch: payload.pitch, weaponId: weapon.id, hit: damageByTarget.size > 0 });
+    let totalDamage = 0;
+    let killed = false;
+    for (const [target, requestedDamage] of damageByTarget) {
+      const actualDamage = Math.min(target.health, requestedDamage);
+      target.health = Math.max(0, target.health - requestedDamage);
+      totalDamage += actualDamage;
+      if (target.health === 0) { killed = true; this.registerKill(shooter, target, weapon.label); }
+    }
+    if (totalDamage > 0) client.send("hit", { damage: totalDamage, killed });
+  }
 
-    nearest.health = Math.max(0, nearest.health - weapon.damage);
-    client.send("hit", { damage: weapon.damage, killed: nearest.health === 0 });
-    if (nearest.health > 0) return;
-
+  private registerKill(shooter: PlayerState, target: PlayerState, weaponLabel: string): void {
     shooter.kills += 1;
-    nearest.deaths += 1;
+    target.deaths += 1;
     if (this.state.mode === "tdm") {
       if (shooter.team === 0) this.state.redScore += 1;
       else this.state.blueScore += 1;
     }
-    this.broadcast("feed", {
-      attacker: shooter.name,
-      victim: nearest.name,
-      weapon: weapon.label,
-      kind: "kill"
-    });
-
+    this.broadcast("feed", { attacker: shooter.name, victim: target.name, weapon: weaponLabel, kind: "kill" });
+    const targetSessionId = target.sessionId;
     this.clock.setTimeout(() => {
-      const current = this.state.players.get(nearest!.sessionId);
+      const current = this.state.players.get(targetSessionId);
       if (!current) return;
       const spawn = this.getSpawn(current.deaths + this.state.players.size, current.team);
-      current.x = spawn.x;
-      current.y = 0.92;
-      current.z = spawn.z;
+      current.x = spawn.x; current.y = 0.92; current.z = spawn.z;
       current.yaw = Math.atan2(spawn.x, spawn.z);
       current.health = 100;
       current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;

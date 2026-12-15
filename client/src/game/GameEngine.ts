@@ -18,6 +18,18 @@ export interface NetworkHandlers {
   onEquip?: (weaponId: WeaponId) => void;
 }
 
+export interface TrainingStats {
+  score: number; hits: number; shots: number; accuracy: number;
+  ammo: number; magazine: number; weaponId: WeaponId;
+  reloading: boolean; lastShotHit: boolean;
+}
+
+interface PracticeTarget {
+  group: THREE.Group; hitMesh: THREE.Mesh; baseX: number;
+  amplitude: number; speed: number; phase: number;
+  active: boolean; respawnAt: number;
+}
+
 interface RemotePlayer {
   group: THREE.Group;
   target: THREE.Vector3;
@@ -53,6 +65,18 @@ export class GameEngine {
   private disposed = false;
   private handlers: NetworkHandlers = {};
   private animationFrame = 0;
+  private trainingMode = false;
+  private readonly practiceTargets: PracticeTarget[] = [];
+  private readonly practiceRaycaster = new THREE.Raycaster();
+  private readonly practiceNdc = new THREE.Vector2();
+  private readonly practiceAmmoByWeapon = new Map<WeaponId, number>();
+  private practiceAmmo = WEAPONS.assaultRifle.magazine;
+  private practiceReloading = false;
+  private practiceReloadTimer: number | null = null;
+  private practiceScore = 0;
+  private practiceHits = 0;
+  private practiceShots = 0;
+  private onPracticeUpdate?: (stats: TrainingStats) => void;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -73,6 +97,23 @@ export class GameEngine {
 
   setNetworkHandlers(handlers: NetworkHandlers): void {
     this.handlers = handlers;
+  }
+
+  setTrainingMode(enabled: boolean, onUpdate?: (stats: TrainingStats) => void): void {
+    this.trainingMode = enabled;
+    this.onPracticeUpdate = onUpdate;
+    if (!enabled) return;
+    this.practiceAmmoByWeapon.clear();
+    for (const weaponId of Object.keys(WEAPONS) as WeaponId[]) {
+      this.practiceAmmoByWeapon.set(weaponId, WEAPONS[weaponId].magazine);
+    }
+    this.practiceAmmo = WEAPONS[this.weaponId].magazine;
+    this.practiceReloading = false;
+    this.practiceScore = 0;
+    this.practiceHits = 0;
+    this.practiceShots = 0;
+    this.buildPracticeTargets();
+    this.emitPracticeStats();
   }
 
   setLocalPosition(position: { x: number; y: number; z: number; yaw?: number }): void {
@@ -282,6 +323,97 @@ export class GameEngine {
     addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantryMaterial, false);
   }
 
+  private buildPracticeTargets(): void {
+    if (this.practiceTargets.length > 0) return;
+    const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x26343c, metalness: 0.72, roughness: 0.38 });
+    const plateMaterial = new THREE.MeshStandardMaterial({ color: 0xd8e0df, metalness: 0.28, roughness: 0.52 });
+    const ringMaterial = new THREE.MeshStandardMaterial({ color: 0xf07835, emissive: 0x7c2b08, emissiveIntensity: 0.45, metalness: 0.32, roughness: 0.42 });
+    const centerMaterial = new THREE.MeshStandardMaterial({ color: 0x15232b, emissive: 0x102b35, emissiveIntensity: 0.55, metalness: 0.55, roughness: 0.3 });
+    [-6, -3, 0, 3, 6].forEach((baseX, index) => {
+      const group = new THREE.Group();
+      group.position.set(baseX, 0, -23.5);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.45, 0.1), frameMaterial);
+      post.position.set(0, 0.72, 0.02); group.add(post);
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.1, 32), plateMaterial);
+      plate.rotation.x = Math.PI / 2; plate.position.set(0, 1.62, 0);
+      plate.castShadow = true; plate.receiveShadow = true;
+      plate.userData.practiceTargetIndex = index; group.add(plate);
+      const outerRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 8, 32), ringMaterial);
+      outerRing.position.set(0, 1.62, 0.065); group.add(outerRing);
+      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.025, 8, 32), frameMaterial);
+      innerRing.position.set(0, 1.62, 0.07); group.add(innerRing);
+      const bullseye = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.018, 24), centerMaterial);
+      bullseye.rotation.x = Math.PI / 2; bullseye.position.set(0, 1.62, 0.072); group.add(bullseye);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.34), frameMaterial);
+      base.position.set(0, 0.08, 0.02); group.add(base);
+      this.scene.add(group);
+      this.practiceTargets.push({ group, hitMesh: plate, baseX,
+        amplitude: index % 2 === 0 ? 1.05 : 0.7, speed: 0.72 + index * 0.11,
+        phase: index * 1.37, active: true, respawnAt: 0 });
+    });
+  }
+
+  private updatePracticeTargets(now: number): void {
+    for (const target of this.practiceTargets) {
+      if (!target.active && now >= target.respawnAt) { target.active = true; target.group.visible = true; }
+      if (target.active) target.group.position.x = target.baseX + Math.sin(now * 0.001 * target.speed + target.phase) * target.amplitude;
+    }
+  }
+
+  private emitPracticeStats(lastShotHit = false): void {
+    const weapon = WEAPONS[this.weaponId];
+    this.onPracticeUpdate?.({ score: this.practiceScore, hits: this.practiceHits, shots: this.practiceShots,
+      accuracy: this.practiceShots === 0 ? 0 : Math.round(this.practiceHits / this.practiceShots * 100),
+      ammo: this.practiceAmmo, magazine: weapon.magazine, weaponId: this.weaponId,
+      reloading: this.practiceReloading, lastShotHit });
+  }
+
+  private handlePracticeShot(): void {
+    const weapon = WEAPONS[this.weaponId];
+    if (this.practiceReloading || this.practiceAmmo <= 0) return;
+    this.practiceAmmo -= 1; this.practiceShots += 1;
+    const now = performance.now();
+    const hitTargets = new Set<number>();
+    const activeTargets = this.practiceTargets.filter((target) => target.active).map((target) => target.hitMesh);
+    this.camera.updateMatrixWorld();
+    for (let pellet = 0; pellet < weapon.pellets; pellet += 1) {
+      this.practiceNdc.set((Math.random() - 0.5) * weapon.spread * 1.6, (Math.random() - 0.5) * weapon.spread * 1.6);
+      this.practiceRaycaster.setFromCamera(this.practiceNdc, this.camera);
+      this.practiceRaycaster.far = weapon.range;
+      const hit = this.practiceRaycaster.intersectObjects(activeTargets, false)[0];
+      const targetIndex = hit?.object.userData.practiceTargetIndex;
+      if (typeof targetIndex === "number") hitTargets.add(targetIndex);
+    }
+    for (const targetIndex of hitTargets) {
+      const target = this.practiceTargets[targetIndex];
+      if (!target?.active) continue;
+      target.active = false; target.group.visible = false; target.respawnAt = now + 1100;
+      this.practiceScore += 100;
+    }
+    if (hitTargets.size > 0) this.practiceHits += 1;
+    this.emitPracticeStats(hitTargets.size > 0);
+  }
+
+  private reloadPracticeWeapon(): void {
+    const weapon = WEAPONS[this.weaponId];
+    if (this.practiceReloading || this.practiceAmmo >= weapon.magazine) return;
+    this.practiceReloading = true; this.emitPracticeStats();
+    if (this.practiceReloadTimer !== null) window.clearTimeout(this.practiceReloadTimer);
+    this.practiceReloadTimer = window.setTimeout(() => {
+      this.practiceAmmo = weapon.magazine;
+      this.practiceAmmoByWeapon.set(this.weaponId, this.practiceAmmo);
+      this.practiceReloading = false; this.practiceReloadTimer = null; this.emitPracticeStats();
+    }, weapon.reloadMs);
+  }
+
+  private equipPracticeWeapon(weaponId: WeaponId): void {
+    if (this.weaponId === weaponId || this.practiceReloading) return;
+    this.practiceAmmoByWeapon.set(this.weaponId, this.practiceAmmo);
+    this.buildWeapon(weaponId);
+    this.practiceAmmo = this.practiceAmmoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
+    this.emitPracticeStats();
+  }
+
   private buildPhysics(): void {
     const floorBody = this.world.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(0, -0.5, 0)
@@ -433,8 +565,10 @@ export class GameEngine {
     const now = performance.now();
     const weapon = WEAPONS[this.weaponId];
     if (now - this.lastLocalShotAt < weapon.fireIntervalMs) return;
+    if (this.trainingMode && (this.practiceReloading || this.practiceAmmo <= 0)) return;
     this.lastLocalShotAt = now;
-    this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
+    if (this.trainingMode) this.handlePracticeShot();
+    else this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
     this.shootFlashUntil = now + 58;
     this.weaponGroup.position.z = -0.48;
     this.weaponGroup.rotation.x = -0.045;
@@ -468,7 +602,7 @@ export class GameEngine {
         this.playerBody.applyImpulse({ x: 0, y: 6.6, z: 0 }, true);
       }
     }
-    if (event.code === "KeyR" && !event.repeat) this.handlers.onReload?.();
+    if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
     const weaponKeys: Record<string, WeaponId> = {
       Digit1: "assaultRifle",
       Digit2: "sniper",
@@ -478,7 +612,8 @@ export class GameEngine {
     };
     const selectedWeapon = weaponKeys[event.code];
     if (selectedWeapon && !event.repeat) {
-      this.handlers.onEquip?.(selectedWeapon);
+      if (this.trainingMode) this.equipPracticeWeapon(selectedWeapon);
+      else this.handlers.onEquip?.(selectedWeapon);
     }
   };
 
@@ -566,6 +701,7 @@ export class GameEngine {
       remote.group.position.lerp(remote.target, 1 - Math.exp(-12 * delta));
       remote.group.rotation.y = THREE.MathUtils.lerp(remote.group.rotation.y, remote.targetYaw, 1 - Math.exp(-12 * delta));
     }
+    if (this.trainingMode) this.updatePracticeTargets(now);
 
     if (now - this.lastNetworkAt >= 50) {
       this.lastNetworkAt = now;
@@ -584,6 +720,7 @@ export class GameEngine {
     if (this.disposed) return;
     this.disposed = true;
     cancelAnimationFrame(this.animationFrame);
+    if (this.practiceReloadTimer !== null) window.clearTimeout(this.practiceReloadTimer);
     document.exitPointerLock?.();
     this.canvas.removeEventListener("click", this.handleCanvasClick);
     this.canvas.removeEventListener("mousedown", this.handleMouseDown);

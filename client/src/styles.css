@@ -210,3 +210,16 @@ button { cursor: pointer; }
   .game-hint { display: none; }
   .kill-feed { top: 66px; right: 10px; }
 }
+
+
+.practice-readout { position: absolute; top: 78px; left: 23px; display: flex; gap: 18px; padding: 10px 14px; border: 1px solid rgba(191,213,224,.15); background: rgba(6,13,18,.78); pointer-events: none; }
+.practice-readout div { display: flex; flex-direction: column; gap: 4px; }
+.practice-readout span { color: #82949d; font-size: 7px; font-weight: 850; letter-spacing: .14em; }
+.practice-readout b { color: #f4f7f8; font-size: 15px; font-variant-numeric: tabular-nums; }
+.practice-readout div:first-child b { color: #ffad78; }
+.mode-options { gap: 4px; }
+.mode-options button { padding: 0 7px; font-size: 6px; }
+@media (max-width: 640px) {
+  .practice-readout { top: 62px; left: 10px; gap: 11px; padding: 8px 10px; }
+  .practice-readout b { font-size: 12px; }
+}

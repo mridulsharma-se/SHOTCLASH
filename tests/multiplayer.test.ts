@@ -33,6 +33,16 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
   }
 }
 
+async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    const player = room.state.players.get(sessionId);
+    if (player && Math.hypot(player.x - x, player.z - z) < 0.12) return;
+    room.send("move", { x, y: 0.92, z, yaw });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("Timed out moving a test player into position.");
+}
+
 describe("Colyseus multiplayer rooms", () => {
   beforeAll(async () => {
     const port = await getFreePort();
@@ -100,6 +110,28 @@ describe("Colyseus multiplayer rooms", () => {
       await roomC?.leave();
     }
   }, 15000);
+
+  it("applies eight shotgun pellets while consuming one shell", async () => {
+    const clientA = new Client(serverUrl), clientB = new Client(serverUrl);
+    let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
+    let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    try {
+      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa" });
+      roomB = await clientB.joinOrCreate("ffa", { name: "Target", mode: "ffa" });
+      const stateA = roomA.state as any, stateB = roomB.state as any;
+      await waitFor(() => stateA.players.size === 2 && stateB.players.size === 2);
+      await Promise.all([
+        movePlayerTo(roomA, roomA.sessionId, 0, 10, 0),
+        movePlayerTo(roomB, roomB.sessionId, 0, 4, 0)
+      ]);
+      roomA.send("equip", { weaponId: "shotgun" });
+      await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "shotgun");
+      roomA.send("shoot", { yaw: 0, pitch: 0 });
+      await waitFor(() => stateA.players.get(roomB!.sessionId)?.health < 100);
+      expect(stateA.players.get(roomB.sessionId)?.health).toBe(4);
+      expect(stateA.players.get(roomA.sessionId)?.ammo).toBe(5);
+    } finally { await roomA?.leave(); await roomB?.leave(); }
+  }, 25000);
 
   it("creates TDM teams and lets a second client join a private room by ID", async () => {
     const clientA = new Client(serverUrl);

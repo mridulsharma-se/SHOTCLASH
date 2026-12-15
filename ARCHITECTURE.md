@@ -2,7 +2,7 @@
 
 ## Runtime layout
 
-- client/src: React menus, HUD, Three.js scene, Rapier-backed local controller, and Colyseus client connection.
+- client/src: React menus, HUD, Three.js scene, Rapier-backed local controller, offline target-range simulation, and Colyseus client connection.
 - server/src: Colyseus room lifecycle, shared match state, time-based movement speed validation, fire-rate/ammo checks, hit validation, scoring, and respawn.
 - shared: weapon definitions, arena constants, vector helpers, and ray/sphere combat math.
 - tests: deterministic combat math tests and two-client Colyseus integration tests.
@@ -10,6 +10,8 @@
 ## Simulation model
 
 The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server clamps movement deltas against elapsed time, owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
+
+The offline Training Range bypasses the room connection entirely. It uses shared weapon definitions, fire intervals, per-weapon magazines, spread and reload timings while raycasting against local moving targets. The shotgun uses eight independently spread pellets per shell in practice and multiplayer.
 
 This is an MVP authority boundary, not a complete anti-cheat system. Production work should move toward server-simulated movement inputs, full physics collision parity, lag compensation, rate limiting, and telemetry.
 

@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../shared/combat.js";
 import { ARENA_BLOCKERS } from "../shared/arenaGeometry.js";
+import { WEAPONS } from "../shared/gameConfig.js";
 
 describe("FPS combat math", () => {
+  it("configures the shotgun as eight pellets per shell", () => {
+    expect(WEAPONS.shotgun.pellets).toBe(8);
+    expect(WEAPONS.shotgun.damage * WEAPONS.shotgun.pellets).toBe(96);
+  });
   it("points down the negative Z axis at zero yaw and pitch", () => {
     const direction = directionFromYawPitch(0, 0);
     expect(direction.x).toBeCloseTo(0);

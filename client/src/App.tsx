@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
-import { GameEngine, type PlayerSnapshot } from "./game/GameEngine.js";
+import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
 import { WEAPONS, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
@@ -36,12 +36,13 @@ export default function App() {
   const [hitMarker, setHitMarker] = useState(false);
   const [matchSeconds, setMatchSeconds] = useState(300);
   const [matchEnd, setMatchEnd] = useState("");
-  const [gameMode, setGameMode] = useState<"ffa" | "tdm">("ffa");
+  const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice">("ffa");
   const [privateAction, setPrivateAction] = useState<"public" | "create" | "join">("public");
   const [roomCode, setRoomCode] = useState("");
   const [activeRoomCode, setActiveRoomCode] = useState("");
   const [redScore, setRedScore] = useState(0);
   const [blueScore, setBlueScore] = useState(0);
+  const [trainingStats, setTrainingStats] = useState<TrainingStats>({ score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30, weaponId: "assaultRifle", reloading: false, lastShotHit: false });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
   const feedId = useRef(0);
@@ -59,6 +60,22 @@ export default function App() {
       await engine.start();
       if (cancelled) {
         engine.dispose();
+        return;
+      }
+
+      if (gameMode === "practice") {
+        setConnection("LOCAL TRAINING");
+        setActiveRoomCode("");
+        setHealth(100);
+        engine.setTrainingMode(true, (stats) => {
+          setTrainingStats(stats);
+          setAmmo(stats.ammo);
+          setWeaponId(stats.weaponId);
+          if (stats.lastShotHit) {
+            setHitMarker(true);
+            window.setTimeout(() => setHitMarker(false), 115);
+          }
+        });
         return;
       }
 
@@ -218,7 +235,7 @@ export default function App() {
   }, [screen, nickname, gameMode, privateAction, roomCode]);
 
   useEffect(() => {
-    if (screen !== "game") return;
+    if (screen !== "game" || gameMode === "practice") return;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.code === "Tab") {
         event.preventDefault();
@@ -234,7 +251,7 @@ export default function App() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [screen]);
+  }, [screen, gameMode]);
 
   const resetMatchUi = (): void => {
     setError("");
@@ -249,6 +266,7 @@ export default function App() {
     setMatchEnd("");
     setRedScore(0);
     setBlueScore(0);
+    setTrainingStats({ score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30, weaponId: "assaultRifle", reloading: false, lastShotHit: false });
     setActiveRoomCode("");
     setShowScoreboard(false);
   };
@@ -294,12 +312,20 @@ export default function App() {
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
-          <div className="match-clock"><span className="live-dot" /> {formattedTime} <small>{gameMode === "tdm" ? "TEAM DEATHMATCH" : "FREE FOR ALL"}</small></div>
+          <div className="match-clock"><span className="live-dot" /> {gameMode === "practice" ? "PRACTICE" : formattedTime} <small>{gameMode === "tdm" ? "TEAM DEATHMATCH" : gameMode === "practice" ? "TRAINING RANGE" : "FREE FOR ALL"}</small></div>
           <div className="hud-actions">
             {activeRoomCode ? <button className="room-code-button" title="Copy private room ID" onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button> : <span className="connection-pill">{connection}</span>}
             <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
           </div>
         </header>
+
+        {gameMode === "practice" && (
+          <div className="practice-readout">
+            <div><span>SCORE</span><b>{trainingStats.score.toString().padStart(4, "0")}</b></div>
+            <div><span>HITS</span><b>{trainingStats.hits} / {trainingStats.shots}</b></div>
+            <div><span>ACCURACY</span><b>{trainingStats.accuracy}%</b></div>
+          </div>
+        )}
 
         <div className="kill-feed">
           {feed.map((entry) => (
@@ -316,7 +342,7 @@ export default function App() {
           <section className="health-panel">
             <div className="hud-label">VITALS <span>{health} HP</span></div>
             <div className="health-track"><div style={{ width: Math.max(0, health) + "%" }} /></div>
-            <div className="stat-line"><span>KILLS <b>{kills}</b></span><span>DEATHS <b>{deaths}</b></span></div>
+            <div className="stat-line"><span>{gameMode === "practice" ? "HITS" : "KILLS"} <b>{gameMode === "practice" ? trainingStats.hits : kills}</b></span><span>{gameMode === "practice" ? "ACCURACY" : "DEATHS"} <b>{gameMode === "practice" ? trainingStats.accuracy + "%" : deaths}</b></span></div>
           </section>
           <section className="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
@@ -346,7 +372,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="game-hint">CLICK TO LOCK MOUSE <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span></div>
+        <div className="game-hint">{gameMode === "practice" ? "HIT THE MOVING TARGETS" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span></div>
       </main>
     );
   }
@@ -393,10 +419,11 @@ export default function App() {
             <div className="mode-options">
               <button className={gameMode === "ffa" ? "selected" : ""} onClick={() => setGameMode("ffa")}>FFA</button>
               <button className={gameMode === "tdm" ? "selected" : ""} onClick={() => setGameMode("tdm")}>TEAM DEATHMATCH</button>
+              <button className={gameMode === "practice" ? "selected" : ""} onClick={() => setGameMode("practice")}>PRACTICE</button>
             </div>
           </div>
           <button className="launch-button" onClick={enterArena}>
-            <span>DEPLOY NOW</span><b>→</b>
+            <span>{gameMode === "practice" ? "ENTER TRAINING" : "DEPLOY NOW"}</span><b>→</b>
           </button>
           <div className="card-foot"><span><i /> PUBLIC ARENA</span><span>UP TO 8 PLAYERS</span></div>
           <div className="private-tools">
