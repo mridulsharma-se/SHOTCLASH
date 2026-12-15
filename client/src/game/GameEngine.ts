@@ -159,6 +159,45 @@ const PRACTICE_PLAYER_SPAWNS: readonly BotPoint[] = [
   { x: 0, z: 25 }, { x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }
 ];
 
+function disposeObject3DResources(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+  const skeletons = new Set<THREE.Skeleton>();
+
+  root.traverse((object) => {
+    const renderable = object as THREE.Object3D & {
+      geometry?: THREE.BufferGeometry;
+      material?: THREE.Material | THREE.Material[];
+    };
+    const geometry = renderable.geometry;
+    if (geometry && !geometries.has(geometry)) {
+      geometries.add(geometry);
+      geometry.dispose();
+    }
+
+    if (object instanceof THREE.SkinnedMesh && !skeletons.has(object.skeleton)) {
+      skeletons.add(object.skeleton);
+      object.skeleton.dispose();
+    }
+
+    const objectMaterials = renderable.material
+      ? Array.isArray(renderable.material) ? renderable.material : [renderable.material]
+      : [];
+    for (const material of objectMaterials) {
+      if (materials.has(material)) continue;
+      materials.add(material);
+      for (const value of Object.values(material)) {
+        if (value instanceof THREE.Texture && !textures.has(value)) {
+          textures.add(value);
+          value.dispose();
+        }
+      }
+      material.dispose();
+    }
+  });
+}
+
 export class GameEngine {
   private readonly canvas: HTMLCanvasElement;
   private readonly mapId: ArenaMapId;
@@ -531,14 +570,7 @@ export class GameEngine {
     const remote = this.remotes.get(sessionId);
     if (!remote) return;
     this.scene.remove(remote.group);
-    remote.group.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.geometry.dispose();
-        const material = object.material;
-        if (Array.isArray(material)) material.forEach((item) => item.dispose());
-        else material.dispose();
-      }
-    });
+    disposeObject3DResources(remote.group);
     this.remotes.delete(sessionId);
   }
 
@@ -1138,7 +1170,10 @@ export class GameEngine {
     const team = bot.id % 2 === 0 ? "red" : "blue";
     const assetUrl = "/assets/characters/shotclash_soldier_" + team + ".glb";
     void this.botCharacterLoader.loadAsync(assetUrl).then((gltf) => {
-      if (this.disposed) return;
+      if (this.disposed) {
+        disposeObject3DResources(gltf.scene);
+        return;
+      }
       const model = gltf.scene;
       model.position.set(0, 0, 0);
       model.traverse((object) => {
@@ -2001,46 +2036,11 @@ export class GameEngine {
     for (const bot of this.practiceBots) {
       bot.mixer?.stopAllAction();
       this.scene.remove(bot.group);
-      bot.group.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose();
-          const material = object.material;
-          if (Array.isArray(material)) material.forEach((item) => item.dispose());
-          else material.dispose();
-        }
-      });
+      disposeObject3DResources(bot.group);
     }
     this.practiceBots.length = 0;
 
-    const disposedGeometries = new Set<THREE.BufferGeometry>();
-    const disposedMaterials = new Set<THREE.Material>();
-    const disposedTextures = new Set<THREE.Texture>();
-    this.scene.traverse((object) => {
-      const renderable = object as THREE.Object3D & {
-        geometry?: THREE.BufferGeometry;
-        material?: THREE.Material | THREE.Material[];
-      };
-      const geometry = renderable.geometry;
-      if (geometry && !disposedGeometries.has(geometry)) {
-        disposedGeometries.add(geometry);
-        geometry.dispose();
-      }
-
-      const materials = renderable.material
-        ? Array.isArray(renderable.material) ? renderable.material : [renderable.material]
-        : [];
-      for (const material of materials) {
-        if (disposedMaterials.has(material)) continue;
-        disposedMaterials.add(material);
-        for (const value of Object.values(material)) {
-          if (value instanceof THREE.Texture && !disposedTextures.has(value)) {
-            disposedTextures.add(value);
-            value.dispose();
-          }
-        }
-        material.dispose();
-      }
-    });
+    disposeObject3DResources(this.scene);
 
     this.renderer?.dispose();
     this.audio.dispose();
