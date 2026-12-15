@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
+import { createDefaultLoadout, getWeaponStats, type PlayerLoadout } from "../../../shared/loadouts.js";
 import { neutralMovementInput, simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
 import { applyGamepadDeadZone, normalizeMovementAxes, readGamepadTrigger } from "./gamepadInput.js";
 import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
@@ -276,6 +277,8 @@ export class GameEngine {
   private yaw = 0;
   private pitch = 0;
   private sensitivity = 0.0021;
+  private loadout: PlayerLoadout = createDefaultLoadout();
+  private availableWeapons: [WeaponId, WeaponId] = ["assaultRifle", "pistol"];
   private weaponId: WeaponId = "assaultRifle";
   private accumulator = 0;
   private networked = false;
@@ -379,6 +382,21 @@ export class GameEngine {
     this.networked = typeof handlers.onInput === "function";
     if (this.paused) this.sendNeutralMovementInput();
   }
+
+  setLoadout(loadout: PlayerLoadout): void {
+    this.loadout = {
+      primary: { weaponId: loadout.primary.weaponId, attachments: { ...loadout.primary.attachments } },
+      secondary: { weaponId: loadout.secondary.weaponId, attachments: { ...loadout.secondary.attachments } }
+    };
+    this.availableWeapons = [this.loadout.primary.weaponId, this.loadout.secondary.weaponId];
+    this.weaponId = this.loadout.primary.weaponId;
+    this.buildWeapon(this.weaponId);
+    this.practiceAmmoByWeapon.clear();
+    for (const weaponId of this.availableWeapons) {
+      this.practiceAmmoByWeapon.set(weaponId, getWeaponStats(this.loadout, weaponId).magazine);
+    }
+    this.practiceAmmo = getWeaponStats(this.loadout, this.weaponId).magazine;
+  }
   setRuntimeStatusHandler(handler: (status: RuntimeStatus | null) => void): void { this.runtimeStatusHandler = handler; }
   setGamepadStatusHandler(handler: (connected: boolean, id?: string) => void): void {
     this.gamepadStatusHandler = handler;
@@ -461,10 +479,10 @@ export class GameEngine {
     this.onPracticeUpdate = onUpdate;
     if (!enabled) return;
     this.practiceAmmoByWeapon.clear();
-    for (const weaponId of Object.keys(WEAPONS) as WeaponId[]) {
-      this.practiceAmmoByWeapon.set(weaponId, WEAPONS[weaponId].magazine);
+    for (const weaponId of this.availableWeapons) {
+      this.practiceAmmoByWeapon.set(weaponId, getWeaponStats(this.loadout, weaponId).magazine);
     }
-    this.practiceAmmo = WEAPONS[this.weaponId].magazine;
+    this.practiceAmmo = getWeaponStats(this.loadout, this.weaponId).magazine;
     this.practiceReloading = false;
     this.practiceScore = 0;
     this.practiceHits = 0;
@@ -561,7 +579,7 @@ export class GameEngine {
   }
 
   setWeaponVisual(weaponId: WeaponId): void {
-    if (this.weaponId === weaponId) return;
+    if (this.weaponId === weaponId || !this.availableWeapons.includes(weaponId)) return;
     this.buildWeapon(weaponId);
   }
 
@@ -569,7 +587,7 @@ export class GameEngine {
     return { yaw: this.yaw, pitch: this.pitch };
   }
 
-  playReloadAnimation(durationMs = WEAPONS[this.weaponId].reloadMs): void {
+  playReloadAnimation(durationMs = getWeaponStats(this.loadout, this.weaponId).reloadMs): void {
     this.audio.playReload(this.weaponId);
     this.reloadAnimationStart = performance.now();
     this.reloadAnimationDuration = Math.max(350, durationMs);
@@ -1226,7 +1244,7 @@ export class GameEngine {
   }
 
   private emitPracticeStats(lastShotHit = false, event: PracticeEvent | null = null): void {
-    const weapon = WEAPONS[this.weaponId];
+    const weapon = getWeaponStats(this.loadout, this.weaponId);
     if (event) {
       this.practiceLastEvent = event;
       this.practiceEventId += 1;
@@ -1770,7 +1788,7 @@ export class GameEngine {
   }
 
   private handlePracticeShot(): void {
-    const weapon = WEAPONS[this.weaponId];
+    const weapon = getWeaponStats(this.loadout, this.weaponId);
     if (this.practiceReloading || this.practiceAmmo <= 0) return;
     this.practiceAmmo -= 1; this.practiceShots += 1;
     const now = performance.now();
@@ -1837,7 +1855,7 @@ export class GameEngine {
   }
 
   private reloadPracticeWeapon(): void {
-    const weapon = WEAPONS[this.weaponId];
+    const weapon = getWeaponStats(this.loadout, this.weaponId);
     if (this.practiceReloading || this.practiceAmmo >= weapon.magazine) return;
     this.practiceReloading = true; this.playReloadAnimation(weapon.reloadMs); this.emitPracticeStats();
     if (this.practiceReloadTimer !== null) window.clearTimeout(this.practiceReloadTimer);
@@ -1849,10 +1867,10 @@ export class GameEngine {
   }
 
   private equipPracticeWeapon(weaponId: WeaponId): void {
-    if (this.weaponId === weaponId || this.practiceReloading) return;
+    if (this.weaponId === weaponId || this.practiceReloading || !this.availableWeapons.includes(weaponId)) return;
     this.practiceAmmoByWeapon.set(this.weaponId, this.practiceAmmo);
     this.buildWeapon(weaponId);
-    this.practiceAmmo = this.practiceAmmoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
+    this.practiceAmmo = this.practiceAmmoByWeapon.get(weaponId) ?? getWeaponStats(this.loadout, weaponId).magazine;
     this.emitPracticeStats();
   }
 
@@ -2137,7 +2155,7 @@ export class GameEngine {
   private fireWeapon(): void {
     if (this.paused || this.contextLost || !this.focused || this.disposed) return;
     const now = performance.now();
-    const weapon = WEAPONS[this.weaponId];
+    const weapon = getWeaponStats(this.loadout, this.weaponId);
     if (now - this.lastLocalShotAt < weapon.fireIntervalMs) return;
     if (this.trainingMode && (this.practiceReloading || this.practiceAmmo <= 0)) return;
     this.lastLocalShotAt = now;
@@ -2192,14 +2210,9 @@ export class GameEngine {
     this.keys.add(event.code);
     if (event.code === "Space") event.preventDefault();
     if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
-    const weaponKeys: Record<string, WeaponId> = {
-      Digit1: "assaultRifle",
-      Digit2: "sniper",
-      Digit3: "shotgun",
-      Digit4: "smg",
-      Digit5: "pistol"
-    };
-    const selectedWeapon = weaponKeys[event.code];
+    const selectedWeapon = event.code === "Digit1" || event.code === "Numpad1" ? this.availableWeapons[0]
+      : event.code === "Digit2" || event.code === "Numpad2" ? this.availableWeapons[1]
+        : undefined;
     if (selectedWeapon && !event.repeat) {
       if (this.trainingMode) this.equipPracticeWeapon(selectedWeapon);
       else this.handlers.onEquip?.(selectedWeapon);
@@ -2417,7 +2430,7 @@ export class GameEngine {
     this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
     this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));
 
-    const activeWeapon = WEAPONS[this.weaponId];
+    const activeWeapon = getWeaponStats(this.loadout, this.weaponId);
     if (this.firing && activeWeapon.automatic && now - this.lastLocalShotAt >= activeWeapon.fireIntervalMs) {
       this.fireWeapon();
     }

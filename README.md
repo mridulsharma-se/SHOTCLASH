@@ -45,6 +45,7 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 - Private FFA and TDM rooms: create a room and share its six-character invite code; configure player cap, kill limit and match length
 - Automatic multiplayer reconnection for brief network drops (25-second server seat reservation)
 - Two maps: INDUSTRIAL-01 and CARGO-02
+- Two-slot weapon loadouts with optics, barrels, grips and magazines; sidegrade stat previews and six local presets
 
 ## Controls
 
@@ -53,7 +54,7 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 - Left click — fire
 - Right click — aim
 - R — reload
-- 1–5 — switch weapons
+- 1 — primary weapon · 2 — secondary weapon
 - Space — jump
 - Shift — sprint
 - Esc — release pointer lock
