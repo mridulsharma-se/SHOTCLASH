@@ -1,7 +1,8 @@
 import { Client, type Room } from "@colyseus/sdk";
 import type { ArenaMapId } from "../../../shared/gameConfig.js";
 
-export type PublicGameMode = "ffa" | "tdm";
+export type SupportedPublicGameMode = "ffa" | "tdm";
+export type PublicGameMode = string & {};
 export type PublicRoomStatus = "waiting" | "live" | "finished";
 
 export interface PublicRoomMetadata {
@@ -26,11 +27,12 @@ export interface PublicRoomSummary {
   status: PublicRoomStatus;
   locked: boolean;
   joinable: boolean;
+  supported: boolean;
 }
 
 export interface QuickMatchOptions {
   name: string;
-  mode: PublicGameMode;
+  mode: SupportedPublicGameMode;
   mapId: ArenaMapId;
 }
 
@@ -60,7 +62,9 @@ function asMetadata(value: unknown): PublicRoomMetadata {
 }
 
 function asMode(value: unknown): PublicGameMode | null {
-  return value === "ffa" || value === "tdm" ? value : null;
+  if (typeof value !== "string") return null;
+  const mode = value.trim().toLowerCase();
+  return /^[a-z][a-z0-9_-]{0,23}$/.test(mode) && mode !== "private" ? mode : null;
 }
 
 function asMapId(value: unknown): ArenaMapId {
@@ -131,7 +135,8 @@ export class PublicMatchmakingService {
         availableSlots,
         status,
         locked,
-        joinable: !locked && room.private !== true && availableSlots > 0 && status !== "finished"
+        joinable: !locked && room.private !== true && availableSlots > 0 && status !== "finished",
+        supported: mode === "ffa" || mode === "tdm"
       });
     }
 
