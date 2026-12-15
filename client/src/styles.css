@@ -261,3 +261,78 @@ button { cursor: pointer; }
 .private-config label { display: flex; flex-direction: column; gap: 5px; color: #82949d; font-size: 7px; font-weight: 850; letter-spacing: .1em; }
 .private-config select { width: 100%; padding: 7px 6px; border: 1px solid rgba(191,213,224,.15); color: #d7e0e4; background: #0b141b; font-size: 9px; }
 .private-join input { text-transform: uppercase; letter-spacing: .18em; }
+
+
+.bot-difficulty-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  margin: 11px 0 13px;
+  padding: 10px 11px;
+  border: 1px solid rgba(191,213,224,.14);
+  background: rgba(5,11,15,.5);
+}
+.bot-difficulty-row > span {
+  color: #82949d;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.bot-difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.bot-difficulty-options button {
+  min-height: 28px;
+  border: 1px solid rgba(191,213,224,.15);
+  color: #91a2aa;
+  background: rgba(10,17,23,.8);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.bot-difficulty-options button.selected {
+  border-color: rgba(240,120,53,.65);
+  color: #ffb17f;
+  background: rgba(240,120,53,.12);
+}
+.bot-difficulty-row small {
+  color: #758891;
+  font-size: 7px;
+  letter-spacing: .06em;
+}
+.combat-feedback {
+  position: absolute;
+  top: calc(50% - 62px);
+  left: 50%;
+  padding: 7px 12px;
+  border: 1px solid rgba(98,200,154,.45);
+  color: #b4f0d1;
+  background: rgba(5,15,14,.78);
+  font-size: 9px;
+  font-weight: 950;
+  letter-spacing: .2em;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: combat-feedback-in .12s ease-out;
+}
+.combat-feedback.kill {
+  border-color: rgba(240,120,53,.65);
+  color: #ffb17f;
+  background: rgba(28,13,7,.82);
+}
+.combat-feedback.damage {
+  border-color: rgba(239,68,68,.6);
+  color: #ff9c91;
+  background: rgba(28,7,9,.82);
+}
+.combat-feedback.respawn {
+  border-color: rgba(91,173,218,.55);
+  color: #a7ddf4;
+  background: rgba(5,16,26,.82);
+}
+@keyframes combat-feedback-in {
+  from { opacity: 0; transform: translate(-50%, 5px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
