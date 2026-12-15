@@ -30,7 +30,12 @@ function makeSnapshot(overrides: Partial<HistoricalPlayerSnapshot> = {}): Histor
     ...base,
     ...overrides,
     hitboxCenter: { ...base.hitboxCenter, ...(overrides.hitboxCenter ?? {}) },
-    headCenter: { ...base.headCenter!, ...(overrides.headCenter ?? {}) }
+    headCenter: {
+      ...base.headCenter!,
+      ...(overrides.headCenter ?? {}),
+      x: overrides.headCenter?.x ?? overrides.x ?? base.headCenter!.x,
+      z: overrides.headCenter?.z ?? overrides.z ?? base.headCenter!.z
+    }
   };
 }
 
