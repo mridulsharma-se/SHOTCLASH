@@ -327,20 +327,30 @@ def build_character(team: str, output: Path):
     body_box("Chest team insignia", (0.13, 0.035, 0.19), (0, -0.25, 1.28), accent, rig, "spine", 0.012)
     body_box("Chest left panel", (0.105, 0.035, 0.15), (-0.15, -0.248, 1.25), armor, rig, "spine", 0.012)
     body_box("Chest right panel", (0.105, 0.035, 0.15), (0.15, -0.248, 1.25), armor, rig, "spine", 0.012)
+    body_box("Chest radio housing", (0.105, 0.095, 0.17), (-0.235, -0.155, 1.18), polymer, rig, "spine", 0.018)
+    body_box("Chest radio display", (0.072, 0.018, 0.045), (-0.235, -0.208, 1.215), accent, rig, "spine", 0.006)
+    body_box("Radio antenna", (0.018, 0.02, 0.19), (-0.275, -0.15, 1.355), steel, rig, "spine", 0.006)
+    for index, x in enumerate((-0.12, 0.0, 0.12)):
+        body_box("Chest magazine pouch " + str(index + 1), (0.105, 0.075, 0.14), (x, -0.235, 1.08), fabric, rig, "spine", 0.014)
+        body_box("Chest pouch flap " + str(index + 1), (0.095, 0.025, 0.035), (x, -0.28, 1.135), accent, rig, "spine", 0.008)
 
     # Helmet, wraparound visor, brow ridge, side comms and rear neck protection.
-    body_sphere("Helmet shell", 0.235, (0, 0.005, 1.74), (1.08, 1.0, 1.08), armor, rig, "head")
+    body_box("Helmet shell", (0.43, 0.39, 0.36), (0, 0.005, 1.74), armor, rig, "head", 0.105)
     body_box("Helmet brow", (0.42, 0.19, 0.09), (0, -0.15, 1.82), polymer, rig, "head", 0.04)
     body_box("Armoured visor", (0.37, 0.065, 0.13), (0, -0.225, 1.72), visor, rig, "head", 0.025)
     body_box("Helmet team stripe", (0.075, 0.045, 0.19), (0, -0.015, 1.95), accent, rig, "head", 0.018)
     body_box("Helmet rear plate", (0.28, 0.08, 0.13), (0, 0.18, 1.72), polymer, rig, "head", 0.02)
+    body_box("Helmet NVG mount", (0.16, 0.105, 0.075), (0, -0.205, 1.91), steel, rig, "head", 0.018)
+    body_box("Helmet crown ridge", (0.105, 0.29, 0.045), (0, 0.005, 1.94), accent, rig, "head", 0.012)
     for side, sign in (("L", -1), ("R", 1)):
-        body_sphere("Helmet comms " + side, 0.09, (sign * 0.225, 0.015, 1.72), (1.0, 0.85, 1.0), steel, rig, "head")
+        body_box("Helmet accessory rail " + side, (0.055, 0.22, 0.055), (sign * 0.235, 0.015, 1.77), steel, rig, "head", 0.012)
+        body_sphere("Helmet comms " + side, 0.078, (sign * 0.225, 0.015, 1.72), (1.0, 0.85, 1.0), steel, rig, "head")
         body_box("Comms accent " + side, (0.045, 0.08, 0.08), (sign * 0.25, -0.035, 1.72), accent, rig, "head", 0.012)
 
     # Shoulder armour, armoured sleeves, bracers, gloves and articulated hands.
     for side, sign in (("L", -1), ("R", 1)):
-        body_sphere("Shoulder pauldron " + side, 0.17, (sign * 0.36, -0.045, 1.36), (1.18, 0.92, 0.92), accent, rig, "shoulder." + side)
+        body_box("Shoulder pauldron " + side, (0.30, 0.27, 0.22), (sign * 0.36, -0.045, 1.36), accent, rig, "shoulder." + side, 0.075)
+        body_box("Shoulder armour inset " + side, (0.17, 0.065, 0.105), (sign * 0.36, -0.195, 1.37), steel, rig, "shoulder." + side, 0.025)
         body_box("Upper arm armour " + side, (0.21, 0.25, 0.36), (sign * 0.4, -0.12, 1.2), armor, rig, "upper_arm." + side, 0.035)
         body_box("Forearm bracer " + side, (0.19, 0.24, 0.32), (sign * 0.3, -0.34, 1.055), polymer, rig, "lower_arm." + side, 0.035)
         body_box("Forearm team plate " + side, (0.145, 0.055, 0.16), (sign * 0.3, -0.475, 1.07), accent, rig, "lower_arm." + side, 0.018)
@@ -371,6 +381,11 @@ def build_character(team: str, output: Path):
         body_box("Boot upper " + side, (0.23, 0.36, 0.16), (sign * 0.15, -0.085, 0.09), steel, rig, "foot." + side, 0.035)
         body_box("Boot sole " + side, (0.24, 0.38, 0.055), (sign * 0.15, -0.09, 0.025), rubber, rig, "foot." + side, 0.012)
         body_box("Boot toe guard " + side, (0.2, 0.12, 0.07), (sign * 0.15, -0.235, 0.11), polymer, rig, "foot." + side, 0.018)
+        for lace_index in range(3):
+            body_box("Boot lace " + side + " " + str(lace_index + 1), (0.12, 0.022, 0.018),
+                     (sign * 0.15, -0.275, 0.095 + lace_index * 0.028), steel, rig, "foot." + side, 0.005)
+    body_box("Thigh utility holster", (0.15, 0.2, 0.23), (0.285, -0.13, 0.62), polymer, rig, "thigh.R", 0.022)
+    body_box("Holster retention strap", (0.17, 0.045, 0.055), (0.285, -0.245, 0.66), accent, rig, "thigh.R", 0.01)
 
     # Original compact carbine, built as a separate skinned mesh on the weapon hand.
     weapon_box("Carried weapon receiver", (0.16, 0.46, 0.14), (0.05, -0.42, 1.0), polymer, rig, "hand.R", 0.025)
@@ -397,7 +412,7 @@ def build_character(team: str, output: Path):
         filepath=str(filepath),
         export_format="GLB",
         use_selection=True,
-        export_apply=True,
+        export_apply=False,
         export_animations=True,
         export_skins=True,
         export_nla_strips=True,
@@ -409,7 +424,7 @@ def build_character(team: str, output: Path):
     return filepath
 
 
-def render_preview(team: str, preview_dir: Path) -> Path:
+def render_preview(team: str, preview_dir: Path) -> list[Path]:
     scene = bpy.context.scene
     scene.frame_set(1)
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
@@ -418,7 +433,8 @@ def render_preview(team: str, preview_dir: Path) -> Path:
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
-    scene.render.filepath = str(preview_dir / ("shotclash_soldier_" + team + ".png"))
+    if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+        scene.eevee.taa_render_samples = 16
     scene.world.color = (0.035, 0.045, 0.06)
     scene.world.use_nodes = True
     background = scene.world.node_tree.nodes.get("Background")
@@ -435,9 +451,7 @@ def render_preview(team: str, preview_dir: Path) -> Path:
     camera_data = bpy.data.cameras.new("Character_Preview_Camera")
     camera = bpy.data.objects.new("Character_Preview_Camera", camera_data)
     scene.collection.objects.link(camera)
-    camera.location = (3.15, -5.6, 2.55)
     target = Vector((0, -0.08, 1.0))
-    camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera_data.type = "ORTHO"
     camera_data.ortho_scale = 2.75
     scene.camera = camera
@@ -457,8 +471,19 @@ def render_preview(team: str, preview_dir: Path) -> Path:
     area_light("Preview_Fill", (-3.5, -2.5, 2.8), 480, (1.0, 0.42, 0.25) if team == "red" else (0.24, 0.58, 1.0), 3.0)
     area_light("Preview_Rim", (0.0, 2.8, 4.2), 850, (0.35, 0.65, 1.0), 3.0)
     scene.view_settings.view_transform = "AgX"
-    bpy.ops.render.render(write_still=True)
-    return Path(scene.render.filepath)
+
+    previews = []
+    for view_name, camera_location in (
+        ("front", (3.15, -5.6, 2.55)),
+        ("rear", (-3.15, 5.6, 2.55)),
+    ):
+        camera.location = camera_location
+        camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = str(preview_dir / ("shotclash_soldier_" + team + "_" + view_name + ".png"))
+        bpy.context.view_layer.update()
+        bpy.ops.render.render(write_still=True)
+        previews.append(Path(scene.render.filepath))
+    return previews
 
 
 def bounds_for_objects(objects):
@@ -483,8 +508,15 @@ def validate_export(filepath: Path, team: str):
         raise RuntimeError(filepath.name + ": expected exactly one imported armature, got " + str(len(armatures)))
     if len(meshes) < 2:
         raise RuntimeError(filepath.name + ": expected separate body and carried-weapon meshes")
-    if any(not any(modifier.type == "ARMATURE" for modifier in mesh.modifiers) for mesh in meshes):
-        raise RuntimeError(filepath.name + ": one or more exported meshes are not armature-skinned")
+    unskinned_meshes = [
+        mesh.name
+        for mesh in meshes
+        if not any(modifier.type == "ARMATURE" for modifier in mesh.modifiers)
+    ]
+    if unskinned_meshes:
+        raise RuntimeError(
+            filepath.name + ": exported meshes are not armature-skinned: " + ", ".join(unskinned_meshes)
+        )
 
     rig = armatures[0]
     bone_names = sorted(bone.name for bone in rig.data.bones)
@@ -575,7 +607,7 @@ def main() -> None:
     previews = []
     for team in ("red", "blue"):
         filepath = build_character(team, output)
-        previews.append(str(render_preview(team, preview_dir)))
+        previews.extend(str(preview) for preview in render_preview(team, preview_dir))
         report = validate_export(filepath, team)
         asset_reports.append(report)
         print("Validated", filepath.name, json.dumps(report, sort_keys=True))
