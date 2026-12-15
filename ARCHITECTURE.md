@@ -44,7 +44,7 @@ The offline Training Range and Bot Skirmish bypass the room connection entirely.
 
 ## Asset provenance
 
-Current arena props, practice targets, remote-player stand-ins, and first-person weapon silhouettes are procedural Three.js geometry authored in `client/src/game/GameEngine.ts`; no third-party model or texture files are currently bundled. Record every later GLB, texture, font, or sound in `ASSET_CREDITS.md` with its author, source, licence, and modifications. Original weapon and rigged-character exporters are authored at `tools/blender/generate_weapon_pack.py` and `tools/blender/generate_character_pack.py`; their GLB outputs remain ungenerated until the scripts are run and inspected.
+Current arena props, map dressing, seeded floor/wall relief textures, brushed-metal surfaces, practice targets, remote-player stand-ins, and first-person weapon silhouettes are original project assets authored in `client/src/game/GameEngine.ts` and `client/src/game/IndustrialDressing.ts`. The INDUSTRIAL-01 and CARGO-02 map upgrade adds no third-party model, texture, font, or sound. Record every later GLB, texture, font, or sound in `ASSET_CREDITS.md` with its author, source, licence, and modifications. Original weapon and rigged-character exporters are authored at `tools/blender/generate_weapon_pack.py` and `tools/blender/generate_character_pack.py`; CI validates the generators and inspects generated weapon assets before they are committed.
 
 ## Future expansion
 
