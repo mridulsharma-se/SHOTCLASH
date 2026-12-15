@@ -74,7 +74,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def make_material(name: str, color: tuple[float, float, float, float],
-                  metallic: float, roughness: float, emission: float = 0.0):
+                  metallic: float, roughness: float, emission: float = 0.0,
+                  alpha: float = 1.0, transmission: float = 0.0):
     material = bpy.data.materials.new(name)
     material.diffuse_color = color
     material.use_nodes = True
@@ -82,6 +83,10 @@ def make_material(name: str, color: tuple[float, float, float, float],
     shader.inputs["Base Color"].default_value = color
     shader.inputs["Metallic"].default_value = metallic
     shader.inputs["Roughness"].default_value = roughness
+    shader.inputs["Alpha"].default_value = alpha
+    transmission_socket = shader.inputs.get("Transmission Weight") or shader.inputs.get("Transmission")
+    if transmission_socket is not None:
+        transmission_socket.default_value = transmission
     if emission > 0:
         shader.inputs["Emission Color"].default_value = color
         shader.inputs["Emission Strength"].default_value = emission
@@ -94,7 +99,7 @@ def make_materials():
         "steel": make_material("SC / Brushed steel", (0.27, 0.34, 0.37, 1), 0.86, 0.24),
         "polymer": make_material("SC / Reinforced polymer", (0.045, 0.061, 0.068, 1), 0.10, 0.84),
         "orange": make_material("SC / Signal orange", (0.92, 0.22, 0.045, 1), 0.38, 0.38, 0.08),
-        "glass": make_material("SC / Optic glass", (0.035, 0.26, 0.32, 1), 0.58, 0.14, 0.12),
+        "glass": make_material("SC / Optic glass", (0.035, 0.26, 0.32, 0.32), 0.18, 0.12, 0.08, alpha=0.32, transmission=0.72),
         "brass": make_material("SC / Cartridge brass", (0.58, 0.34, 0.10, 1), 0.78, 0.26),
         "shell": make_material("SC / Shell polymer", (0.48, 0.045, 0.025, 1), 0.18, 0.48),
     }

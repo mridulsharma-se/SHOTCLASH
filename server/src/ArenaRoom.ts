@@ -6,6 +6,8 @@ import { neutralMovementInput, parseMovementInput, simulateMovementStep, type Mo
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/arenaGeometry.js";
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+
+const SHUTDOWN_DRAIN_MS = 8_000;
 import { createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
 
 class PlayerState extends Schema {
@@ -155,7 +157,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.scoreLimit = this.scoreLimit;
     this.state.remainingSeconds = this.matchSeconds;
     if (options?.privateRoom === true) {
-      this.state.inviteCode = registerPrivateRoom({
+      this.state.inviteCode = await registerPrivateRoom({
         roomId: this.roomId,
         mode: this.state.mode as "ffa" | "tdm",
         mapId: this.state.mapId as "industrial" | "cargo",
@@ -238,8 +240,20 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
   }
 
-  onDispose(): void {
-    removePrivateRoom(this.roomId);
+  onBeforeShutdown(): void {
+    const summary = this.createMatchSummary();
+    this.state.phase = "shutting-down";
+    this.broadcast("server-shutdown", {
+      message: "The game server is restarting. This match is closing shortly.",
+      summary
+    });
+    this.clock.setTimeout(() => {
+      void this.disconnect();
+    }, SHUTDOWN_DRAIN_MS);
+  }
+
+  async onDispose(): Promise<void> {
+    await removePrivateRoom(this.roomId);
     this.playerHistory.clear();
     this.lifeGeneration.clear();
     this.lastShotAt.clear();
@@ -326,6 +340,39 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
   }
 
+  private createMatchSummary() {
+    const scoreboard = Array.from(this.state.players.values()).map((player) => ({
+      sessionId: player.sessionId,
+      name: player.name,
+      kills: player.kills,
+      deaths: player.deaths,
+      health: player.health,
+      team: player.team,
+      connected: player.connected
+    }));
+    scoreboard.sort((a, b) =>
+      b.kills - a.kills || a.deaths - b.deaths || a.name.localeCompare(b.name)
+    );
+
+    let winner = "No winner";
+    if (this.state.mode === "tdm") {
+      winner = this.state.redScore === this.state.blueScore
+        ? "DRAW"
+        : this.state.redScore > this.state.blueScore ? "RED TEAM" : "BLUE TEAM";
+    } else {
+      winner = scoreboard[0]?.name ?? "No winner";
+    }
+
+    return {
+      mode: this.state.mode,
+      mapId: this.state.mapId,
+      winner,
+      redScore: this.state.redScore,
+      blueScore: this.state.blueScore,
+      scoreboard
+    };
+  }
+
   private cleanName(value: unknown): string {
     if (typeof value !== "string") return "Rookie";
     const cleaned = value.replace(/[^a-zA-Z0-9 _-]/g, "").trim().slice(0, 16);
@@ -355,6 +402,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   private simulateMovementTick(): void {
+    if (this.state.phase !== "live") return;
     this.serverTick += 1;
     const now = Date.now();
     for (const player of this.state.players.values()) {
@@ -397,7 +445,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
-    if (!player || player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
     const requested = (payload as EquipPayload).weaponId;
     if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
@@ -538,7 +586,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
-    if (!player || player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
     const weapon = WEAPONS[player.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
     if (player.ammo === weapon.magazine) return;
 

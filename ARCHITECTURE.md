@@ -52,3 +52,14 @@ Current arena props, map dressing, seeded floor/wall relief textures, brushed-me
 - Server-side aim plausibility checks, telemetry, and production anti-cheat monitoring.
 - Persistent identities, progression, cosmetics, and PostgreSQL.
 - Production hosting, monitoring, and additional automated network-condition testing.
+
+
+## Production deployment and process boundaries
+
+The default production topology is one persistent Node.js process/container using Colyseus LocalPresence and LocalDriver. When REDIS_URL is configured, the server selects RedisPresence and RedisDriver, and the private invite registry is stored in shared Presence hashes with atomic invite-code reservation and a reverse room index.
+
+Multiple replicas require the same REDIS_URL on every process, SHOTCLASH_REPLICA_COUNT set to the actual count, and a unique PUBLIC_SERVER_URL per process. Each room's WebSocket must reach the process that owns that room, using the room's advertised publicAddress/direct process routing or an equivalent supported load-balancer strategy. The application fails fast when a replica count above one is declared without Redis and a public address. CI starts two Redis-backed server processes and verifies shared matchmaking, private invite lookup/join, and cross-process reconnection. Validate routing with the real production load balancer before increasing replicas.
+
+Colyseus handles SIGTERM and SIGINT. The server marks readiness false before draining; Colyseus excludes the process from matchmaking and locks its rooms. Each room sends a shutdown summary to connected clients, stops accepting gameplay actions, retains the scoreboard during an eight-second drain window, then disconnects. Colyseus subsequently disposes rooms and closes the transport. Match state is not durably persisted: the summary is delivered to connected clients, not written to a database.
+
+See DEPLOYMENT.md for the operational configuration and reverse-proxy example.

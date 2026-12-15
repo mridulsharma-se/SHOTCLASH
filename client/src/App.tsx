@@ -84,6 +84,7 @@ export default function App() {
   });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
+  const serverShuttingDown = useRef(false);
   const engineRef = useRef<GameEngine | null>(null);
   const launchLock = useRef(false);
   const feedId = useRef(0);
@@ -253,7 +254,7 @@ export default function App() {
       });
 
       const refreshRows = (): void => {
-        if (!room) return;
+        if (!room || serverShuttingDown.current) return;
         const rows: PlayerRow[] = [];
         room.state.players.forEach((player: any, sessionId: string) => {
           rows.push({
@@ -403,6 +404,23 @@ export default function App() {
         engine?.setPaused(true);
       });
 
+      room.onMessage("server-shutdown", (event: {
+        message?: string;
+        summary?: { winner?: string; scoreboard?: PlayerRow[] };
+      }) => {
+        serverShuttingDown.current = true;
+        if (event.summary?.scoreboard) setPlayers(event.summary.scoreboard);
+        setConnection("SERVER RESTARTING");
+        setServerStatus("offline");
+        setMatchEnd(event.summary?.winner
+          ? event.summary.winner + " · SERVER RESTARTING"
+          : "SERVER RESTARTING");
+        setShowScoreboard(true);
+        setIsPaused(true);
+        engine?.setPaused(true);
+        setError(event.message || "The game server is restarting. Your match is closing.");
+      });
+
       room.onDrop(() => {
         setConnection("RECONNECTING · WAITING FOR SERVER");
         setIsPaused(true);
@@ -415,7 +433,7 @@ export default function App() {
         setIsPaused(false);
       });
       room.onLeave((code) => {
-        if (cancelled || code === 4000) return;
+        if (cancelled || code === 4000 || serverShuttingDown.current) return;
         setConnection("DISCONNECTED");
         setError("Connection lost. Your reconnect window has expired.");
         setIsPaused(true);
@@ -492,6 +510,7 @@ export default function App() {
   }, [screen, gameMode, isPaused, matchEnd]);
 
   const resetMatchUi = (): void => {
+    serverShuttingDown.current = false;
     setError("");
     setFeed([]);
     setPlayers([]);
