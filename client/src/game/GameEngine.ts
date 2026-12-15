@@ -232,7 +232,7 @@ export class GameEngine {
       const leftLegMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 4, 8), darkMaterial);
       leftLegMesh.position.y = -0.24;
       leftLeg.add(leftLegMesh);
-      addBox(leftLeg, [0.2, 0.13, 0.3], steelMaterial, [0, -0.48, -0.045]);
+      addBox(leftLeg, [0.2, 0.13, 0.3], [0, -0.48, -0.045], steelMaterial);
 
       const rightLeg = new THREE.Group();
       rightLeg.position.set(0.14, 0.72, 0);
@@ -240,7 +240,7 @@ export class GameEngine {
       const rightLegMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 4, 8), darkMaterial);
       rightLegMesh.position.y = -0.24;
       rightLeg.add(rightLegMesh);
-      addBox(rightLeg, [0.2, 0.13, 0.3], steelMaterial, [0, -0.48, -0.045]);
+      addBox(rightLeg, [0.2, 0.13, 0.3], [0, -0.48, -0.045], steelMaterial);
 
       const marker = new THREE.Mesh(
         new THREE.SphereGeometry(0.065, 8, 8),
