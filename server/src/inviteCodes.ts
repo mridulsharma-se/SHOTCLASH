@@ -61,6 +61,22 @@ export async function findPrivateRoom(code: string): Promise<PrivateRoomInfo | u
   }
 }
 
+export async function updatePrivateRoomMap(roomId: string, mapId: ArenaMapId): Promise<void> {
+  const presence = matchMaker.presence;
+  const code = await presence.hget(ROOMS_HASH, roomId);
+  if (!code) return;
+  const storedValue = await presence.hget(INVITES_HASH, code);
+  if (!storedValue) return;
+  try {
+    const stored = JSON.parse(storedValue) as StoredPrivateRoomInfo;
+    if (typeof stored.expiresAt !== "number" || stored.expiresAt <= Date.now()) return;
+    stored.mapId = mapId;
+    await presence.hset(INVITES_HASH, code, JSON.stringify(stored));
+  } catch {
+    await presence.hdel(INVITES_HASH, code);
+  }
+}
+
 export async function removePrivateRoom(roomId: string): Promise<void> {
   const presence = matchMaker.presence;
   const code = await presence.hget(ROOMS_HASH, roomId);

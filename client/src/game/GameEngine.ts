@@ -1,13 +1,12 @@
 import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
-import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
+import { ARENA_MAPS, MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
 import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
 import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
 import { getWeaponAdsPosition, WEAPON_VIEWMODELS } from "../../../shared/weaponViewmodels.js";
 import { loadWeaponModel, preloadWeaponAssets } from "./WeaponAssetLoader.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   TRAINING_RANGE_CAMERA_HEIGHT,
   TRAINING_RANGE_PITCH,
@@ -25,6 +24,7 @@ import {
   type NavigationGrid
 } from "./BotAI.js";
 import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
+import { CharacterAssets, type CharacterInstance } from "./CharacterAssets.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -68,14 +68,14 @@ interface PracticeTarget {
 interface PracticeBot {
   id: number;
   group: THREE.Group;
-  fallbackGroup: THREE.Group;
+  fallbackGroup: THREE.Group | null;
+  character: CharacterInstance | null;
   hitMeshes: THREE.Mesh[];
   muzzleFlash: THREE.Mesh;
-  mixer: THREE.AnimationMixer | null;
-  walkAction: THREE.AnimationAction | null;
   health: number;
   alive: boolean;
   respawnAt: number;
+  deathVisibleUntil: number;
   nextShotAt: number;
   patrolIndex: number;
   strafeSign: number;
@@ -141,13 +141,18 @@ interface RemotePlayer {
   group: THREE.Group;
   target: THREE.Vector3;
   targetYaw: number;
+  team: number;
   snapshots: RemoteSnapshot[];
   lastServerTick: number;
+  fallbackGroup: THREE.Group | null;
+  character: CharacterInstance | null;
   leftArm: THREE.Group;
   rightArm: THREE.Group;
   leftLeg: THREE.Group;
   rightLeg: THREE.Group;
   walkPhase: number;
+  movementSpeed: number;
+  teamMarker: THREE.Mesh;
   muzzleFlash: THREE.Mesh;
   muzzleFlashUntil: number;
 }
@@ -216,9 +221,10 @@ function disposeObject3DResources(
 
 export class GameEngine {
   private readonly canvas: HTMLCanvasElement;
-  private readonly mapId: ArenaMapId;
-  private readonly arenaBlockers: readonly ArenaAabb[];
+  private mapId: ArenaMapId;
+  private arenaBlockers: readonly ArenaAabb[];
   private readonly scene = new THREE.Scene();
+  private mapRoot = new THREE.Group();
   private readonly camera = new THREE.PerspectiveCamera(76, 1, 0.08, 180);
   private readonly clock = new THREE.Clock();
   private readonly audio = new GameAudio();
@@ -237,6 +243,7 @@ export class GameEngine {
   private muzzleLight!: THREE.PointLight;
   private readonly keys = new Set<string>();
   private readonly remotes = new Map<string, RemotePlayer>();
+  private readonly characterAssets = new CharacterAssets();
   private readonly shellCasings: ShellCasing[] = [];
   private readonly impactEffects: ImpactEffect[] = [];
   private yaw = 0;
@@ -270,8 +277,7 @@ export class GameEngine {
   private trainingMode = false;
   private readonly practiceTargets: PracticeTarget[] = [];
   private readonly practiceBots: PracticeBot[] = [];
-  private readonly practiceNavigationGrid: NavigationGrid;
-  private readonly botCharacterLoader = new GLTFLoader();
+  private practiceNavigationGrid: NavigationGrid;
   private botDifficulty: BotDifficulty = "NORMAL";
   private practiceEventId = 0;
   private practiceLastEvent: PracticeEvent | null = null;
@@ -318,6 +324,7 @@ export class GameEngine {
     this.buildPhysics();
     this.buildWeapon();
     preloadWeaponAssets();
+    void this.characterAssets.preload();
     this.setupRenderer();
     this.bindEvents();
     this.animate();
@@ -505,6 +512,31 @@ export class GameEngine {
     this.buildWeapon(weaponId);
   }
 
+  /** Replace map-owned rendering and physics while preserving the live client engine. */
+  switchMap(mapId: ArenaMapId): void {
+    if (this.disposed || this.mapId === mapId || !this.renderer || !this.world) return;
+    const disposedResources = createObjectResourceDisposal();
+    this.scene.remove(this.mapRoot);
+    disposeObject3DResources(this.mapRoot, disposedResources);
+    this.mapId = mapId;
+    this.arenaBlockers = getArenaBlockers(mapId);
+    this.practiceNavigationGrid = createNavigationGrid(this.arenaBlockers);
+    this.mapRoot = new THREE.Group();
+    this.world.free();
+    this.world = new RAPIER.World({ x: 0, y: -19.5, z: 0 });
+    this.buildArena();
+    this.buildPhysics();
+    this.inputHistory.length = 0;
+    this.keys.clear();
+    this.firing = false;
+    this.aiming = false;
+    this.weaponRecoil = 0;
+    this.cameraRecoil = 0;
+    this.camera.rotation.order = "YXZ";
+    this.camera.rotation.set(this.pitch, this.yaw, 0);
+    this.camera.updateMatrixWorld(true);
+  }
+
   getAim(): { yaw: number; pitch: number } {
     return { yaw: this.yaw, pitch: this.pitch };
   }
@@ -536,13 +568,16 @@ export class GameEngine {
     let remote = this.remotes.get(sessionId);
     if (!remote) {
       const group = new THREE.Group();
-      const teamColor = snapshot.team === 0 ? 0xe58a45 : 0x4ba6d8;
-      const armorMaterial = new THREE.MeshStandardMaterial({ color: teamColor, roughness: 0.66, metalness: 0.16 });
+      const fallbackGroup = new THREE.Group();
+      group.add(fallbackGroup);
+      const isRed = snapshot.team === 0;
+      const teamColor = isRed ? 0xb94b36 : 0x287eae;
+      const accentColor = isRed ? 0xf07835 : 0x45c4f3;
+      const armorMaterial = new THREE.MeshStandardMaterial({ color: teamColor, roughness: 0.66, metalness: 0.22 });
       const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x17232b, roughness: 0.82, metalness: 0.18 });
       const steelMaterial = new THREE.MeshStandardMaterial({ color: 0x53656d, roughness: 0.38, metalness: 0.72 });
       const visorMaterial = new THREE.MeshStandardMaterial({ color: 0x9fe8f4, emissive: 0x174b5c, emissiveIntensity: 0.6, metalness: 0.62 });
-      const accentMaterial = new THREE.MeshStandardMaterial({ color: 0xf07835, emissive: 0x6e2609, emissiveIntensity: 0.32, metalness: 0.38 });
-
+      const accentMaterial = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.16, metalness: 0.38 });
       const addBox = (parent: THREE.Group, size: [number, number, number], position: [number, number, number], material: THREE.Material): THREE.Mesh => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
         mesh.position.set(...position);
@@ -559,35 +594,32 @@ export class GameEngine {
         return mesh;
       };
 
-      // Armoured torso, helmet, visor and backpack.
-      addBox(group, [0.52, 0.7, 0.32], [0, 1.13, 0], armorMaterial);
-      addBox(group, [0.43, 0.28, 0.055], [0, 1.23, -0.19], steelMaterial);
-      addBox(group, [0.055, 0.22, 0.025], [0, 1.23, -0.226], accentMaterial);
-      addBox(group, [0.5, 0.1, 0.34], [0, 0.76, 0], darkMaterial);
-      addBox(group, [0.34, 0.42, 0.18], [0, 1.24, 0.22], darkMaterial);
-      addSphere(group, 0.2, [0, 1.7, 0], armorMaterial);
-      const helmet = addSphere(group, 0.225, [0, 1.82, 0.025], darkMaterial);
+      addBox(fallbackGroup, [0.52, 0.7, 0.32], [0, 1.13, 0], armorMaterial);
+      addBox(fallbackGroup, [0.43, 0.28, 0.055], [0, 1.23, -0.19], steelMaterial);
+      addBox(fallbackGroup, [0.055, 0.22, 0.025], [0, 1.23, -0.226], accentMaterial);
+      addBox(fallbackGroup, [0.5, 0.1, 0.34], [0, 0.76, 0], darkMaterial);
+      addBox(fallbackGroup, [0.34, 0.42, 0.18], [0, 1.24, 0.22], darkMaterial);
+      addSphere(fallbackGroup, 0.2, [0, 1.7, 0], armorMaterial);
+      const helmet = addSphere(fallbackGroup, 0.225, [0, 1.82, 0.025], darkMaterial);
       helmet.scale.set(1.08, 0.72, 1.08);
-      addBox(group, [0.36, 0.11, 0.065], [0, 1.72, -0.185], visorMaterial);
-      addSphere(group, 0.16, [0, 2.12, 0], accentMaterial);
-
-      const leftShoulder = addSphere(group, 0.17, [-0.34, 1.38, 0], armorMaterial);
+      addBox(fallbackGroup, [0.36, 0.11, 0.065], [0, 1.72, -0.185], visorMaterial);
+      addSphere(fallbackGroup, 0.16, [0, 2.12, 0], accentMaterial);
+      const leftShoulder = addSphere(fallbackGroup, 0.17, [-0.34, 1.38, 0], armorMaterial);
       leftShoulder.scale.set(1.1, 0.82, 0.9);
-      const rightShoulder = addSphere(group, 0.17, [0.34, 1.38, 0], armorMaterial);
+      const rightShoulder = addSphere(fallbackGroup, 0.17, [0.34, 1.38, 0], armorMaterial);
       rightShoulder.scale.set(1.1, 0.82, 0.9);
 
       const leftArm = new THREE.Group();
       leftArm.position.set(-0.34, 1.34, 0);
-      group.add(leftArm);
+      fallbackGroup.add(leftArm);
       const leftArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.38, 4, 8), darkMaterial);
       leftArmMesh.position.y = -0.22;
       leftArmMesh.rotation.z = 0.08;
       leftArm.add(leftArmMesh);
       addSphere(leftArm, 0.09, [0, -0.44, -0.06], steelMaterial);
-
       const rightArm = new THREE.Group();
       rightArm.position.set(0.34, 1.34, 0);
-      group.add(rightArm);
+      fallbackGroup.add(rightArm);
       const rightArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.38, 4, 8), darkMaterial);
       rightArmMesh.position.y = -0.22;
       rightArmMesh.rotation.z = -0.08;
@@ -598,56 +630,70 @@ export class GameEngine {
       carriedBarrel.rotation.x = -Math.PI / 2;
       carriedBarrel.position.set(0.015, -0.28, -0.62);
       rightArm.add(carriedBarrel);
-      const muzzleFlash = new THREE.Mesh(
-        new THREE.SphereGeometry(0.095, 10, 8),
-        new THREE.MeshBasicMaterial({ color: 0xffb36b, toneMapped: false })
-      );
-      muzzleFlash.position.set(0.015, -0.28, -0.84);
-      muzzleFlash.visible = false;
-      rightArm.add(muzzleFlash);
 
       const leftLeg = new THREE.Group();
       leftLeg.position.set(-0.14, 0.72, 0);
-      group.add(leftLeg);
+      fallbackGroup.add(leftLeg);
       const leftLegMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 4, 8), darkMaterial);
       leftLegMesh.position.y = -0.24;
       leftLeg.add(leftLegMesh);
       addBox(leftLeg, [0.2, 0.13, 0.3], [0, -0.48, -0.045], steelMaterial);
-
       const rightLeg = new THREE.Group();
       rightLeg.position.set(0.14, 0.72, 0);
-      group.add(rightLeg);
+      fallbackGroup.add(rightLeg);
       const rightLegMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 4, 8), darkMaterial);
       rightLegMesh.position.y = -0.24;
       rightLeg.add(rightLegMesh);
       addBox(rightLeg, [0.2, 0.13, 0.3], [0, -0.48, -0.045], steelMaterial);
 
-      const marker = new THREE.Mesh(
+      const teamMarker = new THREE.Mesh(
         new THREE.SphereGeometry(0.065, 8, 8),
-        new THREE.MeshBasicMaterial({ color: snapshot.team === 0 ? 0xffa35a : 0x55c7ff })
+        new THREE.MeshBasicMaterial({ color: isRed ? 0xffa35a : 0x55c7ff })
       );
-      marker.position.set(0, 2.34, 0);
-      group.add(marker);
+      teamMarker.position.set(0, 2.34, 0);
+      group.add(teamMarker);
+      const muzzleFlash = new THREE.Mesh(
+        new THREE.SphereGeometry(0.095, 10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffb36b, toneMapped: false })
+      );
+      muzzleFlash.position.set(0.05, 1.0, -1.12);
+      muzzleFlash.visible = false;
+      group.add(muzzleFlash);
 
-      this.scene.add(group);
       remote = {
         group,
         target: new THREE.Vector3(snapshot.x, snapshot.y - MOVEMENT.groundY, snapshot.z),
         targetYaw: snapshot.yaw,
+        team: snapshot.team,
         snapshots: [],
         lastServerTick: -1,
+        fallbackGroup,
+        character: null,
         leftArm,
         rightArm,
         leftLeg,
         rightLeg,
         walkPhase: 0,
+        movementSpeed: 0,
+        teamMarker,
         muzzleFlash,
         muzzleFlashUntil: 0
       };
       group.position.copy(remote.target);
+      group.rotation.y = snapshot.yaw;
+      this.scene.add(group);
       this.remotes.set(sessionId, remote);
+      this.loadRemoteCharacter(sessionId, remote, snapshot.team);
     }
     if (snapshot.serverTick <= remote.lastServerTick) return;
+    if (remote.team !== snapshot.team) {
+      remote.team = snapshot.team;
+      const markerMaterial = remote.teamMarker.material;
+      if (markerMaterial instanceof THREE.MeshBasicMaterial) {
+        markerMaterial.color.setHex(snapshot.team === 0 ? 0xffa35a : 0x55c7ff);
+      }
+      this.loadRemoteCharacter(sessionId, remote, snapshot.team);
+    }
     remote.target.set(snapshot.x, snapshot.y - MOVEMENT.groundY, snapshot.z);
     remote.targetYaw = snapshot.yaw;
     remote.snapshots.push({
@@ -658,9 +704,37 @@ export class GameEngine {
     remote.lastServerTick = snapshot.serverTick;
   }
 
+  private loadRemoteCharacter(sessionId: string, remote: RemotePlayer, team: number): void {
+    const characterTeam = team === 0 ? "red" : "blue";
+    void this.characterAssets.create(characterTeam).then((character) => {
+      if (!character) return;
+      if (this.disposed || this.remotes.get(sessionId) !== remote || remote.team !== team) {
+        character.dispose();
+        return;
+      }
+      if (remote.character) {
+        remote.group.remove(remote.character.root);
+        remote.character.dispose();
+      }
+      if (remote.fallbackGroup) {
+        remote.group.remove(remote.fallbackGroup);
+        disposeObject3DResources(remote.fallbackGroup);
+        remote.fallbackGroup = null;
+      }
+      remote.character = character;
+      remote.group.add(character.root);
+      character.setLocomotion(remote.movementSpeed);
+    });
+  }
+
   removeRemotePlayer(sessionId: string, disposed?: ObjectResourceDisposal): void {
     const remote = this.remotes.get(sessionId);
     if (!remote) return;
+    if (remote.character) {
+      remote.group.remove(remote.character.root);
+      remote.character.dispose();
+      remote.character = null;
+    }
     this.scene.remove(remote.group);
     disposeObject3DResources(remote.group, disposed);
     this.remotes.delete(sessionId);
@@ -690,11 +764,12 @@ export class GameEngine {
   }
 
   private buildArena(): void {
+    this.scene.add(this.mapRoot);
     this.scene.background = new THREE.Color(0x0b1118);
     this.scene.fog = new THREE.Fog(0x0b1118, 38, 92);
 
     const hemisphere = new THREE.HemisphereLight(0xaac8db, 0x20252a, 2.0);
-    this.scene.add(hemisphere);
+    this.mapRoot.add(hemisphere);
 
     const keyLight = new THREE.DirectionalLight(0xffe0bd, 3.2);
     keyLight.position.set(-16, 28, 12);
@@ -705,29 +780,29 @@ export class GameEngine {
     keyLight.shadow.camera.top = 36;
     keyLight.shadow.camera.bottom = -36;
     keyLight.shadow.bias = -0.00025;
-    this.scene.add(keyLight);
+    this.mapRoot.add(keyLight);
 
     const coolFill = new THREE.PointLight(0x2e9ac4, 95, 34, 2);
     coolFill.position.set(0, 7, -7);
-    this.scene.add(coolFill);
+    this.mapRoot.add(coolFill);
 
     const warmFill = new THREE.PointLight(0xe77937, 65, 28, 2);
     warmFill.position.set(17, 5, 13);
-    this.scene.add(warmFill);
+    this.mapRoot.add(warmFill);
 
     const surfaceMaterials = createIndustrialMaterials();
     const floorMaterial = surfaceMaterials.floor;
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMaterial);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
-    this.scene.add(floor);
+    this.mapRoot.add(floor);
 
     const grid = new THREE.GridHelper(60, 60, 0x426071, 0x31414b);
     grid.position.y = 0.018;
     const gridMaterial = grid.material as THREE.Material;
     gridMaterial.transparent = true;
     gridMaterial.opacity = 0.22;
-    this.scene.add(grid);
+    this.mapRoot.add(grid);
 
     const concrete = surfaceMaterials.concrete;
     const darkConcrete = surfaceMaterials.darkConcrete;
@@ -756,7 +831,7 @@ export class GameEngine {
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      this.scene.add(mesh);
+      this.mapRoot.add(mesh);
       if (collision) {
         const body = this.world.createRigidBody(
           RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
@@ -770,7 +845,7 @@ export class GameEngine {
     addBlock(-30, 3.8, 0, 1.2, 7.6, 60, darkConcrete);
     addBlock(30, 3.8, 0, 1.2, 7.6, 60, darkConcrete);
 
-    if (this.mapId === "cargo") {
+    if (ARENA_MAPS[this.mapId].layout === "cargo") {
       const redContainer = new THREE.MeshStandardMaterial({ color: 0x8f4634, roughness: 0.72, metalness: 0.34 });
       const blueContainer = new THREE.MeshStandardMaterial({ color: 0x315b70, roughness: 0.72, metalness: 0.34 });
       const oliveContainer = new THREE.MeshStandardMaterial({ color: 0x596344, roughness: 0.78, metalness: 0.28 });
@@ -802,12 +877,12 @@ export class GameEngine {
       for (const z of [-14, 12]) {
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(58, 0.035, 0.18), warning);
         stripe.position.set(0, 0.04, z);
-        this.scene.add(stripe);
+        this.mapRoot.add(stripe);
       }
       const gantry = new THREE.MeshStandardMaterial({ color: 0x4b5960, metalness: 0.72, roughness: 0.38 });
       addBlock(0, 7.1, -24, 22, 0.35, 0.45, gantry, false);
       addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantry, false);
-      addIndustrialDressing(this.scene, this.mapId);
+      addIndustrialDressing(this.mapRoot, this.mapId);
       return;
     }
 
@@ -835,18 +910,18 @@ export class GameEngine {
     for (const x of [-24, 24]) {
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.035, 14), orange);
       stripe.position.set(x, 0.035, 0);
-      this.scene.add(stripe);
+      this.mapRoot.add(stripe);
     }
     for (const z of [-24, 24]) {
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(14, 0.035, 0.22), blue);
       stripe.position.set(0, 0.04, z);
-      this.scene.add(stripe);
+      this.mapRoot.add(stripe);
     }
 
     const gantryMaterial = new THREE.MeshStandardMaterial({ color: 0x4b5960, metalness: 0.72, roughness: 0.38 });
     addBlock(0, 7.1, -24, 22, 0.35, 0.45, gantryMaterial, false);
     addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantryMaterial, false);
-    addIndustrialDressing(this.scene, this.mapId);
+    addIndustrialDressing(this.mapRoot, this.mapId);
   }
 
   private spawnShellCasing(now: number): void {
@@ -1211,13 +1286,13 @@ export class GameEngine {
         id,
         group,
         fallbackGroup,
+        character: null,
         hitMeshes: [bodyHit, headHit],
         muzzleFlash,
-        mixer: null,
-        walkAction: null,
         health: 100,
         alive: true,
         respawnAt: 0,
+        deathVisibleUntil: 0,
         nextShotAt: now + 900 + id * 260,
         patrolIndex,
         strafeSign: id % 2 === 0 ? 1 : -1,
@@ -1260,30 +1335,20 @@ export class GameEngine {
 
   private loadPracticeBotCharacter(bot: PracticeBot): void {
     const team = bot.id % 2 === 0 ? "red" : "blue";
-    const assetUrl = "/assets/characters/shotclash_soldier_" + team + ".glb";
-    void this.botCharacterLoader.loadAsync(assetUrl).then((gltf) => {
-      if (this.disposed) {
-        disposeObject3DResources(gltf.scene);
+    void this.characterAssets.create(team).then((character) => {
+      if (!character) return;
+      if (this.disposed || !this.practiceBots.includes(bot)) {
+        character.dispose();
         return;
       }
-      const model = gltf.scene;
-      model.position.set(0, 0, 0);
-      model.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.castShadow = true;
-          object.receiveShadow = true;
-        }
-      });
-      bot.group.add(model);
-      bot.fallbackGroup.visible = false;
-      if (gltf.animations.length > 0) {
-        bot.mixer = new THREE.AnimationMixer(model);
-        bot.walkAction = bot.mixer.clipAction(gltf.animations[0]!);
-        bot.walkAction.play();
-        bot.walkAction.paused = true;
+      if (bot.fallbackGroup) {
+        bot.group.remove(bot.fallbackGroup);
+        disposeObject3DResources(bot.fallbackGroup);
+        bot.fallbackGroup = null;
       }
-    }).catch(() => {
-      // Generated character assets are optional; the original procedural soldier remains visible.
+      bot.character = character;
+      bot.group.add(character.root);
+      character.setDead(!bot.alive);
     });
   }
 
@@ -1406,6 +1471,8 @@ export class GameEngine {
 
     for (const bot of this.practiceBots) {
       if (!bot.alive) {
+        bot.character?.update(delta);
+        if (bot.group.visible && now >= bot.deathVisibleUntil) bot.group.visible = false;
         if (isRespawnReady(now, bot.respawnAt)) {
           const occupied: BotPoint[] = [{ x: playerX, z: playerZ }];
           for (const other of this.practiceBots) {
@@ -1424,6 +1491,8 @@ export class GameEngine {
           bot.health = 100;
           bot.alive = true;
           bot.group.visible = true;
+          bot.character?.setDead(false);
+          bot.deathVisibleUntil = 0;
           bot.weaponId = "assaultRifle";
           bot.ammoByWeapon.assaultRifle = WEAPONS.assaultRifle.magazine;
           bot.ammoByWeapon.sniper = WEAPONS.sniper.magazine;
@@ -1571,10 +1640,8 @@ export class GameEngine {
       const movingBefore = Math.hypot(bot.destinationX - botPosition.x, bot.destinationZ - botPosition.z) > 0.8;
       this.moveBotAlongPath(bot, bot.destinationX, bot.destinationZ, delta, now, profile.movementSpeed);
       const moving = Math.hypot(bot.destinationX - botPosition.x, bot.destinationZ - botPosition.z) > 0.8;
-      if (bot.mixer) {
-        if (bot.walkAction) bot.walkAction.paused = !moving;
-        bot.mixer.update(delta);
-      }
+      bot.character?.setLocomotion(moving ? profile.movementSpeed : 0);
+      bot.character?.update(delta);
       bot.group.position.y = moving ? Math.abs(Math.sin(bot.walkPhase * 2)) * 0.025 : 0;
       bot.group.scale.setScalar(now < bot.damageFlashUntil ? 1.035 : 1);
       bot.muzzleFlash.visible = now < bot.muzzleFlashUntil;
@@ -1694,7 +1761,9 @@ export class GameEngine {
       this.practiceScore += 25;
       if (bot.health === 0) {
         bot.alive = false;
-        bot.group.visible = false;
+        bot.character?.setDead(true);
+        bot.deathVisibleUntil = now + 650;
+        bot.group.visible = true;
         bot.respawnAt = now + 3200;
         this.practiceBotKills += 1;
         this.practiceScore += 225;
@@ -2140,6 +2209,8 @@ export class GameEngine {
     this.muzzleLight.intensity = flashActive ? WEAPON_VIEWMODELS[this.weaponId].muzzleLightIntensity : 0;
 
     for (const remote of this.remotes.values()) {
+      const previousX = remote.group.position.x;
+      const previousZ = remote.group.position.z;
       const renderAt = now - MOVEMENT.remoteInterpolationDelayMs;
       const snapshots = remote.snapshots;
       while (snapshots.length > 2 && snapshots[1]!.receivedAt <= renderAt) snapshots.shift();
@@ -2162,15 +2233,23 @@ export class GameEngine {
         remote.group.rotation.y = THREE.MathUtils.lerp(remote.group.rotation.y, remote.targetYaw, 1 - Math.exp(-12 * delta));
         baseY = remote.group.position.y;
       }
-      const movingRemote = remote.group.position.distanceTo(remote.target) > 0.035;
+      const travelled = Math.hypot(remote.group.position.x - previousX, remote.group.position.z - previousZ);
+      remote.movementSpeed = travelled / Math.max(delta, 0.001);
+      const movingRemote = remote.movementSpeed > 0.18;
       remote.muzzleFlash.visible = now < remote.muzzleFlashUntil;
-      if (movingRemote) remote.walkPhase += delta * 10.5;
-      const stride = movingRemote ? Math.sin(remote.walkPhase) * 0.42 : 0;
-      remote.leftLeg.rotation.x = THREE.MathUtils.lerp(remote.leftLeg.rotation.x, stride, 1 - Math.exp(-14 * delta));
-      remote.rightLeg.rotation.x = THREE.MathUtils.lerp(remote.rightLeg.rotation.x, -stride, 1 - Math.exp(-14 * delta));
-      remote.leftArm.rotation.x = THREE.MathUtils.lerp(remote.leftArm.rotation.x, -stride * 0.55, 1 - Math.exp(-14 * delta));
-      remote.rightArm.rotation.x = THREE.MathUtils.lerp(remote.rightArm.rotation.x, stride * 0.55, 1 - Math.exp(-14 * delta));
-      remote.group.position.y = baseY + (movingRemote ? Math.abs(Math.sin(remote.walkPhase * 2)) * 0.025 : 0);
+      if (remote.character) {
+        remote.character.setLocomotion(remote.movementSpeed);
+        remote.character.update(delta);
+        remote.group.position.y = baseY;
+      } else {
+        if (movingRemote) remote.walkPhase += delta * 10.5;
+        const stride = movingRemote ? Math.sin(remote.walkPhase) * 0.42 : 0;
+        remote.leftLeg.rotation.x = THREE.MathUtils.lerp(remote.leftLeg.rotation.x, stride, 1 - Math.exp(-14 * delta));
+        remote.rightLeg.rotation.x = THREE.MathUtils.lerp(remote.rightLeg.rotation.x, -stride, 1 - Math.exp(-14 * delta));
+        remote.leftArm.rotation.x = THREE.MathUtils.lerp(remote.leftArm.rotation.x, -stride * 0.55, 1 - Math.exp(-14 * delta));
+        remote.rightArm.rotation.x = THREE.MathUtils.lerp(remote.rightArm.rotation.x, stride * 0.55, 1 - Math.exp(-14 * delta));
+        remote.group.position.y = baseY + (movingRemote ? Math.abs(Math.sin(remote.walkPhase * 2)) * 0.025 : 0);
+      }
     }
     if (this.trainingMode) {
       if (this.botMode) this.updatePracticeBots(delta, now);
@@ -2215,13 +2294,18 @@ export class GameEngine {
     }
     this.impactEffects.length = 0;
     for (const bot of this.practiceBots) {
-      bot.mixer?.stopAllAction();
+      if (bot.character) {
+        bot.group.remove(bot.character.root);
+        bot.character.dispose();
+        bot.character = null;
+      }
       this.scene.remove(bot.group);
       disposeObject3DResources(bot.group, disposedResources);
     }
     this.practiceBots.length = 0;
     this.clearWeaponViewmodel();
 
+    this.characterAssets.dispose();
     disposeObject3DResources(this.scene, disposedResources);
 
     this.renderer?.dispose();

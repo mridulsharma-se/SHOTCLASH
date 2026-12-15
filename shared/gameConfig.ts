@@ -1,5 +1,15 @@
 export type WeaponId = "assaultRifle" | "sniper" | "shotgun" | "smg" | "pistol";
-export type ArenaMapId = "industrial" | "cargo";
+
+export const ARENA_MAPS = {
+  industrial: { label: "INDUSTRIAL-01", subtitle: "WAREHOUSE / CLOSE QUARTERS", description: "Close quarters. Long sightlines. No safe corners.", environment: "ABANDONED DEPOT", combatStyle: "RUN & GUN", theme: "industrial", layout: "industrial" },
+  cargo: { label: "CARGO-02", subtitle: "CONTAINER YARD / OPEN LANES", description: "Stacked freight lanes. Container sightlines. Elevated routes.", environment: "CONTAINER TERMINAL", combatStyle: "LANE CONTROL", theme: "cargo", layout: "cargo" }
+} as const;
+
+export type ArenaMapId = keyof typeof ARENA_MAPS;
+export const ARENA_MAP_IDS: readonly ArenaMapId[] = Object.freeze(Object.keys(ARENA_MAPS) as ArenaMapId[]);
+export function isArenaMapId(value: unknown): value is ArenaMapId {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(ARENA_MAPS, value);
+}
 
 export interface WeaponConfig {
   id: WeaponId;

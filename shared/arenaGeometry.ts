@@ -1,5 +1,5 @@
 import type { Vec3 } from "./combat.js";
-import { ARENA, clamp, type ArenaMapId } from "./gameConfig.js";
+import { ARENA, ARENA_MAPS, clamp, type ArenaMapId } from "./gameConfig.js";
 
 export interface ArenaAabb {
   min: Vec3;
@@ -64,8 +64,12 @@ export const CARGO_BLOCKERS: readonly ArenaAabb[] = [
   box(22, 1, 0, 2, 1, 5)
 ];
 
+const BLOCKERS_BY_LAYOUT: Record<"industrial" | "cargo", readonly ArenaAabb[]> = {
+  industrial: ARENA_BLOCKERS,
+  cargo: CARGO_BLOCKERS
+};
 export function getArenaBlockers(mapId: ArenaMapId): readonly ArenaAabb[] {
-  return mapId === "cargo" ? CARGO_BLOCKERS : ARENA_BLOCKERS;
+  return BLOCKERS_BY_LAYOUT[ARENA_MAPS[mapId].layout];
 }
 
 export type ArenaMatchMode = "ffa" | "tdm";
@@ -107,7 +111,7 @@ export function getArenaSpawn(
       z: lane
     };
   }
-  const spawns = mapId === "cargo" ? CARGO_FFA_SPAWNS : INDUSTRIAL_FFA_SPAWNS;
+  const spawns = ARENA_MAPS[mapId].layout === "cargo" ? CARGO_FFA_SPAWNS : INDUSTRIAL_FFA_SPAWNS;
   return spawns[safeOrdinal % spawns.length] ?? { x: 0, z: 0 };
 }
 

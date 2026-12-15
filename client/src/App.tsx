@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
-import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { ARENA_MAPS, ARENA_MAP_IDS, isArenaMapId, WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -19,6 +19,7 @@ type PlayerRow = {
   team: number;
   connected: boolean;
 };
+type MapVoteOptionView = { mapId: ArenaMapId; votes: number; rotationRank: number; };
 
 const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:2567");
 
@@ -82,9 +83,21 @@ export default function App() {
   const [hitMarker, setHitMarker] = useState(false);
   const [matchSeconds, setMatchSeconds] = useState(300);
   const [matchEnd, setMatchEnd] = useState("");
+  const [matchPhase, setMatchPhase] = useState<"live" | "voting">("live");
+  const [activeMapId, setActiveMapId] = useState<ArenaMapId>("industrial");
+  const [mapVoteOptions, setMapVoteOptions] = useState<MapVoteOptionView[]>([]);
+  const [mapVoteSeconds, setMapVoteSeconds] = useState(0);
+  const [mapVoteRecentMaps, setMapVoteRecentMaps] = useState<ArenaMapId[]>([]);
+  const [mapVoteCount, setMapVoteCount] = useState(0);
+  const [eligibleVoters, setEligibleVoters] = useState(0);
+  const [myMapVote, setMyMapVote] = useState<ArenaMapId | null>(null);
+  const [mapVoteNotice, setMapVoteNotice] = useState("");
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
-  const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
+  const [mapId, setMapId] = useState<ArenaMapId>(() => {
+    const storedMap = readStoredString("shotclash.map", "industrial");
+    return isArenaMapId(storedMap) ? storedMap : "industrial";
+  });
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [scoreLimit, setScoreLimit] = useState(20);
   const [matchMinutes, setMatchMinutes] = useState(5);
@@ -144,15 +157,20 @@ export default function App() {
       });
     });
     members.sort((a, b) => a.joinedAt - b.joinedAt);
+    const phase = state.phase as PartyPhase;
     setPartyInfo({
       inviteCode: state.inviteCode,
       leaderSessionId: state.leaderSessionId,
       maxMembers: state.maxMembers,
-      phase: state.phase as PartyPhase,
+      phase,
       mode: state.mode === "tdm" ? "tdm" : "ffa",
-      mapId: state.mapId === "cargo" ? "cargo" : "industrial",
+      mapId: isArenaMapId(state.mapId) ? state.mapId : "industrial",
       members
     });
+    setPartyStatus(members.some((member) => !member.connected)
+      ? "RECONNECTING"
+      : phase === "searching" ? "SEARCHING FOR SQUAD MATCH"
+        : phase === "inMatch" ? "IN MATCH" : "CONNECTED");
   };
 
   const attachPartyRoom = (room: Room, client: Client): void => {
@@ -162,6 +180,7 @@ export default function App() {
     refreshPartyInfo(room);
     room.state.onChange(() => refreshPartyInfo(room));
     room.onMessage("party:error", (payload: { message?: string }) => {
+      setPartyStatus("CONNECTED");
       setError(payload.message || "Party action could not be completed.");
     });
     room.onMessage("party:matchmakingError", (payload: { message?: string }) => {
@@ -187,6 +206,7 @@ export default function App() {
       };
       pendingPartyReservationRef.current = reservation;
       pendingPartyMatchRef.current = matchMeta;
+      setPartyStatus("IN MATCH");
       setGameMode(matchMeta.mode);
       setMapId(matchMeta.mapId);
       beginMatch("party", matchMeta.mode);
@@ -355,6 +375,23 @@ export default function App() {
       setRedScore(room.state.redScore ?? 0);
       setBlueScore(room.state.blueScore ?? 0);
       setMatchSeconds(room.state.remainingSeconds ?? 300);
+      setActiveMapId(isArenaMapId(room.state.mapId) ? room.state.mapId : mapId);
+      setMatchPhase(room.state.phase === "voting" ? "voting" : "live");
+      if (room.state.phase === "voting") setMatchEnd("MATCH COMPLETE");
+      const syncMapVoteState = (): void => {
+        if (!room) return;
+        const options: MapVoteOptionView[] = [];
+        room.state.mapVoteOptions?.forEach((option: any, candidateId: string) => {
+          if (isArenaMapId(candidateId)) options.push({ mapId: candidateId, votes: Number(option.votes) || 0, rotationRank: Number(option.rotationRank) || 0 });
+        });
+        options.sort((a, b) => a.rotationRank - b.rotationRank);
+        setMapVoteOptions(options);
+        setMapVoteSeconds(room.state.mapVoteSeconds ?? 0);
+        setMapVoteRecentMaps(Array.from(room.state.recentMaps ?? []).filter(isArenaMapId));
+        setMapVoteCount(options.reduce((total, option) => total + option.votes, 0));
+        setEligibleVoters(room.state.players?.size ?? 0);
+      };
+      syncMapVoteState();
       engine.setNetworkHandlers({
         onInput: (input) => { try { room?.send("input", input); } catch { /* reconnect will resume with the next sequence */ } },
         onShoot: (aim) => room?.send("shoot", aim),
@@ -450,7 +487,25 @@ export default function App() {
         refreshRows();
       });
 
+      let observedMapId = isArenaMapId(room.state.mapId) ? room.state.mapId : mapId;
       room.state.onChange(() => {
+        const nextMapId = room?.state.mapId;
+        if (isArenaMapId(nextMapId) && nextMapId !== observedMapId) {
+          observedMapId = nextMapId;
+          setActiveMapId(nextMapId);
+          engine?.switchMap(nextMapId);
+          room?.state.players.forEach((player: any, sessionId: string) => {
+            const snapshot: PlayerSnapshot = {
+              name: player.name, x: player.x, y: player.y, z: player.z, yaw: player.yaw,
+              team: player.team, vx: player.vx, vy: player.vy, vz: player.vz,
+              grounded: player.grounded, jumpHeld: player.jumpHeld,
+              lastProcessedInput: player.lastProcessedInput, serverTick: player.serverTick
+            };
+            if (sessionId === room?.sessionId) engine?.setLocalPosition(snapshot);
+            else engine?.upsertRemotePlayer(sessionId, snapshot);
+          });
+        }
+        setMatchPhase(room?.state.phase === "voting" ? "voting" : "live");
         const nextSeconds = room?.state.remainingSeconds ?? 300;
         const nextRed = room?.state.redScore ?? 0;
         const nextBlue = room?.state.blueScore ?? 0;
@@ -506,7 +561,52 @@ export default function App() {
         window.setTimeout(() => setDamageDirection(null), 520);
       });
 
+      room.onMessage("mapVoteUpdate", (update: any) => {
+        const options: MapVoteOptionView[] = [];
+        for (const option of update?.options ?? []) {
+          if (isArenaMapId(option?.mapId)) options.push({
+            mapId: option.mapId, votes: Math.max(0, Number(option.votes) || 0),
+            rotationRank: Number(option.rotationRank) || 0
+          });
+        }
+        options.sort((a, b) => a.rotationRank - b.rotationRank);
+        setMapVoteOptions(options);
+        setMapVoteSeconds(Math.max(0, Number(update?.secondsRemaining) || 0));
+        setMapVoteRecentMaps((update?.recentMaps ?? []).filter(isArenaMapId));
+        setMapVoteCount(Math.max(0, Number(update?.votesCast) || 0));
+        setEligibleVoters(Math.max(0, Number(update?.eligibleVoters) || 0));
+        setMatchPhase("voting");
+      });
+      room.onMessage("mapVoteAccepted", (payload: any) => {
+        if (isArenaMapId(payload?.mapId)) {
+          setMyMapVote(payload.mapId);
+          setMapVoteNotice("VOTE LOCKED · NO CHANGES");
+        }
+      });
+      room.onMessage("mapVoteRejected", (payload: any) => {
+        setMyMapVote(isArenaMapId(payload?.mapId) ? payload.mapId : null);
+        setMapVoteNotice(typeof payload?.reason === "string" ? payload.reason : "VOTE REJECTED");
+      });
+      room.onMessage("mapSelected", (payload: any) => {
+        if (!isArenaMapId(payload?.mapId)) return;
+        setActiveMapId(payload.mapId);
+        setMatchPhase("live");
+        setMatchEnd("");
+        setMapVoteOptions([]);
+        setMapVoteSeconds(0);
+        setMapVoteCount(0);
+        setEligibleVoters(0);
+        setMyMapVote(null);
+        setMapVoteNotice("");
+        setMapVoteRecentMaps((payload?.recentMaps ?? []).filter(isArenaMapId));
+        engine?.switchMap(payload.mapId);
+        engine?.setPaused(false);
+        setIsPaused(false);
+      });
       room.onMessage("matchEnd", (result: { winner: string }) => {
+        setMatchPhase("voting");
+        setMapVoteNotice("");
+        setMyMapVote(null);
         setMatchEnd(result.winner + " takes the arena");
         setShowScoreboard(false);
         setIsPaused(true);
@@ -521,6 +621,7 @@ export default function App() {
         if (event.summary?.scoreboard) setPlayers(event.summary.scoreboard);
         setConnection("SERVER RESTARTING");
         setServerStatus("offline");
+        setMatchPhase("live");
         setMatchEnd(event.summary?.winner
           ? event.summary.winner + " · SERVER RESTARTING"
           : "SERVER RESTARTING");
@@ -538,8 +639,10 @@ export default function App() {
       room.onReconnect(() => {
         setConnection("ONLINE · RECONNECTED");
         setServerStatus("online");
-        engine?.setPaused(false);
-        setIsPaused(false);
+        const voting = room?.state.phase === "voting";
+        if (voting) syncMapVoteState();
+        engine?.setPaused(voting);
+        setIsPaused(voting);
       });
       room.onLeave((code) => {
         if (cancelled || code === 4000 || serverShuttingDown.current) return;
@@ -551,7 +654,9 @@ export default function App() {
 
       setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
       setServerStatus("online");
-      engine.setPaused(false);
+      const initialVoting = room.state.phase === "voting";
+      engine.setPaused(initialVoting);
+      setIsPaused(initialVoting);
       setIsBooting(false);
       setIsLaunching(false);
       launchLock.current = false;
@@ -630,6 +735,15 @@ export default function App() {
     setKills(0);
     setDeaths(0);
     setMatchEnd("");
+    setMatchPhase("live");
+    setActiveMapId(mapId);
+    setMapVoteOptions([]);
+    setMapVoteSeconds(0);
+    setMapVoteRecentMaps([]);
+    setMapVoteCount(0);
+    setEligibleVoters(0);
+    setMyMapVote(null);
+    setMapVoteNotice("");
     setHitMarker(false);
     setDamageDirection(null);
     setIsPaused(false);
@@ -688,7 +802,7 @@ export default function App() {
 
   const createParty = async (): Promise<void> => {
     if (partyBusy || partyRoomRef.current) return;
-    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
       setError("Enter a callsign before creating a party.");
       return;
@@ -716,7 +830,7 @@ export default function App() {
       setError("Enter the complete eight-character party invite code.");
       return;
     }
-    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
       setError("Enter a callsign before joining a party.");
       return;
@@ -725,7 +839,7 @@ export default function App() {
     setError("");
     try {
       const response = await fetch(
-        SERVER_URL.replace(/\\/$/, "") + "/api/party/" + encodeURIComponent(code),
+        SERVER_URL.replace(/\/$/, "") + "/api/party/" + encodeURIComponent(code),
         { cache: "no-store" }
       );
       const payload = await response.json() as {
@@ -787,7 +901,17 @@ export default function App() {
     partyRoomRef.current?.send("party:kick", { sessionId });
   };
 
+  const castMapVote = (selectedMapId: ArenaMapId): void => {
+    if (myMapVote !== null || matchPhase !== "voting" || mapVoteSeconds <= 0) return;
+    const room = roomRef.current;
+    if (!room) return;
+    setMyMapVote(selectedMapId);
+    setMapVoteNotice("SUBMITTING VOTE...");
+    room.send("mapVote", { mapId: selectedMapId });
+  };
+
   const leaveArena = (): void => {
+    setMapId(activeMapId);
     roomRef.current?.leave();
     roomRef.current = null;
     setActiveRoomCode("");
@@ -818,6 +942,11 @@ export default function App() {
 
   const formattedTime = Math.floor(matchSeconds / 60).toString().padStart(2, "0")
     + ":" + (matchSeconds % 60).toString().padStart(2, "0");
+  const selectedMap = ARENA_MAPS[mapId];
+  const displayedMapVoteOptions: MapVoteOptionView[] = mapVoteOptions.length > 0
+    ? mapVoteOptions
+    : ARENA_MAP_IDS.map((candidateMapId, rotationRank) => ({ mapId: candidateMapId, votes: 0, rotationRank }));
+  const highestMapVotes = Math.max(0, ...displayedMapVoteOptions.map((option) => option.votes));
   const isLocalMode = gameMode === "practice" || gameMode === "bots";
   const menuStatusText = isLocalMode ? "LOCAL · NO SERVER REQUIRED"
     : serverStatus === "online" ? "SERVER ONLINE"
@@ -840,7 +969,7 @@ export default function App() {
           <div className="hud-actions">
             {activeRoomCode && <button className="room-code-button" title="Copy private invite code" aria-label={"Copy room code " + activeRoomCode} onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button>}
             <span className={"connection-pill " + (connection.startsWith("ONLINE") ? "online" : connection.startsWith("RECONNECTING") ? "reconnecting" : "")}>{connection}</span>
-            <button className="icon-button pause-trigger" onClick={pauseArena} title="Pause match" aria-label="Pause match">Ⅱ</button>
+            <button className="icon-button pause-trigger" onClick={pauseArena} title="Pause match" aria-label="Pause match" disabled={matchPhase === "voting"}>Ⅱ</button>
           </div>
         </header>
 
@@ -947,7 +1076,46 @@ export default function App() {
           </div>
         )}
 
-        {matchEnd && (
+        {matchPhase === "voting" && (
+          <div className="map-vote-overlay">
+            <section className="map-vote-panel" role="dialog" aria-modal="true" aria-labelledby="map-vote-title">
+              <div className="map-vote-topline"><span>MATCH COMPLETE · NEXT DEPLOYMENT</span><strong>{mapVoteSeconds.toString().padStart(2, "0")}s</strong></div>
+              <span className="eyebrow">SHOTCLASH MAP ROTATION</span>
+              <h2 id="map-vote-title">VOTE FOR THE NEXT <em>BATTLEFIELD</em></h2>
+              <p className="map-vote-summary">{matchEnd || "The previous round is complete."} · {mapVoteCount} / {eligibleVoters} operators voted</p>
+              <div className="map-vote-grid">
+                {displayedMapVoteOptions.map((option) => {
+                  const map = ARENA_MAPS[option.mapId];
+                  const progress = highestMapVotes > 0 ? Math.round((option.votes / highestMapVotes) * 100) : 0;
+                  return <button key={option.mapId}
+                    className={"map-vote-card" + (myMapVote === option.mapId ? " selected" : "")}
+                    onClick={() => castMapVote(option.mapId)}
+                    disabled={myMapVote !== null || mapVoteSeconds <= 0}
+                    aria-pressed={myMapVote === option.mapId}>
+                    <div className={"map-vote-preview " + map.theme + "-preview"><span>{map.label}</span></div>
+                    <div className="map-vote-card-copy"><strong>{map.label}</strong><small>{map.subtitle}</small></div>
+                    <div className="map-vote-meter"><span style={{ width: progress + "%" }} /></div>
+                    <div className="map-vote-card-meta">
+                      <b>{option.votes}</b><span>{option.votes === 1 ? "VOTE" : "VOTES"}</span>
+                      {mapVoteRecentMaps.includes(option.mapId) && <small>RECENT</small>}
+                      {myMapVote === option.mapId && <small className="your-map-vote">YOUR VOTE</small>}
+                    </div>
+                  </button>;
+                })}
+              </div>
+              <div className="map-vote-footer">
+                <span>{myMapVote ? "VOTE LOCKED · " + ARENA_MAPS[myMapVote].label : "ONE VOTE PER OPERATOR · VOTES CANNOT BE CHANGED"}</span>
+                <button onClick={leaveArena}>LEAVE MATCH</button>
+              </div>
+              {mapVoteNotice && <p className="map-vote-notice" role="status">{mapVoteNotice}</p>}
+              <div className="map-vote-recent">RECENT ROTATION: {mapVoteRecentMaps.length > 0
+                ? mapVoteRecentMaps.map((recentMap) => ARENA_MAPS[recentMap].label).join(" → ")
+                : "NO PREVIOUS MAPS"}</div>
+            </section>
+          </div>
+        )}
+
+        {matchEnd && matchPhase !== "voting" && (
           <div className="match-end-overlay">
             <section className="match-end-panel" role="dialog" aria-modal="true" aria-labelledby="match-end-title">
               <span className="eyebrow">MATCH COMPLETE</span>
@@ -982,12 +1150,12 @@ export default function App() {
 
       <section className="menu-content">
         <div className="hero-copy">
-          <div className="eyebrow"><span /> INDUSTRIAL ARENA · SECTOR 01</div>
+          <div className="eyebrow"><span /> {selectedMap.label} · SECTOR 01</div>
           <h1>DROP IN.<br /><em>LOCK ON.</em><br />DOMINATE.</h1>
           <p className="hero-description">No downloads. No waiting around.<br />Just you, your aim, and the arena.</p>
           <div className="hero-stats">
             <div><b>08</b><span>PLAYER LOBBY</span></div>
-            <div><b>02</b><span>LIVE MAPS</span></div>
+            <div><b>{String(ARENA_MAP_IDS.length).padStart(2, "0")}</b><span>LIVE MAPS</span></div>
             <div><b>∞</b><span>WAYS TO CLASH</span></div>
           </div>
         </div>
@@ -1007,12 +1175,14 @@ export default function App() {
           <div className="map-select-row">
             <span>SELECT MAP</span>
             <div className="map-options" role="group" aria-label="Choose arena map">
-              <button className={mapId === "industrial" ? "selected" : ""} aria-pressed={mapId === "industrial"} onClick={() => setMapId("industrial")}>
-                <span className="map-swatch industrial-swatch" /><span><b>INDUSTRIAL-01</b><small>WAREHOUSE / CLOSE QUARTERS</small></span>
-              </button>
-              <button className={mapId === "cargo" ? "selected" : ""} aria-pressed={mapId === "cargo"} onClick={() => setMapId("cargo")}>
-                <span className="map-swatch cargo-swatch" /><span><b>CARGO-02</b><small>CONTAINER YARD / OPEN LANES</small></span>
-              </button>
+{ARENA_MAP_IDS.map((candidateMapId) => {
+                const map = ARENA_MAPS[candidateMapId];
+                return <button key={candidateMapId} className={mapId === candidateMapId ? "selected" : ""}
+                  aria-pressed={mapId === candidateMapId} onClick={() => setMapId(candidateMapId)}>
+                  <span className={"map-swatch " + map.theme + "-swatch"} />
+                  <span><b>{map.label}</b><small>{map.subtitle}</small></span>
+                </button>;
+              })}
             </div>
           </div>
           <div className="mode-row">
@@ -1176,20 +1346,20 @@ export default function App() {
       </section>
 
       <section className="map-strip">
-        <div className={"map-preview " + (mapId === "cargo" ? "cargo-preview" : "industrial-preview")} aria-hidden="true">
+        <div className={"map-preview " + mapId + "-preview"} aria-hidden="true">
           <div className="map-orbit orbit-one" /><div className="map-orbit orbit-two" />
           <div className="map-block block-a" /><div className="map-block block-b" /><div className="map-block block-c" />
           <div className="map-crosshair">+</div>
-          <div className="map-tag">{mapId === "cargo" ? "MAP 002" : "MAP 001"}</div>
+          <div className="map-tag">{selectedMap.label}</div>
         </div>
         <div className="map-info">
           <span className="eyebrow">CURRENT BATTLEFIELD</span>
-          <h3>{mapId === "cargo" ? <>CARGO <em>02</em></> : <>INDUSTRIAL <em>01</em></>}</h3>
-          <p>{mapId === "cargo" ? "Stacked freight lanes. Container sightlines. Elevated routes." : "Close quarters. Long sightlines. No safe corners."}</p>
+          <h3>{selectedMap.label}</h3>
+          <p>{selectedMap.description}</p>
         </div>
-        <div className="map-detail"><span>ENVIRONMENT</span><b>{mapId === "cargo" ? "CONTAINER TERMINAL" : "ABANDONED DEPOT"}</b></div>
-        <div className="map-detail"><span>COMBAT STYLE</span><b>{mapId === "cargo" ? "LANE CONTROL" : "RUN &amp; GUN"}</b></div>
-        <div className="map-index">{mapId === "cargo" ? "02" : "01"} <span>/ 02</span></div>
+        <div className="map-detail"><span>ENVIRONMENT</span><b>{selectedMap.environment}</b></div>
+        <div className="map-detail"><span>COMBAT STYLE</span><b>{selectedMap.combatStyle}</b></div>
+        <div className="map-index">{String(ARENA_MAP_IDS.indexOf(mapId) + 1).padStart(2, "0")} <span>/ {String(ARENA_MAP_IDS.length).padStart(2, "0")}</span></div>
       </section>
 
       <footer className="menu-footer">
