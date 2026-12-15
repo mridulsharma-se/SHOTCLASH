@@ -9,6 +9,7 @@ import {
   getWeaponForDistance,
   hasLineOfSight,
   isAttackReady,
+  isRespawnReady,
   isPointWalkable,
   nextBotRandom,
   type BotDifficulty
@@ -55,6 +56,11 @@ describe("map-aware bot line of sight", () => {
 });
 
 describe("bot attack timing and difficulty", () => {
+  it("does not respawn a bot before its deadline", () => {
+    expect(isRespawnReady(3199, 3200)).toBe(false);
+    expect(isRespawnReady(3200, 3200)).toBe(true);
+  });
+
   it("does not fire before the attack cooldown or while reloading", () => {
     expect(isAttackReady(999, 1000)).toBe(false);
     expect(isAttackReady(1000, 1000)).toBe(true);
