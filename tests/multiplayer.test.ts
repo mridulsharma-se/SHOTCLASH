@@ -180,6 +180,7 @@ describe("Colyseus multiplayer rooms", () => {
 
       roomA.send("equip", { weaponId: "assaultRifle" });
       await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "assaultRifle");
+      await waitFor(() => stateA.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
 
       for (let shot = 0; shot < 3; shot += 1) {
         sendShot(roomA, -Math.PI / 2, 0);
@@ -358,7 +359,10 @@ describe("Colyseus multiplayer rooms", () => {
       const state = await waitForPlayers(roomA, 3);
       await waitForLive(roomA);
 
-      // Build sprint speed in the clear east-west lane, away from central cover.
+      // Put both players in the unobstructed south lane; the runner then crosses the historical ray.
+      await movePlayerTo(roomA, roomA.sessionId, -18, -26.5, -Math.PI / 2);
+      await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, -Math.PI / 2);
+      await waitFor(() => state.players.get(roomC.sessionId)?.spawnProtectionUntil <= Date.now());
       await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 1200);
       const historicalX = state.players.get(roomC.sessionId)?.x;
       expect(historicalX).toBeGreaterThan(25.5);
@@ -675,7 +679,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clients[0]!.create("tdm", { name: "Red A", mode: "tdm" });
       roomB = await clients[1]!.joinById(roomA.roomId, { name: "Blue" });
       roomC = await clients[2]!.joinById(roomA.roomId, { name: "Red B" });
-      const state = roomA.state as any;
+      const state = roomB.state as any;
       await waitFor(() => state.players.size === 3);
       expect(state.players.get(roomA.sessionId).team).toBe(0);
       expect(state.players.get(roomB.sessionId).team).toBe(1);
@@ -754,7 +758,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       shooterRoom = await shooterClient.create("private", {
         name: "Shooter",
-        mode: "ffa",
+        mode: "tdm",
         privateRoom: true,
         mapId: "industrial",
         settings: { maxPlayers: 4, scoreLimit: 5, matchMinutes: 3 }
@@ -770,7 +774,7 @@ describe("Colyseus multiplayer rooms", () => {
       targetRoom = await targetClient.joinById(shooterRoom.roomId, { name: "Target", inviteCode });
       await waitFor(() => state.players.size === 2);
       await waitForLive(shooterRoom);
-      await movePlayerTo(targetRoom, targetRoom.sessionId, -12, -18, -Math.PI / 2);
+      await movePlayerTo(targetRoom, targetRoom.sessionId, 25, -16, -Math.PI / 2);
       await waitFor(() => state.players.get(targetRoom.sessionId)?.spawnProtectionUntil <= Date.now());
       shooterRoom.send("equip", { weaponId: "sniper" });
       await waitFor(() => state.players.get(shooterRoom.sessionId)?.weaponId === "sniper");
@@ -778,7 +782,7 @@ describe("Colyseus multiplayer rooms", () => {
       for (let kill = 1; kill <= 5; kill += 1) {
         if (kill > 1) {
           await waitFor(() => state.players.get(targetRoom.sessionId)?.health === 100);
-          await movePlayerTo(targetRoom, targetRoom.sessionId, -12, -18, -Math.PI / 2);
+          await movePlayerTo(targetRoom, targetRoom.sessionId, 25, -16, -Math.PI / 2);
           await waitFor(() => state.players.get(targetRoom.sessionId)?.spawnProtectionUntil <= Date.now());
         }
         sendShot(shooterRoom, -Math.PI / 2, 0);
@@ -786,7 +790,7 @@ describe("Colyseus multiplayer rooms", () => {
       }
 
       await waitFor(() => state.phase === "finished");
-      expect(state.winner).toBe("Shooter");
+      expect(state.winner).toBe("RED TEAM");
       expect(state.matchSummary).toContain("SCORE LIMIT");
       expect(state.finalScoreboard.length).toBe(2);
       await waitForInviteGone(inviteCode);
