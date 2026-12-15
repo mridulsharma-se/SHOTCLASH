@@ -39,6 +39,7 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
   const feedId = useRef(0);
+  const playersSignature = useRef("");
 
   useEffect(() => {
     if (screen !== "game" || !canvasRef.current) return;
@@ -86,7 +87,11 @@ export default function App() {
           });
         });
         rows.sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
-        setPlayers(rows);
+        const signature = rows.map((row) => [row.sessionId, row.name, row.kills, row.deaths, row.health, row.team].join(":")).join("|");
+        if (signature !== playersSignature.current) {
+          playersSignature.current = signature;
+          setPlayers(rows);
+        }
       };
 
       const boundPlayers = new Set<string>();
@@ -95,6 +100,10 @@ export default function App() {
         boundPlayers.add(sessionId);
         let initialized = false;
         let previousHealth = player.health;
+        let previousAmmo = player.ammo;
+        let previousKills = player.kills;
+        let previousDeaths = player.deaths;
+        let previousWeaponId = player.weaponId;
         const syncPlayer = (): void => {
           if (!engine) return;
           const snapshot: PlayerSnapshot = {
@@ -109,14 +118,20 @@ export default function App() {
             if (!initialized || (previousHealth <= 0 && player.health > 0)) {
               engine.setLocalPosition(snapshot);
             }
+            if (!initialized || player.health !== previousHealth) setHealth(player.health);
+            if (!initialized || player.ammo !== previousAmmo) setAmmo(player.ammo);
+            if (!initialized || player.kills !== previousKills) setKills(player.kills);
+            if (!initialized || player.deaths !== previousDeaths) setDeaths(player.deaths);
+            if (!initialized || player.weaponId !== previousWeaponId) {
+              setWeaponId(player.weaponId as WeaponId);
+              engine.setWeaponVisual(player.weaponId as WeaponId);
+            }
             initialized = true;
             previousHealth = player.health;
-            setHealth(player.health);
-            setAmmo(player.ammo);
-            setWeaponId(player.weaponId as WeaponId);
-            engine.setWeaponVisual(player.weaponId as WeaponId);
-            setKills(player.kills);
-            setDeaths(player.deaths);
+            previousAmmo = player.ammo;
+            previousKills = player.kills;
+            previousDeaths = player.deaths;
+            previousWeaponId = player.weaponId;
           } else {
             engine.upsertRemotePlayer(sessionId, snapshot);
           }
@@ -137,7 +152,8 @@ export default function App() {
       });
 
       room.state.onChange(() => {
-        setMatchSeconds(room?.state.remainingSeconds ?? 300);
+        const nextSeconds = room?.state.remainingSeconds ?? 300;
+        setMatchSeconds((current) => current === nextSeconds ? current : nextSeconds);
       });
 
       room.onMessage("feed", (entry: { attacker?: string; victim?: string; text?: string; weapon?: string; kind?: string }) => {
@@ -204,6 +220,7 @@ export default function App() {
     setError("");
     setFeed([]);
     setPlayers([]);
+    playersSignature.current = "";
     setHealth(100);
     setAmmo(30);
     setWeaponId("assaultRifle");

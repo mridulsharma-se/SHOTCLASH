@@ -36,7 +36,7 @@ Last updated: 2026-12-16
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side position-delta clamping; it is not fully server-authoritative. Hits are validated against server-known player spheres but do not yet account for walls, cover or lag compensation. The first combat loop is assault-rifle-only. The map and character models use procedural geometry while final art assets are pending.
+This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side position-delta clamping; it is not fully server-authoritative. Hits are validated against server-known player spheres and shared arena blocker AABBs; lag compensation and fully server-simulated movement remain outstanding. The first combat loop is assault-rifle-only. The map and character models use procedural geometry while final art assets are pending.
 
 ## Validation
 

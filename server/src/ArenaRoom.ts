@@ -13,6 +13,7 @@ class PlayerState extends Schema {
   yaw = 0;
   health = 100;
   ammo = WEAPONS.assaultRifle.magazine;
+  ammoByWeapon = new MapSchema<number>();
   weaponId = "assaultRifle";
   kills = 0;
   deaths = 0;
@@ -28,6 +29,7 @@ defineTypes(PlayerState, {
   yaw: "number",
   health: "number",
   ammo: "number",
+  ammoByWeapon: { map: "number" },
   weaponId: "string",
   kills: "number",
   deaths: "number",
@@ -106,6 +108,9 @@ export class ArenaRoom extends Room<ArenaState> {
     player.z = spawn.z;
     player.yaw = Math.atan2(spawn.x, spawn.z);
     player.team = ordinal % 2;
+    for (const [weaponId, config] of Object.entries(WEAPONS)) {
+      player.ammoByWeapon.set(weaponId, config.magazine);
+    }
     this.state.players.set(client.sessionId, player);
     client.send("joined", { sessionId: client.sessionId });
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
@@ -170,7 +175,7 @@ export class ArenaRoom extends Room<ArenaState> {
     const weaponId = requested as WeaponId;
     if (player.weaponId === weaponId) return;
     player.weaponId = weaponId;
-    player.ammo = WEAPONS[weaponId].magazine;
+    player.ammo = player.ammoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
     client.send("equipped", { weaponId });
     this.broadcast("feed", { text: player.name + " equipped " + WEAPONS[weaponId].label, kind: "weapon" });
   }
@@ -187,6 +192,7 @@ export class ArenaRoom extends Room<ArenaState> {
 
     this.lastShotAt.set(client.sessionId, now);
     shooter.ammo -= 1;
+    shooter.ammoByWeapon.set(weapon.id, shooter.ammo);
     client.send("shotAck", { ammo: shooter.ammo, weaponId: weapon.id });
 
     const yaw = payload.yaw + (Math.random() - 0.5) * weapon.spread;
@@ -253,6 +259,7 @@ export class ArenaRoom extends Room<ArenaState> {
       current.yaw = Math.atan2(spawn.x, spawn.z);
       current.health = 100;
       current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
+      current.ammoByWeapon.set(current.weaponId, current.ammo);
       this.broadcast("respawn", { sessionId: current.sessionId });
     }, 1800);
   }
@@ -267,7 +274,10 @@ export class ArenaRoom extends Room<ArenaState> {
     this.broadcast("reload", { sessionId: client.sessionId, weaponId: weapon.id });
     this.clock.setTimeout(() => {
       const current = this.state.players.get(client.sessionId);
-      if (current) current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
+      if (current) {
+        current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
+        current.ammoByWeapon.set(current.weaponId, current.ammo);
+      }
       this.reloading.delete(client.sessionId);
     }, weapon.reloadMs);
   }

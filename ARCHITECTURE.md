@@ -9,9 +9,9 @@
 
 ## Simulation model
 
-The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server clamps movement deltas, owns ammunition and fire cadence, computes hits against server-known player positions, applies damage, and owns kills/deaths/respawns.
+The browser owns presentation and immediate local movement prediction. It sends position snapshots and aim angles to the room. The server clamps movement deltas, owns per-weapon ammunition and fire cadence, checks hits against server-known player positions and shared arena blocker volumes, applies damage, and owns kills/deaths/respawns.
 
-This is an MVP authority boundary, not a complete anti-cheat system. Production work should move toward server-simulated movement inputs, server-side collision/occlusion checks, lag compensation, rate limiting, and telemetry.
+This is an MVP authority boundary, not a complete anti-cheat system. Production work should move toward server-simulated movement inputs, full physics collision parity, lag compensation, rate limiting, and telemetry.
 
 ## Networking
 
