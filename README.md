@@ -15,7 +15,7 @@ SHOTCLASH is an original, stylized competitive browser FPS with responsive first
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 22.12+
 - npm 10+
 
 ## Run locally
