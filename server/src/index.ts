@@ -1,4 +1,5 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { Express, NextFunction, Request, Response } from "express";
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { existsSync, statSync } from "node:fs";
@@ -6,28 +7,17 @@ import { resolve, sep } from "node:path";
 import { ArenaRoom } from "./ArenaRoom.js";
 import { findPrivateRoom } from "./inviteCodes.js";
 
-type ExpressRequest = IncomingMessage & {
-  params: Record<string, string>;
-  path: string;
-};
-type ExpressResponse = ServerResponse & {
-  status(code: number): ExpressResponse;
-  json(body: unknown): ExpressResponse;
-  sendFile(path: string, callback?: (error?: Error) => void): ExpressResponse;
-};
-type Next = (error?: unknown) => void;
-
 const port = Number(process.env.PORT ?? 2567);
 const distRoot = resolve(process.cwd(), "dist");
 const indexPath = resolve(distRoot, "index.html");
-
+const httpServer = createServer();
 
 const gameServer = new Server({
-  transport: new WebSocketTransport(),
-  express: (app) => {
+  transport: new WebSocketTransport({ server: httpServer }),
+  express: (app: Express) => {
     app.disable("x-powered-by");
 
-    app.get("/health", (_request: ExpressRequest, response: ExpressResponse) => {
+    app.get("/health", (_request: Request, response: Response) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
       response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -35,7 +25,7 @@ const gameServer = new Server({
       response.status(200).json({ ok: true, service: "shotclash-server" });
     });
 
-    app.get("/api/invite/:code", (request: ExpressRequest, response: ExpressResponse) => {
+    app.get("/api/invite/:code", (request: Request<{ code: string }>, response: Response) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
       response.setHeader("Cache-Control", "no-store");
       const invite = findPrivateRoom(request.params.code);
@@ -47,7 +37,11 @@ const gameServer = new Server({
     });
 
     // Keep Colyseus' own matchmaker and health routes for its router.
-    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (request: ExpressRequest, response: ExpressResponse, next: Next) => {
+    app.get(/^\/(?!matchmake(?:\/|$)|health$|api\/invite(?:\/|$)|__healthcheck$|__cloudstats$).*/, (
+      request: Request,
+      response: Response,
+      next: NextFunction
+    ) => {
       let decodedPath: string;
       try {
         decodedPath = decodeURIComponent(request.path);
@@ -56,7 +50,7 @@ const gameServer = new Server({
         return;
       }
 
-      const requestedPath = resolve(distRoot, `.${decodedPath}`);
+      const requestedPath = resolve(distRoot, "." + decodedPath);
       if (requestedPath !== distRoot && !requestedPath.startsWith(distRoot + sep)) {
         response.status(403).json({ error: "Forbidden." });
         return;
@@ -93,7 +87,7 @@ gameServer.onShutdown(() => {
 });
 
 gameServer.listen(port).then(() => {
-  console.log(`SHOTCLASH server listening on :${port}`);
+  console.log("SHOTCLASH server listening on :" + port);
 }).catch((error: unknown) => {
   console.error("SHOTCLASH server failed to start:", error);
   process.exitCode = 1;
