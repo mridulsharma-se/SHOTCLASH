@@ -93,6 +93,8 @@ class FakeAudioListener {
   positionZ = new FakeAudioParam();
 }
 
+let autoEndOnStopForNewContexts = true;
+
 class FakeAudioContext {
   readonly destination = new FakeAudioNode();
   readonly listener = new FakeAudioListener();
@@ -102,7 +104,7 @@ class FakeAudioContext {
   state: AudioContextState = "suspended";
   resumeCount = 0;
   closeCount = 0;
-  autoEndOnStop = true;
+  autoEndOnStop = autoEndOnStopForNewContexts;
 
   private track<T extends FakeAudioNode>(node: T): T {
     this.nodes.push(node);
@@ -150,6 +152,7 @@ describe("GameAudio", () => {
   let context: FakeAudioContext | null = null;
 
   beforeEach(() => {
+    autoEndOnStopForNewContexts = true;
     class TestAudioContext extends FakeAudioContext {
       constructor() {
         super();
@@ -164,6 +167,7 @@ describe("GameAudio", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     context = null;
+    autoEndOnStopForNewContexts = true;
   });
 
   it("preserves HRTF positioning, attenuation and master volume while releasing shot nodes", () => {
@@ -206,14 +210,13 @@ describe("GameAudio", () => {
   });
 
   it("disconnects in-flight nodes and closes the context during disposal", () => {
+    autoEndOnStopForNewContexts = false;
     const audio = new GameAudio();
     audio.playSpatialShot("assaultRifle", { x: -5, y: 2, z: 9 }, { x: 0, y: 1, z: 0 });
 
     const createdContext = context;
     expect(createdContext).not.toBeNull();
     if (!createdContext) throw new Error("AudioContext was not created.");
-    createdContext.autoEndOnStop = false;
-
     audio.dispose();
 
     expect(createdContext.nodes.every((node) => node.disconnectCount === 1)).toBe(true);
