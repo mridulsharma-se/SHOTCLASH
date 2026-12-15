@@ -79,7 +79,7 @@ try {
   const invite = await lookup.json();
   assert.equal(invite.roomId, privateRoomId);
 
-  privateGuest = await clientTwo.joinById(invite.roomId, { name: "ClusterGuest" });
+  privateGuest = await clientTwo.joinById(invite.roomId, { name: "ClusterGuest", inviteCode });
   assert.equal(privateGuest.roomId, privateRoomId,
     "private-room seat reservation should route to the owning process");
 

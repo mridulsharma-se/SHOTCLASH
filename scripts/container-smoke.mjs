@@ -26,7 +26,7 @@ try {
   const invite = await inviteResponse.json();
   assert.equal(invite.roomId, hostRoom.roomId, "invite lookup should resolve the correct room");
 
-  guestRoom = await new Client(baseUrl).joinById(invite.roomId, { name: "DockerGuest" });
+  guestRoom = await new Client(baseUrl).joinById(invite.roomId, { name: "DockerGuest", inviteCode });
   assert.equal(guestRoom.roomId, hostRoom.roomId, "guest should connect through the WebSocket transport");
   console.log("SHOTCLASH container smoke checks passed.");
 } finally {
