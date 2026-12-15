@@ -41,7 +41,7 @@ Last updated: 2026-12-16
 - [x] Map-aware safe bot/player initial spawns and respawns with player/bot separation checks.
 - [x] Optional rigged red/blue soldier GLB loading with the existing procedural soldier retained as a reliable fallback.
 - [x] HUD feedback for confirmed hits, eliminations, incoming damage and redeployment.
-- [x] Deterministic bot AI tests for both map navigation/line-of-sight, attack cooldowns, difficulty scaling, weapon selection, seeded randomness and safe respawns.
+- [x] Deterministic bot AI tests for both map navigation/line-of-sight, attack cooldowns, difficulty scaling, weapon selection, seeded randomness, respawn deadlines and safe respawn positions.
 - [x] Second map CARGO-02 with matching client geometry, local collision and server-side hit/movement blockers; public matchmaking filters by selected map.
 - [x] Colyseus automatic reconnect window (25 seconds), disconnected-player state, reconnect notifications and client connection status.
 - [x] Integrated procedural arena dressing with surface textures, industrial signs, trusses, fixtures, wall vents and cargo-container details.
@@ -72,6 +72,7 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 - Replaced fixed-angle bot steering with map-specific A* routing, stuck recovery, eye-level cover-aware line-of-sight and safe spawn selection.
 - Added EASY/NORMAL/HARD difficulty tuning, reaction and aim limits, deterministic burst firing, weapon selection, bot magazines/reloads and tactical behavior states.
 - Added optional rigged soldier GLB loading with procedural fallback, plus hit/kill/damage/respawn HUD feedback and deterministic bot AI tests.
+- Moved server health, invite and static-client routes into Colyseus' Express integration to avoid duplicate HTTP responses on the shared transport server.
 - Added CARGO-02 with a separate matching collision layout.
 - Added six-character private room invites, configurable private FFA/TDM settings and an invite lookup endpoint.
 - Added 25-second Colyseus reconnection reservations and disconnected-player HUD status.
@@ -79,4 +80,4 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 
 ## Validation
 
-GitHub Actions run 49654200037 completed successfully: npm install reported zero vulnerabilities; full and production npm audits passed; TypeScript typecheck, Blender generator syntax validation, combat and two-client Colyseus integration tests, and Vite production build all passed. A local browser session was not available in this environment, so in-browser presentation, pointer-lock behavior and latency still require hands-on verification.
+GitHub Actions run 49659108215 (commit `81dd96e`) completed TypeScript typecheck, Blender generator syntax validation, all 50 unit/integration tests across six files, the Vite production build and Docker image build successfully. The container HTTP smoke test then exposed duplicate HTTP responses from the previous custom Node request handler and Colyseus transport. The health, invite and static-client routes have since been moved into the Colyseus Express integration, and the smoke-test assertion now accepts the current health payload; a CI rerun after those final server changes is still pending. The automated bot suite covers both maps, all three difficulty profiles, navigation, cover-aware line-of-sight, attack timing, deterministic respawn deadlines and safe spawn separation. A local browser session was not available in this environment, so hands-on gameplay, pointer-lock behavior, generated GLB presentation and latency still require verification.
