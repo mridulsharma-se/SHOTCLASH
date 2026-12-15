@@ -58,11 +58,13 @@ export class PartyChatHub {
       : { partyId: null, memberCount: 0 };
   }
 
-  publish(senderSessionId: string, message: ChatMessage): boolean {
+  publish(senderSessionId: string, message: ChatMessage, shouldDeliver?: (recipientSessionId: string) => boolean): boolean {
     const partyId = this.memberships.get(senderSessionId);
     if (!partyId || message.channel !== "party" || message.senderSessionId !== senderSessionId) return false;
     for (const [memberId, memberPartyId] of this.memberships) {
-      if (memberPartyId === partyId) this.subscribers.get(memberId)?.onMessage(message);
+      if (memberPartyId === partyId && (!shouldDeliver || shouldDeliver(memberId))) {
+        this.subscribers.get(memberId)?.onMessage(message);
+      }
     }
     return true;
   }

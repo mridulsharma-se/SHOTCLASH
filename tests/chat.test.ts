@@ -104,9 +104,10 @@ describe("chat input validation and moderation", () => {
     partyHub.setMembership("alpha", "squad_42", "Alpha");
     partyHub.setMembership("bravo", "squad_42", "Bravo");
     partyHub.setMembership("remote-member", "squad_42", "Remote");
+    room.state.players.set("bravo", { name: "Bravo", team: 1, health: 0, connected: true });
     room.dispatch(alpha, "chat:send", { channel: "party", message: "regroup" });
     expect(alpha.messages("chat:message")).toHaveLength(1);
-    expect(bravo.messages("chat:message")).toHaveLength(1);
+    expect(bravo.messages("chat:message")).toHaveLength(0);
     expect(charlie.messages("chat:message")).toHaveLength(0);
     expect(remote).toHaveLength(1);
     room.dispatch(charlie, "chat:send", { channel: "party", message: "spoofed" });

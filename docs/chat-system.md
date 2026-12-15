@@ -8,7 +8,7 @@ The chat system is attached to each ArenaRoom without replacing or reusing the k
 - Team: same-team players in TDM rooms only.
 - Party: members registered with the process-wide PartyChatHub, including members connected to different match rooms.
 
-Match and team chat isolate living players from dead players by default. Dead players can communicate with other dead players, but not with living players. Party chat is private to the party and is not subject to match spectator isolation.
+Global and team chat isolate living players from dead players by default. Same-match party messages apply the same life-state filter, while party members in separate matches can still communicate privately. Dead players can communicate with other dead players in the match, but not with living players.
 
 ## Client/server messages
 

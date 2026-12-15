@@ -148,7 +148,11 @@ export class ChatService {
       text: filteredText, createdAt: now, ...(channel === "team" ? { team: player.team } : {})
     };
     if (channel === "party") {
-      if (!this.partyHub.publish(client.sessionId, message)) {
+      const delivered = this.partyHub.publish(client.sessionId, message, (recipientSessionId) => {
+        const recipientPlayer = this.room.state.players.get(recipientSessionId);
+        return !recipientPlayer || (recipientPlayer.health > 0) === (player.health > 0);
+      });
+      if (!delivered) {
         this.reject(client, "PARTY_REQUIRED", "Your party connection is unavailable.");
       }
       return;
