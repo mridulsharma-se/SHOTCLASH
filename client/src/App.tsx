@@ -182,7 +182,12 @@ export default function App() {
     partyClientRef.current = client;
     setPartyStatus("CONNECTED");
     refreshPartyInfo(room);
-    room.state.onChange(() => refreshPartyInfo(room));
+    const refresh = (): void => refreshPartyInfo(room);
+    room.state.onChange(refresh);
+    const members = (room.state as any).members;
+    members?.onAdd?.(refresh);
+    members?.onChange?.(refresh);
+    members?.onRemove?.(refresh);
     room.onMessage("party:error", (payload: { message?: string }) => {
       setPartyStatus("CONNECTED");
       setError(payload.message || "Party action could not be completed.");
@@ -238,8 +243,10 @@ export default function App() {
       try {
         const baseUrl = SERVER_URL.endsWith("/") ? SERVER_URL.slice(0, -1) : SERVER_URL;
         const response = await fetch(baseUrl + "/health", { signal: controller.signal });
-        const payload = await response.json() as { status?: string; ok?: boolean };
-        if (!response.ok || (payload.ok !== true && payload.status !== "ok")) throw new Error("Game server health check failed.");
+        const payload = await response.json() as { status?: string; ok?: boolean; ready?: boolean };
+        if (!response.ok || (payload.ready !== true && payload.ok !== true && payload.status !== "ok" && payload.status !== "ready")) {
+          throw new Error("Game server health check failed.");
+        }
         if (mounted) setServerStatus("online");
       } catch {
         if (mounted) setServerStatus("offline");
@@ -350,7 +357,9 @@ export default function App() {
       }
 
       setConnection("CONNECTING TO ARENA");
-      const client = new Client(SERVER_URL);
+      const client = privateAction === "party" && partyClientRef.current
+        ? partyClientRef.current
+        : new Client(SERVER_URL);
       if (privateAction === "party") {
         room = await client.consumeSeatReservation(partyReservation as any);
         pendingPartyReservationRef.current = null;
@@ -530,7 +539,6 @@ export default function App() {
         setDamageDirection(engine?.getDamageDirection(event.origin) ?? 0);
         window.setTimeout(() => setDamageDirection(null), 520);
       });
-
       room.onMessage("scorestreak:update", (snapshot: ScorestreakUiState) => {
         scorestreakClockOffsetRef.current = snapshot.serverNow - Date.now();
         setScorestreakState(snapshot);
@@ -994,9 +1002,8 @@ export default function App() {
               const dx = contact.x - pose.x, dz = contact.z - pose.z;
               const relativeX = dx * Math.cos(pose.yaw) - dz * Math.sin(pose.yaw);
               const relativeZ = dx * Math.sin(pose.yaw) + dz * Math.cos(pose.yaw);
-              const left = 70 + Math.max(-54, Math.min(54, relativeX * 1.9));
-              const top = 70 + Math.max(-54, Math.min(54, relativeZ * 1.9));
-              return <i className="scorestreak-radar-dot recon" key={contact.sessionId} style={{ left, top }} />;
+              return <i className="scorestreak-radar-dot recon" key={contact.sessionId}
+                style={{ left: 70 + Math.max(-54, Math.min(54, relativeX * 1.9)), top: 70 + Math.max(-54, Math.min(54, relativeZ * 1.9)) }} />;
             })}
             {scanContacts.map((contact, index) => {
               const radius = contact.distanceBand === "near" ? 16 : contact.distanceBand === "medium" ? 34 : 50;
@@ -1215,7 +1222,7 @@ export default function App() {
             </div>
             {!partyInfo ? (
               <>
-                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode}>
+                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode || serverStatus !== "online"}>
                   {partyBusy ? "CONNECTING..." : "CREATE PARTY"} <b>+</b>
                 </button>
                 <div className="party-join-row">
@@ -1225,9 +1232,9 @@ export default function App() {
                     value={partyJoinCode}
                     onChange={(event) => setPartyJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     placeholder="8-CHARACTER PARTY CODE"
-                    disabled={partyBusy || isLaunching}
+                    disabled={partyBusy || isLaunching || serverStatus !== "online"}
                   />
-                  <button onClick={() => void joinParty()} disabled={partyBusy || isLaunching || partyJoinCode.length !== 8}>JOIN</button>
+                  <button onClick={() => void joinParty()} disabled={partyBusy || isLaunching || serverStatus !== "online" || partyJoinCode.length !== 8}>JOIN</button>
                 </div>
                 <p className="party-help">Create a squad, share its invite code, and queue together.</p>
               </>

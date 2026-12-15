@@ -106,6 +106,6 @@ On player disconnect or engine disposal, the instance mixer is stopped and uncac
 
 ## CI generation and verification
 
-The feature-branch CI workflow provisions the official Blender 4.2.23 Linux build, runs both weapon and character generators, re-imports and structurally validates their outputs, runs the multi-instance character smoke test, uploads separate PNG preview artifacts and commits validated GLBs plus manifests to `feat/shotclash-complete-game`. Generated assets are not pushed to `main`.
+The feature-branch CI workflow provisions the official Blender 4.2.23 Linux build, runs both weapon and character generators, re-imports and structurally validates their outputs, runs the multi-instance character smoke test, uploads separate PNG preview artifacts and commits validated GLBs plus manifests to `feat/shotclash-complete-game`. Generated assets are not pushed to `main`. On headless Ubuntu runners, the preview renderer also requires the EGL runtime (`libegl1` and `libegl-mesa0`), which the workflow installs before launching Blender.
 
 Structural validation is not a substitute for visual review. Inspect both character preview images before accepting an asset update.
