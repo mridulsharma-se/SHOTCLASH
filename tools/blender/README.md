@@ -88,7 +88,7 @@ Four named animation clips are exported:
 
 The source character faces Blender -Y; glTF Y-up conversion produces Three.js -Z forward. The armature origin is at the feet and the model is authored at metre scale. After export, the generator re-imports each GLB and fails unless the expected armature, bone names, armature modifiers, skin-weight coverage, team material, separate body/weapon meshes, four animation clips, character height and weapon-forward alignment are present. The manifest records file size, SHA-256, vertex/material counts and model bounds.
 
-One studio-lit PNG preview is rendered per team. These renders are inspection outputs, not game assets.
+Front and rear studio-lit PNG previews are rendered per team so the helmet/visor silhouette and backpack/utility rig can both be inspected. These renders are inspection outputs, not game assets.
 
 Run the actual-GLB multi-instance smoke test after generation:
 
@@ -126,3 +126,17 @@ The feature-branch workflow provisions Blender 4.2.23 LTS from the official Blen
 
 
 **Coordinate convention:** `SC_GRIP` is the model origin; `SC_ADS` sits on the optical sightline; `SC_MUZZLE` is authored along positive Blender Y and becomes negative Three.js Z after glTF axis conversion. The runtime validates that direction after re-import.
+
+
+### Weapon output contract
+
+The weapon generator writes exactly these public assets:
+
+- `shotclash_assault_rifle.glb` — VX-4 CARBINE
+- `shotclash_sniper.glb` — LONGSHOT 7
+- `shotclash_shotgun.glb` — BREACH-12
+- `shotclash_smg.glb` — VECTOR-9
+- `shotclash_pistol.glb` — SIDEKICK
+- `manifest.json` — attachment metadata, dimensions, triangle counts, embedded material names, and content hashes
+
+All five files are exported and re-imported by Blender before the CI asset commit is allowed.
