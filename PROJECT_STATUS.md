@@ -24,7 +24,7 @@ Last updated: 2026-12-16
 
 ## Not yet implemented
 
-- [ ] Install dependencies and run typecheck, unit tests and production build.
+- [x] GitHub Actions: dependency install, TypeScript typecheck, unit tests and production build passed (run 49636230782).
 - [ ] Two-browser multiplayer smoke test.
 - [ ] Server-simulated movement, map-occlusion hit validation and lag compensation.
 - [ ] Weapon selection and unique behavior for sniper, shotgun, SMG and pistol.
@@ -39,4 +39,4 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 
 ## Validation
 
-The source files and Git commits were written through the connected GitHub integration. A local clone/build could not be run in this session because the execution environment could not resolve github.com. Do not treat the build or multiplayer smoke test as passed until run locally or by GitHub Actions.
+GitHub Actions run 49636230782 completed successfully: npm install, TypeScript typecheck, Vitest unit tests and Vite production build all passed. A local browser session and two-client multiplayer smoke test were not available in this environment, so in-browser gameplay and network behavior still require hands-on verification.
