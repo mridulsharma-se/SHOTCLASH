@@ -36,8 +36,8 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
 }
 
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
-  let sequence = 0;
-  for (let attempt = 0; attempt < 240; attempt += 1) {
+  let sequence = room.state.players.get(sessionId)?.lastProcessedInput ?? 0;
+  for (let attempt = 0; attempt < 300; attempt += 1) {
     const player = room.state.players.get(sessionId);
     if (!player) {
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -99,6 +99,11 @@ describe("Colyseus multiplayer rooms", () => {
       const beforeMove = stateB.players.get(roomB.sessionId);
       const beforeX = beforeMove.x;
       const beforeZ = beforeMove.z;
+      // Client-supplied coordinates are not accepted as movement commands.
+      roomB.send("move", { x: 25, y: 0.92, z: 0, yaw: 0 });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const afterLegacyPosition = stateB.players.get(roomB.sessionId);
+      expect(Math.hypot(afterLegacyPosition.x - beforeX, afterLegacyPosition.z - beforeZ)).toBeLessThan(0.05);
       roomB.send("input", {
         sequence: 1, forward: 0, strafe: 1, jump: false, sprint: false, yaw: 0
       });
@@ -131,6 +136,36 @@ describe("Colyseus multiplayer rooms", () => {
     }
   }, 15000);
 
+  it("ignores duplicate, stale, and out-of-order inputs while tolerating a dropped packet", async () => {
+    const client = new Client(serverUrl);
+    let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
+    try {
+      room = await client.joinOrCreate("ffa", { name: "Sequencer", mode: "ffa", mapId: "industrial" });
+      const state = room.state as any;
+      await waitFor(() => state?.players?.size === 1);
+      const initialZ = state.players.get(room.sessionId).z;
+      room.send("input", { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: false, yaw: 0 });
+      await waitFor(() => state.players.get(room!.sessionId)?.lastProcessedInput >= 1);
+      room.send("input", { sequence: 3, forward: 1, strafe: 0, jump: false, sprint: true, yaw: 0 });
+      // Sequence 2 is intentionally lost; a delayed 2 and duplicate 3 must not roll state back.
+      room.send("input", { sequence: 2, forward: -1, strafe: 0, jump: false, sprint: false, yaw: 0 });
+      room.send("input", { sequence: 3, forward: -1, strafe: 0, jump: false, sprint: false, yaw: 0 });
+      await waitFor(() => state.players.get(room!.sessionId)?.lastProcessedInput >= 3);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const player = state.players.get(room.sessionId);
+      expect(player.lastProcessedInput).toBe(3);
+      expect(player.z).toBeLessThan(initialZ);
+      expect(Math.hypot(player.vx, player.vz)).toBeLessThanOrEqual(9.1 + 0.05);
+      expect(isPlayerPositionBlocked({ x: player.x, y: player.y, z: player.z })).toBe(false);
+
+      room.send("input", { sequence: 5000, forward: -1, strafe: 0, jump: false, sprint: false, yaw: 0 });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(state.players.get(room.sessionId).lastProcessedInput).toBe(3);
+    } finally {
+      await room?.leave();
+    }
+  }, 15000);
+
   it("rejects movement through solid industrial cover", async () => {
     const client = new Client(serverUrl);
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
@@ -139,7 +174,7 @@ describe("Colyseus multiplayer rooms", () => {
       const state = room.state as any;
       await waitFor(() => state?.players?.size === 1);
       const initialPlayer = state.players.get(room.sessionId);
-      const yawToCover = Math.atan2(-initialPlayer.x, -initialPlayer.z);
+      const yawToCover = Math.atan2(initialPlayer.x, initialPlayer.z);
       let sequence = 0;
       for (let attempt = 0; attempt < 60; attempt += 1) {
         room.send("input", {
@@ -153,6 +188,28 @@ describe("Colyseus multiplayer rooms", () => {
       expect(isPlayerPositionBlocked({ x: player.x, y: player.y, z: player.z })).toBe(false);
     } finally { await room?.leave(); }
   }, 20000);
+
+  it("removes a permanently departed player without duplicating the remaining player", async () => {
+    const clientA = new Client(serverUrl);
+    const clientB = new Client(serverUrl);
+    let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
+    let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    try {
+      roomA = await clientA.joinOrCreate("ffa", { name: "Leaving", mode: "ffa", mapId: "industrial" });
+      roomB = await clientB.joinOrCreate("ffa", { name: "Staying", mode: "ffa", mapId: "industrial" });
+      const stateB = roomB.state as any;
+      await waitFor(() => stateB.players?.size === 2);
+      const leavingSessionId = roomA.sessionId;
+      await roomA.leave();
+      roomA = undefined;
+      await waitFor(() => !stateB.players.has(leavingSessionId));
+      expect(stateB.players.size).toBe(1);
+      expect(stateB.players.has(roomB.sessionId)).toBe(true);
+    } finally {
+      await roomA?.leave();
+      await roomB?.leave();
+    }
+  }, 15000);
 
   it("applies eight shotgun pellets while consuming one shell", async () => {
     const clientA = new Client(serverUrl), clientB = new Client(serverUrl), clientC = new Client(serverUrl);
