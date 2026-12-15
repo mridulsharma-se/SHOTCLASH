@@ -5,7 +5,7 @@ import { Client } from "@colyseus/sdk";
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ArenaRoom } from "../server/src/ArenaRoom.js";
-import { isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
+import { getArenaBlockers, getArenaSpawnCandidates, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
 import { findPrivateRoom } from "../server/src/inviteCodes.js";
 
 let gameServer: Server | undefined;
@@ -38,6 +38,18 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
 async function waitForPlayers(room: any, count: number, timeoutMs = 5000): Promise<any> {
   await waitFor(() => room?.state?.players?.size === count, timeoutMs);
   return room.state as any;
+}
+
+async function waitForLive(room: any): Promise<void> {
+  await waitFor(() => room.state?.phase === "live");
+}
+
+async function waitForInviteGone(code: string): Promise<void> {
+  const startedAt = Date.now();
+  while (await findPrivateRoom(code)) {
+    if (Date.now() - startedAt > 5000) throw new Error("Private invite was not invalidated.");
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
 }
 
 const shotSequences = new WeakMap<object, number>();
@@ -137,6 +149,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("ffa", { name: "Bravo", mode: "ffa", mapId: "industrial" });
       const stateA = await waitForPlayers(roomA, 2);
       const stateB = await waitForPlayers(roomB, 2);
+      await waitForLive(roomA);
       expect(stateA.mode).toBe("ffa");
 
       const beforeMove = stateB.players.get(roomB.sessionId);
@@ -188,6 +201,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       room = await client.joinOrCreate("ffa", { name: "Sequencer", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(room, 1);
+      await waitForLive(room);
       const initialZ = state.players.get(room.sessionId).z;
       room.send("input", { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: false, yaw: 0 });
       await waitFor(() => state.players.get(room!.sessionId)?.lastProcessedInput >= 1);
@@ -217,6 +231,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       room = await client.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(room, 1);
+      await waitForLive(room);
       const initialPlayer = state.players.get(room.sessionId);
       const yawToCover = Math.atan2(initialPlayer.x, initialPlayer.z);
       let sequence = 0;
@@ -233,17 +248,21 @@ describe("Colyseus multiplayer rooms", () => {
     } finally { await room?.leave(); }
   }, 20000);
 
-  it("preserves the same player, match state, and input sequence across reconnection", async () => {
+  it("preserves the same player, match state, input sequence and TDM team across reconnection", async () => {
     const clientA = new Client(serverUrl);
     const clientB = new Client(serverUrl);
+    const clientC = new Client(serverUrl);
     let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
     let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    let roomC: any;
     let resumed: any;
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Reconnect", mode: "ffa", mapId: "industrial" });
-      roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
+      roomA = await clientA.joinOrCreate("tdm", { name: "Reconnect", mode: "tdm", mapId: "industrial" });
+      roomB = await clientB.joinOrCreate("tdm", { name: "Observer", mode: "tdm", mapId: "industrial" });
       const stateB = await waitForPlayers(roomB, 2);
+      await waitForLive(roomA);
       const sessionId = roomA.sessionId;
+      const originalTeam = stateB.players.get(sessionId)?.team;
       const token = roomA.reconnectionToken;
       roomA.send("input", { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: false, yaw: 0 });
       await waitFor(() => stateB.players.get(sessionId)?.lastProcessedInput >= 1);
@@ -255,21 +274,27 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = undefined;
       await waitFor(() => stateB.players.get(sessionId)?.connected === false);
 
+      roomC = await clientC.joinById(roomB.roomId, { name: "New Teammate" });
+      await waitFor(() => stateB.players.size === 3);
+      expect(stateB.players.get(roomC.sessionId)?.team).toBe(0);
+
       resumed = await clientA.reconnect(token);
       await waitFor(() => stateB.players.get(sessionId)?.connected === true);
       expect(resumed.sessionId).toBe(sessionId);
-      expect(stateB.players.size).toBe(2);
+      expect(stateB.players.size).toBe(3);
       expect(stateB.players.get(sessionId)?.weaponId).toBe("sniper");
+      expect(stateB.players.get(sessionId)?.team).toBe(originalTeam);
       expect(stateB.players.get(sessionId)?.lastProcessedInput).toBeGreaterThanOrEqual(1);
 
       resumed.send("input", { sequence: 2, forward: 0, strafe: 1, jump: false, sprint: false, yaw: 0 });
       await waitFor(() => stateB.players.get(sessionId)?.lastProcessedInput >= 2);
-      expect(stateB.players.size).toBe(2);
+      expect(stateB.players.size).toBe(3);
       expect(stateB.players.get(sessionId)?.lastProcessedInput).toBe(2);
     } finally {
       await resumed?.leave();
       await roomA?.leave();
       await roomB?.leave();
+      await roomC?.leave();
     }
   }, 20000);
 
@@ -304,6 +329,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
       const stateA = await waitForPlayers(roomA, 3);
+      await waitForLive(roomA);
       await movePlayerTo(roomC, roomC.sessionId, -12, -18, -Math.PI / 2);
 
       roomA.send("equip", { weaponId: "shotgun" });
@@ -330,7 +356,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 3);
-      await waitFor(() => state.phase === "live", 10000);
+      await waitForLive(roomA);
 
       // Build sprint speed in the clear east-west lane, away from central cover.
       await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 1200);
@@ -359,6 +385,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 2);
+      await waitForLive(roomA);
       sendShot(roomA, -Math.PI / 2, 0, Date.now() + 1000);
       sendShot(roomA, -Math.PI / 2, 0, Date.now() - 201);
       await new Promise((resolve) => setTimeout(resolve, 80));
@@ -389,6 +416,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       room = await client.joinOrCreate("ffa", { name: "SpamTest", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(room, 1);
+      await waitForLive(room);
       for (let index = 0; index < 40; index += 1) sendShot(room, 0, 1.5);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(state.players.get(room.sessionId)?.ammo).toBe(30);
@@ -408,6 +436,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "BehindCover", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 2);
+      await waitForLive(roomA);
       sendShot(roomA, -3 * Math.PI / 4, 0);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(state.players.get(roomB.sessionId)?.health).toBe(100);
@@ -426,6 +455,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "CargoShooter", mode: "ffa", mapId: "cargo" });
       roomB = await clientB.joinOrCreate("ffa", { name: "CargoTarget", mode: "ffa", mapId: "cargo" });
       const state = await waitForPlayers(roomA, 2);
+      await waitForLive(roomA);
       sendShot(roomA, -Math.PI / 2, 0);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(state.players.get(roomB.sessionId)?.health).toBe(100);
@@ -446,6 +476,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("tdm", { name: "Blue", mode: "tdm", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("tdm", { name: "RedTwo", mode: "tdm", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 3);
+      await waitForLive(roomA);
       expect(state.players.get(roomA.sessionId)?.team).toBe(state.players.get(roomC.sessionId)?.team);
       sendShot(roomA, Math.PI, 0);
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -466,6 +497,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Reloading", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 2);
+      await waitForLive(roomA);
       roomA.send("equip", { weaponId: "shotgun" });
       await waitFor(() => state.players.get(roomA!.sessionId)?.weaponId === "shotgun");
       sendShot(roomA, -Math.PI / 2, 0);
@@ -495,6 +527,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "DistantTarget", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 3);
+      await waitForLive(roomA);
       roomA.send("equip", { weaponId: "shotgun" });
       await waitFor(() => state.players.get(roomA!.sessionId)?.weaponId === "shotgun");
       sendShot(roomA, -Math.PI / 2, 0);
@@ -562,7 +595,10 @@ describe("Colyseus multiplayer rooms", () => {
         roomId: privateHost.roomId, mode: "tdm", mapId: "cargo",
         maxPlayers: 4, scoreLimit: 10, matchSeconds: 180
       });
-      privateGuest = await clientB.joinById(privateHost.roomId, { name: "Guest" });
+      privateGuest = await clientB.joinById(privateHost.roomId, {
+        name: "Guest",
+        inviteCode: privateStateHost.inviteCode
+      });
       const privateStateGuest = privateGuest.state as any;
       await waitFor(() => privateStateHost.players.size === 2 && privateStateGuest.players.size === 2);
 
@@ -581,4 +617,206 @@ describe("Colyseus multiplayer rooms", () => {
       await tdmB?.leave();
     }
   }, 20000);
+
+  it("blocks movement and shooting until the room reaches LIVE", async () => {
+    const shooterClient = new Client(serverUrl);
+    const targetClient = new Client(serverUrl);
+    let shooter: any, target: any;
+    try {
+      shooter = await shooterClient.create("ffa", { name: "Waiting Shooter", mode: "ffa" });
+      target = await targetClient.joinById(shooter.roomId, { name: "Waiting Target" });
+      const state = shooter.state as any;
+      await waitFor(() => state.players.size === 2 && state.phase === "starting");
+      const player = state.players.get(shooter.sessionId);
+      const before = { x: player.x, z: player.z, ammo: player.ammo };
+      shooter.send("input", { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: true, yaw: 0 });
+      shooter.send("shoot", { yaw: -Math.PI / 2, pitch: 0, sequence: 1, clientTimestamp: Date.now() });
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      expect(player.x).toBe(before.x);
+      expect(player.z).toBe(before.z);
+      expect(player.ammo).toBe(before.ammo);
+      await waitForLive(shooter);
+      shooter.send("input", { sequence: 2, forward: 1, strafe: 0, jump: false, sprint: true, yaw: 0 });
+      await waitFor(() => state.players.get(shooter.sessionId).z < before.z);
+    } finally {
+      await shooter?.leave();
+      await target?.leave();
+    }
+  }, 15000);
+
+  it("balances uneven TDM teams by the smaller occupied roster", async () => {
+    const clients = Array.from({ length: 6 }, () => new Client(serverUrl));
+    const rooms: any[] = [];
+    try {
+      rooms.push(await clients[0]!.create("tdm", { name: "P1", mode: "tdm" }));
+      for (let index = 1; index < 5; index += 1) {
+        rooms.push(await clients[index]!.joinById(rooms[0]!.roomId, { name: "P" + (index + 1) }));
+      }
+      const state = rooms[0]!.state as any;
+      await waitFor(() => state.players.size === 5);
+      const counts = [0, 0];
+      state.players.forEach((player: any) => { counts[player.team] += 1; });
+      expect(counts).toEqual([3, 2]);
+
+      rooms.push(await clients[5]!.joinById(rooms[0]!.roomId, { name: "P6" }));
+      await waitFor(() => state.players.size === 6);
+      const balanced = [0, 0];
+      state.players.forEach((player: any) => { balanced[player.team] += 1; });
+      expect(balanced).toEqual([3, 3]);
+    } finally {
+      await Promise.all(rooms.map((room) => room.leave()));
+    }
+  }, 20000);
+
+  it("rebalances TDM after a permanent leave", async () => {
+    const clients = Array.from({ length: 4 }, () => new Client(serverUrl));
+    let roomA: any, roomB: any, roomC: any, roomD: any;
+    try {
+      roomA = await clients[0]!.create("tdm", { name: "Red A", mode: "tdm" });
+      roomB = await clients[1]!.joinById(roomA.roomId, { name: "Blue" });
+      roomC = await clients[2]!.joinById(roomA.roomId, { name: "Red B" });
+      const state = roomA.state as any;
+      await waitFor(() => state.players.size === 3);
+      expect(state.players.get(roomA.sessionId).team).toBe(0);
+      expect(state.players.get(roomB.sessionId).team).toBe(1);
+      expect(state.players.get(roomC.sessionId).team).toBe(0);
+
+      await roomA.leave();
+      roomA = undefined;
+      await waitFor(() => state.players.size === 2);
+      roomD = await clients[3]!.joinById(roomB.roomId, { name: "New Red" });
+      await waitFor(() => state.players.size === 3);
+      expect(state.players.get(roomD.sessionId).team).toBe(0);
+      const counts = [0, 0];
+      state.players.forEach((player: any) => { counts[player.team] += 1; });
+      expect(Math.abs(counts[0] - counts[1])).toBe(1);
+    } finally {
+      await Promise.all([roomA, roomB, roomC, roomD].filter(Boolean).map((room) => room.leave()));
+    }
+  }, 20000);
+
+  it("keeps eight-player rooms full and rejects a ninth seat", async () => {
+    const clients = Array.from({ length: 9 }, () => new Client(serverUrl));
+    const rooms: any[] = [];
+    try {
+      const host = await clients[0]!.create("ffa", { name: "Host", mode: "ffa" });
+      rooms.push(host);
+      for (let index = 1; index < 8; index += 1) {
+        rooms.push(await clients[index]!.joinById(host.roomId, { name: "Player " + (index + 1) }));
+      }
+      const state = host.state as any;
+      await waitFor(() => state.players.size === 8);
+      expect(state.maxPlayers).toBe(8);
+      await expect(clients[8]!.joinById(host.roomId, { name: "Ninth" })).rejects.toThrow();
+      expect(state.players.size).toBe(8);
+    } finally {
+      await Promise.all(rooms.map((room) => room.leave()));
+    }
+  }, 20000);
+
+  it("rejects blocked spawn candidates and keeps full CARGO-02 spawns separated", async () => {
+    const candidates = getArenaSpawnCandidates("cargo", "tdm", 0);
+    expect(candidates.some((candidate) =>
+      isPlayerPositionBlocked({ x: candidate.x, y: 0.92, z: candidate.z }, getArenaBlockers("cargo"))
+    )).toBe(true);
+
+    const clients = Array.from({ length: 8 }, () => new Client(serverUrl));
+    const rooms: any[] = [];
+    try {
+      const host = await clients[0]!.create("tdm", { name: "Cargo 1", mode: "tdm", mapId: "cargo" });
+      rooms.push(host);
+      for (let index = 1; index < 8; index += 1) {
+        rooms.push(await clients[index]!.joinById(host.roomId, { name: "Cargo " + (index + 1) }));
+      }
+      const state = host.state as any;
+      await waitFor(() => state.players.size === 8);
+      const positions: Array<{ x: number; z: number }> = [];
+      state.players.forEach((player: any) => {
+        expect(isPlayerPositionBlocked(
+          { x: player.x, y: player.y, z: player.z },
+          getArenaBlockers("cargo")
+        )).toBe(false);
+        for (const position of positions) {
+          expect(Math.hypot(position.x - player.x, position.z - player.z)).toBeGreaterThanOrEqual(2.2);
+        }
+        positions.push({ x: player.x, z: player.z });
+      });
+    } finally {
+      await Promise.all(rooms.map((room) => room.leave()));
+    }
+  }, 20000);
+
+  it("finishes a private match once, locks the room, preserves results and expires its invite", async () => {
+    const shooterClient = new Client(serverUrl);
+    const targetClient = new Client(serverUrl);
+    const lateClient = new Client(serverUrl);
+    let shooterRoom: any, targetRoom: any;
+    try {
+      shooterRoom = await shooterClient.create("private", {
+        name: "Shooter",
+        mode: "ffa",
+        privateRoom: true,
+        mapId: "industrial",
+        settings: { maxPlayers: 4, scoreLimit: 5, matchMinutes: 3 }
+      });
+      const state = shooterRoom.state as any;
+      await waitFor(() => /^[A-F0-9]{6}$/.test(state.inviteCode));
+      const inviteCode = state.inviteCode;
+      await expect(lateClient.joinById(shooterRoom.roomId, {
+        name: "Bad Code",
+        inviteCode: "NOT-VALID"
+      })).rejects.toThrow();
+
+      targetRoom = await targetClient.joinById(shooterRoom.roomId, { name: "Target", inviteCode });
+      await waitFor(() => state.players.size === 2);
+      await waitForLive(shooterRoom);
+      await movePlayerTo(targetRoom, targetRoom.sessionId, -12, -18, -Math.PI / 2);
+      await waitFor(() => state.players.get(targetRoom.sessionId)?.spawnProtectionUntil <= Date.now());
+      shooterRoom.send("equip", { weaponId: "sniper" });
+      await waitFor(() => state.players.get(shooterRoom.sessionId)?.weaponId === "sniper");
+
+      for (let kill = 1; kill <= 5; kill += 1) {
+        if (kill > 1) {
+          await waitFor(() => state.players.get(targetRoom.sessionId)?.health === 100);
+          await movePlayerTo(targetRoom, targetRoom.sessionId, -12, -18, -Math.PI / 2);
+          await waitFor(() => state.players.get(targetRoom.sessionId)?.spawnProtectionUntil <= Date.now());
+        }
+        sendShot(shooterRoom, -Math.PI / 2, 0);
+        await waitFor(() => state.players.get(shooterRoom.sessionId)?.kills === kill, 10000);
+      }
+
+      await waitFor(() => state.phase === "finished");
+      expect(state.winner).toBe("Shooter");
+      expect(state.matchSummary).toContain("SCORE LIMIT");
+      expect(state.finalScoreboard.length).toBe(2);
+      await waitForInviteGone(inviteCode);
+      expect(await findPrivateRoom(inviteCode)).toBeUndefined();
+      await expect(lateClient.joinById(shooterRoom.roomId, { name: "Late", inviteCode })).rejects.toThrow();
+      expect(state.phase).toBe("finished");
+    } finally {
+      await shooterRoom?.leave();
+      await targetRoom?.leave();
+    }
+  }, 45000);
+
+  it("invalidates private invites when an empty room is disposed", async () => {
+    const client = new Client(serverUrl);
+    let room: any;
+    try {
+      room = await client.create("private", {
+        name: "Temporary Host",
+        mode: "ffa",
+        privateRoom: true,
+        mapId: "cargo"
+      });
+      const code = (room.state as any).inviteCode as string;
+      expect(await findPrivateRoom(code)).toBeDefined();
+      await room.leave();
+      room = undefined;
+      await waitForInviteGone(code);
+    } finally {
+      await room?.leave();
+    }
+  }, 15000);
+
 });
