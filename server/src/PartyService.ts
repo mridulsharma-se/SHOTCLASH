@@ -414,7 +414,7 @@ export class PartyService {
           const reservation = roomId
             ? await this.matchmaker.joinById(roomId, options)
             : await this.matchmaker.create(roomName, options);
-          roomId = reservation.room.roomId;
+          roomId = reservation.roomId;
           deliveries.push({ pending, sessionId, reservation });
         }
       }
