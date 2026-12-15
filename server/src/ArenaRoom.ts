@@ -5,10 +5,12 @@ import { ARENA, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type WeaponId } from 
 import { neutralMovementInput, parseMovementInput, simulateMovementStep, type MovementInput } from "../../shared/movement.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/arenaGeometry.js";
+import type { EnvironmentalExplosion, EnvironmentalObjectSnapshot } from "../../shared/environment.js";
+import { EnvironmentalInteraction } from "./EnvironmentalInteraction.js";
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
-import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -71,8 +73,38 @@ defineTypes(PlayerState, {
   connected: "boolean"
 });
 
+class EnvironmentalObjectState extends Schema {
+  declare id: string;
+  declare kind: string;
+  declare x: number; declare y: number; declare z: number;
+  declare halfX: number; declare halfY: number; declare halfZ: number;
+  declare maxHealth: number; declare health: number;
+  declare explosive: boolean; declare destroyed: boolean;
+  declare revision: number;
+
+  constructor() {
+    super();
+    this.id = "";
+    this.kind = "crate";
+    this.x = 0; this.y = 0; this.z = 0;
+    this.halfX = 0.5; this.halfY = 0.5; this.halfZ = 0.5;
+    this.maxHealth = 100; this.health = 100;
+    this.explosive = false; this.destroyed = false;
+    this.revision = 0;
+  }
+}
+
+defineTypes(EnvironmentalObjectState, {
+  id: "string", kind: "string",
+  x: "number", y: "number", z: "number",
+  halfX: "number", halfY: "number", halfZ: "number",
+  maxHealth: "number", health: "number",
+  explosive: "boolean", destroyed: "boolean", revision: "number"
+});
+
 class ArenaState extends Schema {
   declare players: MapSchema<PlayerState>;
+  declare environmentObjects: MapSchema<EnvironmentalObjectState>;
   declare mode: string;
   declare phase: string;
   declare remainingSeconds: number;
@@ -86,6 +118,7 @@ class ArenaState extends Schema {
   constructor() {
     super();
     this.players = new MapSchema<PlayerState>();
+    this.environmentObjects = new MapSchema<EnvironmentalObjectState>();
     this.mode = "ffa";
     this.phase = "live";
     this.remainingSeconds = ARENA.matchSeconds;
@@ -100,6 +133,7 @@ class ArenaState extends Schema {
 
 defineTypes(ArenaState, {
   players: { map: PlayerState },
+  environmentObjects: { map: EnvironmentalObjectState },
   mode: "string",
   phase: "string",
   remainingSeconds: "number",
@@ -131,7 +165,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private readonly jumpWasDown = new Map<string, boolean>();
   private serverTick = 0;
   private readonly reloading = new Set<string>();
-  private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
+  private staticBlockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
+  private blockers: readonly ArenaAabb[] = this.staticBlockers;
+  private environment = new EnvironmentalInteraction("industrial");
   private scoreLimit: number = ARENA.scoreLimit;
   private matchSeconds: number = ARENA.matchSeconds;
 
@@ -148,7 +184,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     };
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
-    this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
+    this.staticBlockers = getArenaBlockers(this.state.mapId as ArenaMapId);
+    this.environment = new EnvironmentalInteraction(this.state.mapId as ArenaMapId);
+    this.resetEnvironmentForMatch();
     await this.setMetadata({ mapId: this.state.mapId });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
     this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
@@ -171,6 +209,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     });
     this.onMessage("shoot", (client, payload: unknown) => {
       this.handleShoot(client, payload);
+    });
+    this.onMessage("environmentDamage", (client) => {
+      if (!this.consumeCombatMessage(client.sessionId, Date.now())) return;
+      client.send("environmentRejected", { reason: "server-authoritative" });
     });
     this.onMessage("reload", (client) => {
       this.handleReload(client);
@@ -309,9 +351,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
 
   private consumeCombatMessage(sessionId: string, now: number): boolean {
     const timestamps = this.combatMessageWindows.get(sessionId) ?? [];
-    const allowed = allowWithinRollingWindow(timestamps, now);
-    if (allowed) this.combatMessageWindows.set(sessionId, timestamps);
-    return allowed;
+    while (timestamps.length > 0 && now - timestamps[0]! >= 1000) timestamps.shift();
+    if (timestamps.length >= 30) return false;
+    timestamps.push(now);
+    this.combatMessageWindows.set(sessionId, timestamps);
+    return true;
   }
 
   private capturePlayerHistory(timestamp: number): void {
@@ -384,6 +428,65 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       ordinal,
       team
     );
+  }
+
+  private refreshEnvironmentBlockers(): void {
+    this.blockers = [...this.staticBlockers, ...this.environment.getCollisionBlockers()];
+  }
+
+  private syncEnvironmentObject(snapshot: EnvironmentalObjectSnapshot): void {
+    let state = this.state.environmentObjects.get(snapshot.id);
+    if (!state) {
+      state = new EnvironmentalObjectState();
+      this.state.environmentObjects.set(snapshot.id, state);
+    }
+    state.id = snapshot.id;
+    state.kind = snapshot.kind;
+    state.x = snapshot.x; state.y = snapshot.y; state.z = snapshot.z;
+    state.halfX = snapshot.halfX; state.halfY = snapshot.halfY; state.halfZ = snapshot.halfZ;
+    state.maxHealth = snapshot.maxHealth; state.health = snapshot.health;
+    state.explosive = snapshot.explosive; state.destroyed = snapshot.destroyed;
+    state.revision = snapshot.revision;
+  }
+
+  private resetEnvironmentForMatch(): void {
+    this.state.environmentObjects.clear();
+    for (const snapshot of this.environment.reset()) this.syncEnvironmentObject(snapshot);
+    this.refreshEnvironmentBlockers();
+  }
+
+  private applyExplosionDamage(source: PlayerState, explosion: EnvironmentalExplosion): void {
+    const origin = { x: explosion.x, y: explosion.y, z: explosion.z };
+    for (const target of this.state.players.values()) {
+      if (target.health <= 0) continue;
+      if (this.state.mode === "tdm" && target.team === source.team) continue;
+
+      const targetPoint = { x: target.x, y: target.y + 0.45, z: target.z };
+      const dx = targetPoint.x - origin.x;
+      const dy = targetPoint.y - origin.y;
+      const dz = targetPoint.z - origin.z;
+      const distance = Math.hypot(dx, dy, dz);
+      if (distance <= 0.001 || distance > explosion.radius) continue;
+
+      const direction = { x: dx / distance, y: dy / distance, z: dz / distance };
+      const occluded = this.blockers.some((blocker) => {
+        const blockerDistance = rayAabbIntersection(origin, direction, blocker, distance);
+        return blockerDistance !== null && blockerDistance < distance - 0.15;
+      });
+      if (occluded) continue;
+
+      const damage = Math.max(1, Math.round(explosion.damage * (1 - distance / explosion.radius)));
+      const actualDamage = Math.min(target.health, damage);
+      target.health = Math.max(0, target.health - damage);
+      this.clients.find((candidate) => candidate.sessionId === target.sessionId)?.send("damage", {
+        damage: actualDamage,
+        origin
+      });
+      if (target.health === 0) {
+        if (target.sessionId === source.sessionId) this.registerSelfKill(target);
+        else this.registerKill(source, target, "ENVIRONMENTAL EXPLOSION");
+      }
+    }
   }
 
   private handleInput(client: Client, payload: MovementInputPayload): void {
@@ -494,19 +597,21 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const origin = { x: shooterSnapshot.x, y: shooterSnapshot.y + 0.52, z: shooterSnapshot.z };
     const random = createSeededRandom(hashShotSeed(this.spreadSecret, shooter.sessionId, sequence));
     const damageByTarget = new Map<PlayerState, number>();
+    const environmentalDamage = new Map<string, number>();
     for (let pellet = 0; pellet < weapon.pellets; pellet += 1) {
       const pelletYaw = normalizedYaw + (random() - 0.5) * weapon.spread;
       const pelletPitch = clamp(pitch + (random() - 0.5) * weapon.spread, -1.35, 1.35);
       const direction = directionFromYawPitch(pelletYaw, pelletPitch);
-      let nearestBlocker = weapon.range;
+      let nearestStaticBlocker = weapon.range;
       // Static map geometry is deliberately never rewound.
-      for (const blocker of this.blockers) {
+      for (const blocker of this.staticBlockers) {
         const distance = rayAabbIntersection(origin, direction, blocker, weapon.range);
-        if (distance !== null && distance < nearestBlocker) nearestBlocker = distance;
+        if (distance !== null && distance < nearestStaticBlocker) nearestStaticBlocker = distance;
       }
 
+      const environmentHit = this.environment.raycast(origin, direction, nearestStaticBlocker);
       let nearest: PlayerState | null = null;
-      let nearestDistance = nearestBlocker;
+      let nearestPlayerDistance = nearestStaticBlocker;
       for (const target of this.state.players.values()) {
         if (target.sessionId === shooter.sessionId || target.health <= 0) continue;
         const targetSnapshot = this.playerHistory.get(target.sessionId)?.getAt(shotTimestamp);
@@ -515,24 +620,50 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         if (this.state.mode === "tdm" && targetSnapshot.team === shooterSnapshot.team) continue;
 
         const distance = raySphereIntersection(
-          origin, direction, targetSnapshot.hitboxCenter, targetSnapshot.hitboxRadius, weapon.range
+          origin, direction, targetSnapshot.hitboxCenter, targetSnapshot.hitboxRadius, nearestStaticBlocker
         );
-        if (distance !== null && distance < nearestDistance) {
+        if (distance !== null && distance < nearestPlayerDistance) {
           nearest = target;
-          nearestDistance = distance;
+          nearestPlayerDistance = distance;
         }
       }
-      if (nearest) damageByTarget.set(nearest, (damageByTarget.get(nearest) ?? 0) + weapon.damage);
+      if (environmentHit && (!nearest || environmentHit.distance < nearestPlayerDistance)) {
+        const objectId = environmentHit.object.id;
+        environmentalDamage.set(objectId, (environmentalDamage.get(objectId) ?? 0) + weapon.damage);
+      } else if (nearest) {
+        damageByTarget.set(nearest, (damageByTarget.get(nearest) ?? 0) + weapon.damage);
+      }
     }
 
     this.broadcast("shot", {
       sessionId: shooter.sessionId,
       x: shooterSnapshot.x, y: shooterSnapshot.y, z: shooterSnapshot.z,
-      yaw: normalizedYaw, pitch, weaponId: weapon.id, hit: damageByTarget.size > 0
+      yaw: normalizedYaw, pitch, weaponId: weapon.id,
+      hit: damageByTarget.size > 0 || environmentalDamage.size > 0
     });
+
+    for (const [objectId, requestedDamage] of environmentalDamage) {
+      const result = this.environment.damage(objectId, requestedDamage);
+      if (result.changed.length === 0) continue;
+      for (const snapshot of result.changed) this.syncEnvironmentObject(snapshot);
+      this.refreshEnvironmentBlockers();
+      const hitObject = this.environment.getObject(objectId);
+      this.broadcast("environmentImpact", {
+        id: objectId,
+        damage: requestedDamage,
+        health: hitObject?.health ?? 0,
+        destroyed: hitObject?.destroyed ?? false
+      });
+      for (const explosion of result.explosions) {
+        this.broadcast("environmentExplosion", explosion);
+        this.applyExplosionDamage(shooter, explosion);
+      }
+    }
+
     let totalDamage = 0;
     let killed = false;
     for (const [target, requestedDamage] of damageByTarget) {
+      if (target.health <= 0) continue;
       const actualDamage = Math.min(target.health, requestedDamage);
       target.health = Math.max(0, target.health - requestedDamage);
       totalDamage += actualDamage;
@@ -557,6 +688,19 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       else this.state.blueScore += 1;
     }
     this.broadcast("feed", { attacker: shooter.name, victim: target.name, weapon: weaponLabel, kind: "kill" });
+    this.scheduleRespawn(target);
+  }
+
+  private registerSelfKill(target: PlayerState): void {
+    target.deaths += 1;
+    this.broadcast("feed", {
+      text: target.name + " was caught in an environmental explosion",
+      kind: "kill"
+    });
+    this.scheduleRespawn(target);
+  }
+
+  private scheduleRespawn(target: PlayerState): void {
     const targetSessionId = target.sessionId;
     this.clock.setTimeout(() => {
       const current = this.state.players.get(targetSessionId);

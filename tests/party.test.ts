@@ -218,6 +218,7 @@ describe("Colyseus party rooms", () => {
 
     try {
       leaderRoom = await leaderClient.create("party", { name: "SquadLead", mode: "tdm", mapId: "cargo" });
+      await waitFor(() => (leaderRoom!.state as any).inviteCode?.length === 8);
       const inviteCode = (leaderRoom.state as any).inviteCode as string;
       await expect(outsiderClient.joinById(leaderRoom.roomId, {
         name: "Intruder",
@@ -249,12 +250,14 @@ describe("Colyseus party rooms", () => {
     try {
       const partyOne = await clients[0]!.create("party", { name: "Alpha", mode: "tdm", mapId: "industrial" });
       partyRooms[0] = partyOne;
+      await waitFor(() => (partyOne.state as any).inviteCode?.length === 8);
       const codeOne = (partyOne.state as any).inviteCode as string;
       const wingOne = await clients[1]!.joinById(partyOne.roomId, { name: "Bravo", inviteCode: codeOne });
       partyRooms[1] = wingOne;
 
       const partyTwo = await clients[2]!.create("party", { name: "Charlie", mode: "tdm", mapId: "industrial" });
       partyRooms[2] = partyTwo;
+      await waitFor(() => (partyTwo.state as any).inviteCode?.length === 8);
       const codeTwo = (partyTwo.state as any).inviteCode as string;
       const wingTwo = await clients[3]!.joinById(partyTwo.roomId, { name: "Delta", inviteCode: codeTwo });
       partyRooms[3] = wingTwo;
