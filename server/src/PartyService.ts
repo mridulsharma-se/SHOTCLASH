@@ -88,9 +88,9 @@ const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options),
   lock: async (roomId) => {
-    const callRemoteRoom = matchMaker.remoteRoomCall;
-    if (!callRemoteRoom) throw new Error("Colyseus remote room calls are unavailable.");
-    await callRemoteRoom(roomId, "lock");
+    const remoteRoomCall = matchMaker.remoteRoomCall;
+    if (!remoteRoomCall) throw new Error("Colyseus remote room calls are unavailable.");
+    await remoteRoomCall(roomId, "lock");
   }
 };
 
@@ -417,7 +417,7 @@ export class PartyService {
           const reservation = roomId
             ? await this.matchmaker.joinById(roomId, options)
             : await this.matchmaker.create(roomName, options);
-          roomId = reservation.room.roomId;
+          roomId = reservation.roomId;
           deliveries.push({ pending, sessionId, reservation });
         }
       }
