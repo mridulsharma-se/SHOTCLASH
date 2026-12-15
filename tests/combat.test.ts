@@ -19,12 +19,23 @@ describe("map-aware spawn layouts", () => {
             const teamZero = getArenaSpawn(mapId, "tdm", ordinal, 0);
             const teamOne = getArenaSpawn(mapId, "tdm", ordinal + 1, 1);
             expect(teamOne.x).toBe(-teamZero.x);
-            expect(teamOne.z).toBe(-teamZero.z);
+            expect(teamOne.z).toBe(teamZero.z);
           }
         });
       }
     }
   }
+});
+
+describe("cargo FFA flank symmetry", () => {
+  it("places each cargo FFA spawn pair on mirrored sides of the same lane", () => {
+    for (let ordinal = 0; ordinal < 8; ordinal += 2) {
+      const left = getArenaSpawn("cargo", "ffa", ordinal);
+      const right = getArenaSpawn("cargo", "ffa", ordinal + 1);
+      expect(right.x).toBe(-left.x);
+      expect(right.z).toBe(left.z);
+    }
+  });
 });
 
 describe("FPS combat math", () => {
