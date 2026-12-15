@@ -32,9 +32,9 @@ describe("FPS combat math", () => {
 
   it("treats the upper cargo-container tiers as player and hitscan cover", () => {
     const upperContainer = CARGO_BLOCKERS.find((blocker) =>
-      blocker.min.x === -22 && blocker.max.x === -10 &&
-      blocker.min.y === 2.4 && blocker.max.y === 4.8 &&
-      blocker.min.z === -16 && blocker.max.z === -12
+      Math.abs(blocker.min.x + 22) < 1e-6 && Math.abs(blocker.max.x + 10) < 1e-6 &&
+      Math.abs(blocker.min.y - 2.4) < 1e-6 && Math.abs(blocker.max.y - 4.8) < 1e-6 &&
+      Math.abs(blocker.min.z + 16) < 1e-6 && Math.abs(blocker.max.z + 12) < 1e-6
     );
     expect(upperContainer).toBeDefined();
     expect(isPlayerPositionBlocked({ x: -16, y: 3.2, z: -14 }, CARGO_BLOCKERS)).toBe(true);
