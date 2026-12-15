@@ -68,6 +68,10 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 - npm run build
 - npm audit --omit=dev --audit-level=high
 
+## Matchmaking
+
+See [MATCHMAKING.md](MATCHMAKING.md) for the public server browser, Quick Match flow, private-room authorization boundary, failure handling, and the ranked queue foundation.
+
 ## Multiplayer deployment
 
 SHOTCLASH runs as a persistent Node.js/Colyseus service, not a serverless function. The production Docker image compiles the server to JavaScript, serves the built Vite frontend, exposes liveness/readiness checks, and supports graceful shutdown.
