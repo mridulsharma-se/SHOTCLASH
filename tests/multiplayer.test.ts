@@ -598,6 +598,9 @@ describe("Colyseus multiplayer rooms", () => {
         roomId: privateHost.roomId, mode: "tdm", mapId: "cargo",
         maxPlayers: 4, scoreLimit: 10, matchSeconds: 180
       });
+      await expect(
+        clientB.joinById(privateHost.roomId, { name: "RoomIdOnlyIntruder" })
+      ).rejects.toThrow();
       privateGuest = await clientB.joinById(privateHost.roomId, {
         name: "Guest",
         inviteCode: privateStateHost.inviteCode
