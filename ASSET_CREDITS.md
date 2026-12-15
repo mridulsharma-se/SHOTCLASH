@@ -29,7 +29,9 @@ For every external or generated asset added to the repository, record:
 ## Pipeline status
 
 - Procedural Three.js geometry: currently used in the game.
-- Blender Python weapon-pack export script: authored at `tools/blender/generate_weapon_pack.py`, not yet executed; Blender is not installed in the current development environment.
+- Blender Python weapon-pack export script: authored at `tools/blender/generate_weapon_pack.py`, not yet executed.
+- Blender Python rigged red/blue character exporter: authored at `tools/blender/generate_character_pack.py`, not yet executed.
+- Blender is not installed in the current development environment; no generated GLB files are claimed to exist.
 - GLB/glTF production assets: not yet generated or integrated.
 - External assets: none currently used.
 - Runtime audio: original oscillator/noise synthesis in `client/src/game/GameAudio.ts`; no imported samples or third-party sound files.

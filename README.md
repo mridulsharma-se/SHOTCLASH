@@ -75,7 +75,7 @@ Deploy the Vite client as a static frontend and the Colyseus process as a persis
 
 ## Asset generation
 
-An original Blender Python weapon-pack generator is included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
+Original Blender Python generators for the weapon pack and rigged red/blue soldier characters are included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
 
 ## Project documents
 

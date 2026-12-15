@@ -31,7 +31,7 @@ Last updated: 2026-12-16
 - [x] Menu settings for mouse sensitivity, master volume and fullscreen.
 - [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps, with master volume control.
 - [x] Animated brass shell ejection and short-lived impact spark particles.
-- [x] Authored an original Blender Python generator for five weapon GLBs; execution and visual inspection remain pending because Blender is unavailable here.
+- [x] Authored original Blender Python generators for five weapon GLBs and rigged/animated red/blue soldier GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 
 ## Not yet implemented
 
@@ -42,7 +42,7 @@ Last updated: 2026-12-16
 
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.
 - [x] Second playable map, CARGO-02, with matching client geometry, local collision and server-side hit/movement blockers.
-- [ ] Rigged/animated production character assets and advanced visual effects.
+- [ ] Generate, inspect and integrate the rigged/animated red/blue character GLBs; advanced visual effects.
 - [x] Colyseus automatic reconnect window (25 seconds), disconnected-player state, reconnect notifications and client connection status.
 - [ ] Anti-cheat hardening, production hosting and monitoring.
 - [ ] PostgreSQL persistence, profiles and progression.
