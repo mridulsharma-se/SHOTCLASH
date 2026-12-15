@@ -362,6 +362,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   onDrop(client: Client): void {
+    this.clearReloadTimer(client.sessionId);
+    this.reloading.delete(client.sessionId);
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = false;
