@@ -489,6 +489,8 @@ def build_assault_rifle(mats: dict):
     add_reflex_sight(parts, "VX4 / prism reflex optic", 0.08, 0.48, mats)
     parts.append(add_box("VX4 / charging handle", (0.08, 0.10, 0.035),
                          (0.0, -0.12, 0.30), mats["steel"], 0.006))
+    parts.append(add_box("VX4 / bolt carrier", (0.085, 0.16, 0.042),
+                         (0.105, 0.035, 0.235), mats["steel"], 0.008))
     parts.append(add_box("VX4 / ejection port cover", (0.014, 0.19, 0.065),
                          (0.116, 0.07, 0.235), mats["steel"], 0.006))
     parts.append(add_box("VX4 / selector plate", (0.018, 0.13, 0.08),
@@ -598,6 +600,13 @@ def build_shotgun(mats: dict):
                          (-0.145, 0.12, 0.20), mats["steel"], 0.008))
     parts.append(add_box("BREACH / orange safety indicator", (0.018, 0.07, 0.03),
                          (0.16, -0.12, 0.20), mats["orange"], 0.005))
+    parts.append(add_box("BREACH / bolt carrier", (0.09, 0.15, 0.05),
+                         (0.10, 0.08, 0.22), mats["steel"], 0.009))
+    parts.append(add_cylinder_x("BREACH / action release", 0.018, 0.035,
+                                (0.17, 0.08, 0.18), mats["orange"], 16))
+    parts.append(add_cylinder_y("BREACH / magazine follower",
+                                0.024, 0.035, (0.0, 1.18, 0.055),
+                                mats["steel"], 16))
     add_muzzle_brake(parts, "BREACH / cylinder crown", 1.52, 0.20, mats, 0.06)
     root = bpy.data.objects.new("SHOTCLASH_BREACH_12", None)
     bpy.context.collection.objects.link(root)
@@ -645,6 +654,10 @@ def build_smg(mats: dict):
                          (0.15, -0.59, 0.16), mats["graphite"], 0.008))
     parts.append(add_box("VECTOR / ejection port", (0.012, 0.14, 0.055),
                          (0.11, 0.04, 0.23), mats["steel"], 0.004))
+    parts.append(add_box("VECTOR / bolt carrier", (0.08, 0.13, 0.04),
+                         (0.10, 0.04, 0.235), mats["steel"], 0.007))
+    parts.append(add_cylinder_x("VECTOR / charging tab", 0.018, 0.04,
+                                (0.15, 0.04, 0.21), mats["orange"], 14))
     for side in (-1, 1):
         for y in (-0.12, 0.12, 0.42, 0.64):
             add_screw(parts, f"VECTOR / fastener {side:+d}-{y:.2f}",
