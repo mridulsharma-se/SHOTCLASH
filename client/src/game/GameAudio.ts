@@ -3,6 +3,7 @@ import type { WeaponId } from "../../../shared/gameConfig.js";
 export class GameAudio {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
+  private volume = 0.38;
   private disposed = false;
 
   private getContext(): AudioContext | null {
@@ -10,11 +11,16 @@ export class GameAudio {
     if (!this.context) {
       this.context = new AudioContext();
       this.master = this.context.createGain();
-      this.master.gain.value = 0.38;
+      this.master.gain.value = this.volume;
       this.master.connect(this.context.destination);
     }
     if (this.context.state === "suspended") void this.context.resume();
     return this.context;
+  }
+
+  setVolume(value: number): void {
+    this.volume = Math.min(1, Math.max(0, value));
+    if (this.context && this.master) this.master.gain.setTargetAtTime(this.volume, this.context.currentTime, 0.025);
   }
 
   private toneAt(context: AudioContext, start: number, frequency: number, endFrequency: number,

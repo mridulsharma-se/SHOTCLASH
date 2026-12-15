@@ -3,7 +3,7 @@
 ## Runtime layout
 
 - client/src: React menus, HUD, Three.js scene, Rapier-backed local controller, offline target-range simulation, and Colyseus client connection.
-- server/src: Colyseus room lifecycle, shared match state, time-based movement speed validation, fire-rate/ammo checks, hit validation, scoring, and respawn.
+- server/src: Colyseus room lifecycle, shared match state, time-based movement/jump and cover-collision validation, fire-rate/ammo checks, hit validation, scoring, and respawn.
 - shared: weapon definitions, arena constants, vector helpers, and ray/sphere combat math.
 - tests: deterministic combat math tests and two-client Colyseus integration tests.
 
@@ -31,7 +31,7 @@ Current arena props, practice targets, remote-player stand-ins and first-person 
 
 ## Future expansion
 
-- Shotgun pellet patterns, per-weapon recoil, reload animations, and weapon balancing.
+- Weapon balancing, shell ejection, detailed magazine/bolt reload animation and spatialized remote-player audio.
 - Map data separated from rendering and collision.
 - Persistent identities, progression, cosmetics, and PostgreSQL.
 - Dedicated server deployment, reconnect flow, monitoring, and anti-cheat.

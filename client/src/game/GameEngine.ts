@@ -291,6 +291,10 @@ export class GameEngine {
     this.sensitivity = THREE.MathUtils.clamp(value, 0.0005, 0.01);
   }
 
+  setAudioVolume(value: number): void {
+    this.audio.setVolume(value);
+  }
+
   private setupRenderer(): void {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,

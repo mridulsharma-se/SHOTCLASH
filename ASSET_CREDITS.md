@@ -32,6 +32,6 @@ For every external or generated asset added to the repository, record:
 - Blender Python weapon-pack export script: authored at `tools/blender/generate_weapon_pack.py`, not yet executed; Blender is not installed in the current development environment.
 - GLB/glTF production assets: not yet generated or integrated.
 - External assets: none currently used.
-- Runtime audio: original oscillator/noise synthesis in `client/src/game/GameAudio.ts`; no imported samples.
+- Runtime audio: original oscillator/noise synthesis in `client/src/game/GameAudio.ts`; no imported samples or third-party sound files.
 
 Do not mark an asset as generated, licensed or integrated until its actual file and provenance have been checked.

@@ -24,6 +24,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [nickname, setNickname] = useState("Rookie");
   const [mouseSensitivity, setMouseSensitivity] = useState(0.0021);
+  const [masterVolume, setMasterVolume] = useState(0.38);
   const [showSettings, setShowSettings] = useState(false);
   const [connection, setConnection] = useState("SERVER READY");
   const [error, setError] = useState("");
@@ -61,6 +62,7 @@ export default function App() {
       engine = new GameEngine(canvasRef.current!);
       await engine.start();
       engine.setSensitivity(mouseSensitivity);
+      engine.setAudioVolume(masterVolume);
       if (cancelled) {
         engine.dispose();
         return;
@@ -246,7 +248,7 @@ export default function App() {
       engine?.dispose();
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity]);
+  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity, masterVolume]);
 
   useEffect(() => {
     if (screen !== "game" || gameMode === "practice") return;
@@ -462,6 +464,11 @@ export default function App() {
               </label>
               <input id="mouse-sensitivity" type="range" min="0.0005" max="0.005" step="0.0001"
                 value={mouseSensitivity} onChange={(event) => setMouseSensitivity(Number(event.target.value))} />
+              <label htmlFor="master-volume">
+                <span>MASTER VOLUME</span><b>{Math.round(masterVolume * 100)}%</b>
+              </label>
+              <input id="master-volume" type="range" min="0" max="1" step="0.05"
+                value={masterVolume} onChange={(event) => setMasterVolume(Number(event.target.value))} />
               <button onClick={toggleFullscreen}>TOGGLE FULLSCREEN ↗</button>
             </div>
           )}
