@@ -22,7 +22,7 @@ A finished match updates its listing status and locks the room. Colyseus automat
 
 ## Browser and Quick Match
 
-The React menu renders client/src/matchmaking/PublicServerBrowser.tsx. It polls the server-filtered GET /api/public-rooms endpoint every five seconds. The endpoint uses the Colyseus matchmaker to return only public, unlocked, non-full rooms with isPublic metadata; private invite rooms and party lobbies are never exposed. The browser displays:
+The React menu renders client/src/matchmaking/PublicServerBrowser.tsx. It polls the server-filtered GET /api/public-rooms endpoint every five seconds. The endpoint uses the Colyseus matchmaker to return only public, unlocked, non-full, non-unlisted rooms with isPublic metadata; private invite rooms and party lobbies are never exposed. The browser displays:
 
 - Mode and match status.
 - Map.
