@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { ArenaMapId } from "../../shared/gameConfig.js";
 
 export interface PrivateRoomInfo {
@@ -8,6 +8,8 @@ export interface PrivateRoomInfo {
   maxPlayers: number;
   scoreLimit: number;
   matchSeconds: number;
+  /** Server-only credential used by the room creator; never expose through HTTP. */
+  hostAccessToken: string;
 }
 
 const roomsByCode = new Map<string, PrivateRoomInfo>();
@@ -27,6 +29,34 @@ export function registerPrivateRoom(info: PrivateRoomInfo): string {
 
 export function findPrivateRoom(code: string): PrivateRoomInfo | undefined {
   return roomsByCode.get(code.trim().toUpperCase());
+}
+
+/**
+ * A private room ID is not an invitation. Only the creator's one-time
+ * in-memory access token or the six-character invite code can authorize a join.
+ */
+export function isPrivateRoomAuthorized(
+  roomId: string,
+  credentials: { inviteCode?: unknown; hostAccessToken?: unknown }
+): boolean {
+  const code = codesByRoom.get(roomId);
+  if (!code) return false;
+  const room = roomsByCode.get(code);
+  if (!room || room.roomId !== roomId) return false;
+
+  const inviteCode = typeof credentials.inviteCode === "string"
+    ? credentials.inviteCode.trim().toUpperCase()
+    : "";
+  if (inviteCode.length === 6 && inviteCode === code) return true;
+
+  const hostToken = typeof credentials.hostAccessToken === "string"
+    ? credentials.hostAccessToken
+    : "";
+  if (!hostToken || hostToken.length !== room.hostAccessToken.length) return false;
+
+  const supplied = Buffer.from(hostToken);
+  const expected = Buffer.from(room.hostAccessToken);
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
 export function removePrivateRoom(roomId: string): void {
