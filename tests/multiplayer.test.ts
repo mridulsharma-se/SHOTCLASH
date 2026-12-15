@@ -362,13 +362,13 @@ describe("Colyseus multiplayer rooms", () => {
       await movePlayerTo(roomC!, roomC!.sessionId, 26, -26.5, -Math.PI / 2);
       await movePlayerTo(roomC!, roomC!.sessionId, 14.5, -26.5, -Math.PI / 2);
       await waitFor(() => state.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
-      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 1200, 1);
+      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 1200);
       const historicalX = state.players.get(roomC!.sessionId)?.x;
       expect(historicalX).toBeGreaterThan(19.0);
       const shotTimestamp = Date.now();
 
       // Continue along the same lane so the present-time target is outside the historical ray.
-      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 150, 1);
+      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 150);
       expect(state.players.get(roomC.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
@@ -773,10 +773,9 @@ describe("Colyseus multiplayer rooms", () => {
       targetRoom = await targetClient.joinById(shooterRoom.roomId, { name: "Target", inviteCode });
       await waitFor(() => state.players.size === 2);
       await waitForLive(shooterRoom);
-      await movePlayerTo(targetRoom, targetRoom.sessionId, 26, 18, 0);
-      await movePlayerTo(targetRoom, targetRoom.sessionId, 26, -18, -Math.PI / 2);
-      await movePlayerTo(targetRoom, targetRoom.sessionId, 25, -18, -Math.PI / 2);
       await waitFor(() => state.players.get(targetRoom.sessionId)?.spawnProtectionUntil <= Date.now());
+      expect(state.players.get(shooterRoom.sessionId)?.x).toBeCloseTo(-25, 1);
+      expect(state.players.get(targetRoom.sessionId)?.x).toBeCloseTo(25, 1);
       shooterRoom.send("equip", { weaponId: "sniper" });
       await waitFor(() => state.players.get(shooterRoom.sessionId)?.weaponId === "sniper");
 
