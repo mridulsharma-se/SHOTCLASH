@@ -101,6 +101,7 @@ describe("Colyseus public matchmaking and server browser", () => {
         mode: "tdm",
         mapId: "cargo",
         privateRoom: true,
+        inviteProtected: true,
         hostAccessToken: "a".repeat(64)
       });
       await waitFor(() => Boolean((privateHost!.state as any).inviteCode));
@@ -205,6 +206,7 @@ describe("Colyseus public matchmaking and server browser", () => {
         mode: "ffa",
         mapId: "industrial",
         privateRoom: true,
+        inviteProtected: true,
         hostAccessToken: "b".repeat(64)
       });
       const matchmaking = new PublicMatchmakingService(browserClient, serverUrl);
