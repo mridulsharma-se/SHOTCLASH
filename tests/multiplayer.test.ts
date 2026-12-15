@@ -354,13 +354,15 @@ describe("Colyseus multiplayer rooms", () => {
       const state = roomA.state as any;
       await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
       await driveUntilZ(roomC, roomC.sessionId, -18.2);
+      roomA.send("equip", { weaponId: "sniper" });
+      await waitFor(() => state.players.get(roomA!.sessionId)?.weaponId === "sniper");
 
       const shotTimestamp = Date.now();
       await moveWithInput(roomC, roomC.sessionId, -1, 0, 150);
       expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-18.0);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
-      await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
-      expect(state.players.get(roomC.sessionId)?.health).toBe(66);
+      await waitFor(() => state.players.get(roomC!.sessionId)?.health <= 0);
+      expect(state.players.get(roomC.sessionId)?.health).toBe(0);
     } finally {
       await roomA?.leave();
       await roomB?.leave();
