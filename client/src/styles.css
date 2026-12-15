@@ -658,3 +658,51 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
   .party-hud { top: 56px; max-width: 90vw; flex-wrap: wrap; justify-content: center; gap: 5px 9px; }
   .party-hud-member { font-size: 6px; }
 }
+
+
+/* Server-authoritative between-match map voting */
+.map-vote-overlay {
+  position: absolute; inset: 0; z-index: 25; display: grid; place-items: center;
+  padding: clamp(12px, 3vw, 32px); overflow-y: auto;
+  background: rgba(3, 7, 10, .86); backdrop-filter: blur(12px);
+}
+.map-vote-panel {
+  width: min(920px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+  padding: clamp(18px, 3vw, 32px); border: 1px solid rgba(180, 204, 216, .22);
+  border-top: 2px solid #f07835;
+  background: linear-gradient(145deg, rgba(20, 31, 39, .99), rgba(8, 14, 19, .99));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .58);
+}
+.map-vote-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; color: #93a4ac; font-size: 8px; font-weight: 900; letter-spacing: .16em; }
+.map-vote-topline strong { min-width: 44px; padding: 8px 9px; border: 1px solid rgba(240,120,53,.42); color: #ffb17f; background: rgba(240,120,53,.09); text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.map-vote-panel h2 { margin: 10px 0 8px; color: #f0f4f5; font-size: clamp(25px,4vw,39px); line-height: 1; letter-spacing: -.055em; }
+.map-vote-panel h2 em { color: #f07835; font-style: normal; }
+.map-vote-summary { margin: 0 0 20px; color: #8b9ba3; font-size: 10px; line-height: 1.6; }
+.map-vote-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)); gap: 10px; }
+.map-vote-card { min-width: 0; padding: 10px; border: 1px solid rgba(191,213,224,.16); color: #dce5e9; background: rgba(4,10,15,.76); text-align: left; transition: border-color .16s,background .16s,transform .16s; }
+.map-vote-card:hover:not(:disabled) { border-color: rgba(240,120,53,.65); background: rgba(240,120,53,.07); transform: translateY(-2px); }
+.map-vote-card.selected { border-color: rgba(240,120,53,.9); background: rgba(240,120,53,.11); }
+.map-vote-preview { display: flex; align-items: flex-end; height: 100px; margin-bottom: 12px; overflow: hidden; border: 1px solid rgba(150,181,194,.18); background: linear-gradient(rgba(8,18,24,.08),rgba(8,18,24,.65)),repeating-linear-gradient(90deg,rgba(113,145,158,.1) 0 1px,transparent 1px 18px),linear-gradient(135deg,#1b303a,#0d171e); }
+.map-vote-preview.industrial-preview { background: linear-gradient(rgba(8,18,24,.08),rgba(8,18,24,.72)),linear-gradient(90deg,transparent 0 15%,#46575e 15% 22%,transparent 22% 78%,#59666a 78% 85%,transparent 85%),repeating-linear-gradient(0deg,rgba(137,160,168,.1) 0 1px,transparent 1px 15px),linear-gradient(135deg,#233943,#0d171e); }
+.map-vote-preview.cargo-preview { background: linear-gradient(rgba(8,18,24,.08),rgba(8,18,24,.72)),repeating-linear-gradient(90deg,#314e5a 0 18px,#213b47 18px 21px,#75452f 21px 40px,#3b5965 40px 43px); }
+.map-vote-preview > span { padding: 8px 9px; color: #f1f5f6; font-size: 8px; font-weight: 950; letter-spacing: .13em; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+.map-vote-card-copy { display: flex; flex-direction: column; gap: 4px; min-height: 36px; }
+.map-vote-card-copy strong { color: #e7eef1; font-size: 10px; letter-spacing: .1em; }
+.map-vote-card-copy small { color: #7e9099; font-size: 7px; letter-spacing: .08em; }
+.map-vote-meter { height: 4px; margin: 12px 0 8px; overflow: hidden; background: rgba(140,162,172,.15); }
+.map-vote-meter span { display: block; height: 100%; background: #f07835; transition: width .2s ease; }
+.map-vote-card-meta { display: flex; align-items: center; gap: 6px; color: #81939c; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.map-vote-card-meta b { color: #f1f5f6; font-size: 17px; font-variant-numeric: tabular-nums; }
+.map-vote-card-meta small { margin-left: auto; padding: 4px 5px; border: 1px solid rgba(120,154,169,.2); color: #8fa4ae; font-size: 6px; letter-spacing: .1em; }
+.map-vote-card-meta .your-map-vote { border-color: rgba(240,120,53,.48); color: #ffb17f; }
+.map-vote-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 13px; border-top: 1px solid rgba(191,213,224,.12); color: #8b9ba3; font-size: 7px; font-weight: 850; letter-spacing: .1em; }
+.map-vote-footer button { min-height: 32px; padding: 0 12px; border: 1px solid rgba(240,120,101,.35); color: #f09a82; background: transparent; font-size: 7px; font-weight: 900; letter-spacing: .12em; }
+.map-vote-notice { margin: 10px 0 0; color: #ffb17f; font-size: 8px; letter-spacing: .1em; }
+.map-vote-recent { margin-top: 12px; color: #637680; font-size: 7px; font-weight: 800; letter-spacing: .1em; }
+@media (max-width: 640px) {
+  .map-vote-overlay { align-items: start; padding: 10px; }
+  .map-vote-panel { max-height: calc(100dvh - 20px); padding: 16px; }
+  .map-vote-preview { height: 78px; }
+  .map-vote-footer { align-items: flex-start; flex-direction: column; }
+  .map-vote-footer button { width: 100%; }
+}
