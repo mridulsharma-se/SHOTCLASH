@@ -50,7 +50,7 @@ Private rooms continue to use the separate private room type and are also marked
 
 Private access is checked server-side in ArenaRoom.onAuth():
 
-- The creator receives a cryptographically random 256-bit host access token generated in the browser and registered only in the server's in-memory invite registry.
+- The creator receives a cryptographically random 256-bit host access token generated in the browser and registered only in the server-side invite registry. Invite-protected private rooms explicitly opt into this check; party match rooms retain their separate party-ID authorization.
 - A guest must present the six-character invite code returned by the invite validation endpoint.
 - A room ID alone is not sufficient to enter a private room.
 - The invite API returns only the room ID, mode, and map; it never returns the host token.
