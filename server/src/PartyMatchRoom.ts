@@ -24,6 +24,10 @@ export class PartyMatchRoom extends ArenaRoom {
     await this.setPrivate(true);
   }
 
+  onAuth(_client: Client, options: { partyId?: string }): boolean {
+    return typeof options?.partyId === "string" && this.partyRoomIds.includes(options.partyId);
+  }
+
   override onJoin(client: Client, options: { name?: string; partyId?: string }): void {
     super.onJoin(client, options);
     if (this.state.mode !== "tdm" || !options.partyId) return;
