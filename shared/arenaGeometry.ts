@@ -81,16 +81,16 @@ const INDUSTRIAL_FFA_SPAWNS: readonly ArenaSpawn[] = [
   { x: -22, z: 0 }, { x: 22, z: 0 }
 ];
 
-// CARGO-02's outer container stacks occupy the old +/-22 side spawn points.
-// Move only those two FFA positions into the clear outside shoulder lanes.
+// Cargo FFA uses left/right mirrored flank lanes with clearance from the
+// side containers, central spine and boundary walls.
 const CARGO_FFA_SPAWNS: readonly ArenaSpawn[] = [
-  { x: -18, z: -18 }, { x: 18, z: 18 },
-  { x: 18, z: -18 }, { x: -18, z: 18 },
-  { x: 0, z: -22 }, { x: 0, z: 22 },
-  { x: -25, z: 0 }, { x: 25, z: 0 }
+  { x: -24, z: -22 }, { x: 24, z: -22 },
+  { x: -24, z: -8 }, { x: 24, z: -8 },
+  { x: -24, z: 8 }, { x: 24, z: 8 },
+  { x: -24, z: 22 }, { x: 24, z: 22 }
 ];
 
-const TDM_SPAWN_LANES = [-16, -5, 5, 16] as const;
+const TDM_SPAWN_LANES = [-16, -8, 8, 16] as const;
 
 /** Deterministic, map-aware match spawns shared by the server and geometry tests. */
 export function getArenaSpawn(
@@ -104,7 +104,7 @@ export function getArenaSpawn(
     const lane = TDM_SPAWN_LANES[Math.floor(safeOrdinal / 2) % TDM_SPAWN_LANES.length] ?? 0;
     return {
       x: team === 0 ? -25 : 25,
-      z: team === 0 ? lane : -lane
+      z: lane
     };
   }
   const spawns = mapId === "cargo" ? CARGO_FFA_SPAWNS : INDUSTRIAL_FFA_SPAWNS;
