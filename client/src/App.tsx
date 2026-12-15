@@ -1191,7 +1191,7 @@ export default function App() {
             </div>
             {!partyInfo ? (
               <>
-                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode}>
+                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode || serverStatus !== "online"}>
                   {partyBusy ? "CONNECTING..." : "CREATE PARTY"} <b>+</b>
                 </button>
                 <div className="party-join-row">
@@ -1201,9 +1201,9 @@ export default function App() {
                     value={partyJoinCode}
                     onChange={(event) => setPartyJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     placeholder="8-CHARACTER PARTY CODE"
-                    disabled={partyBusy || isLaunching}
+                    disabled={partyBusy || isLaunching || serverStatus !== "online"}
                   />
-                  <button onClick={() => void joinParty()} disabled={partyBusy || isLaunching || partyJoinCode.length !== 8}>JOIN</button>
+                  <button onClick={() => void joinParty()} disabled={partyBusy || isLaunching || serverStatus !== "online" || partyJoinCode.length !== 8}>JOIN</button>
                 </div>
                 <p className="party-help">Create a squad, share its invite code, and queue together.</p>
               </>
