@@ -2,7 +2,7 @@
 
 ## Current assets
 
-No third-party art, 3D models, textures, fonts, music or sound effects are currently bundled.
+No third-party art, 3D models, textures, fonts, music or sound files are currently bundled. Local weapon, reload, hit-confirm and footstep effects are synthesized at runtime with the Web Audio API.
 
 The following visuals are generated procedurally at runtime in `client/src/game/GameEngine.ts`:
 
@@ -32,5 +32,6 @@ For every external or generated asset added to the repository, record:
 - Blender Python weapon-pack export script: authored at `tools/blender/generate_weapon_pack.py`, not yet executed; Blender is not installed in the current development environment.
 - GLB/glTF production assets: not yet generated or integrated.
 - External assets: none currently used.
+- Runtime audio: original oscillator/noise synthesis in `client/src/game/GameAudio.ts`; no imported samples.
 
 Do not mark an asset as generated, licensed or integrated until its actual file and provenance have been checked.

@@ -215,6 +215,7 @@ export default function App() {
       });
 
       room.onMessage("hit", () => {
+        engine?.playHitConfirm();
         setHitMarker(true);
         window.setTimeout(() => setHitMarker(false), 115);
       });

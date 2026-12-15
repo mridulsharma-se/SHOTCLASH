@@ -29,6 +29,7 @@ Last updated: 2026-12-16
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
 - [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
 - [x] Menu settings for mouse sensitivity and fullscreen.
+- [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps.
 - [x] Authored an original Blender Python generator for five weapon GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 
 ## Not yet implemented
@@ -36,7 +37,7 @@ Last updated: 2026-12-16
 - [ ] Custom short private invite codes, configurable room settings and private TDM.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
-- [ ] Final textured weapon assets, shell ejection and weapon audio.
+- [ ] Final textured weapon assets, shell ejection and spatialized remote-player audio.
 
 - [ ] Additional maps, rigged/animated production character assets, textured weapon assets, audio and advanced effects.
 - [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.

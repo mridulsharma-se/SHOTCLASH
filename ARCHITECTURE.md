@@ -23,7 +23,7 @@ Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms 
 
 ## Rendering and physics
 
-Three.js renders a low-poly industrial arena and first-person weapon. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport.
+Three.js renders a low-poly industrial arena and first-person weapon. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies.
 
 ## Asset provenance
 

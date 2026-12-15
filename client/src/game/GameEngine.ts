@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { WEAPONS, type WeaponId } from "../../../shared/gameConfig.js";
 
@@ -46,6 +47,7 @@ export class GameEngine {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(76, 1, 0.08, 180);
   private readonly clock = new THREE.Clock();
+  private readonly audio = new GameAudio();
   private renderer!: THREE.WebGLRenderer;
   private world!: RAPIER.World;
   private playerBody!: RAPIER.RigidBody;
@@ -65,6 +67,7 @@ export class GameEngine {
   private accumulator = 0;
   private shootFlashUntil = 0;
   private lastLocalShotAt = Number.NEGATIVE_INFINITY;
+  private lastFootstepAt = 0;
   private firing = false;
   private aiming = false;
   private disposed = false;
@@ -154,10 +157,13 @@ export class GameEngine {
   }
 
   playReloadAnimation(durationMs = WEAPONS[this.weaponId].reloadMs): void {
+    this.audio.playReload(this.weaponId);
     this.reloadAnimationStart = performance.now();
     this.reloadAnimationDuration = Math.max(350, durationMs);
     this.reloadAnimationActive = true;
   }
+
+  playHitConfirm(): void { this.audio.playHitConfirm(); }
 
   upsertRemotePlayer(sessionId: string, snapshot: PlayerSnapshot): void {
     let remote = this.remotes.get(sessionId);
@@ -690,6 +696,7 @@ export class GameEngine {
     if (now - this.lastLocalShotAt < weapon.fireIntervalMs) return;
     if (this.trainingMode && (this.practiceReloading || this.practiceAmmo <= 0)) return;
     this.lastLocalShotAt = now;
+    this.audio.playShot(this.weaponId);
     if (this.trainingMode) this.handlePracticeShot();
     else this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
     const recoilByWeapon: Record<WeaponId, number> = { assaultRifle: 0.055, sniper: 0.13, shotgun: 0.11, smg: 0.035, pistol: 0.075 };
@@ -811,6 +818,12 @@ export class GameEngine {
     const now = performance.now();
     const moving = Math.abs(velocity.x) + Math.abs(velocity.z) > 0.7;
     const bob = moving ? Math.sin(performance.now() * 0.012) * 0.008 : 0;
+    const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+    const footstepInterval = sprinting ? 285 : 390;
+    if (moving && position.y < 1.12 && now - this.lastFootstepAt > footstepInterval) {
+      this.audio.playFootstep(sprinting);
+      this.lastFootstepAt = now;
+    }
     const reloadProgress = this.reloadAnimationActive
       ? Math.min(1, (now - this.reloadAnimationStart) / this.reloadAnimationDuration)
       : 0;
@@ -891,6 +904,7 @@ export class GameEngine {
     });
 
     this.renderer?.dispose();
+    this.audio.dispose();
     this.world?.free();
   }
 }
