@@ -45,6 +45,7 @@ export type PartySeatReservation = Awaited<ReturnType<typeof matchMaker.create>>
 export interface PartyMatchmaker {
   create: (roomName: string, options: Record<string, unknown>) => Promise<PartySeatReservation>;
   joinById: (roomId: string, options: Record<string, unknown>) => Promise<PartySeatReservation>;
+  lock: (roomId: string) => Promise<void>;
 }
 
 interface PartyRecord {
@@ -85,7 +86,8 @@ const defaultInviteCodeStore: PartyInviteCodeStore = {
 };
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
-  joinById: (roomId, options) => matchMaker.joinById(roomId, options)
+  joinById: (roomId, options) => matchMaker.joinById(roomId, options),
+  lock: async (roomId) => { await this.matchmaker.lock(roomId); }
 };
 
 export class PartyServiceError extends Error {
