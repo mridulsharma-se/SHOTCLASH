@@ -86,7 +86,10 @@ export default function App() {
         setPlayers(rows);
       };
 
-      room.state.players.onAdd((player: any, sessionId: string) => {
+      const boundPlayers = new Set<string>();
+      const bindPlayer = (player: any, sessionId: string): void => {
+        if (boundPlayers.has(sessionId)) return;
+        boundPlayers.add(sessionId);
         let initialized = false;
         let previousHealth = player.health;
         const syncPlayer = (): void => {
@@ -116,9 +119,14 @@ export default function App() {
         };
         syncPlayer();
         player.onChange(syncPlayer);
-      });
+      };
+
+      room.state.players.onAdd(bindPlayer);
+      // The initial state may arrive before the listener is registered.
+      room.state.players.forEach(bindPlayer);
 
       room.state.players.onRemove((_player: any, sessionId: string) => {
+        boundPlayers.delete(sessionId);
         engine?.removeRemotePlayer(sessionId);
         refreshRows();
       });
@@ -261,7 +269,7 @@ export default function App() {
                 </div>
               ))}
               {matchEnd && <div className="match-result">{matchEnd}</div>}
-              <p>HOLD TAB TO VIEW · ESC TO LEAVE</p>
+              <p>HOLD TAB TO VIEW · ESC RELEASE MOUSE</p>
             </section>
           </div>
         )}
