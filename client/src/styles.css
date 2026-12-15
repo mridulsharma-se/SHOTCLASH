@@ -833,6 +833,7 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
 .room-mode-tag.tdm { color: #8cccf0; }
 .room-status-tag { color: #6bd39b; }
 .room-status-tag.waiting { color: #f0bd72; }
+.room-status-tag.starting { color: #ffb17f; }
 .room-status-tag.finished { color: #ff8e7c; }
 .public-room-card h3 {
   margin: 10px 0 12px;
