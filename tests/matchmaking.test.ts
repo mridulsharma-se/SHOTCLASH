@@ -112,7 +112,8 @@ describe("Colyseus public matchmaking and server browser", () => {
       }>;
       const listed = publicRooms.find((room) => room.roomId === publicRoom!.roomId);
 
-      expect(listed).toBeTruthy();
+      expect(listed).toBeDefined();
+      if (!listed) throw new Error("The public room was not returned by the server browser.");
       expect(listed.clients).toBe(1);
       expect(listed.maxClients).toBe(8);
       expect(listed.metadata).toMatchObject({
