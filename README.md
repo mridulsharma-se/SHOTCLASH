@@ -68,6 +68,10 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 - npm run build
 - npm audit --omit=dev --audit-level=high
 
+## Matchmaking
+
+See [MATCHMAKING.md](MATCHMAKING.md) for the public server browser, Quick Match flow, private-room authorization boundary, failure handling, and the ranked queue foundation.
+
 ## Multiplayer deployment
 
 Deploy the Vite client as a static frontend and the Colyseus process as a persistent Node.js service. Set VITE_GAME_SERVER_URL to the public HTTP(S) endpoint of the Colyseus server (the SDK upgrades to WebSocket), and PORT on the game server. Do not deploy the authoritative game server as a static Vercel function.
