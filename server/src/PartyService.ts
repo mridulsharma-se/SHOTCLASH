@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { matchMaker, remoteRoomCall } from "@colyseus/core";
+import { matchMaker } from "@colyseus/core";
 import { ARENA, type ArenaMapId } from "../../shared/gameConfig.js";
 
 export type PartyMode = "ffa" | "tdm";
@@ -87,7 +87,11 @@ const defaultInviteCodeStore: PartyInviteCodeStore = {
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options),
-  lock: async (roomId) => { await remoteRoomCall(roomId, "lock"); }
+  lock: async (roomId) => {
+    const callRemoteRoom = matchMaker.remoteRoomCall;
+    if (!callRemoteRoom) throw new Error("Colyseus remote room calls are unavailable.");
+    await callRemoteRoom(roomId, "lock");
+  }
 };
 
 export class PartyServiceError extends Error {
@@ -431,7 +435,7 @@ export class PartyService {
       }
 
       // No additional seat may be reserved after the exact party roster is allocated.
-      await matchMaker.remoteRoomCall(roomId, "lock");
+      await this.matchmaker.lock(roomId);
 
       const matchParties = this.partiesByMatchRoom.get(roomId) ?? new Set<string>();
       for (const pending of selected) {
