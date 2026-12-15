@@ -159,7 +159,7 @@ describe("Colyseus multiplayer rooms", () => {
     }
   }, 25000);
 
-  it("creates TDM teams and lets a second client join a private room by ID", async () => {
+  it("creates TDM teams and joins a configurable private TDM room by invite", async () => {
     const clientA = new Client(serverUrl);
     const clientB = new Client(serverUrl);
     let tdmA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
@@ -189,6 +189,7 @@ describe("Colyseus multiplayer rooms", () => {
         settings: { maxPlayers: 4, scoreLimit: 10, matchMinutes: 3 }
       });
       const privateStateHost = privateHost.state as any;
+      await waitFor(() => typeof privateStateHost.inviteCode === "string" && /^[A-F0-9]{6}$/.test(privateStateHost.inviteCode));
       expect(privateStateHost.inviteCode).toMatch(/^[A-F0-9]{6}$/);
       expect(findPrivateRoom(privateStateHost.inviteCode)).toMatchObject({
         roomId: privateHost.roomId, mode: "tdm", mapId: "cargo",
