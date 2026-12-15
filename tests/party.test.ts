@@ -241,6 +241,7 @@ describe("Colyseus party rooms", () => {
     try {
       leaderRoom = await leaderClient.create("party", { name: "SquadLead", mode: "tdm", mapId: "cargo" });
       await waitFor(() => Boolean((leaderRoom!.state as any).inviteCode));
+      await waitFor(() => (leaderRoom!.state as any).members.size === 1);
       const inviteCode = (leaderRoom.state as any).inviteCode as string;
       await expect(outsiderClient.joinById(leaderRoom.roomId, {
         name: "Intruder",
