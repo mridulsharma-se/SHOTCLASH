@@ -53,6 +53,7 @@ interface ColyseusRoomAvailable {
   maxClients?: unknown;
   locked?: unknown;
   private?: unknown;
+  unlisted?: unknown;
   metadata?: unknown;
 }
 
@@ -115,7 +116,7 @@ export class PublicMatchmakingService {
       const roomType = typeof room.name === "string" ? room.name : "";
       const metadata = asMetadata(room.metadata);
       const mode = asMode(metadata.mode) ?? asMode(roomType);
-      if (!roomId || !mode || metadata.isPublic !== true || room.private === true || room.locked === true) continue;
+      if (!roomId || !mode || metadata.isPublic !== true || room.private === true || room.unlisted === true || room.locked === true) continue;
 
       const parsedClients = Number(room.clients);
       const parsedMaxClients = Number(room.maxClients);
