@@ -210,11 +210,11 @@ describe("Colyseus party rooms", () => {
         inviteCode
       });
       await waitFor(() => (leaderRoom!.state as any).members.size === 2);
-      const memberSessionId = memberRoom.sessionId;
-      leaderRoom.send("party:kick", { sessionId: memberSessionId });
+      const memberSessionId = memberRoom!.sessionId;
+      leaderRoom!.send("party:kick", { sessionId: memberSessionId });
       await waitFor(() => (leaderRoom!.state as any).members.size === 1);
       memberRoom = undefined;
-      expect((leaderRoom.state as any).leaderSessionId).toBe(leaderRoom.sessionId);
+      expect((leaderRoom!.state as any).leaderSessionId).toBe(leaderRoom!.sessionId);
     } finally {
       await memberRoom?.leave().catch(() => undefined);
       await leaderRoom?.leave().catch(() => undefined);
