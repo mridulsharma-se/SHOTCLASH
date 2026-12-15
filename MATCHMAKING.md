@@ -22,7 +22,7 @@ A finished match updates its listing status and locks the room. Colyseus automat
 
 ## Browser and Quick Match
 
-The React menu renders client/src/matchmaking/PublicServerBrowser.tsx. It queries Client.getAvailableRooms("ffa") and Client.getAvailableRooms("tdm"), refreshes every five seconds, and displays:
+The React menu renders client/src/matchmaking/PublicServerBrowser.tsx. It polls the server-filtered GET /api/public-rooms endpoint every five seconds. The endpoint uses the Colyseus matchmaker to return only public, unlocked, non-full rooms with isPublic metadata; private invite rooms and party lobbies are never exposed. The browser displays:
 
 - Mode and match status.
 - Map.
@@ -30,7 +30,7 @@ The React menu renders client/src/matchmaking/PublicServerBrowser.tsx. It querie
 - Remaining open slots.
 - A direct Join Arena action.
 
-The mode filter is derived from the modes supported by the public browser. The current live modes are FFA and TDM.
+The mode filter is derived from the modes returned by the public listing, so future public room types appear automatically. FFA and TDM are currently joinable; a future mode is shown but its Join button stays disabled until the game client supports it.
 
 PublicMatchmakingService owns the client-side matchmaking behavior:
 
