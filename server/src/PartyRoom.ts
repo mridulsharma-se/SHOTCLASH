@@ -170,7 +170,8 @@ export class PartyRoom extends Room<{ state: PartyState }> {
 
   onAuth(_client: Client, options: PartyJoinOptions): boolean {
     const snapshot = partyService.getSnapshot(this.roomId);
-    if (!snapshot || snapshot.members.length === 0) return true;
+    if (!snapshot) return false;
+    if (snapshot.members.length === 0) return true;
     return typeof options?.inviteCode === "string"
       && partyService.canJoinParty(this.roomId, options.inviteCode);
   }
