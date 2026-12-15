@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { ReplayLibrary } from "./components/ReplayLibrary.js";
+import { ReplayRecorder } from "./game/ReplayRecorder.js";
+import { ReplayPlayer } from "./game/ReplayPlayer.js";
+import { loadReplay } from "./game/ReplayStorage.js";
+import type { ReplayFile } from "../../shared/replay.js";
 
-type Screen = "menu" | "game";
+type Screen = "menu" | "game" | "replay";
 type FeedEntry = {
   id: number;
   text: string;
@@ -56,6 +61,10 @@ function readStoredNumber(key: string, fallback: number, min: number, max: numbe
 function readStoredEnum<T extends string>(key: string, fallback: T, allowed: readonly T[]): T {
   const value = readStoredString(key, fallback); return allowed.includes(value as T) ? value as T : fallback;
 }
+function formatReplayTime(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  return Math.floor(safe / 60).toString().padStart(2, "0") + ":" + (safe % 60).toString().padStart(2, "0");
+}
 type GraphicsPreset = "LOW" | "MEDIUM" | "HIGH" | "CUSTOM";
 const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, "CUSTOM">, GraphicsSettings> = {
   LOW: { renderScale: 0.75, shadowQuality: "LOW", textureQuality: "LOW", effectsQuality: "LOW", fieldOfView: 90 },
@@ -96,6 +105,16 @@ export default function App() {
   const [hitMarker, setHitMarker] = useState(false);
   const [matchSeconds, setMatchSeconds] = useState(300);
   const [matchEnd, setMatchEnd] = useState("");
+  const [showReplayLibrary, setShowReplayLibrary] = useState(false);
+  const [replayFile, setReplayFile] = useState<ReplayFile | null>(null);
+  const [replayTime, setReplayTime] = useState(0);
+  const [replayPlaying, setReplayPlaying] = useState(true);
+  const [replaySpeed, setReplaySpeed] = useState(1);
+  const [replayPerspective, setReplayPerspective] = useState("");
+  const [replayView, setReplayView] = useState<"first" | "third">("first");
+  const [recordingReady, setRecordingReady] = useState(false);
+  const [replayId, setReplayId] = useState<string | null>(null);
+  const [replayError, setReplayError] = useState("");
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
@@ -127,6 +146,13 @@ export default function App() {
   const pendingPartyMatchRef = useRef<PartyMatchMeta | null>(null);
   const serverShuttingDown = useRef(false);
   const engineRef = useRef<GameEngine | null>(null);
+  const replayRecorderRef = useRef<ReplayRecorder | null>(null);
+  const replayPlayerRef = useRef<ReplayPlayer | null>(null);
+  const replayPerspectiveRef = useRef("");
+  const replayViewRef = useRef<"first" | "third">("first");
+  replayPerspectiveRef.current = replayPerspective;
+  replayViewRef.current = replayView;
+  const replayMarkers = useMemo(() => replayFile?.events.filter((event) => event.type === "kill" || event.type === "death") ?? [], [replayFile]);
   const launchLock = useRef(false);
   const feedId = useRef(0);
   const playersSignature = useRef("");
@@ -434,6 +460,7 @@ export default function App() {
       }
 
       roomRef.current = room;
+      replayRecorderRef.current = new ReplayRecorder();
       setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
       setActiveRoomCode(privateAction === "public" || privateAction === "party" ? "" : (room.state.inviteCode || room.roomId));
       setActiveMaxPlayers(room.state.maxPlayers ?? 8);
@@ -575,6 +602,14 @@ export default function App() {
         }
       });
 
+      room.onMessage("replayChunk", (chunk: unknown) => {
+        const recorder = replayRecorderRef.current;
+        if (!recorder) return;
+        void recorder.receiveChunk(chunk).then((complete) => {
+          if (recorder.replayId) setReplayId(recorder.replayId);
+          if (complete) setRecordingReady(true);
+        }).catch((cause: unknown) => setReplayError(cause instanceof Error ? cause.message : "Could not save the match replay locally."));
+      });
       room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
         if (event.sessionId !== room?.sessionId) engine?.playRemoteShot(event.sessionId, event.weaponId, event);
       });
@@ -742,6 +777,30 @@ export default function App() {
   }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
   useEffect(() => {
+    if (screen !== "replay" || !replayFile || !canvasRef.current) return;
+    let cancelled = false; let engine: GameEngine | null = null; let raf = 0; let last = 0; let player: ReplayPlayer | null = null;
+    const start = async (): Promise<void> => {
+      engine = new GameEngine(canvasRef.current!, replayFile.header.mapId); await engine.start();
+      if (cancelled || !engine) { engine?.dispose(); return; }
+      engine.setPaused(true); engineRef.current = engine; player = new ReplayPlayer(replayFile); player.setSpeed(replaySpeed); replayPlayerRef.current = player; player.seek(0);
+      const render = (): void => { if (engine && player) engine.applyReplayFrame(player.getFrame().players, replayPerspectiveRef.current, replayViewRef.current); };
+      render(); last = performance.now();
+      const animate = (now: number): void => {
+        if (cancelled || !engine || !player) return;
+        const delta = Math.min(.1, Math.max(0, (now-last)/1000)); last=now; const previous=player.currentTick; player.advance(delta); render();
+        for (const event of player.getEventsBetween(previous,player.currentTick)) {
+          if (event.type==="shot") engine.playReplayShot(event.playerId,event.weaponId,{x:event.x,y:event.y,z:event.z},replayPerspectiveRef.current,replayViewRef.current);
+          else if(event.type==="reload"&&event.playerId===replayPerspectiveRef.current){engine.setWeaponVisual(event.weaponId);engine.playReloadAnimation(WEAPONS[event.weaponId]?.reloadMs??1000);}
+        }
+        setReplayTime(player.currentSeconds);setReplayPlaying(player.isPlaying);raf=requestAnimationFrame(animate);
+      };
+      raf=requestAnimationFrame(animate);
+    };
+    void start().catch(e=>setReplayError(e instanceof Error?e.message:"Could not start replay playback."));
+    return ()=>{cancelled=true;cancelAnimationFrame(raf);player?.pause();replayPlayerRef.current=null;engine?.dispose();if(engineRef.current===engine)engineRef.current=null;};
+  }, [screen,replayFile]);
+
+  useEffect(() => {
     engineRef.current?.setSensitivity(mouseSensitivity);
     engineRef.current?.setAudioVolume(masterVolume);
   }, [mouseSensitivity, masterVolume]);
@@ -794,6 +853,10 @@ export default function App() {
     setActiveRoomCode("");
     setActiveMaxPlayers(8);
     setShowScoreboard(false);
+    setRecordingReady(false);
+    setReplayId(null);
+    setReplayError("");
+    replayRecorderRef.current = null;
   };
 
   const beginMatch = (action: "public" | "create" | "join" | "party", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
@@ -931,6 +994,16 @@ export default function App() {
     partyRoomRef.current?.send("party:kick", { sessionId });
   };
 
+  const openReplayFile = (replay: ReplayFile): void => {
+    setReplayFile(replay); setReplayPerspective(replay.players[0]?.id ?? ""); setReplayView("first");
+    setReplayTime(0); setReplaySpeed(1); setReplayPlaying(true); setShowReplayLibrary(false); setReplayError(""); setScreen("replay");
+  };
+  const watchLatestReplay = async (): Promise<void> => {
+    if (!replayId) return;
+    try { const replay = await loadReplay(replayId); if (!replay) throw new Error("The saved replay could not be found."); openReplayFile(replay); }
+    catch (cause) { setReplayError(cause instanceof Error ? cause.message : "Could not open the saved replay."); }
+  };
+
   const leaveArena = (): void => {
     roomRef.current?.leave();
     roomRef.current = null;
@@ -973,6 +1046,25 @@ export default function App() {
   const isPartyLeader = Boolean(partyInfo && partyInfo.leaderSessionId === partySessionId);
   const partyAllReady = Boolean(partyInfo && partyInfo.members.length > 0
     && partyInfo.members.every((member) => member.ready && member.connected));
+
+  if (screen === "replay" && replayFile) {
+    const durationSeconds=replayFile.durationTicks/replayFile.header.tickRate;
+    const selectedPlayer=replayFile.players.find(p=>p.id===replayPerspective);
+    const currentReplayFrame=replayPlayerRef.current?.getFrame();
+    return <main className="game-screen replay-screen"><canvas ref={canvasRef} className="game-canvas" aria-label="SHOTCLASH match replay"/><div className="game-vignette"/>
+      <header className="replay-topbar"><button className="replay-back" onClick={()=>{replayPlayerRef.current?.pause();setReplayFile(null);setScreen("menu");setShowReplayLibrary(true);}}>← REPLAY LIBRARY</button>
+       <div className="replay-heading"><b>SHOTCLASH <span>REPLAY</span></b><small>{replayFile.header.mapId==="cargo"?"CARGO-02":"INDUSTRIAL-01"} · {replayFile.header.mode.toUpperCase()} · {replayFile.winner||"MATCH ARCHIVE"}{replayFile.header.mode==="tdm"?" · RED "+(currentReplayFrame?.redScore??0)+" — BLUE "+(currentReplayFrame?.blueScore??0):""}</small></div>
+       <div className="replay-view-selectors"><label>PLAYER<select value={replayPerspective} onChange={e=>setReplayPerspective(e.target.value)}>{replayFile.players.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>CAMERA<select value={replayView} onChange={e=>setReplayView(e.target.value as "first"|"third")}><option value="first">FIRST PERSON</option><option value="third">THIRD PERSON</option></select></label></div>
+      </header>
+      <section className="replay-control-panel"><div className="replay-timeline-heading"><span>TIMELINE <i/> {selectedPlayer?.name??"SPECTATOR VIEW"}</span><b>{formatReplayTime(replayTime)} <small>/ {formatReplayTime(durationSeconds)}</small></b></div>
+       <div className="replay-timeline"><input type="range" min={0} max={Math.max(.01,durationSeconds)} step={.05} value={Math.min(replayTime,durationSeconds)} onChange={e=>{const p=replayPlayerRef.current;if(p){const frame=p.seek(Number(e.target.value));engineRef.current?.applyReplayFrame(frame.players,replayPerspectiveRef.current,replayViewRef.current);setReplayTime(p.currentSeconds);setReplayPlaying(p.isPlaying);}}}/>
+        {replayMarkers.map((event,index)=><button key={event.tick+":"+event.type+":"+index} className={"replay-marker "+event.type} style={{left:(event.tick/Math.max(1,replayFile.durationTicks)*100)+"%"}} title={event.type==="kill"?"Kill marker":"Death marker"} aria-label={event.type==="kill"?"Jump to kill":"Jump to death"} onClick={()=>{const p=replayPlayerRef.current;if(!p)return;p.pause();const frame=p.seek(event.tick/replayFile.header.tickRate);engineRef.current?.applyReplayFrame(frame.players,replayPerspectiveRef.current,replayViewRef.current);setReplayTime(p.currentSeconds);setReplayPlaying(false);}}/>)}
+       </div>
+       <div className="replay-controls-row"><div className="replay-transport"><button onClick={()=>{const p=replayPlayerRef.current;if(!p)return;const f=p.seek(Math.max(0,p.currentSeconds-5));engineRef.current?.applyReplayFrame(f.players,replayPerspectiveRef.current,replayViewRef.current);setReplayTime(p.currentSeconds);}}>−5 SEC</button><button className="replay-play-button" onClick={()=>{const p=replayPlayerRef.current;if(!p)return;p.toggle();setReplayPlaying(p.isPlaying);}}>{replayPlaying?"Ⅱ PAUSE":"▶ PLAY"}</button><button onClick={()=>{const p=replayPlayerRef.current;if(!p)return;const f=p.seek(Math.min(p.durationSeconds,p.currentSeconds+5));engineRef.current?.applyReplayFrame(f.players,replayPerspectiveRef.current,replayViewRef.current);setReplayTime(p.currentSeconds);}}>+5 SEC</button></div>
+        <label className="replay-speed">SPEED<select value={replaySpeed} onChange={e=>{const speed=Number(e.target.value);setReplaySpeed(speed);replayPlayerRef.current?.setSpeed(speed);}}><option value={.25}>0.25×</option><option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select></label><span className="replay-marker-legend"><i className="kill"/> KILL <i className="death"/> DEATH</span>
+       </div>
+      </section></main>;
+  }
 
   if (screen === "game") {
     return (
@@ -1106,6 +1198,8 @@ export default function App() {
                   </div>
                 ))}
               </div>
+              {recordingReady && <button className="overlay-secondary" onClick={() => void watchLatestReplay()}>WATCH MATCH REPLAY ↗</button>}
+              {replayError && <p className="replay-error">{replayError}</p>}
               <button className="overlay-primary" onClick={leaveArena}>RETURN TO MENU <b>→</b></button>
             </section>
           </div>
@@ -1126,6 +1220,7 @@ export default function App() {
           <span className="brand-mark">SC</span><span>SHOT<span className="wordmark-light">CLASH</span></span>
         </a>
         <div className="header-meta"><span className="live-dot" /> BROWSER FPS <i /> EARLY ACCESS BUILD 0.1</div>
+        <button className="header-link replay-library-trigger" onClick={() => setShowReplayLibrary(true)}>REPLAYS</button>
         <a className="header-link" href="https://github.com/mridulsharma-se/SHOTCLASH" target="_blank" rel="noreferrer">GITHUB ↗</a>
       </header>
 
@@ -1333,6 +1428,7 @@ export default function App() {
         <div className="footer-note">BUILT FOR THE WEB. MADE FOR THE CLASH.</div>
         <div className="version">SHOTCLASH © 2026</div>
       </footer>
+      {showReplayLibrary && <ReplayLibrary onClose={() => setShowReplayLibrary(false)} onOpen={openReplayFile} />}
     </main>
   );
 }

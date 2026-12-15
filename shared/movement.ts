@@ -8,6 +8,8 @@ export interface MovementInput {
   jump: boolean;
   sprint: boolean;
   yaw: number;
+  /** Vertical look angle for first-person replay cameras. */
+  pitch?: number;
 }
 
 export interface PlayerMovementState {
@@ -28,6 +30,7 @@ export function parseMovementInput(value: unknown): MovementInput | null {
   const payload = value as Record<string, unknown>;
   if (!Number.isSafeInteger(payload.sequence) || (payload.sequence as number) < 1) return null;
   if (!Number.isFinite(payload.forward) || !Number.isFinite(payload.strafe) || !Number.isFinite(payload.yaw)) return null;
+  if (payload.pitch !== undefined && !Number.isFinite(payload.pitch)) return null;
   if (typeof payload.jump !== "boolean" || typeof payload.sprint !== "boolean") return null;
   let forward = clamp(payload.forward as number, -1, 1);
   let strafe = clamp(payload.strafe as number, -1, 1);
@@ -36,7 +39,8 @@ export function parseMovementInput(value: unknown): MovementInput | null {
   return {
     sequence: payload.sequence as number, forward, strafe,
     jump: payload.jump, sprint: payload.sprint,
-    yaw: normalizeYaw(payload.yaw as number)
+    yaw: normalizeYaw(payload.yaw as number),
+    ...(payload.pitch !== undefined ? { pitch: clamp(payload.pitch as number, -1.38, 1.38) } : {})
   };
 }
 
