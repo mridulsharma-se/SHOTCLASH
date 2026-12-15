@@ -50,6 +50,7 @@ interface ColyseusRoomAvailable {
   clients?: unknown;
   maxClients?: unknown;
   locked?: unknown;
+  private?: unknown;
   metadata?: unknown;
 }
 
@@ -81,25 +82,28 @@ function asStatus(metadata: PublicRoomMetadata): PublicRoomStatus {
  * so a stale browser card cannot be used as a private-room ID entry point.
  */
 export class PublicMatchmakingService {
-  constructor(private readonly client: Client) {}
+  constructor(private readonly client: Client, private readonly serverUrl: string) {}
 
   async listPublicRooms(): Promise<PublicRoomSummary[]> {
-    const [ffaResult, tdmResult] = await Promise.allSettled([
-      this.client.getAvailableRooms("ffa"),
-      this.client.getAvailableRooms("tdm")
-    ]);
-
-    if (ffaResult.status === "rejected" && tdmResult.status === "rejected") {
+    let rawRooms: ColyseusRoomAvailable[];
+    try {
+      const baseUrl = this.serverUrl.endsWith("/") ? this.serverUrl.slice(0, -1) : this.serverUrl;
+      const response = await fetch(baseUrl + "/api/public-rooms", {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      if (!response.ok) {
+        throw new Error("Public room listing returned HTTP " + response.status + ".");
+      }
+      const payload: unknown = await response.json();
+      if (!Array.isArray(payload)) throw new Error("Public room listing response was invalid.");
+      rawRooms = payload as ColyseusRoomAvailable[];
+    } catch {
       throw new MatchmakingError(
         "LIST_FAILED",
         "The public server list is unavailable. Check your connection and try again."
       );
     }
-
-    const rawRooms: ColyseusRoomAvailable[] = [
-      ...(ffaResult.status === "fulfilled" ? ffaResult.value as unknown as ColyseusRoomAvailable[] : []),
-      ...(tdmResult.status === "fulfilled" ? tdmResult.value as unknown as ColyseusRoomAvailable[] : [])
-    ];
 
     const unique = new Map<string, PublicRoomSummary>();
     for (const room of rawRooms) {
@@ -107,7 +111,7 @@ export class PublicMatchmakingService {
       const roomType = typeof room.name === "string" ? room.name : "";
       const metadata = asMetadata(room.metadata);
       const mode = asMode(metadata.mode) ?? asMode(roomType);
-      if (!roomId || !mode || metadata.isPublic === false) continue;
+      if (!roomId || !mode || metadata.isPublic !== true || room.private === true || room.locked === true) continue;
 
       const parsedClients = Number(room.clients);
       const parsedMaxClients = Number(room.maxClients);
@@ -127,7 +131,7 @@ export class PublicMatchmakingService {
         availableSlots,
         status,
         locked,
-        joinable: !locked && availableSlots > 0 && status !== "finished"
+        joinable: !locked && room.private !== true && availableSlots > 0 && status !== "finished"
       });
     }
 
