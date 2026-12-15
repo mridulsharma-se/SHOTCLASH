@@ -26,7 +26,7 @@ Last updated: 2026-12-16
 - [x] CI workflow, environment example, architecture and contribution docs.
 - [x] Unit tests for shared combat math.
 - [x] Multi-client Colyseus integration tests for movement sequencing/reconciliation, FFA hitscan kills, moving-target rewind, future/expired/replayed shots, fire cadence, malformed-message rate limiting, reload timing, weapon range, INDUSTRIAL-01/CARGO-02 cover, eight-pellet shotgun damage, TDM friendly-fire and private room joins.
-- [x] Deterministic unit tests for shot timestamp boundaries, historical interpolation/life boundaries, bounded history count/retention and repeatable secret-seeded pellet spread.
+- [x] Deterministic unit tests for shot timestamp boundaries, historical interpolation/life boundaries, bounded history count/retention, rolling-window combat rate limiting and repeatable secret-seeded pellet spread.
 - [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
 - [x] Offline Training Range with five respawning targets (three moving, two stationary), weapon switching, reloads, score and accuracy tracking.
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.

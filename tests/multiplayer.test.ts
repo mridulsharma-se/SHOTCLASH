@@ -85,24 +85,6 @@ async function moveWithInput(
   }
 }
 
-async function driveUntilZ(room: any, sessionId: string, targetZ: number): Promise<void> {
-  const startZ = room.state?.players?.get(sessionId)?.z;
-  if (!Number.isFinite(startZ)) throw new Error("Lag-compensation test target did not spawn.");
-  const direction = targetZ > startZ ? 1 : -1;
-  const forward = direction > 0 ? -1 : 1; // yaw 0: forward is -Z, backward is +Z.
-  for (let attempt = 0; attempt < 200; attempt += 1) {
-    const player = room.state?.players?.get(sessionId);
-    if (player && (direction > 0 ? player.z >= targetZ : player.z <= targetZ)) return;
-    sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw: 0 });
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  const player = room.state?.players?.get(sessionId);
-  throw new Error(
-    "Timed out accelerating test target to lag-compensation position: " +
-    JSON.stringify({ targetZ, z: player?.z, vz: player?.vz, ack: player?.lastProcessedInput })
-  );
-}
-
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
   for (let attempt = 0; attempt < 300; attempt += 1) {
     const player = room.state?.players?.get(sessionId);
@@ -348,12 +330,16 @@ describe("Colyseus multiplayer rooms", () => {
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 3);
-      await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
-      await driveUntilZ(roomC, roomC.sessionId, -18.2);
 
+      // Build sprint speed in the clear east-west lane, away from central cover.
+      await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 1200);
+      const historicalX = state.players.get(roomC.sessionId)?.x;
+      expect(historicalX).toBeGreaterThan(25.5);
       const shotTimestamp = Date.now();
-      await moveWithInput(roomC, roomC.sessionId, -1, 0, 150);
-      expect(state.players.get(roomC.sessionId)?.z).toBeGreaterThan(-17.2);
+
+      // Continue along the same lane so the present-time target is outside the historical ray.
+      await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 150);
+      expect(state.players.get(roomC.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
       expect(state.players.get(roomC.sessionId)?.health).toBe(66);
@@ -362,7 +348,7 @@ describe("Colyseus multiplayer rooms", () => {
       await roomB?.leave();
       await roomC?.leave();
     }
-  }, 35000);
+  }, 25000);
 
   it("rejects future, expired and replayed shots and enforces weapon cadence", async () => {
     const clientA = new Client(serverUrl), clientB = new Client(serverUrl);

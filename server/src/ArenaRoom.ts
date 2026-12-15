@@ -8,7 +8,7 @@ import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/ar
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
-import { createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -309,11 +309,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
 
   private consumeCombatMessage(sessionId: string, now: number): boolean {
     const timestamps = this.combatMessageWindows.get(sessionId) ?? [];
-    while (timestamps.length > 0 && now - timestamps[0]! >= 1000) timestamps.shift();
-    if (timestamps.length >= 30) return false;
-    timestamps.push(now);
-    this.combatMessageWindows.set(sessionId, timestamps);
-    return true;
+    const allowed = allowWithinRollingWindow(timestamps, now);
+    if (allowed) this.combatMessageWindows.set(sessionId, timestamps);
+    return allowed;
   }
 
   private capturePlayerHistory(timestamp: number): void {
