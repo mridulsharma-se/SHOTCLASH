@@ -26,6 +26,15 @@ The server owns weapon cadence, ammunition, reload timing, spread, hitscan, dama
 
 Colyseus 0.18 exposes public FFA/TDM rooms and private rooms joined by six-character invite codes. Public matchmaking is filtered by selected map ID. Player state is synchronized through Schema; the movement acknowledgement and server tick travel with the authoritative player state. On unexpected drops the server reserves the same player seat for 25 seconds, marks the player disconnected, clears held input, and preserves match state and sequence history. The SDK automatically retries temporary drops; successful reconnection resumes the same session/player instead of creating a duplicate. Permanent leave cleanup removes the player and all per-session movement/combat state. The client keeps its input sequence alive through a reconnect and resumes sending from the next sequence. The client uses `VITE_GAME_SERVER_URL`; the server listens on `PORT`.
 
+## Party and squad lifecycle
+
+- `server/src/PartyService.ts` owns typed party records, eight-character unique invite codes, membership indexes, readiness, leader permissions, connection state, leadership transfer, and matchmaking queue validation. Party state is transient and authoritative on the process hosting its Colyseus party room.
+- `server/src/PartyRoom.ts` is a dedicated private Colyseus lobby. Its schema publishes the invite code, leader, mode/map, phase, roster, readiness, and connection status. Every state-changing action is validated against the sender's server-issued party-room session ID. Only the leader may change squad settings, kick members, cancel matchmaking, or start a search; every member must be connected and ready before launch.
+- Squads are capped at four players, matching a half-team in the eight-player arena. A party search groups compatible FFA/TDM and map selections, reserves all party seats in a dedicated `party-ffa`/`party-tdm` room before sending any seat reservation, then each client consumes its own server-issued Colyseus reservation. These rooms are private to the party matchmaker and are not eligible for existing public or private room matchmaking.
+- The existing `ffa`, `tdm`, and `private` room definitions and their join flows are unchanged. Party invites use a separate `/api/party/:code` lookup; party-room metadata allows invite lookup to find the owning room across Colyseus processes. Party match disposal notifies the originating party lobbies so their members can ready up again.
+- If the leader disconnects or leaves, leadership transfers to the earliest joined connected member (or the earliest remaining member if everyone is disconnected). A disconnected member remains reserved for the normal 25-second party reconnection window; an interrupted search is cancelled and the squad must ready up again.
+- The queue batches compatible parties on the party-room host process and waits up to nine seconds before deploying a lone squad. In a multi-replica deployment, party invite lookup and room seat reservations use Colyseus' shared driver, but queue aggregation is currently process-local; cross-replica queue coordination is a production follow-up.
+
 ## Rendering, maps, and collision contract
 
 Three.js renders INDUSTRIAL-01 or CARGO-02 and the first-person weapons. The selected map ID selects matching visual geometry and shared gameplay blocker volumes. The local controller and server both use the same AABB movement collision function; hitscan occlusion uses those same blockers. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport.
@@ -44,7 +53,7 @@ The offline Training Range and Bot Skirmish bypass the room connection entirely.
 
 ## Asset provenance
 
-Current arena props, map dressing, seeded floor/wall relief textures, brushed-metal surfaces, practice targets, remote-player stand-ins, and first-person weapon silhouettes are original project assets authored in `client/src/game/GameEngine.ts` and `client/src/game/IndustrialDressing.ts`. The INDUSTRIAL-01 and CARGO-02 map upgrade adds no third-party model, texture, font, or sound. Record every later GLB, texture, font, or sound in `ASSET_CREDITS.md` with its author, source, licence, and modifications. Original weapon and rigged-character exporters are authored at `tools/blender/generate_weapon_pack.py` and `tools/blender/generate_character_pack.py`; CI validates the generators and inspects generated weapon assets before they are committed.
+Current arena props, map dressing, seeded floor/wall relief textures, brushed-metal surfaces and practice targets are original project assets authored in `client/src/game/GameEngine.ts` and `client/src/game/IndustrialDressing.ts`. The five first-person weapon GLBs are original Blender assets loaded through `WeaponAssetLoader`. Remote players and offline bots use original red/blue rigged soldier GLBs through `CharacterAssets`, with a procedural fallback when a model is missing or fails to load. The character templates are cloned with `SkeletonUtils.clone()` and each instance owns its mixer/actions; model geometry/materials are shared until engine disposal. A GLTF smoke test checks independent skeletons/mixers across simultaneous player clones and verifies shared resources are not released until template disposal. Record every later GLB, texture, font, or sound in `ASSET_CREDITS.md` with its author, source, licence, and modifications. The Blender generators live at `tools/blender/generate_weapon_pack.py` and `tools/blender/generate_character_pack.py`; feature-branch CI re-imports and validates generated weapon and character GLBs before committing them.
 
 ## Future expansion
 
@@ -52,3 +61,14 @@ Current arena props, map dressing, seeded floor/wall relief textures, brushed-me
 - Server-side aim plausibility checks, telemetry, and production anti-cheat monitoring.
 - Persistent identities, progression, cosmetics, and PostgreSQL.
 - Production hosting, monitoring, and additional automated network-condition testing.
+
+
+## Production deployment and process boundaries
+
+The default production topology is one persistent Node.js process/container using Colyseus LocalPresence and LocalDriver. When REDIS_URL is configured, the server selects RedisPresence and RedisDriver, and the private invite registry is stored in shared Presence hashes with atomic invite-code reservation and a reverse room index.
+
+Multiple replicas require the same REDIS_URL on every process, SHOTCLASH_REPLICA_COUNT set to the actual count, and a unique PUBLIC_SERVER_URL per process. Each room's WebSocket must reach the process that owns that room, using the room's advertised publicAddress/direct process routing or an equivalent supported load-balancer strategy. The application fails fast when a replica count above one is declared without Redis and a public address. CI starts two Redis-backed server processes and verifies shared matchmaking, private invite lookup/join, and cross-process reconnection. Validate routing with the real production load balancer before increasing replicas.
+
+Colyseus handles SIGTERM and SIGINT. The server marks readiness false before draining; Colyseus excludes the process from matchmaking and locks its rooms. Each room sends a shutdown summary to connected clients, stops accepting gameplay actions, retains the scoreboard during an eight-second drain window, then disconnects. Colyseus subsequently disposes rooms and closes the transport. Match state is not durably persisted: the summary is delivered to connected clients, not written to a database.
+
+See DEPLOYMENT.md for the operational configuration and reverse-proxy example.

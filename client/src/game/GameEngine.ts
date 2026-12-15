@@ -25,6 +25,8 @@ import {
   type NavigationGrid
 } from "./BotAI.js";
 import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
+import { SpectatorController } from "./SpectatorController.js";
+import type { KillcamPayload, SpectatorControllerState, SpectatorSnapshot, SpectatorTarget } from "../../../shared/spectator.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -47,6 +49,7 @@ export interface NetworkHandlers {
   onShoot?: (aim: { yaw: number; pitch: number; sequence: number; clientTimestamp: number }) => void;
   onReload?: () => void;
   onEquip?: (weaponId: WeaponId) => void;
+  onAim?: (aim: { yaw: number; pitch: number }) => void;
 }
 
 type PracticeEvent = "hit" | "kill" | "damage" | "respawn";
@@ -220,6 +223,7 @@ export class GameEngine {
   private readonly arenaBlockers: readonly ArenaAabb[];
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(76, 1, 0.08, 180);
+  private readonly spectatorController: SpectatorController;
   private readonly clock = new THREE.Clock();
   private readonly audio = new GameAudio();
   private renderer!: THREE.WebGLRenderer;
@@ -262,7 +266,10 @@ export class GameEngine {
   private aiming = false;
   private disposed = false;
   private paused = false;
+  private spectatorActive = false;
   private pointerLockObserved = false;
+  private lastAimSentAt = 0;
+  private onSpectatorState?: (state: SpectatorControllerState) => void;
   private onPauseChange?: (paused: boolean) => void;
   private onDamageDirection?: (angle: number) => void;
   private handlers: NetworkHandlers = {};
@@ -307,6 +314,8 @@ export class GameEngine {
     this.mapId = mapId;
     this.arenaBlockers = getArenaBlockers(mapId);
     this.practiceNavigationGrid = createNavigationGrid(this.arenaBlockers);
+    this.spectatorController = new SpectatorController(this.camera);
+    this.spectatorController.setStateChangeHandler((state) => this.onSpectatorState?.(state));
   }
 
   async start(): Promise<void> {
@@ -334,6 +343,72 @@ export class GameEngine {
 
   setDamageDirectionHandler(handler?: (angle: number) => void): void {
     this.onDamageDirection = handler;
+  }
+
+  setSpectatorStateHandler(handler?: (state: SpectatorControllerState) => void): void {
+    this.onSpectatorState = handler;
+    this.spectatorController.setStateChangeHandler(handler);
+  }
+
+  setSpectatorTargets(targets: SpectatorTarget[]): void {
+    this.spectatorController.setTargets(targets);
+  }
+
+  setSpectatorTarget(target: SpectatorTarget | null): void {
+    this.spectatorController.setSelectedTarget(target);
+  }
+
+  pushSpectatorFrame(frame: SpectatorSnapshot): void {
+    this.spectatorController.addLiveFrame(frame);
+  }
+
+  getNextSpectatorTargetId(direction: -1 | 1): string | null {
+    return this.spectatorController.getNextTargetId(direction);
+  }
+
+  beginKillcam(payload: KillcamPayload): void {
+    this.activateSpectatorRuntime();
+    this.spectatorController.startKillcam(payload);
+  }
+
+  enterSpectatorWaiting(): void {
+    this.activateSpectatorRuntime();
+    this.spectatorController.startWaiting();
+  }
+
+  skipKillcam(): void {
+    this.spectatorController.skipKillcam();
+  }
+
+  toggleSpectatorCamera(): void {
+    this.spectatorController.toggleCameraMode();
+  }
+
+  enterFreeCamera(): void {
+    this.activateSpectatorRuntime();
+    this.spectatorController.setTargets([]);
+    this.spectatorController.startFreeCamera();
+  }
+
+  endSpectating(): void {
+    this.spectatorController.stop();
+    this.spectatorController.setTargets([]);
+    this.spectatorActive = false;
+    this.weaponGroup.visible = true;
+    this.paused = false;
+    this.keys.clear();
+    this.firing = false;
+    this.aiming = false;
+  }
+
+  private activateSpectatorRuntime(): void {
+    this.spectatorActive = true;
+    this.paused = false;
+    this.keys.clear();
+    this.firing = false;
+    this.aiming = false;
+    this.weaponGroup.visible = false;
+    if (document.pointerLockElement === this.canvas) document.exitPointerLock();
   }
 
   setPaused(paused: boolean): void {
@@ -1950,13 +2025,14 @@ export class GameEngine {
 
   private handleCanvasClick = (): void => {
     if (this.paused) return;
+    if (this.spectatorActive && this.spectatorController.getState().mode !== "free") return;
     if (document.pointerLockElement !== this.canvas) {
       this.canvas.requestPointerLock();
     }
   };
 
   private handleMouseDown = (event: MouseEvent): void => {
-    if (this.paused || document.pointerLockElement !== this.canvas) return;
+    if (this.paused || this.spectatorActive || document.pointerLockElement !== this.canvas) return;
     if (event.button === 0) {
       this.firing = true;
       this.fireWeapon();
@@ -1995,7 +2071,7 @@ export class GameEngine {
     this.firing = false;
     this.aiming = false;
     this.keys.clear();
-    if (this.pointerLockObserved && !this.paused && !this.disposed) this.setPaused(true);
+    if (this.pointerLockObserved && !this.paused && !this.disposed && !this.spectatorActive) this.setPaused(true);
   };
 
   private handleContextMenu = (event: MouseEvent): void => {
@@ -2003,22 +2079,37 @@ export class GameEngine {
   };
 
   private handleWheel = (event: WheelEvent): void => {
-    if (!this.aiming || this.weaponId !== "sniper" || event.deltaY === 0) return;
+    if (this.spectatorActive || !this.aiming || this.weaponId !== "sniper" || event.deltaY === 0) return;
     event.preventDefault();
     this.sniperZoomFov = THREE.MathUtils.clamp(this.sniperZoomFov + Math.sign(event.deltaY) * 2, 30, 56);
   };
 
   private handleMouseMove = (event: MouseEvent): void => {
     if (this.paused || document.pointerLockElement !== this.canvas) return;
+    if (this.spectatorActive) {
+      this.spectatorController.handleMouseMove(event.movementX, event.movementY, this.sensitivity);
+      return;
+    }
     const aimScale = this.aiming ? 0.72 : 1;
     this.yaw -= event.movementX * this.sensitivity * aimScale;
     this.pitch -= event.movementY * this.sensitivity * aimScale;
     this.pitch = THREE.MathUtils.clamp(this.pitch, -1.38, 1.38);
+    const now = performance.now();
+    if (now - this.lastAimSentAt >= 50) {
+      this.lastAimSentAt = now;
+      this.handlers.onAim?.({ yaw: this.yaw, pitch: this.pitch });
+    }
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     if (this.paused) return;
     this.keys.add(event.code);
+    if (this.spectatorActive) {
+      this.spectatorController.setKey(event.code, true);
+      if (event.code === "KeyC" && !event.repeat) this.toggleSpectatorCamera();
+      if (event.code === "Space") event.preventDefault();
+      return;
+    }
     if (event.code === "Space") event.preventDefault();
     if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
     const weaponKeys: Record<string, WeaponId> = {
@@ -2037,6 +2128,7 @@ export class GameEngine {
 
   private handleKeyUp = (event: KeyboardEvent): void => {
     this.keys.delete(event.code);
+    this.spectatorController.setKey(event.code, false);
   };
 
   private handleResize = (): void => {
@@ -2084,60 +2176,64 @@ export class GameEngine {
     }
 
     const delta = Math.min(this.clock.getDelta(), 0.1);
-    this.accumulator += delta;
-    while (this.accumulator >= MOVEMENT.fixedDeltaSeconds) {
-      this.updateMovement(MOVEMENT.fixedDeltaSeconds);
-      this.world.step();
-      this.accumulator -= MOVEMENT.fixedDeltaSeconds;
-    }
-
-    const position = this.playerBody.translation();
-    const velocity = this.movementState;
-    this.camera.position.set(position.x, position.y + 0.55, position.z);
-    this.camera.rotation.order = "YXZ";
-    this.camera.rotation.y = this.yaw;
-    this.camera.rotation.x = this.pitch + this.cameraRecoil;
-    const aimFov = this.weaponId === "sniper" ? this.sniperZoomFov : WEAPON_VIEWMODELS[this.weaponId].aimFov;
-    const targetFov = this.aiming ? aimFov : 76;
-    const nextFov = THREE.MathUtils.lerp(this.camera.fov, targetFov, 1 - Math.exp(-13 * delta));
-    if (Math.abs(nextFov - this.camera.fov) > 0.01) {
-      this.camera.fov = nextFov;
-      this.camera.updateProjectionMatrix();
-    }
-
     const now = performance.now();
-    const moving = Math.abs(velocity.x) + Math.abs(velocity.z) > 0.7;
-    const bob = moving ? Math.sin(performance.now() * 0.012) * 0.008 : 0;
-    const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
-    const footstepInterval = sprinting ? 285 : 390;
-    if (moving && position.y < 1.12 && now - this.lastFootstepAt > footstepInterval) {
-      this.audio.playFootstep(sprinting);
-      this.lastFootstepAt = now;
-    }
-    const reloadProgress = this.reloadAnimationActive
-      ? Math.min(1, (now - this.reloadAnimationStart) / this.reloadAnimationDuration)
-      : 0;
-    if (this.reloadAnimationActive && reloadProgress >= 1) this.reloadAnimationActive = false;
-    const reloadSwing = this.reloadAnimationActive ? Math.sin(reloadProgress * Math.PI) : 0;
-    const weaponViewmodel = WEAPON_VIEWMODELS[this.weaponId];
-    const adsOffset = getWeaponAdsPosition(this.weaponId, this.weaponAdsMarker);
-    const targetPosition = this.aiming ? adsOffset : weaponViewmodel.hipOffset;
-    const weaponBlend = 1 - Math.exp(-16 * delta);
-    this.weaponGroup.position.x = THREE.MathUtils.lerp(this.weaponGroup.position.x, targetPosition[0], weaponBlend);
-    this.weaponGroup.position.y = targetPosition[1] + bob - reloadSwing * 0.16;
-    this.weaponGroup.position.z = targetPosition[2] + this.weaponRecoil * 0.75 + reloadSwing * 0.1;
-    this.weaponGroup.rotation.x = this.weaponRecoil * 0.72 - reloadSwing * 0.58;
-    this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
-    this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));
+    if (this.spectatorActive) {
+      this.spectatorController.update(delta);
+    } else {
+      this.accumulator += delta;
+      while (this.accumulator >= MOVEMENT.fixedDeltaSeconds) {
+        this.updateMovement(MOVEMENT.fixedDeltaSeconds);
+        this.world.step();
+        this.accumulator -= MOVEMENT.fixedDeltaSeconds;
+      }
 
-    const activeWeapon = WEAPONS[this.weaponId];
-    if (this.firing && activeWeapon.automatic && now - this.lastLocalShotAt >= activeWeapon.fireIntervalMs) {
-      this.fireWeapon();
-    }
+      const position = this.playerBody.translation();
+      const velocity = this.movementState;
+      this.camera.position.set(position.x, position.y + 0.55, position.z);
+      this.camera.rotation.order = "YXZ";
+      this.camera.rotation.y = this.yaw;
+      this.camera.rotation.x = this.pitch + this.cameraRecoil;
+      const aimFov = this.weaponId === "sniper" ? this.sniperZoomFov : WEAPON_VIEWMODELS[this.weaponId].aimFov;
+      const targetFov = this.aiming ? aimFov : 76;
+      const nextFov = THREE.MathUtils.lerp(this.camera.fov, targetFov, 1 - Math.exp(-13 * delta));
+      if (Math.abs(nextFov - this.camera.fov) > 0.01) {
+        this.camera.fov = nextFov;
+        this.camera.updateProjectionMatrix();
+      }
 
-    const flashActive = now < this.shootFlashUntil;
-    this.muzzleFlash.visible = flashActive;
-    this.muzzleLight.intensity = flashActive ? WEAPON_VIEWMODELS[this.weaponId].muzzleLightIntensity : 0;
+      const moving = Math.abs(velocity.x) + Math.abs(velocity.z) > 0.7;
+      const bob = moving ? Math.sin(now * 0.012) * 0.008 : 0;
+      const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+      const footstepInterval = sprinting ? 285 : 390;
+      if (moving && position.y < 1.12 && now - this.lastFootstepAt > footstepInterval) {
+        this.audio.playFootstep(sprinting);
+        this.lastFootstepAt = now;
+      }
+      const reloadProgress = this.reloadAnimationActive
+        ? Math.min(1, (now - this.reloadAnimationStart) / this.reloadAnimationDuration)
+        : 0;
+      if (this.reloadAnimationActive && reloadProgress >= 1) this.reloadAnimationActive = false;
+      const reloadSwing = this.reloadAnimationActive ? Math.sin(reloadProgress * Math.PI) : 0;
+      const weaponViewmodel = WEAPON_VIEWMODELS[this.weaponId];
+      const adsOffset = getWeaponAdsPosition(this.weaponId, this.weaponAdsMarker);
+      const targetPosition = this.aiming ? adsOffset : weaponViewmodel.hipOffset;
+      const weaponBlend = 1 - Math.exp(-16 * delta);
+      this.weaponGroup.position.x = THREE.MathUtils.lerp(this.weaponGroup.position.x, targetPosition[0], weaponBlend);
+      this.weaponGroup.position.y = targetPosition[1] + bob - reloadSwing * 0.16;
+      this.weaponGroup.position.z = targetPosition[2] + this.weaponRecoil * 0.75 + reloadSwing * 0.1;
+      this.weaponGroup.rotation.x = this.weaponRecoil * 0.72 - reloadSwing * 0.58;
+      this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
+      this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));
+
+      const activeWeapon = WEAPONS[this.weaponId];
+      if (this.firing && activeWeapon.automatic && now - this.lastLocalShotAt >= activeWeapon.fireIntervalMs) {
+        this.fireWeapon();
+      }
+
+      const flashActive = now < this.shootFlashUntil;
+      this.muzzleFlash.visible = flashActive;
+      this.muzzleLight.intensity = flashActive ? WEAPON_VIEWMODELS[this.weaponId].muzzleLightIntensity : 0;
+    }
 
     for (const remote of this.remotes.values()) {
       const renderAt = now - MOVEMENT.remoteInterpolationDelayMs;
@@ -2184,6 +2280,7 @@ export class GameEngine {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.spectatorController.stop();
     cancelAnimationFrame(this.animationFrame);
     if (this.practiceReloadTimer !== null) window.clearTimeout(this.practiceReloadTimer);
     document.exitPointerLock?.();

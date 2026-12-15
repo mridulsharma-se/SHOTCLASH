@@ -70,13 +70,12 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 
 ## Multiplayer deployment
 
-Deploy the Vite client as a static frontend and the Colyseus process as a persistent Node.js service. Set VITE_GAME_SERVER_URL to the public HTTP(S) endpoint of the Colyseus server (the SDK upgrades to WebSocket), and PORT on the game server. Do not deploy the authoritative game server as a static Vercel function.
+SHOTCLASH runs as a persistent Node.js/Colyseus service, not a serverless function. The production Docker image compiles the server to JavaScript, serves the built Vite frontend, exposes liveness/readiness checks, and supports graceful shutdown.
 
-For a single-container deployment, run `docker compose up --build -d`. The container serves the built client, invite-code API, health endpoint and Colyseus WebSocket from port 2567. Set `VITE_GAME_SERVER_URL` at build time only when the browser and server use different public origins; leave it empty for same-origin deployment.
-
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker Compose, production container hosting, HTTPS/WSS reverse-proxy configuration, environment variables, health monitoring, Redis-backed multi-process configuration, and the single-replica default.
 ## Asset generation
 
-Procedural industrial surface textures and arena dressing are generated at runtime. Original Blender Python generators for the weapon pack and rigged red/blue soldier characters are included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
+Procedural industrial surface textures and arena dressing are generated at runtime. Original Blender Python generators for the five weapon viewmodels and rigged red/blue soldiers are included; see `tools/blender/README.md`. Remote players and offline bots share a GLTFLoader/AnimationMixer character system with SkeletonUtils cloning and procedural fallbacks. Feature-branch CI provisions official Blender 4.2.23, generates and re-import-validates both character GLBs, runs a multi-instance animation/resource-lifecycle smoke test, uploads the preview renders and commits the binaries plus manifest only to `feat/shotclash-complete-game`.
 
 ## Project documents
 
