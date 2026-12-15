@@ -10,6 +10,7 @@ import {
   MAX_PARTY_MEMBERS,
   PartyService,
   PartyServiceError,
+  type PartyInviteCodeStore,
   type PartySeatReservation
 } from "../server/src/PartyService.js";
 
@@ -41,6 +42,20 @@ function createMember(sessionId: string, name = sessionId) {
   return { sessionId, name };
 }
 
+function createMemoryInviteStore(): PartyInviteCodeStore {
+  const codes = new Map<string, string>();
+  return {
+    reserve: async (code, roomId) => {
+      if (codes.has(code)) return false;
+      codes.set(code, roomId);
+      return true;
+    },
+    release: async (code, roomId) => {
+      if (codes.get(code) === roomId) codes.delete(code);
+    }
+  };
+}
+
 function makeReservation(roomId: string, sessionId: string): PartySeatReservation {
   return {
     name: "party-ffa",
@@ -51,14 +66,15 @@ function makeReservation(roomId: string, sessionId: string): PartySeatReservatio
 }
 
 describe("PartyService", () => {
-  it("creates unique invite codes and enforces party capacity and invite validation", () => {
+  it("creates unique invite codes and enforces party capacity and invite validation", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
-      joinById: async () => makeReservation("match", "reserved")
-    });
-    service.createParty("party-a", "ffa", "industrial");
+      joinById: async () => makeReservation("match", "reserved"),
+      lock: async () => undefined
+    }, createMemoryInviteStore());
+    await service.createParty("party-a", "ffa", "industrial");
     service.addLeader("party-a", createMember("a"));
-    service.createParty("party-b", "tdm", "cargo");
+    await service.createParty("party-b", "tdm", "cargo");
     service.addLeader("party-b", createMember("party-b-leader"));
 
     const partyA = service.getSnapshot("party-a")!;
@@ -76,12 +92,13 @@ describe("PartyService", () => {
     expect(service.findPartyByInviteCode(partyA.inviteCode)).toBeUndefined();
   });
 
-  it("restricts leader actions, tracks readiness, and transfers leadership on disconnect", () => {
+  it("restricts leader actions, tracks readiness, and transfers leadership on disconnect", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
-      joinById: async () => makeReservation("match", "reserved")
-    });
-    service.createParty("party", "ffa", "industrial");
+      joinById: async () => makeReservation("match", "reserved"),
+      lock: async () => undefined
+    }, createMemoryInviteStore());
+    await service.createParty("party", "ffa", "industrial");
     service.addLeader("party", createMember("leader"));
     const code = service.getSnapshot("party")!.inviteCode;
     service.joinParty("party", code, createMember("member"));
@@ -98,12 +115,13 @@ describe("PartyService", () => {
     expect(snapshot.members.find((member) => member.sessionId === "leader")?.connected).toBe(false);
   });
 
-  it("cancels matchmaking when a squad member disconnects and requires everyone to ready again", () => {
+  it("cancels matchmaking when a squad member disconnects and requires everyone to ready again", async () => {
     const service = new PartyService({
       create: async () => makeReservation("match", "reserved"),
-      joinById: async () => makeReservation("match", "reserved")
-    });
-    service.createParty("party", "ffa", "cargo");
+      joinById: async () => makeReservation("match", "reserved"),
+      lock: async () => undefined
+    }, createMemoryInviteStore());
+    await service.createParty("party", "ffa", "cargo");
     service.addLeader("party", createMember("leader"));
     const code = service.getSnapshot("party")!.inviteCode;
     service.joinParty("party", code, createMember("member"));
@@ -134,8 +152,9 @@ describe("PartyService", () => {
       joinById: async (roomId) => {
         joinCalls.push(roomId);
         return makeReservation(roomId, "seat-" + ++nextSession);
-      }
-    });
+      },
+      lock: async () => undefined
+    }, createMemoryInviteStore());
     const deliveries = new Map<string, PartySeatReservation>();
     const callbacks = {
       onStateChanged: () => undefined,
@@ -147,7 +166,7 @@ describe("PartyService", () => {
       ["party-one", ["one-leader", "one-wing"]],
       ["party-two", ["two-leader", "two-wing"]]
     ] as const) {
-      service.createParty(roomId, "tdm", "cargo");
+      await service.createParty(roomId, "tdm", "cargo");
       service.addLeader(roomId, createMember(members[0]));
       const code = service.getSnapshot(roomId)!.inviteCode;
       service.joinParty(roomId, code, createMember(members[1]));
@@ -210,29 +229,31 @@ describe("Colyseus party rooms", () => {
         inviteCode
       });
       await waitFor(() => (leaderRoom!.state as any).members.size === 2);
-      leaderRoom.send("party:kick", { sessionId: memberRoom.sessionId });
+      const memberSessionId = memberRoom!.sessionId;
+      leaderRoom!.send("party:kick", { sessionId: memberSessionId });
       await waitFor(() => (leaderRoom!.state as any).members.size === 1);
-      expect((leaderRoom.state as any).leaderSessionId).toBe(leaderRoom.sessionId);
+      memberRoom = undefined;
+      expect((leaderRoom!.state as any).leaderSessionId).toBe(leaderRoom!.sessionId);
     } finally {
       await memberRoom?.leave().catch(() => undefined);
       await leaderRoom?.leave().catch(() => undefined);
     }
   }, 20000);
 
-  it("keeps two ready squads together in the same server-reserved match", async () => {
+  it("keeps two ready squads together and assigns TDM squads to opposing teams", async () => {
     const clients = Array.from({ length: 4 }, () => new Client(serverUrl));
     const partyRooms: Array<Room | undefined> = [];
     const matchRooms: Array<Room | undefined> = [];
     const reservations = new Map<number, any>();
 
     try {
-      const partyOne = await clients[0]!.create("party", { name: "Alpha", mode: "ffa", mapId: "industrial" });
+      const partyOne = await clients[0]!.create("party", { name: "Alpha", mode: "tdm", mapId: "industrial" });
       partyRooms[0] = partyOne;
       const codeOne = (partyOne.state as any).inviteCode as string;
       const wingOne = await clients[1]!.joinById(partyOne.roomId, { name: "Bravo", inviteCode: codeOne });
       partyRooms[1] = wingOne;
 
-      const partyTwo = await clients[2]!.create("party", { name: "Charlie", mode: "ffa", mapId: "industrial" });
+      const partyTwo = await clients[2]!.create("party", { name: "Charlie", mode: "tdm", mapId: "industrial" });
       partyRooms[2] = partyTwo;
       const codeTwo = (partyTwo.state as any).inviteCode as string;
       const wingTwo = await clients[3]!.joinById(partyTwo.roomId, { name: "Delta", inviteCode: codeTwo });
@@ -261,7 +282,15 @@ describe("Colyseus party rooms", () => {
       expect(matchRooms.every((room) => room?.roomId === matchRoomId)).toBe(true);
       await waitFor(() => (matchRooms[0]!.state as any).players.size === 4);
       expect((matchRooms[0]!.state as any).maxPlayers).toBe(8);
-      expect((matchRooms[0]!.state as any).mode).toBe("ffa");
+      expect((matchRooms[0]!.state as any).mode).toBe("tdm");
+      const players = (matchRooms[0]!.state as any).players;
+      const alphaTeam = players.get(partyOne.sessionId).team;
+      const bravoTeam = players.get(wingOne.sessionId).team;
+      const charlieTeam = players.get(partyTwo.sessionId).team;
+      const deltaTeam = players.get(wingTwo.sessionId).team;
+      expect(alphaTeam).toBe(bravoTeam);
+      expect(charlieTeam).toBe(deltaTeam);
+      expect(alphaTeam).not.toBe(charlieTeam);
     } finally {
       for (const room of matchRooms) await room?.leave().catch(() => undefined);
       for (const room of partyRooms) await room?.leave().catch(() => undefined);

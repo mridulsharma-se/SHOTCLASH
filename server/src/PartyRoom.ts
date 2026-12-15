@@ -99,7 +99,7 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   private readonly connectedClients = new Map<string, Client>();
 
   async onCreate(options: PartyCreateOptions): Promise<void> {
-    const created = partyService.createParty(this.roomId, options?.mode, options?.mapId);
+    const created = await partyService.createParty(this.roomId, options?.mode, options?.mapId);
     await this.setPrivate(true);
     await this.setMetadata({
       inviteCode: created.inviteCode,
@@ -136,8 +136,15 @@ export class PartyRoom extends Room<{ state: PartyState }> {
         if (typeof payload?.sessionId !== "string") throw new PartyServiceError("Choose a party member to remove.");
         const targetSessionId = partyService.kickMember(this.roomId, client.sessionId, payload.sessionId);
         const target = this.connectedClients.get(targetSessionId);
-        target?.send("party:kicked", { message: "The party leader removed you from the squad." });
-        target?.leave(4003, "Removed from party by the leader");
+        if (target) {
+          target.send("party:kicked", { message: "The party leader removed you from the squad." });
+          target.leave(4003, "Removed from party by the leader");
+        } else {
+          // A disconnected member has no live Client to close, so remove the
+          // reserved roster entry directly; a late reconnect will then fail auth.
+          partyService.leaveParty(this.roomId, targetSessionId);
+          this.syncState();
+        }
       } catch (error) { this.sendError(client, error); }
     });
 
@@ -199,6 +206,11 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   }
 
   onReconnect(client: Client): void {
+    const snapshot = partyService.getSnapshot(this.roomId);
+    if (!snapshot?.members.some((member) => member.sessionId === client.sessionId)) {
+      client.leave(4003, "You are no longer a member of this party.");
+      return;
+    }
     this.connectedClients.set(client.sessionId, client);
     partyService.setConnection(this.roomId, client.sessionId, true);
   }
