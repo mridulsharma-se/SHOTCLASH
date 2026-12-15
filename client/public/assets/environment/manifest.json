@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/blender/generate_arena_props.py",
+  "coordinateSystem": "meters; Blender source Z-up; exported GLBs glTF Y-up (x,z,-y); pivot documented per asset",
+  "designLanguage": {
+    "industrial": "concrete grey, graphite, faded orange and cool steel",
+    "cargo": "muted red, navy blue, olive green, oxidized metal and faded freight markings"
+  },
+  "sharedTextureAtlas": {
+    "resolution": "128x128",
+    "maps": [
+      "base colour",
+      "metallic-roughness"
+    ],
+    "embeddedInEveryGLB": true,
+    "thirdPartyAssets": []
+  },
+  "gameplaySafety": {
+    "allAssetsVisualOnly": true,
+    "collisionGeometryAdded": false,
+    "spawnLocationsChanged": false,
+    "sightlinesOrMovementRoutesChanged": false,
+    "mapGeometryModified": false
+  },
+  "exportInspection": {
+    "format": "glTF Binary 2.0",
+    "assetsInspected": 20,
+    "allPassed": true,
+    "checks": [
+      "GLB header and JSON/BIN chunks",
+      "two embedded PNG atlases",
+      "UV coordinates",
+      "PBR materials",
+      "Y-up bounds",
+      "non-degenerate triangles",
+      "triangle budget"
+    ],
+    "inspectionTool": "structural GLB parser and trimesh scene loader"
+  },
+  "assets": [
+    {
+      "id": "industrial_barrel",
+      "name": "Industrial metal barrel",
+      "file": "industrial_barrel.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 0.608,
+        "y": 0.608,
+        "z": 0.961
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.608,
+        "y": 0.961,
+        "z": 0.608
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 2044,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "label",
+          "orange",
+          "rust",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 361196,
+      "sha256": "f3ee1b17e54317f4642121d9c5e7699ec24bac4d5e637eba021236ef924b37ec",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "electrical_control_cabinet",
+      "name": "Electrical control cabinet",
+      "file": "electrical_control_cabinet.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 0.945,
+        "y": 0.616,
+        "z": 1.32
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.945,
+        "y": 1.32,
+        "z": 0.616
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 1260,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "cyan",
+          "dark",
+          "galvanized",
+          "graphite",
+          "green",
+          "label",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 278108,
+      "sha256": "6099dd96ff8ff38e119204802afbc0245b30eeb49703e4db97d4fdf75dce235d",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "ventilation_unit",
+      "name": "Large ventilation unit",
+      "file": "ventilation_unit.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 1.435,
+        "y": 1.03,
+        "z": 0.99
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.435,
+        "y": 0.99,
+        "z": 1.03
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 2005,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "label",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 356976,
+      "sha256": "2af2c3a03cc7a3444a4f38bdd9bc65840ffbd8b6c37800a240cd22bc69bd995c",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "cable_spool",
+      "name": "Industrial cable spool",
+      "file": "cable_spool.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 0.743,
+        "y": 0.86,
+        "z": 0.86
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.743,
+        "y": 0.86,
+        "z": 0.86
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 3476,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "label",
+          "rubber",
+          "steel",
+          "wood"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 516008,
+      "sha256": "7dae3f7f7b95ce21ca4d8dfc2648b2a8c0c77fe1043271ffc24368a6ced20af4",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "metal_pallet",
+      "name": "Metal pallet",
+      "file": "metal_pallet.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 1.18,
+        "y": 0.95,
+        "z": 0.205
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.18,
+        "y": 0.205,
+        "z": 0.95
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 868,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "galvanized",
+          "graphite",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 232576,
+      "sha256": "587db0a5e70eb91ab4e1278e168f07dd6e9773350900342d9cb0a0492eefdbb6",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "warning_light_assembly",
+      "name": "Warning-light assembly",
+      "file": "warning_light_assembly.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 0.544,
+        "y": 0.34,
+        "z": 1.2
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.544,
+        "y": 1.2,
+        "z": 0.34
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 1620,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "green",
+          "hazard",
+          "label",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 317024,
+      "sha256": "b8f75e0c8b1339f35cfb713a4277bf3a42dd652377bd8e9ce9b9fe5d21ed568e",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "pipe_bundle",
+      "name": "Industrial pipe bundle",
+      "file": "pipe_bundle.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 1.236,
+        "y": 0.72,
+        "z": 0.41
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.236,
+        "y": 0.41,
+        "z": 0.72
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 2880,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 449872,
+      "sha256": "4e49a9bcb5d81adb14e0600980ae3259b59545d5814242738150fca66ceb249d",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "concrete_barrier",
+      "name": "Concrete traffic barrier",
+      "file": "concrete_barrier.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 1.75,
+        "y": 0.62,
+        "z": 0.69
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.75,
+        "y": 0.69,
+        "z": 0.62
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 576,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "concrete",
+          "dark",
+          "label",
+          "orange"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 201152,
+      "sha256": "3cc207f6fd2a5bbf93c8f4349419232474a685bec8f1ff48f6750037a958a5eb",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "wall_mounted_fan",
+      "name": "Wall-mounted industrial fan",
+      "file": "wall_mounted_fan.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 0.62,
+        "y": 0.47,
+        "z": 0.9
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.62,
+        "y": 0.9,
+        "z": 0.47
+      },
+      "originPivot": "backplate-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0.66
+      ],
+      "triangleCount": 1097,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 258044,
+      "sha256": "5312bc609641a0bd92d2f39631aeb35d0668096f6eeafe1e28a40a622e23394a",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "safety_bollard",
+      "name": "Industrial safety bollard",
+      "file": "safety_bollard.glb",
+      "intendedMap": "INDUSTRIAL-01",
+      "dimensionsMeters": {
+        "x": 0.34,
+        "y": 0.34,
+        "z": 0.932
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.34,
+        "y": 0.932,
+        "z": 0.34
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 876,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "hazard"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 233448,
+      "sha256": "5083d1b4707bf3783f5f1fc5d113a98314a48c310de978d530424773b555df69",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "container_doors",
+      "name": "Detailed cargo-container doors",
+      "file": "container_doors.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 2.5,
+        "y": 0.31,
+        "z": 2.38
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 2.5,
+        "y": 2.38,
+        "z": 0.31
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 2496,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "label",
+          "navy",
+          "orange",
+          "red",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 411640,
+      "sha256": "6852a3e90cc8b5892705b24bdaa2e4771175ee053c33e899f662b9419241c12f",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "container_locking_mechanism",
+      "name": "Container locking mechanism",
+      "file": "container_locking_mechanism.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 0.36,
+        "y": 0.43,
+        "z": 2.15
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.36,
+        "y": 2.15,
+        "z": 0.43
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 1080,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "navy",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 257016,
+      "sha256": "dfebdfe644e7ae1e943bd8f9656d0da7dbbdfaa7947a9bf3963004219a534f43",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "freight_pallet",
+      "name": "Wooden freight pallet",
+      "file": "freight_pallet.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 1.16,
+        "y": 0.955,
+        "z": 0.186
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.16,
+        "y": 0.186,
+        "z": 0.955
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 988,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "rubber",
+          "rust",
+          "wood"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 245616,
+      "sha256": "661607c1f4dfdbcf291c4f27ebc3c6a7c3f8c83292e23c71561b1082b7d61768",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "wooden_shipping_crate",
+      "name": "Wooden shipping crate",
+      "file": "wooden_shipping_crate.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 1.01,
+        "y": 0.871,
+        "z": 0.845
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.01,
+        "y": 0.845,
+        "z": 0.871
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 1489,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "label",
+          "olive",
+          "orange",
+          "wood"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 301340,
+      "sha256": "ec0732117d12f3648b588bdf3c2e0f40880ff60f93f74684d8da6fb162e97b7e",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "cargo_straps",
+      "name": "Cargo strap and ratchet assembly",
+      "file": "cargo_straps.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 1.38,
+        "y": 0.845,
+        "z": 0.767
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.38,
+        "y": 0.767,
+        "z": 0.845
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 1228,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "label",
+          "navy",
+          "olive",
+          "orange",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 273848,
+      "sha256": "20158e85dd10007495b04b3403ff48280536e042d5e237c0ffe3e6742fa9df48",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "metal_drum",
+      "name": "Cargo metal drum",
+      "file": "metal_drum.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 0.608,
+        "y": 0.608,
+        "z": 0.961
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.608,
+        "y": 0.961,
+        "z": 0.608
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 2304,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "hazard",
+          "label",
+          "olive",
+          "red",
+          "rust",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 390860,
+      "sha256": "641f2caeaeb72a4fbfb65a5961ec9b3b5b9c6f0ae738a7701d97badf462fdb36",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "container_corner_casting",
+      "name": "Container corner casting",
+      "file": "container_corner_casting.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 0.205,
+        "y": 0.185,
+        "z": 0.202
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.205,
+        "y": 0.202,
+        "z": 0.185
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 604,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "rust",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 204816,
+      "sha256": "e901acf99d18f54f2f2a692330efa1970a7c34b0af276de650be3da99e710775",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "freight_labels_stencils",
+      "name": "Freight labels and stencils panel",
+      "file": "freight_labels_stencils.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 0.89,
+        "y": 0.56,
+        "z": 0.084
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.89,
+        "y": 0.084,
+        "z": 0.56
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 529,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "graphite",
+          "label",
+          "orange",
+          "red"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 196716,
+      "sha256": "d7f1c97614dcf2f05d7aede6933a2098232d7c94683af0741f2cde6d5a5b5958",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "stacked_cargo_bundles",
+      "name": "Stacked cargo bundles",
+      "file": "stacked_cargo_bundles.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 1.425,
+        "y": 0.837,
+        "z": 1.17
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 1.425,
+        "y": 1.17,
+        "z": 0.837
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 1560,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "hazard",
+          "label",
+          "navy",
+          "olive",
+          "red"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 309708,
+      "sha256": "986ae1942711bf8a2138806d5d4626f94eb3d82f7311bdb63156327fada896e1",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    },
+    {
+      "id": "industrial_loading_equipment",
+      "name": "Industrial pallet-jack loading equipment",
+      "file": "industrial_loading_equipment.glb",
+      "intendedMap": "CARGO-02",
+      "dimensionsMeters": {
+        "x": 0.54,
+        "y": 1.98,
+        "z": 1.064
+      },
+      "exportedDimensionsMetersGlbYUp": {
+        "x": 0.54,
+        "y": 1.064,
+        "z": 1.98
+      },
+      "originPivot": "ground-centre",
+      "pivotOffsetFromGroundCentreMeters": [
+        0,
+        0,
+        0
+      ],
+      "triangleCount": 1056,
+      "texture": {
+        "type": "embedded PBR texture atlas",
+        "baseColor": "128x128 PNG shared worn-material atlas",
+        "metallicRoughness": "128x128 PNG shared metallic/roughness atlas",
+        "uvMapped": true,
+        "materials": [
+          "dark",
+          "galvanized",
+          "graphite",
+          "label",
+          "orange",
+          "red",
+          "rubber",
+          "steel"
+        ]
+      },
+      "visualOnly": true,
+      "collisionGeometry": false,
+      "sightlineOrRouteChange": false,
+      "fileBytes": 256096,
+      "sha256": "0eccddeda1e56ba9ac6177dbf502a33ba8a4cd839dd486f591d3d21476257ed4",
+      "inspection": "GLB 2.0 structurally parsed; two embedded PNG atlases, UVs, PBR materials, finite geometry, bounds and triangle budget verified."
+    }
+  ]
+}
