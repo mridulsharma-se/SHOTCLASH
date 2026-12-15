@@ -101,9 +101,10 @@ export function getArenaSpawn(
 ): ArenaSpawn {
   const safeOrdinal = Math.max(0, Math.floor(ordinal));
   if (mode === "tdm") {
+    const lane = TDM_SPAWN_LANES[Math.floor(safeOrdinal / 2) % TDM_SPAWN_LANES.length] ?? 0;
     return {
       x: team === 0 ? -25 : 25,
-      z: TDM_SPAWN_LANES[safeOrdinal % TDM_SPAWN_LANES.length] ?? 0
+      z: team === 0 ? lane : -lane
     };
   }
   const spawns = mapId === "cargo" ? CARGO_FFA_SPAWNS : INDUSTRIAL_FFA_SPAWNS;
