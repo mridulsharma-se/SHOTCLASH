@@ -382,6 +382,7 @@ export class PartyService {
             mode: pending.mode,
             mapId: pending.mapId,
             partyId: pending.roomId,
+            partyRoomIds: selected.map((entry) => entry.roomId),
             settings
           };
           const reservation = roomId
