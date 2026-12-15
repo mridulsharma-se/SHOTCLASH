@@ -440,6 +440,11 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
 .final-score { display: flex; gap: 10px; margin: 22px 0; }
 .final-score b { flex: 1; padding: 14px 10px; color: #91a2aa; border: 1px solid rgba(191,213,224,.14); background: rgba(3,8,12,.52); font-size: 8px; letter-spacing: .1em; }
 .final-score strong { display: block; margin-top: 5px; color: #fff; font-size: 24px; }
+.match-end-panel { max-height: min(88vh, 720px); overflow-y: auto; }
+.match-final-scoreboard { margin: 18px 0 16px; border: 1px solid rgba(191,213,224,.14); background: rgba(3,8,12,.52); }
+.match-final-scoreboard .scoreboard-columns, .match-final-scoreboard .scoreboard-row { grid-template-columns: minmax(0, 1fr) 28px 28px 64px; gap: 6px; }
+.match-final-scoreboard .scoreboard-columns { padding: 8px; font-size: 7px; }
+.match-final-scoreboard .scoreboard-row { padding: 8px; font-size: 8px; }
 .final-score .red-score strong { color: #f2a16c; }
 .final-score .blue-score strong { color: #70c3eb; }
 .game-loading { z-index: 30; align-content: center; gap: 12px; color: #dce5e9; }

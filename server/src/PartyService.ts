@@ -87,7 +87,11 @@ const defaultInviteCodeStore: PartyInviteCodeStore = {
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options),
-  lock: async (roomId) => { await matchMaker.lock?.(roomId); }
+  lock: async (roomId) => {
+    const remoteRoomCall = matchMaker.remoteRoomCall;
+    if (!remoteRoomCall) throw new Error("Colyseus remote room calls are unavailable.");
+    await remoteRoomCall(roomId, "lock");
+  }
 };
 
 export class PartyServiceError extends Error {
@@ -280,7 +284,11 @@ export class PartyService {
     if (!connected && party.phase === "searching") {
       this.cancelQueuedParty(party, "A squad connection was interrupted. Ready up again to restart matchmaking.");
     }
-    if (!connected && party.leaderSessionId === sessionId) this.transferLeadership(party);
+    if (!connected && party.leaderSessionId === sessionId) {
+      this.transferLeadership(party);
+    } else if (connected && !party.members.get(party.leaderSessionId)?.connected) {
+      this.transferLeadership(party);
+    }
     this.changed(party);
     return this.snapshot(party);
   }

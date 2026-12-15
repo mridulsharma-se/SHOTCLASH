@@ -1,5 +1,16 @@
 export type WeaponId = "assaultRifle" | "sniper" | "shotgun" | "smg" | "pistol";
 export type ArenaMapId = "industrial" | "cargo";
+export type MatchPhase = "waiting" | "starting" | "live" | "finished";
+export type MatchEndReason = "score_limit" | "time_limit";
+
+export const MATCH = {
+  startCountdownMs: 1500,
+  respawnDelayMs: 1800,
+  spawnProtectionMs: 1500,
+  reconnectWindowSeconds: 25,
+  postMatchRoomLifetimeMs: 45_000,
+  minSpawnSeparation: 2.2
+} as const;
 
 export interface WeaponConfig {
   id: WeaponId;

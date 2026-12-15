@@ -440,7 +440,7 @@ export default function App() {
         });
       } else if (privateAction === "join") {
         if (!inviteDetails) throw new Error("Private room details were not found.");
-        room = await client.joinById(inviteDetails.roomId, { name: nickname });
+        room = await client.joinById(inviteDetails.roomId, { name: nickname, inviteCode: roomCode.trim().toUpperCase() });
       } else {
         room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode, mapId });
       }
@@ -457,9 +457,14 @@ export default function App() {
       setRedScore(room.state.redScore ?? 0);
       setBlueScore(room.state.blueScore ?? 0);
       setMatchSeconds(room.state.remainingSeconds ?? 300);
+      let shotSequence = 0;
       engine.setNetworkHandlers({
         onInput: (input) => { try { room?.send("input", input); } catch { /* reconnect will resume with the next sequence */ } },
-        onShoot: (aim) => room?.send("shoot", aim),
+        onShoot: (aim) => room?.send("shoot", {
+          ...aim,
+          sequence: ++shotSequence,
+          clientTimestamp: Date.now()
+        }),
         onReload: () => room?.send("reload"),
         onEquip: (selectedWeapon) => room?.send("equip", { weaponId: selectedWeapon })
       });
@@ -564,6 +569,28 @@ export default function App() {
         if (privateAction !== "public" && inviteCode) setActiveRoomCode(inviteCode);
         const nextMaxPlayers = room?.state.maxPlayers ?? 8;
         setActiveMaxPlayers((current) => current === nextMaxPlayers ? current : nextMaxPlayers);
+
+        const phase = room?.state.phase;
+        if (phase === "starting") {
+          engine?.setPaused(true);
+          setIsPaused(false);
+          setConnection("MATCH STARTING");
+        } else if (phase === "live") {
+          engine?.setPaused(false);
+          setIsPaused(false);
+          setConnection("ONLINE · " + room?.sessionId.slice(0, 6).toUpperCase());
+        } else if (phase === "finished") {
+          engine?.setPaused(true);
+          setIsPaused(true);
+          setConnection("MATCH FINISHED");
+          setActiveRoomCode("");
+          const finalRows = Array.from(room?.state.finalScoreboard ?? []) as PlayerRow[];
+          if (finalRows.length > 0) setPlayers(finalRows);
+          if (room?.state.matchSummary) {
+            setMatchEnd(room.state.matchSummary);
+            setShowScoreboard(false);
+          }
+        }
       });
 
       room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
@@ -649,8 +676,17 @@ export default function App() {
         }, 950);
       });
 
-      room.onMessage("matchEnd", (result: { winner: string }) => {
-        setMatchEnd(result.winner + " takes the arena");
+      room.onMessage("matchEnd", (result: {
+        winner: string;
+        summary?: string;
+        finalScoreboard?: PlayerRow[];
+      }) => {
+        if (Array.isArray(result.finalScoreboard) && result.finalScoreboard.length > 0) {
+          setPlayers(result.finalScoreboard);
+        }
+        setMatchEnd(result.summary || result.winner + " takes the arena");
+        setActiveRoomCode("");
+        setConnection("MATCH FINISHED");
         setShowScoreboard(false);
         setIsPaused(true);
         engine?.setPaused(true);
@@ -679,14 +715,26 @@ export default function App() {
         engine?.setPaused(true);
       });
       room.onReconnect(() => {
-        setConnection("ONLINE · RECONNECTED");
         setServerStatus("online");
-        engine?.setPaused(false);
-        setIsPaused(false);
+        if (room?.state.phase === "finished") {
+          setConnection("MATCH FINISHED");
+          setMatchEnd(room.state.matchSummary || "MATCH FINISHED");
+          setShowScoreboard(false);
+          engine?.setPaused(true);
+          setIsPaused(true);
+        } else if (room?.state.phase === "live") {
+          setConnection("ONLINE · RECONNECTED");
+          engine?.setPaused(false);
+          setIsPaused(false);
+        } else {
+          setConnection("MATCH STARTING");
+          engine?.setPaused(true);
+          setIsPaused(false);
+        }
         room?.send("scorestreak:sync");
       });
       room.onLeave((code) => {
-        if (cancelled || code === 4000 || serverShuttingDown.current) return;
+        if (cancelled || code === 4000 || serverShuttingDown.current || room?.state.phase === "finished") return;
         setConnection("DISCONNECTED");
         setError("Connection lost. Your reconnect window has expired.");
         setIsPaused(true);
@@ -694,9 +742,22 @@ export default function App() {
       });
       room.send("scorestreak:sync");
 
-      setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
       setServerStatus("online");
-      engine.setPaused(false);
+      if (room.state.phase === "live") {
+        setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
+        engine.setPaused(false);
+        setIsPaused(false);
+      } else if (room.state.phase === "finished") {
+        setConnection("MATCH FINISHED");
+        setMatchEnd(room.state.matchSummary || "MATCH FINISHED");
+        setShowScoreboard(false);
+        engine.setPaused(true);
+        setIsPaused(true);
+      } else {
+        setConnection("MATCH STARTING");
+        engine.setPaused(true);
+        setIsPaused(false);
+      }
       setIsBooting(false);
       setIsLaunching(false);
       launchLock.current = false;
@@ -1169,6 +1230,15 @@ export default function App() {
               ) : (
                 <div className="final-score"><b>KILLS <strong>{kills}</strong></b><b>DEATHS <strong>{deaths}</strong></b></div>
               )}
+              <div className="match-final-scoreboard">
+                <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
+                {players.map((player) => (
+                  <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
+                    <span><i className={player.team === 0 ? "team-orange" : "team-blue"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
+                    <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health <= 0 ? "DOWN" : player.connected ? "ACTIVE" : "RECONNECTING"}</span>
+                  </div>
+                ))}
+              </div>
               <button className="overlay-primary" onClick={leaveArena}>RETURN TO MENU <b>→</b></button>
             </section>
           </div>

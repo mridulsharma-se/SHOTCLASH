@@ -3,7 +3,7 @@
 ## Runtime layout
 
 - `client/src`: React menus and HUD, Three.js rendering, local fixed-step movement prediction, offline Training Range/Bot Skirmish, and the Colyseus client.
-- `server/src`: Colyseus room lifecycle, authoritative 60 Hz movement, bounded combat history, validated hitscan, server-owned ammunition/damage, scoring, respawns, and private-room lifecycle.
+- `server/src`: Colyseus room lifecycle and match state machine, authoritative 60 Hz movement, balanced team assignment, bounded combat history, validated hitscan, server-owned ammunition/damage, safe respawns and final results.
 - `shared`: weapon definitions, arena constants, map collision AABBs and spawns, deterministic movement simulation, combat math, and training-range configuration.
 - `tests`: deterministic movement/combat-history tests, map-spawn/collision regressions, and multi-client Colyseus integration tests for lag compensation and anti-replay controls.
 
@@ -24,7 +24,17 @@ The server owns weapon cadence, ammunition, reload timing, spread, hitscan, dama
 
 ## Networking and reconnection
 
-Colyseus 0.18 exposes public FFA/TDM rooms and private rooms joined by six-character invite codes. Public matchmaking is filtered by selected map ID. Player state is synchronized through Schema; the movement acknowledgement and server tick travel with the authoritative player state. On unexpected drops the server reserves the same player seat for 25 seconds, marks the player disconnected, clears held input, and preserves match state and sequence history. The SDK automatically retries temporary drops; successful reconnection resumes the same session/player instead of creating a duplicate. Permanent leave cleanup removes the player and all per-session movement/combat state. The client keeps its input sequence alive through a reconnect and resumes sending from the next sequence. The client uses `VITE_GAME_SERVER_URL`; the server listens on `PORT`.
+Colyseus 0.18 exposes public FFA/TDM rooms and private rooms joined by six-character invite codes. Public matchmaking is filtered by selected map ID. Private rooms are hidden from listings; the creator is the host and joins without a code, while every later guest must present the currently registered invite code through asynchronous onAuth validation. Player state is synchronized through Schema; the movement acknowledgement and server tick travel with the authoritative player state. On unexpected drops the server reserves the same player seat for 25 seconds, marks the player disconnected, clears held input, and preserves match state, team identity and sequence history. The SDK automatically retries temporary drops; successful reconnection resumes the same session/player instead of creating a duplicate. Permanent leave cleanup removes the player and all per-session movement/combat state. The client keeps its input sequence alive through a reconnect and resumes sending from the next sequence. The client uses `VITE_GAME_SERVER_URL`; the server listens on `PORT`.
+
+## Match lifecycle and team assignment
+
+Each arena room follows a one-way WAITING → STARTING → LIVE → FINISHED state machine. The first player starts a short countdown, controlled by the server clock. Movement, shooting, equipping and reloading are rejected until LIVE. At LIVE, the server establishes an absolute match deadline and derives the remaining time from that deadline. FFA kill limits, TDM team-score limits and timeouts use a single guarded finish transition; FFA kill ties and equal TDM scores at timeout resolve as a draw.
+
+TDM teams are assigned by counting occupied roster seats rather than total room population. A disconnected player reserves their existing team during the 25-second reconnection window; reconnecting restores the same player and team, while permanent departure removes the seat so later joins balance the smaller team. Team identity is unchanged by death and respawn.
+
+Spawn selection iterates deterministic map-specific candidates, rejects the shared map blocker AABBs, and avoids living players within the configured minimum separation. Respawns are scheduled by the server, retry if no safe candidate is available, reset health, all weapon magazines and movement input, increment the player's life generation, and apply temporary spawn protection. These checks are shared by INDUSTRIAL-01 and CARGO-02.
+
+At match completion, the server locks the room, freezes movement, clears pending respawns/reloads, invalidates the private invite, and stores a stable final scoreboard and summary in room state. Connected clients receive a match-end event and can review the final scores. Existing players can leave normally; the room disconnects after the post-match retention period, while empty rooms use Colyseus auto-disposal. Server shutdown remains a separate drain path and does not reopen the match state machine.
 
 ## Party and squad lifecycle
 
@@ -42,7 +52,7 @@ Three.js renders INDUSTRIAL-01 or CARGO-02 and the first-person weapons. The sel
 - INDUSTRIAL-01 retains its original central-cover layout. Perimeter pipes, service cabinets, extraction fans, cable trays, suspended hoist, hazard bands, and aisle markings are presentation-only; they do not add player or hitscan blockers.
 - CARGO-02 is a freight-yard layout with four symmetric double-stacked container rows. Upper tiers are intentional solid cover and have matching AABBs in `shared/arenaGeometry.ts`, so movement and hitscan occlusion agree.
 - Cargo corrugation, roof ribs, corner castings, door panels, locking rods, serial stencils, paint bands, dock bumpers, and crane details are visual dressing only. Repeated rib and hardware geometry uses `THREE.InstancedMesh`; floor markings are thin decals above the floor, not colliders.
-- `getArenaSpawn(mapId, mode, ordinal, team)` in `shared/arenaGeometry.ts` is the single source for multiplayer spawn selection. Cargo FFA avoids the old side-container spawn points; TDM uses mirrored team lanes. The geometry tests check all eight FFA/TDM spawn slots on both maps against the corresponding blockers and verify mirrored TDM pairs.
+- `getArenaSpawnCandidates(mapId, mode, team)` in `shared/arenaGeometry.ts` supplies deterministic map-aware alternatives. The room validates each candidate against the matching blocker set and active-player separation before use; TDM candidates remain on mirrored team lanes.
 - Any future solid cover must be reflected in the rendered arena, the matching map AABBs, and a regression test. Decorative dressing remains non-collidable unless deliberately promoted to gameplay cover.
 
 ## Combat and offline modes

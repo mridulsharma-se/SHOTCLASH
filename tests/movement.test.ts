@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOVEMENT } from "../shared/gameConfig.js";
-import { ARENA_BLOCKERS, CARGO_BLOCKERS, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
+import { ARENA_BLOCKERS, CARGO_BLOCKERS, getArenaSpawnCandidates, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
 import {
   neutralMovementInput, parseMovementInput, simulateMovementStep,
   type MovementInput, type PlayerMovementState
@@ -67,6 +67,17 @@ describe("shared authoritative movement simulation", () => {
     expect(state.x).toBeGreaterThan(initial.x);
     expect(state.x).toBeLessThan(-2.3);
     expect(isPlayerPositionBlocked({ x: state.x, y: state.y, z: state.z }, CARGO_BLOCKERS)).toBe(false);
+  });
+
+  it("generates alternate CARGO-02 spawn candidates and includes blocked positions to reject", () => {
+    const candidates = getArenaSpawnCandidates("cargo", "tdm", 0);
+    expect(candidates.length).toBeGreaterThan(8);
+    expect(candidates.some((candidate) =>
+      isPlayerPositionBlocked({ x: candidate.x, y: MOVEMENT.groundY, z: candidate.z }, CARGO_BLOCKERS)
+    )).toBe(true);
+    expect(candidates.some((candidate) =>
+      !isPlayerPositionBlocked({ x: candidate.x, y: MOVEMENT.groundY, z: candidate.z }, CARGO_BLOCKERS)
+    )).toBe(true);
   });
 
   it("rejects malformed movement payloads and clamps diagonal input", () => {
