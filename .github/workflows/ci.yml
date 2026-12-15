@@ -35,3 +35,15 @@ jobs:
         run: npm run build
       - name: Build Docker image
         run: docker build --tag shotclash-ci .
+      - name: Smoke test container HTTP endpoints
+        run: |
+          docker run -d --name shotclash-smoke -p 2567:2567 shotclash-ci
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:2567/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:2567/health | grep -q '"status":"ok"'
+          curl --fail --silent http://127.0.0.1:2567/ | grep -q 'id="root"'
+      - name: Clean up Docker smoke test
+        if: always()
+        run: docker rm -f shotclash-smoke || true
