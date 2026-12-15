@@ -20,14 +20,14 @@ export class PartyMatchRoom extends ArenaRoom {
     await this.setPrivate(true);
   }
 
-  override onDispose(): void {
-    super.onDispose();
-    for (const partyRoomId of this.partyRoomIds) {
-      void matchMaker.remoteRoomCall<PartyRoom, "handleMatchRoomDisposed">(
+  override async onDispose(): Promise<void> {
+    await super.onDispose();
+    await Promise.all(this.partyRoomIds.map((partyRoomId) =>
+      matchMaker.remoteRoomCall<PartyRoom, "handleMatchRoomDisposed">(
         partyRoomId,
         "handleMatchRoomDisposed",
         [this.roomId]
-      ).catch(() => undefined);
-    }
+      ).catch(() => undefined)
+    ));
   }
 }
