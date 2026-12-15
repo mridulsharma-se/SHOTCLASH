@@ -933,6 +933,17 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         missing = [name for name, obj in (("SC_MUZZLE", muzzle), ("SC_ADS", ads),
                                            ("SC_EJECT", eject), ("SC_GRIP", grip)) if obj is None]
         raise RuntimeError(f"{weapon_id}: GLB is missing required nodes: {', '.join(missing)}")
+    pivot_names = ("SC_PIVOT_MAGAZINE", "SC_PIVOT_BOLT", "SC_PIVOT_PUMP")
+    missing_pivots = [name for name in pivot_names if bpy.data.objects.get(name) is None]
+    if missing_pivots:
+        raise RuntimeError(f"{weapon_id}: GLB is missing animation pivots: {', '.join(missing_pivots)}")
+    expected_moving = ["SC_PIVOT_MAGAZINE", "SC_PIVOT_BOLT"]
+    if weapon_id == "shotgun":
+        expected_moving.append("SC_PIVOT_PUMP")
+    for pivot_name in expected_moving:
+        pivot = bpy.data.objects[pivot_name]
+        if not any(child.type == "MESH" for child in pivot.children):
+            raise RuntimeError(f"{weapon_id}: {pivot_name} has no animated mesh component")
 
     mesh_objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     minimum, maximum = world_bounds(mesh_objects)
@@ -944,6 +955,8 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         raise RuntimeError(f"{weapon_id}: model bounds are implausibly small: {dimensions}")
     if muzzle.matrix_world.translation.y <= grip.matrix_world.translation.y + 0.4:
         raise RuntimeError(f"{weapon_id}: muzzle is not on the expected +Y Blender forward axis")
+    if max(abs(float(value)) for value in grip.matrix_world.translation) > 0.001:
+        raise RuntimeError(f"{weapon_id}: SC_GRIP is not at the shared model origin")
     if ads.matrix_world.translation.z <= grip.matrix_world.translation.z + 0.18:
         raise RuntimeError(f"{weapon_id}: ADS marker is not above the grip")
     if abs(ads.matrix_world.translation.x) > 0.08:
@@ -953,12 +966,21 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
                     for obj in mesh_objects)
     materials = sorted({slot.material.name for obj in mesh_objects for slot in obj.material_slots
                         if slot.material})
-    if triangles < 250 or triangles > 18000:
-        raise RuntimeError(f"{weapon_id}: triangle count outside budget: {triangles}")
+    if triangles < 250 or triangles >= 15000:
+        raise RuntimeError(f"{weapon_id}: triangle count must be between 250 and 14,999: {triangles}")
     if len(materials) < 3 or len(materials) > 8:
         raise RuntimeError(f"{weapon_id}: unexpected embedded material count: {len(materials)}")
     if weapon_id != "pistol" and not any("Optic glass" in name for name in materials):
         raise RuntimeError(f"{weapon_id}: embedded optic material is missing")
+    embedded_textures = sorted({
+        node.image.name
+        for obj in mesh_objects
+        for slot in obj.material_slots if slot.material and slot.material.use_nodes
+        for node in slot.material.node_tree.nodes
+        if node.type == "TEX_IMAGE" and node.image is not None
+    })
+    if not embedded_textures:
+        raise RuntimeError(f"{weapon_id}: no embedded PBR texture images were imported")
 
     if preview_dir:
         render_inspection_preview(weapon_id, preview_dir)
@@ -969,7 +991,17 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         "file": filepath.name,
         "bytes": filepath.stat().st_size,
         "sha256": hashlib.sha256(filepath.read_bytes()).hexdigest(),
-        "nodes": {"muzzle": "SC_MUZZLE", "ads": "SC_ADS", "eject": "SC_EJECT", "grip": "SC_GRIP"},
+        "nodes": {
+            "muzzle": "SC_MUZZLE",
+            "ads": "SC_ADS",
+            "eject": "SC_EJECT",
+            "grip": "SC_GRIP",
+            "magazinePivot": "SC_PIVOT_MAGAZINE",
+            "boltPivot": "SC_PIVOT_BOLT",
+            "pumpPivot": "SC_PIVOT_PUMP",
+        },
+        "meshNodes": sorted(obj.name for obj in mesh_objects),
+        "embeddedTextures": embedded_textures,
         "boundsMeters": {
             "width": round(width, 4),
             "length": round(length, 4),
@@ -983,7 +1015,7 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         },
         "triangles": triangles,
         "embeddedMaterials": materials,
-        "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed",
+        "inspection": "re-imported in Blender; studio preview rendered; axis, bounds, attachment nodes, animation pivots, embedded textures, materials and <15,000-triangle budget passed",
     }
 
 
@@ -1024,9 +1056,25 @@ def main():
         "coordinateSystem": {
             "authoring": "Blender Z-up; weapon muzzle points along +Y",
             "glb": "glTF Y-up; weapon muzzle points along -Z",
-            "origin": "SC_GRIP marker; intended first-person support-hand pivot",
+            "origin": "SC_GRIP marker; shared first-person grip origin",
             "units": "meters",
         },
+        "animationContract": {
+            "magazine": "SC_PIVOT_MAGAZINE; detachable magazine or follower mesh is a child",
+            "bolt": "SC_PIVOT_BOLT; bolt, charging handle or slide mesh is a child",
+            "pump": "SC_PIVOT_PUMP; pump fore-end mesh is a child where applicable",
+            "attachments": ["SC_MUZZLE", "SC_ADS", "SC_EJECT", "SC_GRIP"],
+        },
+        "materialLibrary": [
+            "brushed gunmetal",
+            "machined anodized steel",
+            "matte reinforced polymer",
+            "tactical rubber",
+            "signal orange",
+            "optic glass",
+            "cartridge brass",
+            "polymer shell casing",
+        ],
         "assets": reports,
         "license": "Original procedural SHOTCLASH project geometry; no third-party meshes or textures.",
         "thirdPartyAssets": [],
