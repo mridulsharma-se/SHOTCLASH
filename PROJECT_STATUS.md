@@ -23,6 +23,7 @@ Last updated: 2026-12-16
 - [x] CI workflow, environment example, architecture and contribution docs.
 - [x] Unit tests for shared combat math.
 - [x] Two-client Colyseus integration tests for FFA join, movement speed limits, weapon switching, hitscan kills, TDM teams and private room joins.
+- [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
 - [x] Offline Training Range with five moving respawning targets, weapon switching, reloads, score and accuracy tracking.
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
 - [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
@@ -34,10 +35,6 @@ Last updated: 2026-12-16
 - [ ] Custom short private invite codes, configurable room settings and private TDM.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Server-simulated movement, full physics collision parity and lag compensation.
-- [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
-- [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
-- [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
-- [x] Menu settings for mouse sensitivity and fullscreen.
 - [ ] Final textured weapon assets, shell ejection and weapon audio.
 
 - [ ] Additional maps, polished character/weapon assets, audio and advanced effects.
@@ -46,7 +43,7 @@ Last updated: 2026-12-16
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side time-based speed/delta validation; the server does not yet simulate full player physics or map collision. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific recoil and reload animations still need work. The map and character models use procedural geometry while final art assets are pending.
+This is an early playable foundation, not a finished competitive FPS. Movement is locally simulated with server-side time-based speed/delta validation; the server does not yet simulate full player physics or map collision. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion are implemented; final textured assets, shell ejection and weapon audio remain outstanding. The map and character models use procedural geometry while final art assets are pending. The Blender weapon export script is authored but has not been executed in this environment.
 
 ## Recent milestone
 
