@@ -117,7 +117,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     privateRoom?: boolean;
     mapId?: string;
     settings?: { maxPlayers?: unknown; scoreLimit?: unknown; matchMinutes?: unknown };
-  }): void {
+  }): Promise<void> {
     const settings = options?.settings ?? {};
     const clampInteger = (value: unknown, min: number, max: number, fallback: number): number => {
       const parsed = typeof value === "number" ? Math.round(value) : Number(value);
