@@ -1270,7 +1270,7 @@ export default function App() {
               </>
             )}
           </section>
-          <section className="loadout-lobby-summary" aria-label="Selected lobby loadout">
+          <section className="loadout-lobby-summary" aria-label="Selected lobby loadout" aria-live="polite">
             <div className="loadout-summary-heading"><span>YOUR FIELD LOADOUT</span><small>{Object.values(loadout.primary.attachments).filter(Boolean).length + Object.values(loadout.secondary.attachments).filter(Boolean).length} MODS FITTED</small></div>
             <div className="loadout-summary-weapons">
               <div><span>01 / PRIMARY</span><b>{WEAPONS[loadout.primary.weaponId].label}</b><small>{Object.values(loadout.primary.attachments).filter(Boolean).map(id => ATTACHMENTS.find(attachment => attachment.id === id)?.name).filter(Boolean).join(" · ") || "STOCK CONFIGURATION"}</small></div>
