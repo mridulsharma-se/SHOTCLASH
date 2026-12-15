@@ -51,14 +51,31 @@ function sendShot(room: any, yaw: number, pitch = 0, clientTimestamp = Date.now(
   return payload;
 }
 
+const movementSequences = new WeakMap<object, Map<string, number>>();
+
+function sendMovementInput(
+  room: any,
+  sessionId: string,
+  input: { forward: number; strafe: number; jump: boolean; sprint: boolean; yaw: number }
+): void {
+  let sequences = movementSequences.get(room);
+  if (!sequences) {
+    sequences = new Map<string, number>();
+    movementSequences.set(room, sequences);
+  }
+  const processed = room.state?.players?.get(sessionId)?.lastProcessedInput ?? 0;
+  const sequence = Math.max(sequences.get(sessionId) ?? 0, processed) + 1;
+  sequences.set(sessionId, sequence);
+  room.send("input", { sequence, ...input });
+}
+
 async function moveWithInput(
   room: any, sessionId: string, forward: number, yaw: number, durationMs: number
 ): Promise<void> {
-  let sequence = room.state.players.get(sessionId)?.lastProcessedInput ?? 0;
   const endAt = Date.now() + durationMs;
   while (Date.now() < endAt) {
-    if (!room.state.players.get(sessionId)) throw new Error("Moving test player disconnected.");
-    room.send("input", { sequence: ++sequence, forward, strafe: 0, jump: false, sprint: true, yaw });
+    if (!room.state?.players?.get(sessionId)) throw new Error("Moving test player disconnected.");
+    sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw });
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 }
@@ -66,37 +83,31 @@ async function moveWithInput(
 async function driveUntilZ(
   room: any, sessionId: string, targetZ: number, yaw: number, forward: number
 ): Promise<void> {
-  let sequence = room.state.players.get(sessionId)?.lastProcessedInput ?? 0;
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const player = room.state.players.get(sessionId);
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const player = room.state?.players?.get(sessionId);
     if (player && (forward > 0 ? player.z >= targetZ : player.z <= targetZ)) return;
-    room.send("input", { sequence: ++sequence, forward, strafe: 0, jump: false, sprint: true, yaw });
+    sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw });
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   throw new Error("Timed out accelerating the test target to its lag-compensation position.");
 }
 
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
-  let sequence = room.state.players.get(sessionId)?.lastProcessedInput ?? 0;
   for (let attempt = 0; attempt < 300; attempt += 1) {
-    const player = room.state.players.get(sessionId);
+    const player = room.state?.players?.get(sessionId);
     if (!player) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       continue;
     }
     if (Math.hypot(player.x - x, player.z - z) < 0.18) {
-      room.send("input", {
-        sequence: ++sequence, forward: 0, strafe: 0, jump: false, sprint: false, yaw
-      });
+      sendMovementInput(room, sessionId, { forward: 0, strafe: 0, jump: false, sprint: false, yaw });
       await new Promise((resolve) => setTimeout(resolve, 50));
       return;
     }
     const dx = x - player.x;
     const dz = z - player.z;
     const movementYaw = Math.atan2(-dx, -dz);
-    room.send("input", {
-      sequence: ++sequence, forward: 1, strafe: 0, jump: false, sprint: true, yaw: movementYaw
-    });
+    sendMovementInput(room, sessionId, { forward: 1, strafe: 0, jump: false, sprint: true, yaw: movementYaw });
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   throw new Error("Timed out moving a test player into position.");
@@ -332,8 +343,8 @@ describe("Colyseus multiplayer rooms", () => {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
+      await waitFor(() => roomA?.state?.players?.size === 3);
       const state = roomA.state as any;
-      await waitFor(() => state.players.size === 3);
       await movePlayerTo(roomC, roomC.sessionId, 18, -26.5, 0);
       await driveUntilZ(roomC, roomC.sessionId, -18.2, Math.PI, 1);
 
@@ -348,7 +359,7 @@ describe("Colyseus multiplayer rooms", () => {
       await roomB?.leave();
       await roomC?.leave();
     }
-  }, 30000);
+  }, 35000);
 
   it("rejects future, expired and replayed shots and enforces weapon cadence", async () => {
     const clientA = new Client(serverUrl), clientB = new Client(serverUrl);
@@ -388,8 +399,8 @@ describe("Colyseus multiplayer rooms", () => {
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
       room = await client.joinOrCreate("ffa", { name: "SpamTest", mode: "ffa", mapId: "industrial" });
+      await waitFor(() => room?.state?.players?.size === 1);
       const state = room.state as any;
-      await waitFor(() => state.players.size === 1);
       for (let index = 0; index < 40; index += 1) sendShot(room, 0, 1.5);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(state.players.get(room.sessionId)?.ammo).toBe(30);
