@@ -24,7 +24,7 @@ export class PartyMatchRoom extends ArenaRoom {
     await this.setPrivate(true);
   }
 
-  onAuth(_client: Client, options: { partyId?: string }): boolean {
+  onAuth(_client: Client, options: { partyId?: string; inviteCode?: unknown; hostAccessToken?: unknown }): boolean {
     return typeof options?.partyId === "string" && this.partyRoomIds.includes(options.partyId);
   }
 
