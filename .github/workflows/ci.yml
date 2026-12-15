@@ -36,6 +36,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Detect Blender asset changes
+        id: blender_changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            base="${{ github.event.before }}"
+            if [ "$base" = "0000000000000000000000000000000000000000" ]; then
+              base="$(git rev-parse HEAD^)"
+            fi
+            changed_files="$(git diff --name-only "$base" "$GITHUB_SHA")"
+          else
+            git fetch origin "$GITHUB_BASE_REF"
+            changed_files="$(git diff --name-only "origin/$GITHUB_BASE_REF...$GITHUB_SHA")"
+          fi
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/|client/public/assets/(weapons|characters)/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Detect missing npm lockfile
         id: lockfile
         run: |
@@ -67,6 +91,7 @@ jobs:
       - name: Install reproducible dependencies
         run: npm ci --no-audit --no-fund
       - name: Install Blender runtime libraries
+        if: steps.blender_changes.outputs.run == 'true'
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
           sudo apt-get update \
@@ -75,12 +100,14 @@ jobs:
             -o APT::Get::List-Cleanup="0"
           sudo apt-get install -y --no-install-recommends libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1
       - name: Cache Blender 4.2.23 archive
+        if: steps.blender_changes.outputs.run == 'true'
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/blender-4.2.23-linux-x64.tar.xz
           key: blender-4.2.23-linux-x64-${{ runner.os }}
       - name: Install official Blender 4.2.23
+        if: steps.blender_changes.outputs.run == 'true'
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
           if [ ! -s "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" ]; then
@@ -99,9 +126,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
       - name: Validate Blender generator syntax
+        if: steps.blender_changes.outputs.run == 'true'
         run: python3 -m py_compile tools/blender/generate_weapon_pack.py tools/blender/generate_character_pack.py
       - name: Generate and inspect five weapon GLBs
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
         run: |
           blender --background --factory-startup \
             --python tools/blender/generate_weapon_pack.py -- \
@@ -128,7 +156,7 @@ jobs:
           print("Validated five non-empty GLBs:", sorted(actual))
           PY
       - name: Generate, re-import and validate red/blue character GLBs
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
         run: |
           blender --background --factory-startup \
             --python tools/blender/generate_character_pack.py -- \
@@ -156,10 +184,10 @@ jobs:
           print("Validated red/blue rigged character GLBs:", sorted(actual))
           PY
       - name: Verify multiple animated player instances and resource lifecycle
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
         run: node tools/blender/verify_character_instances.mjs client/public/assets/characters
       - name: Upload Blender inspection renders
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && (always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
         uses: actions/upload-artifact@v4
         with:
           name: shotclash-weapon-previews
@@ -167,7 +195,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload character inspection renders
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && (always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
         uses: actions/upload-artifact@v4
         with:
           name: shotclash-character-previews
