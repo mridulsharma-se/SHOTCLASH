@@ -652,7 +652,7 @@ export default function App() {
     setShowScoreboard(false);
   };
 
-  const beginMatch = (action: "public" | "create" | "join", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
+  const beginMatch = (action: "public" | "create" | "join" | "party", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
     if (launchLock.current) return;
     const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
@@ -660,7 +660,7 @@ export default function App() {
       return;
     }
     if (action === "join" && !/^[A-Z0-9]{6}$/.test(roomCode.trim().toUpperCase())) {
-      setError("Enter the complete six-character invite code.");
+      setError("Enter the complete six-character private-room invite code.");
       return;
     }
     launchLock.current = true;
@@ -685,6 +685,107 @@ export default function App() {
   };
 
   const joinPrivateRoom = (): void => beginMatch("join", "ffa");
+
+  const createParty = async (): Promise<void> => {
+    if (partyBusy || partyRoomRef.current) return;
+    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    if (!cleanName) {
+      setError("Enter a callsign before creating a party.");
+      return;
+    }
+    setPartyBusy(true);
+    setError("");
+    try {
+      const client = new Client(SERVER_URL);
+      const mode: PartyMode = gameMode === "tdm" ? "tdm" : "ffa";
+      const room = await client.create("party", { name: cleanName, mode, mapId });
+      attachPartyRoom(room, client);
+      setGameMode(mode);
+      setPartyJoinCode("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to create a party.");
+    } finally {
+      setPartyBusy(false);
+    }
+  };
+
+  const joinParty = async (): Promise<void> => {
+    if (partyBusy || partyRoomRef.current) return;
+    const code = partyJoinCode.trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) {
+      setError("Enter the complete eight-character party invite code.");
+      return;
+    }
+    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    if (!cleanName) {
+      setError("Enter a callsign before joining a party.");
+      return;
+    }
+    setPartyBusy(true);
+    setError("");
+    try {
+      const response = await fetch(
+        SERVER_URL.replace(/\\/$/, "") + "/api/party/" + encodeURIComponent(code),
+        { cache: "no-store" }
+      );
+      const payload = await response.json() as {
+        roomId?: string; mode?: PartyMode; mapId?: ArenaMapId; error?: string;
+      };
+      if (!response.ok || !payload.roomId) {
+        throw new Error(payload.error || "That party invite code is invalid or the party is full.");
+      }
+      const client = new Client(SERVER_URL);
+      const room = await client.joinById(payload.roomId, { name: cleanName, inviteCode: code });
+      attachPartyRoom(room, client);
+      setGameMode(payload.mode === "tdm" ? "tdm" : "ffa");
+      setMapId(payload.mapId === "cargo" ? "cargo" : "industrial");
+      setPartyJoinCode("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to join that party.");
+    } finally {
+      setPartyBusy(false);
+    }
+  };
+
+  const leaveParty = (): void => {
+    const room = partyRoomRef.current;
+    partyRoomRef.current = null;
+    partyClientRef.current = null;
+    setPartyInfo(null);
+    setPartyStatus("NOT IN A PARTY");
+    if (room) void room.leave().catch(() => undefined);
+  };
+
+  const updatePartySettings = (mode: PartyMode, nextMapId: ArenaMapId): void => {
+    const room = partyRoomRef.current;
+    if (!room || !partyInfo || partyInfo.phase !== "lobby" || partyInfo.leaderSessionId !== room.sessionId) return;
+    room.send("party:updateSettings", { mode, mapId: nextMapId });
+    setGameMode(mode);
+    setMapId(nextMapId);
+  };
+
+  const togglePartyReady = (): void => {
+    const room = partyRoomRef.current;
+    const member = partyInfo?.members.find((entry) => entry.sessionId === room?.sessionId);
+    if (!room || !member || partyInfo?.phase !== "lobby") return;
+    room.send("party:ready", { ready: !member.ready });
+  };
+
+  const startPartyMatchmaking = (): void => {
+    const room = partyRoomRef.current;
+    if (!room || !partyInfo || partyInfo.leaderSessionId !== room.sessionId) return;
+    room.send("party:startMatchmaking");
+    setPartyStatus("SEARCHING FOR SQUAD MATCH");
+  };
+
+  const cancelPartyMatchmaking = (): void => {
+    partyRoomRef.current?.send("party:cancelMatchmaking");
+    setPartyStatus("CONNECTED");
+  };
+
+  const kickPartyMember = (sessionId: string): void => {
+    partyRoomRef.current?.send("party:kick", { sessionId });
+  };
 
   const leaveArena = (): void => {
     roomRef.current?.leave();
@@ -721,6 +822,11 @@ export default function App() {
   const menuStatusText = isLocalMode ? "LOCAL · NO SERVER REQUIRED"
     : serverStatus === "online" ? "SERVER ONLINE"
       : serverStatus === "offline" ? "SERVER UNAVAILABLE" : "CHECKING SERVER";
+  const partySessionId = partyRoomRef.current?.sessionId ?? "";
+  const ownPartyMember = partyInfo?.members.find((member) => member.sessionId === partySessionId);
+  const isPartyLeader = Boolean(partyInfo && partyInfo.leaderSessionId === partySessionId);
+  const partyAllReady = Boolean(partyInfo && partyInfo.members.length > 0
+    && partyInfo.members.every((member) => member.ready && member.connected));
 
   if (screen === "game") {
     return (
@@ -737,6 +843,19 @@ export default function App() {
             <button className="icon-button pause-trigger" onClick={pauseArena} title="Pause match" aria-label="Pause match">Ⅱ</button>
           </div>
         </header>
+
+        {partyInfo && (
+          <div className="party-hud" aria-label="Party squad status">
+            <span className="party-hud-title">SQUAD</span>
+            {partyInfo.members.map((member) => (
+              <span className="party-hud-member" key={member.sessionId}>
+                <i className={member.connected ? "connected" : "disconnected"} />
+                {member.name}
+                {member.sessionId === partyInfo.leaderSessionId ? <b>LEAD</b> : null}
+              </span>
+            ))}
+          </div>
+        )}
 
         {(activeMode === "practice" || activeMode === "bots") && (
           <div className="practice-readout">
@@ -947,6 +1066,93 @@ export default function App() {
               </label>
             </div>
           </div>
+          <section className={"party-panel" + (partyInfo ? " party-active" : "")}>
+            <div className="party-panel-heading">
+              <div><span>PARTY / SQUAD</span><small>UP TO FOUR OPERATORS · STAY TOGETHER</small></div>
+              <span className={"party-connection " + (partyStatus === "CONNECTED" ? "online" : partyStatus === "RECONNECTING" ? "reconnecting" : "")}>{partyInfo ? partyStatus : "NO SQUAD"}</span>
+            </div>
+            {!partyInfo ? (
+              <>
+                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode}>
+                  {partyBusy ? "CONNECTING..." : "CREATE PARTY"} <b>+</b>
+                </button>
+                <div className="party-join-row">
+                  <input
+                    aria-label="Eight-character party invite code"
+                    maxLength={8}
+                    value={partyJoinCode}
+                    onChange={(event) => setPartyJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                    placeholder="8-CHARACTER PARTY CODE"
+                    disabled={partyBusy || isLaunching}
+                  />
+                  <button onClick={() => void joinParty()} disabled={partyBusy || isLaunching || partyJoinCode.length !== 8}>JOIN</button>
+                </div>
+                <p className="party-help">Create a squad, share its invite code, and queue together.</p>
+              </>
+            ) : (
+              <>
+                <div className="party-code-row">
+                  <div><small>PARTY INVITE CODE</small><strong>{partyInfo.inviteCode}</strong></div>
+                  <button onClick={() => { void navigator.clipboard?.writeText(partyInfo.inviteCode); }} title="Copy party invite code">COPY</button>
+                </div>
+                <div className="party-member-list">
+                  {partyInfo.members.map((member) => (
+                    <div className="party-member-row" key={member.sessionId}>
+                      <div className="party-member-identity">
+                        <i className={member.connected ? "connected" : "disconnected"} />
+                        <span>{member.name}{member.sessionId === partySessionId ? " (YOU)" : ""}</span>
+                        {member.sessionId === partyInfo.leaderSessionId && <b className="party-leader-tag">LEADER</b>}
+                      </div>
+                      <div className="party-member-state">
+                        <small>{!member.connected ? "RECONNECTING" : member.ready ? "READY" : "NOT READY"}</small>
+                        {isPartyLeader && member.sessionId !== partySessionId && partyInfo.phase === "lobby" && (
+                          <button onClick={() => kickPartyMember(member.sessionId)} title={"Remove " + member.name}>KICK</button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {isPartyLeader && partyInfo.phase === "lobby" && (
+                  <div className="party-settings-row">
+                    <label>MODE
+                      <select value={partyInfo.mode} onChange={(event) => updatePartySettings(event.target.value as PartyMode, partyInfo.mapId)}>
+                        <option value="ffa">FFA</option>
+                        <option value="tdm">TDM</option>
+                      </select>
+                    </label>
+                    <label>MAP
+                      <select value={partyInfo.mapId} onChange={(event) => updatePartySettings(partyInfo.mode, event.target.value as ArenaMapId)}>
+                        <option value="industrial">INDUSTRIAL-01</option>
+                        <option value="cargo">CARGO-02</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+                {partyInfo.phase === "lobby" && (
+                  <div className="party-action-row">
+                    <button className="party-ready-button" onClick={togglePartyReady} disabled={!ownPartyMember || !ownPartyMember.connected}>
+                      {ownPartyMember?.ready ? "NOT READY" : "READY UP"}
+                    </button>
+                    {isPartyLeader ? (
+                      <button className="party-start-button" onClick={startPartyMatchmaking} disabled={!partyAllReady}>
+                        FIND MATCH <b>→</b>
+                      </button>
+                    ) : (
+                      <span className="party-waiting-label">WAITING FOR LEADER</span>
+                    )}
+                  </div>
+                )}
+                {partyInfo.phase === "searching" && (
+                  <div className="party-searching-row">
+                    <span><i /> SEARCHING FOR SQUAD MATCH</span>
+                    {isPartyLeader && <button onClick={cancelPartyMatchmaking}>CANCEL</button>}
+                  </div>
+                )}
+                {partyInfo.phase === "inMatch" && <div className="party-in-match">SQUAD DEPLOYED · STAY TOGETHER</div>}
+                <button className="party-leave-button" onClick={leaveParty}>LEAVE PARTY</button>
+              </>
+            )}
+          </section>
           <button className="settings-toggle" onClick={() => setShowSettings((current) => !current)}>
             {showSettings ? "CLOSE SETTINGS −" : "MOUSE / DISPLAY SETTINGS +"}
           </button>
