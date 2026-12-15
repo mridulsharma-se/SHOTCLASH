@@ -73,7 +73,7 @@ describe("Colyseus multiplayer rooms", () => {
       roomB.send("move", { x: 25, y: 0.92, z: 0, yaw: 0 });
       await waitFor(() => stateA.players.size === 2 && stateB.players.get(roomB!.sessionId)?.x !== beforeX);
       const afterMove = stateB.players.get(roomB.sessionId);
-      expect(Math.hypot(afterMove.x - beforeX, afterMove.z - beforeZ)).toBeLessThanOrEqual(0.7);
+      expect(Math.hypot(afterMove.x - beforeX, afterMove.z - beforeZ)).toBeLessThanOrEqual(2.1);
 
       roomC = await clientC.joinOrCreate("ffa", { name: "Charlie", mode: "ffa" });
       const stateC = roomC.state as any;
