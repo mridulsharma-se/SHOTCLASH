@@ -36,10 +36,26 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
 }
 
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
-  for (let attempt = 0; attempt < 120; attempt += 1) {
+  let sequence = 0;
+  for (let attempt = 0; attempt < 240; attempt += 1) {
     const player = room.state.players.get(sessionId);
-    if (player && Math.hypot(player.x - x, player.z - z) < 0.12) return;
-    room.send("move", { x, y: 0.92, z, yaw });
+    if (!player) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      continue;
+    }
+    if (Math.hypot(player.x - x, player.z - z) < 0.18) {
+      room.send("input", {
+        sequence: ++sequence, forward: 0, strafe: 0, jump: false, sprint: false, yaw
+      });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return;
+    }
+    const dx = x - player.x;
+    const dz = z - player.z;
+    const movementYaw = Math.atan2(-dx, -dz);
+    room.send("input", {
+      sequence: ++sequence, forward: 1, strafe: 0, jump: false, sprint: true, yaw: movementYaw
+    });
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   throw new Error("Timed out moving a test player into position.");
@@ -83,7 +99,9 @@ describe("Colyseus multiplayer rooms", () => {
       const beforeMove = stateB.players.get(roomB.sessionId);
       const beforeX = beforeMove.x;
       const beforeZ = beforeMove.z;
-      roomB.send("move", { x: 25, y: 0.92, z: 0, yaw: 0 });
+      roomB.send("input", {
+        sequence: 1, forward: 0, strafe: 1, jump: false, sprint: false, yaw: 0
+      });
       await waitFor(() => stateA.players.size === 2 && stateB.players.get(roomB!.sessionId)?.x !== beforeX);
       const afterMove = stateB.players.get(roomB.sessionId);
       expect(Math.hypot(afterMove.x - beforeX, afterMove.z - beforeZ)).toBeLessThanOrEqual(2.1);
@@ -120,16 +138,19 @@ describe("Colyseus multiplayer rooms", () => {
       room = await client.joinOrCreate("ffa", { name: "Runner", mode: "ffa", mapId: "industrial" });
       const state = room.state as any;
       await waitFor(() => state?.players?.size === 1);
-      let corrections = 0;
-      room.onMessage("moveCorrection", () => { corrections += 1; });
+      const initialPlayer = state.players.get(room.sessionId);
+      const yawToCover = Math.atan2(-initialPlayer.x, -initialPlayer.z);
+      let sequence = 0;
       for (let attempt = 0; attempt < 60; attempt += 1) {
-        room.send("move", { x: 0, y: 0.92, z: 0, yaw: 0 });
+        room.send("input", {
+          sequence: ++sequence, forward: 1, strafe: 0, jump: false, sprint: true, yaw: yawToCover
+        });
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
       const player = state.players.get(room.sessionId);
       expect(Math.hypot(player.x + 18, player.z + 18)).toBeGreaterThan(1);
+      expect(Math.hypot(player.x, player.z)).toBeGreaterThan(5.5);
       expect(isPlayerPositionBlocked({ x: player.x, y: player.y, z: player.z })).toBe(false);
-      expect(corrections).toBeGreaterThan(0);
     } finally { await room?.leave(); }
   }, 20000);
 
