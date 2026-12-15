@@ -31,12 +31,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1
+      - name: Cache Blender 4.2.23 archive
+        if: github.ref == 'refs/heads/feat/shotclash-complete-game'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-4.2.23-linux-x64.tar.xz
+          key: blender-4.2.23-linux-x64-${{ runner.os }}
       - name: Install official Blender 4.2.23
         if: github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
-            https://mirror.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz \
-            --output "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz"
+          if [ ! -s "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" ]; then
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+              https://mirror.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz \
+              --output "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz"
+          fi
           tar -xJf "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-4.2.23-linux-x64" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/blender-4.2.23-linux-x64/blender" --background --factory-startup \
@@ -133,4 +141,6 @@ jobs:
             exit 0
           fi
           git commit -m "assets: add verified SHOTCLASH first-person weapon pack"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
