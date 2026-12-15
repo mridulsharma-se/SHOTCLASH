@@ -3,6 +3,7 @@ import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { SCORESTREAKS, SCORESTREAK_ORDER, SCORESTREAK_POINTS, type ScorestreakId } from "../../shared/scorestreaks.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -19,6 +20,16 @@ type PlayerRow = {
   team: number;
   connected: boolean;
 };
+type ScorestreakUiState = {
+  serverNow: number;
+  points: number;
+  maxPoints: number;
+  cooldownUntil: Partial<Record<ScorestreakId, number>>;
+  activeUntil: Partial<Record<ScorestreakId, number>>;
+  globalCooldownUntil: number;
+};
+type ReconContact = { sessionId: string; x: number; z: number };
+type ScanContact = { bearing: number; distanceBand: "near" | "medium" | "far" };
 
 const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:2567");
 
@@ -112,6 +123,10 @@ export default function App() {
   const [activeMaxPlayers, setActiveMaxPlayers] = useState(8);
   const [redScore, setRedScore] = useState(0);
   const [blueScore, setBlueScore] = useState(0);
+  const [scorestreakState, setScorestreakState] = useState<ScorestreakUiState>({ serverNow: Date.now(), points: 0, maxPoints: SCORESTREAK_POINTS.maximum, cooldownUntil: {}, activeUntil: {}, globalCooldownUntil: 0 });
+  const [scorestreakNow, setScorestreakNow] = useState(() => Date.now());
+  const [reconContacts, setReconContacts] = useState<ReconContact[]>([]);
+  const [scanContacts, setScanContacts] = useState<ScanContact[]>([]);
   const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>("NORMAL");
   const [combatFeedback, setCombatFeedback] = useState<{ text: string; kind: string } | null>(null);
   const [trainingStats, setTrainingStats] = useState<TrainingStats>({
@@ -130,6 +145,8 @@ export default function App() {
   const launchLock = useRef(false);
   const feedId = useRef(0);
   const playersSignature = useRef("");
+  const localPoseRef = useRef({ x: 0, z: 0, yaw: 0 });
+  const scorestreakClockOffsetRef = useRef(0);
   const hitMarkerTimers = useRef(new Set<number>());
   const feedTimers = useRef(new Set<number>());
   const lastTrainingEventId = useRef(0);
@@ -502,6 +519,7 @@ export default function App() {
             serverTick: player.serverTick
           };
           if (sessionId === room?.sessionId) {
+            localPoseRef.current = { x: player.x, z: player.z, yaw: player.yaw };
             if (!initialized || (previousHealth <= 0 && player.health > 0)) {
               engine.setLocalPosition(snapshot);
             } else {
@@ -617,6 +635,46 @@ export default function App() {
         setDamageDirection(engine?.getDamageDirection(event.origin) ?? 0);
         window.setTimeout(() => setDamageDirection(null), 520);
       });
+      room.onMessage("scorestreak:update", (snapshot: ScorestreakUiState) => {
+        scorestreakClockOffsetRef.current = snapshot.serverNow - Date.now();
+        setScorestreakState(snapshot);
+      });
+      room.onMessage("scorestreak:recon", (event: { contacts?: ReconContact[] }) => setReconContacts(event.contacts ?? []));
+      room.onMessage("scorestreak:scan", (event: { contacts?: ScanContact[] }) => setScanContacts(event.contacts ?? []));
+      room.onMessage("scorestreak:effectEnd", (event: { sessionId?: string; ability?: ScorestreakId }) => {
+        const belongsToLocalPlayer = !event.sessionId || event.sessionId === room?.sessionId;
+        const isIntelEffect = !event.ability || event.ability === "reconPulse" || event.ability === "tacticalScan";
+        if (belongsToLocalPlayer && isIntelEffect) {
+          setReconContacts([]);
+          setScanContacts([]);
+        }
+      });
+      room.onMessage("scorestreak:activation", (event: { sessionId: string; ability: ScorestreakId }) => {
+        const label = SCORESTREAKS[event.ability]?.label ?? "SCORESTREAK";
+        setCombatFeedback({ text: (event.sessionId === room?.sessionId ? "YOU DEPLOYED " : "ENEMY DEPLOYED ") + label, kind: "scorestreak" });
+        if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
+        combatFeedbackTimer.current = window.setTimeout(() => {
+          setCombatFeedback(null);
+          combatFeedbackTimer.current = null;
+        }, 950);
+      });
+      room.onMessage("scorestreak:error", (event: { reason?: string }) => {
+        const messages: Record<string, string> = {
+          "insufficient-points": "NOT ENOUGH STREAK POINTS",
+          "cooldown": "SCORESTREAK RECHARGING",
+          "global-cooldown": "ABILITY LOCKOUT",
+          "intel-active": "INTEL EFFECT ALREADY ACTIVE",
+          "dead": "CANNOT DEPLOY WHILE DOWN",
+          "player-not-found": "PLAYER STATE UNAVAILABLE",
+          "unknown-ability": "UNKNOWN SCORESTREAK"
+        };
+        setCombatFeedback({ text: messages[event.reason ?? ""] ?? "SCORESTREAK UNAVAILABLE", kind: "damage" });
+        if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
+        combatFeedbackTimer.current = window.setTimeout(() => {
+          setCombatFeedback(null);
+          combatFeedbackTimer.current = null;
+        }, 950);
+      });
 
       room.onMessage("matchEnd", (result: {
         winner: string;
@@ -673,6 +731,7 @@ export default function App() {
           engine?.setPaused(true);
           setIsPaused(false);
         }
+        room?.send("scorestreak:sync");
       });
       room.onLeave((code) => {
         if (cancelled || code === 4000 || serverShuttingDown.current || room?.state.phase === "finished") return;
@@ -681,6 +740,7 @@ export default function App() {
         setIsPaused(true);
         engine?.setPaused(true);
       });
+      room.send("scorestreak:sync");
 
       setServerStatus("online");
       if (room.state.phase === "live") {
@@ -747,11 +807,26 @@ export default function App() {
   }, [mouseSensitivity, masterVolume]);
 
   useEffect(() => {
+    if (screen !== "game" || gameMode === "practice" || gameMode === "bots") return;
+    const interval = window.setInterval(() => setScorestreakNow(Date.now() + scorestreakClockOffsetRef.current), 250);
+    return () => window.clearInterval(interval);
+  }, [screen, gameMode]);
+
+  useEffect(() => {
     if (screen !== "game" || gameMode === "practice" || gameMode === "bots" || isPaused || matchEnd) return;
+    const scorestreakKeys: Record<string, ScorestreakId> = {
+      KeyZ: "reconPulse", KeyX: "supplyDrop", KeyC: "tacticalScan", KeyV: "emergencySupport"
+    };
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.code === "Tab") {
         event.preventDefault();
         setShowScoreboard(true);
+        return;
+      }
+      const ability = scorestreakKeys[event.code];
+      if (ability && !event.repeat && !isPaused && !matchEnd) {
+        event.preventDefault();
+        roomRef.current?.send("scorestreak:activate", { ability });
       }
     };
     const onKeyUp = (event: KeyboardEvent): void => {
@@ -782,6 +857,12 @@ export default function App() {
     setIsBooting(false);setIsLaunching(false);setShowSettings(false);
     setRedScore(0);
     setBlueScore(0);
+    setScorestreakState({ serverNow: Date.now(), points: 0, maxPoints: SCORESTREAK_POINTS.maximum, cooldownUntil: {}, activeUntil: {}, globalCooldownUntil: 0 });
+    setScorestreakNow(Date.now());
+    setReconContacts([]);
+    setScanContacts([]);
+    localPoseRef.current = { x: 0, z: 0, yaw: 0 };
+    scorestreakClockOffsetRef.current = 0;
     setTrainingStats({
       score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30,
       weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
@@ -1009,6 +1090,58 @@ export default function App() {
             <div><span>{activeMode === "bots" ? "BOT KILLS" : "SCORE"}</span><b>{activeMode === "bots" ? trainingStats.botKills : trainingStats.score.toString().padStart(4, "0")}</b></div>
             <div><span>{activeMode === "bots" ? "BOTS ALIVE" : "HITS"}</span><b>{activeMode === "bots" ? trainingStats.botsAlive : trainingStats.hits + " / " + trainingStats.shots}</b></div>
             <div><span>{activeMode === "bots" ? "DEATHS" : "ACCURACY"}</span><b>{activeMode === "bots" ? trainingStats.deaths : trainingStats.accuracy + "%"}</b></div>
+          </div>
+        )}
+
+        {(activeMode === "ffa" || activeMode === "tdm") && (
+          <section className="scorestreak-panel" aria-label="Match scorestreak controls">
+            <div className="scorestreak-heading"><span>STREAK POINTS</span><b>{scorestreakState.points} / {scorestreakState.maxPoints}</b></div>
+            <div className="scorestreak-track"><div style={{ width: Math.min(100, scorestreakState.points / SCORESTREAK_POINTS.maximum * 100) + "%" }} /></div>
+            <div className="scorestreak-controls">
+              {SCORESTREAK_ORDER.map((id) => {
+                const definition = SCORESTREAKS[id];
+                const cooldownSeconds = Math.max(0, Math.ceil(((scorestreakState.cooldownUntil[id] ?? 0) - scorestreakNow) / 1000));
+                const activeSeconds = Math.max(0, Math.ceil(((scorestreakState.activeUntil[id] ?? 0) - scorestreakNow) / 1000));
+                const globalSeconds = Math.max(0, Math.ceil((scorestreakState.globalCooldownUntil - scorestreakNow) / 1000));
+                const intelActive = (scorestreakState.activeUntil.reconPulse ?? 0) > scorestreakNow
+                  || (scorestreakState.activeUntil.tacticalScan ?? 0) > scorestreakNow;
+                const intelBlocked = intelActive && (id === "reconPulse" || id === "tacticalScan") && activeSeconds === 0;
+                const ready = scorestreakState.points >= definition.cost && cooldownSeconds === 0 && globalSeconds === 0
+                  && !intelBlocked && !isPaused && !matchEnd && health > 0;
+                const status = activeSeconds > 0 ? "ACTIVE " + activeSeconds + "s"
+                  : cooldownSeconds > 0 ? "COOLDOWN " + cooldownSeconds + "s"
+                    : scorestreakState.points < definition.cost ? (definition.cost - scorestreakState.points) + " PTS TO GO"
+                      : globalSeconds > 0 ? "LOCKOUT " + globalSeconds + "s"
+                        : intelBlocked ? "INTEL ACTIVE" : "READY";
+                return <button className="scorestreak-button" key={id} type="button" title={definition.description}
+                  disabled={!ready} onClick={() => roomRef.current?.send("scorestreak:activate", { ability: id })}>
+                  <span>{definition.label}</span><b>{definition.cost} PTS</b><small>{definition.key} · {status}</small>
+                </button>;
+              })}
+            </div>
+            {(scorestreakState.activeUntil.emergencySupport ?? 0) > scorestreakNow && (
+              <div className="scorestreak-support-active">EMERGENCY SUPPORT ACTIVE · {Math.ceil(((scorestreakState.activeUntil.emergencySupport ?? 0) - scorestreakNow) / 1000)}s</div>
+            )}
+          </section>
+        )}
+        {((scorestreakState.activeUntil.reconPulse ?? 0) > scorestreakNow
+          || (scorestreakState.activeUntil.tacticalScan ?? 0) > scorestreakNow) && (
+          <div className="scorestreak-radar" aria-label="Temporary enemy activity radar">
+            <div className="scorestreak-radar-ring" /><i className="scorestreak-radar-center" />
+            {reconContacts.map((contact) => {
+              const pose = localPoseRef.current;
+              const dx = contact.x - pose.x, dz = contact.z - pose.z;
+              const relativeX = dx * Math.cos(pose.yaw) - dz * Math.sin(pose.yaw);
+              const relativeZ = dx * Math.sin(pose.yaw) + dz * Math.cos(pose.yaw);
+              return <i className="scorestreak-radar-dot recon" key={contact.sessionId}
+                style={{ left: 70 + Math.max(-54, Math.min(54, relativeX * 1.9)), top: 70 + Math.max(-54, Math.min(54, relativeZ * 1.9)) }} />;
+            })}
+            {scanContacts.map((contact, index) => {
+              const radius = contact.distanceBand === "near" ? 16 : contact.distanceBand === "medium" ? 34 : 50;
+              return <i className="scorestreak-radar-dot scan" key={index}
+                style={{ left: 70 + Math.sin(contact.bearing) * radius, top: 70 - Math.cos(contact.bearing) * radius }} />;
+            })}
+            <small>{(scorestreakState.activeUntil.reconPulse ?? 0) > scorestreakNow ? "RECON · LIVE POSITIONS" : "TACTICAL SCAN · ACTIVITY"}</small>
           </div>
         )}
 
