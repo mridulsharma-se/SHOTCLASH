@@ -226,8 +226,10 @@ export default function App() {
       try {
         const baseUrl = SERVER_URL.endsWith("/") ? SERVER_URL.slice(0, -1) : SERVER_URL;
         const response = await fetch(baseUrl + "/health", { signal: controller.signal });
-        const payload = await response.json() as { status?: string; ok?: boolean };
-        if (!response.ok || (payload.ok !== true && payload.status !== "ok")) throw new Error("Game server health check failed.");
+        const payload = await response.json() as { status?: string; ok?: boolean; ready?: boolean };
+        if (!response.ok || (payload.ready !== true && payload.ok !== true && payload.status !== "ok" && payload.status !== "ready")) {
+          throw new Error("Game server health check failed.");
+        }
         if (mounted) setServerStatus("online");
       } catch {
         if (mounted) setServerStatus("offline");
