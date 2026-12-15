@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
 import RAPIER from "@dimforge/rapier3d-compat";
-import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
+import { ARENA_MAPS, MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
 import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
 import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
@@ -221,9 +221,10 @@ function disposeObject3DResources(
 
 export class GameEngine {
   private readonly canvas: HTMLCanvasElement;
-  private readonly mapId: ArenaMapId;
-  private readonly arenaBlockers: readonly ArenaAabb[];
+  private mapId: ArenaMapId;
+  private arenaBlockers: readonly ArenaAabb[];
   private readonly scene = new THREE.Scene();
+  private mapRoot = new THREE.Group();
   private readonly camera = new THREE.PerspectiveCamera(76, 1, 0.08, 180);
   private readonly clock = new THREE.Clock();
   private readonly audio = new GameAudio();
@@ -276,7 +277,7 @@ export class GameEngine {
   private trainingMode = false;
   private readonly practiceTargets: PracticeTarget[] = [];
   private readonly practiceBots: PracticeBot[] = [];
-  private readonly practiceNavigationGrid: NavigationGrid;
+  private practiceNavigationGrid: NavigationGrid;
   private botDifficulty: BotDifficulty = "NORMAL";
   private practiceEventId = 0;
   private practiceLastEvent: PracticeEvent | null = null;
@@ -511,6 +512,31 @@ export class GameEngine {
     this.buildWeapon(weaponId);
   }
 
+  /** Replace map-owned rendering and physics while preserving the live client engine. */
+  switchMap(mapId: ArenaMapId): void {
+    if (this.disposed || this.mapId === mapId || !this.renderer || !this.world) return;
+    const disposedResources = createObjectResourceDisposal();
+    this.scene.remove(this.mapRoot);
+    disposeObject3DResources(this.mapRoot, disposedResources);
+    this.mapId = mapId;
+    this.arenaBlockers = getArenaBlockers(mapId);
+    this.practiceNavigationGrid = createNavigationGrid(this.arenaBlockers);
+    this.mapRoot = new THREE.Group();
+    this.world.free();
+    this.world = new RAPIER.World({ x: 0, y: -19.5, z: 0 });
+    this.buildArena();
+    this.buildPhysics();
+    this.inputHistory.length = 0;
+    this.keys.clear();
+    this.firing = false;
+    this.aiming = false;
+    this.weaponRecoil = 0;
+    this.cameraRecoil = 0;
+    this.camera.rotation.order = "YXZ";
+    this.camera.rotation.set(this.pitch, this.yaw, 0);
+    this.camera.updateMatrixWorld(true);
+  }
+
   getAim(): { yaw: number; pitch: number } {
     return { yaw: this.yaw, pitch: this.pitch };
   }
@@ -738,11 +764,12 @@ export class GameEngine {
   }
 
   private buildArena(): void {
+    this.scene.add(this.mapRoot);
     this.scene.background = new THREE.Color(0x0b1118);
     this.scene.fog = new THREE.Fog(0x0b1118, 38, 92);
 
     const hemisphere = new THREE.HemisphereLight(0xaac8db, 0x20252a, 2.0);
-    this.scene.add(hemisphere);
+    this.mapRoot.add(hemisphere);
 
     const keyLight = new THREE.DirectionalLight(0xffe0bd, 3.2);
     keyLight.position.set(-16, 28, 12);
@@ -753,29 +780,29 @@ export class GameEngine {
     keyLight.shadow.camera.top = 36;
     keyLight.shadow.camera.bottom = -36;
     keyLight.shadow.bias = -0.00025;
-    this.scene.add(keyLight);
+    this.mapRoot.add(keyLight);
 
     const coolFill = new THREE.PointLight(0x2e9ac4, 95, 34, 2);
     coolFill.position.set(0, 7, -7);
-    this.scene.add(coolFill);
+    this.mapRoot.add(coolFill);
 
     const warmFill = new THREE.PointLight(0xe77937, 65, 28, 2);
     warmFill.position.set(17, 5, 13);
-    this.scene.add(warmFill);
+    this.mapRoot.add(warmFill);
 
     const surfaceMaterials = createIndustrialMaterials();
     const floorMaterial = surfaceMaterials.floor;
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMaterial);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
-    this.scene.add(floor);
+    this.mapRoot.add(floor);
 
     const grid = new THREE.GridHelper(60, 60, 0x426071, 0x31414b);
     grid.position.y = 0.018;
     const gridMaterial = grid.material as THREE.Material;
     gridMaterial.transparent = true;
     gridMaterial.opacity = 0.22;
-    this.scene.add(grid);
+    this.mapRoot.add(grid);
 
     const concrete = surfaceMaterials.concrete;
     const darkConcrete = surfaceMaterials.darkConcrete;
@@ -804,7 +831,7 @@ export class GameEngine {
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      this.scene.add(mesh);
+      this.mapRoot.add(mesh);
       if (collision) {
         const body = this.world.createRigidBody(
           RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
@@ -818,7 +845,7 @@ export class GameEngine {
     addBlock(-30, 3.8, 0, 1.2, 7.6, 60, darkConcrete);
     addBlock(30, 3.8, 0, 1.2, 7.6, 60, darkConcrete);
 
-    if (this.mapId === "cargo") {
+    if (ARENA_MAPS[this.mapId].layout === "cargo") {
       const redContainer = new THREE.MeshStandardMaterial({ color: 0x8f4634, roughness: 0.72, metalness: 0.34 });
       const blueContainer = new THREE.MeshStandardMaterial({ color: 0x315b70, roughness: 0.72, metalness: 0.34 });
       const oliveContainer = new THREE.MeshStandardMaterial({ color: 0x596344, roughness: 0.78, metalness: 0.28 });
@@ -850,12 +877,12 @@ export class GameEngine {
       for (const z of [-14, 12]) {
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(58, 0.035, 0.18), warning);
         stripe.position.set(0, 0.04, z);
-        this.scene.add(stripe);
+        this.mapRoot.add(stripe);
       }
       const gantry = new THREE.MeshStandardMaterial({ color: 0x4b5960, metalness: 0.72, roughness: 0.38 });
       addBlock(0, 7.1, -24, 22, 0.35, 0.45, gantry, false);
       addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantry, false);
-      addIndustrialDressing(this.scene, this.mapId);
+      addIndustrialDressing(this.mapRoot, this.mapId);
       return;
     }
 
@@ -883,18 +910,18 @@ export class GameEngine {
     for (const x of [-24, 24]) {
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.035, 14), orange);
       stripe.position.set(x, 0.035, 0);
-      this.scene.add(stripe);
+      this.mapRoot.add(stripe);
     }
     for (const z of [-24, 24]) {
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(14, 0.035, 0.22), blue);
       stripe.position.set(0, 0.04, z);
-      this.scene.add(stripe);
+      this.mapRoot.add(stripe);
     }
 
     const gantryMaterial = new THREE.MeshStandardMaterial({ color: 0x4b5960, metalness: 0.72, roughness: 0.38 });
     addBlock(0, 7.1, -24, 22, 0.35, 0.45, gantryMaterial, false);
     addBlock(0, 7.1, 24, 22, 0.35, 0.45, gantryMaterial, false);
-    addIndustrialDressing(this.scene, this.mapId);
+    addIndustrialDressing(this.mapRoot, this.mapId);
   }
 
   private spawnShellCasing(now: number): void {
