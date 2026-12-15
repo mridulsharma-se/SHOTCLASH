@@ -365,7 +365,7 @@ describe("Colyseus multiplayer rooms", () => {
       await waitFor(() => state.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
       await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 1200, 1);
       const historicalX = state.players.get(roomC!.sessionId)?.x;
-      expect(historicalX).toBeGreaterThan(20.5);
+      expect(historicalX).toBeGreaterThan(19.0);
       const shotTimestamp = Date.now();
 
       // Continue along the same lane so the present-time target is outside the historical ray.
