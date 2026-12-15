@@ -42,7 +42,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:2567/health > /dev/null; then break; fi
             sleep 1
           done
-          health_response="$(curl --fail --silent --show-error http://127.0.0.1:2567/health)"
+          health_response="$(curl --fail --silent --show-error http://127.0.0.1:2567/health || true)"
           if [[ "$health_response" != *'"status":"ok"'* ]]; then
             echo "Unexpected health response: $health_response"
             docker logs shotclash-smoke
