@@ -88,8 +88,8 @@ const gameServer = new Server({
   }
 });
 
-gameServer.define("ffa", ArenaRoom).filterBy(["mode", "mapId"]);
-gameServer.define("tdm", ArenaRoom).filterBy(["mode", "mapId"]);
+gameServer.define("ffa", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
+gameServer.define("tdm", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
 gameServer.define("private", ArenaRoom);
 
 gameServer.onShutdown(() => {
