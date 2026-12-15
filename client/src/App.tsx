@@ -356,7 +356,7 @@ export default function App() {
         const hostAccessToken = createPrivateHostAccessToken();
         room = await client.create("private", {
           name: nickname, mode: onlineMode,
-          privateRoom: true, hostAccessToken, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
+          privateRoom: true, inviteProtected: true, hostAccessToken, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
         });
       } else if (privateAction === "join") {
         if (!inviteDetails) throw new Error("Private room details were not found.");
