@@ -46,7 +46,7 @@ function statusClass(status: BalanceStatus): string {
   return "wb-status wb-status-even";
 }
 
-function csvCell(value: string | number | null): string {
+function csvCell(value: string | number | boolean | null): string {
   const raw = value === null ? "" : String(value);
   return '"' + raw.replace(/"/g, '""') + '"';
 }
@@ -191,7 +191,7 @@ export default function WeaponBalanceApp() {
         metrics.magazineSize, metrics.magazineDamage, metrics.potentialKillsPerMagazine,
         metrics.reloadMs, metrics.reloadDowntimePercent, metrics.effectiveRange, metrics.isInRange
       ]);
-      content = [headers, ...values].map((line) => line.map((value) => csvCell(value as string | number | null)).join(",")).join("\n");
+      content = [headers, ...values].map((line) => line.map((value) => csvCell(value as string | number | boolean | null)).join(",")).join("\n");
       mime = "text/csv;charset=utf-8";
     }
 
