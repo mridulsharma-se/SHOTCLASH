@@ -3,9 +3,9 @@
 ## Runtime layout
 
 - `client/src`: React menus and HUD, Three.js rendering, local fixed-step movement prediction, offline Training Range/Bot Skirmish, and the Colyseus client.
-- `server/src`: Colyseus room lifecycle, the authoritative 60 Hz movement simulation, server-owned combat/ammunition, scoring, respawns, and private-room lifecycle.
+- `server/src`: Colyseus room lifecycle, authoritative 60 Hz movement, bounded combat history, validated hitscan, server-owned ammunition/damage, scoring, respawns, and private-room lifecycle.
 - `shared`: weapon definitions, arena constants, map collision AABBs and spawns, deterministic movement simulation, combat math, and training-range configuration.
-- `tests`: deterministic combat and movement tests, map-spawn/collision regressions, and multi-client Colyseus integration tests.
+- `tests`: deterministic movement/combat-history tests, map-spawn/collision regressions, and multi-client Colyseus integration tests for lag compensation and anti-replay controls.
 
 ## Movement authority boundary
 
@@ -20,7 +20,7 @@ Multiplayer movement is input-authoritative, not position-authoritative.
 
 The simulation uses a fixed 1/60-second timestep, acceleration/deceleration, normalized diagonal input, sprint speed limits, jump-edge detection, gravity, vertical floor/cover collision, and horizontal capsule-vs-AABB sliding. INDUSTRIAL-01 and CARGO-02 use their own collision sets from `shared/arenaGeometry.ts`. Rapier remains part of the client scene/arena setup, but the local player's movement is driven by the shared deterministic controller so prediction and server collision rules match.
 
-The server also owns fire cadence, ammunition, hitscan ray/blocker occlusion, damage, kills, deaths, and respawns. Clients send aim angles for firing; they do not authoritatively report hits or damage. This is a stronger movement authority boundary, not a complete anti-cheat system: production hardening can still add lag compensation, telemetry, server-side aim plausibility checks, and rate-limit monitoring.
+The server owns weapon cadence, ammunition, reload timing, spread, hitscan, damage, kills, deaths, and respawns. Each shot includes finite aim angles, a monotonically increasing per-session shot sequence, and a client wall-clock timestamp. The server records authoritative position, yaw, team/life state, and hitbox snapshots on the fixed movement tick and lifecycle transitions. Per-player history is bounded to 24 snapshots and 300 ms. The server accepts at most 200 ms of rewind, rejects future timestamps beyond a 25 ms clock-skew tolerance, and clamps tolerated future values to receipt time. Shooter and target hitboxes are interpolated at the validated shot time; current static map blockers are always checked and are never rewound. Duplicate/out-of-order shots are rejected, malformed/excessive combat messages are limited to 30 per rolling second per player, and pellet spread is deterministic from a per-room secret that clients cannot choose. The server applies all damage and kill outcomes; clients never report authoritative hits or damage. This remains a stronger authority boundary, not a complete anti-cheat system: production hardening can still add latency/clock telemetry, server-side aim plausibility checks, broader abuse telemetry, and monitoring.
 
 ## Networking and reconnection
 
@@ -48,7 +48,7 @@ Current arena props, map dressing, seeded floor/wall relief textures, brushed-me
 
 ## Future expansion
 
-- Lag compensation and hitbox rewind for high-latency matches.
+- Server-side aim plausibility checks, latency/clock telemetry, and production anti-cheat monitoring.
 - Server-side aim plausibility checks, telemetry, and production anti-cheat monitoring.
 - Persistent identities, progression, cosmetics, and PostgreSQL.
 - Production hosting, monitoring, and additional automated network-condition testing.

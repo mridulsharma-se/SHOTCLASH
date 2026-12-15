@@ -19,11 +19,14 @@ Last updated: 2026-12-16
 - [x] Shared configuration for five planned weapon classes.
 - [x] Server-side weapon selection, per-weapon fire cadence/ammo/reload, spread, damage, kills, deaths and respawn.
 - [x] Server-side line-of-sight checks against shared map-specific blocker volumes for INDUSTRIAL-01 and CARGO-02.
-- [x] Server-side movement speed/jump-envelope validation and capsule collision against shared arena cover, with client correction messages.
+- [x] Bounded server-side hitscan lag compensation with a hard 200 ms rewind ceiling, validated shot timestamps, interpolated historical hitboxes, current static-cover checks on INDUSTRIAL-01/CARGO-02 and per-player history cleanup.
+- [x] Combat anti-replay and abuse controls: monotonically increasing shot sequences, duplicate rejection, weapon-specific cadence/ammo/reload/range, server-secret-seeded spread and a 30-message rolling-window limit per player.
+- [x] Server-authoritative fixed-timestep movement from normalized inputs, with server-owned position/velocity/grounded/jump state, map-specific collision, input sequence validation and client prediction reconciliation.
 - [x] Match timer, FFA kill limit, TDM team score limit and team spawns, six-character private invite codes, configurable private room settings, kill feed, hit marker and scoreboard.
 - [x] CI workflow, environment example, architecture and contribution docs.
 - [x] Unit tests for shared combat math.
-- [x] Two-client Colyseus integration tests for FFA join, movement speed limits, weapon switching, hitscan kills, TDM teams and private room joins.
+- [x] Multi-client Colyseus integration tests for movement sequencing/reconciliation, FFA hitscan kills, moving-target rewind, future/expired/replayed shots, fire cadence, malformed-message rate limiting, reload timing, weapon range, INDUSTRIAL-01/CARGO-02 cover, eight-pellet shotgun damage, TDM friendly-fire and private room joins.
+- [x] Deterministic unit tests for shot timestamp boundaries, historical interpolation/life boundaries, bounded history count/retention and repeatable secret-seeded pellet spread.
 - [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
 - [x] Offline Training Range with five respawning targets (three moving, two stationary), weapon switching, reloads, score and accuracy tracking.
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
@@ -50,7 +53,7 @@ Last updated: 2026-12-16
 
 - [ ] Hands-on bot-skirmish gameplay smoke test across INDUSTRIAL-01/CARGO-02 and EASY/NORMAL/HARD; confirm optional GLB asset loading once generated files are present.
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
-- [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
+- [ ] Full Rapier/server collision parity and hands-on latency/performance validation.
 - [ ] Final textured weapon assets.
 - [ ] Generate, inspect and integrate the rigged/animated red/blue character GLBs.
 - [x] Docker image and Compose deployment path with same-origin static client/API/WebSocket serving and a health check.
@@ -59,14 +62,16 @@ Last updated: 2026-12-16
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is locally predicted with server-side time-based speed, jump-envelope and arena-cover collision validation; the server does not yet simulate full player physics or full Rapier collision parity. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion, local synthesized audio, HRTF-spatialized remote gunfire, animated brass shell ejection and impact sparks are implemented; final textured weapon assets remain outstanding. The map and character models use procedural geometry while final art assets are pending. The Blender weapon and rigged-character export scripts are authored but have not been executed in this environment. Private rooms now use six-character invite codes and configurable settings; the second map is CARGO-02 with matching collision data.
+This is an early playable foundation, not a finished competitive FPS. Movement is client-predicted and reconciled against a fixed-timestep server simulation that owns position, velocity, grounded/jump state and map collision; exact Rapier/server collision parity remains outstanding. Hitscan uses bounded 200 ms authoritative history rewind with validated shot timestamps and interpolated hitboxes, while static arena blocker AABBs are checked at current geometry and never rewound. Shot sequences are de-duplicated, malformed/excessive combat messages are rate-limited, and spread is generated deterministically from a server-only secret. All five weapon classes have separate server-side stats and ammo; the shotgun uses eight independently spread server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion, local synthesized audio, HRTF-spatialized remote gunfire, animated brass shell ejection and impact sparks are implemented; final textured weapon assets remain outstanding. The map and character models use procedural geometry while final art assets are pending. The Blender weapon and rigged-character export scripts are authored but have not been executed in this environment. Private rooms now use six-character invite codes and configurable settings; the second map is CARGO-02 with matching collision data.
 
 ## Recent milestone
 
 - Added an offline practice mode that runs without the Colyseus server. Five targets (three moving, two stationary) respawn after hits; local ammo, reload, score and accuracy are tracked.
 - Converted the shotgun from a single ray into eight independently spread server-validated pellets. TDM friendly fire is disabled.
 - Added distinct procedural weapon viewmodels, per-weapon recoil, reload motion, ADS alignment, sniper zoom, stylized animated third-person characters, menu sensitivity/master-volume/fullscreen settings and synthesized weapon/footstep audio.
-- Added server-side cover collision checks, jump-envelope validation and local correction messages.
+- Added server-authoritative fixed-timestep movement inputs, jump/collision simulation and client prediction reconciliation.
+- Added bounded 200 ms historical hitscan, timestamp validation, interpolated hitboxes, replay protection, a rolling combat-message rate limit and server-secret-seeded pellet spread.
+- Added moving-target, future/expired timestamp, duplicate-shot, fire-cadence, reload-timing, range, static-cover on both maps and TDM friendly-fire regression tests.
 - Added an integration test for shotgun pellet damage and one-shell ammunition consumption.
 - Added an offline bot-skirmish mode with three AI opponents, obstacle-aware movement, patrol routes, cover seeking and combat.
 - Replaced fixed-angle bot steering with map-specific A* routing, stuck recovery, eye-level cover-aware line-of-sight and safe spawn selection.
@@ -80,4 +85,4 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 
 ## Validation
 
-GitHub Actions run 49659108215 (commit `81dd96e`) completed TypeScript typecheck, Blender generator syntax validation, all 50 unit/integration tests across six files, the Vite production build and Docker image build successfully. The container HTTP smoke test then exposed duplicate HTTP responses from the previous custom Node request handler and Colyseus transport. The health, invite and static-client routes have since been moved into the Colyseus Express integration, and the smoke-test assertion now accepts the current health payload; a CI rerun after those final server changes is still pending. The automated bot suite covers both maps, all three difficulty profiles, navigation, cover-aware line-of-sight, attack timing, deterministic respawn deadlines and safe spawn separation. A local browser session was not available in this environment, so hands-on gameplay, pointer-lock behavior, generated GLB presentation and latency still require verification.
+Previous GitHub Actions run 49659108215 (commit `81dd96e`) completed TypeScript typecheck, Blender generator syntax validation, all 50 unit/integration tests across six files, the Vite production build and Docker image build. Its HTTP smoke test exposed duplicate responses, which were subsequently addressed by moving health, invite and static-client routes into the Colyseus Express integration. The new lag-compensation changes still require a fresh branch CI run before this milestone is considered validated. A local browser session was not available in this environment, so hands-on gameplay, pointer-lock behavior, generated GLB presentation and latency still require verification.

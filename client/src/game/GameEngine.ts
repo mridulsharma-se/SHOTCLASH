@@ -44,7 +44,7 @@ export interface PlayerSnapshot {
 
 export interface NetworkHandlers {
   onInput?: (input: MovementInput) => void;
-  onShoot?: (aim: { yaw: number; pitch: number }) => void;
+  onShoot?: (aim: { yaw: number; pitch: number; sequence: number; clientTimestamp: number }) => void;
   onReload?: () => void;
   onEquip?: (weaponId: WeaponId) => void;
 }
@@ -256,6 +256,7 @@ export class GameEngine {
   private lastServerTick = -1;
   private shootFlashUntil = 0;
   private lastLocalShotAt = Number.NEGATIVE_INFINITY;
+  private shotSequence = 0;
   private lastFootstepAt = 0;
   private firing = false;
   private aiming = false;
@@ -1978,7 +1979,7 @@ export class GameEngine {
     this.audio.playShot(this.weaponId);
     this.spawnShellCasing(now);
     if (this.trainingMode) this.handlePracticeShot();
-    else this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
+    else this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch, sequence: ++this.shotSequence, clientTimestamp: Date.now() });
     const weaponViewmodel = WEAPON_VIEWMODELS[this.weaponId];
     const recoil = weaponViewmodel.recoil;
     this.weaponRecoil = Math.min(0.18, this.weaponRecoil + recoil);

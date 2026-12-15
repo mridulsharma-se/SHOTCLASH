@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import { ARENA, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
@@ -5,6 +6,7 @@ import { neutralMovementInput, parseMovementInput, simulateMovementStep, type Mo
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/arenaGeometry.js";
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import { createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -108,14 +110,19 @@ defineTypes(ArenaState, {
 });
 
 type MovementInputPayload = MovementInput;
-type AimPayload = { yaw: number; pitch: number };
+type AimPayload = { yaw?: unknown; pitch?: unknown; sequence?: unknown; clientTimestamp?: unknown };
 type EquipPayload = { weaponId?: unknown };
 
 export class ArenaRoom extends Room<{ state: ArenaState }> {
   state = new ArenaState();
   maxClients: number = ARENA.maxPlayers;
   maxMessagesPerSecond = 120;
+  private readonly spreadSecret = randomBytes(16).toString("hex");
   private readonly lastShotAt = new Map<string, number>();
+  private readonly lastShotSequence = new Map<string, number>();
+  private readonly playerHistory = new Map<string, PlayerHistoryBuffer>();
+  private readonly lifeGeneration = new Map<string, number>();
+  private readonly combatMessageWindows = new Map<string, number[]>();
   private readonly lastInputAt = new Map<string, number>();
   private readonly lastReceivedInputSequence = new Map<string, number>();
   private readonly activeInputs = new Map<string, MovementInput>();
@@ -160,13 +167,13 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.onMessage("input", (client, payload: MovementInputPayload) => {
       this.handleInput(client, payload);
     });
-    this.onMessage("shoot", (client, payload: AimPayload) => {
+    this.onMessage("shoot", (client, payload: unknown) => {
       this.handleShoot(client, payload);
     });
     this.onMessage("reload", (client) => {
       this.handleReload(client);
     });
-    this.onMessage("equip", (client, payload: EquipPayload) => {
+    this.onMessage("equip", (client, payload: unknown) => {
       this.handleEquip(client, payload);
     });
 
@@ -220,17 +227,29 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    this.lifeGeneration.set(client.sessionId, 0);
     player.serverTick = this.serverTick;
     this.lastReceivedInputSequence.set(client.sessionId, 0);
     this.activeInputs.set(client.sessionId, neutralMovementInput(0, player.yaw));
     this.lastInputAt.set(client.sessionId, Date.now());
     this.jumpWasDown.set(client.sessionId, false);
+    this.capturePlayerHistory(Date.now());
     client.send("joined", { sessionId: client.sessionId });
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
   }
 
   onDispose(): void {
     removePrivateRoom(this.roomId);
+    this.playerHistory.clear();
+    this.lifeGeneration.clear();
+    this.lastShotAt.clear();
+    this.lastShotSequence.clear();
+    this.lastInputAt.clear();
+    this.lastReceivedInputSequence.clear();
+    this.activeInputs.clear();
+    this.jumpWasDown.clear();
+    this.reloading.clear();
+    this.combatMessageWindows.clear();
   }
 
   onDrop(client: Client): void {
@@ -263,11 +282,48 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
     this.state.players.delete(client.sessionId);
     this.lastShotAt.delete(client.sessionId);
+    this.lastShotSequence.delete(client.sessionId);
+    this.playerHistory.delete(client.sessionId);
+    this.lifeGeneration.delete(client.sessionId);
+    this.combatMessageWindows.delete(client.sessionId);
     this.lastInputAt.delete(client.sessionId);
     this.lastReceivedInputSequence.delete(client.sessionId);
     this.activeInputs.delete(client.sessionId);
     this.jumpWasDown.delete(client.sessionId);
     this.reloading.delete(client.sessionId);
+  }
+
+  private consumeCombatMessage(sessionId: string, now: number): boolean {
+    const timestamps = this.combatMessageWindows.get(sessionId) ?? [];
+    while (timestamps.length > 0 && now - timestamps[0]! >= 1000) timestamps.shift();
+    if (timestamps.length >= 30) return false;
+    timestamps.push(now);
+    this.combatMessageWindows.set(sessionId, timestamps);
+    return true;
+  }
+
+  private capturePlayerHistory(timestamp: number): void {
+    for (const player of this.state.players.values()) {
+      let history = this.playerHistory.get(player.sessionId);
+      if (!history) {
+        history = new PlayerHistoryBuffer();
+        this.playerHistory.set(player.sessionId, history);
+      }
+      const snapshot: HistoricalPlayerSnapshot = {
+        timestamp,
+        sessionId: player.sessionId,
+        x: player.x,
+        y: player.y,
+        z: player.z,
+        yaw: player.yaw,
+        team: player.team,
+        alive: player.health > 0,
+        lifeId: this.lifeGeneration.get(player.sessionId) ?? 0,
+        hitboxCenter: { x: player.x, y: player.y + 0.35, z: player.z },
+        hitboxRadius: 0.72
+      };
+      history.push(snapshot);
+    }
   }
 
   private cleanName(value: unknown): string {
@@ -334,12 +390,16 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.serverTick = this.serverTick;
       this.jumpWasDown.set(sessionId, next.jumpWasDown);
     }
+    this.capturePlayerHistory(now);
   }
 
-  private handleEquip(client: Client, payload: EquipPayload): void {
+  private handleEquip(client: Client, payload: unknown): void {
+    const now = Date.now();
+    if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
     if (!player || player.health <= 0 || this.reloading.has(client.sessionId)) return;
-    const requested = payload?.weaponId;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+    const requested = (payload as EquipPayload).weaponId;
     if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
     const weaponId = requested as WeaponId;
     if (player.weaponId === weaponId) return;
@@ -349,12 +409,34 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.broadcast("feed", { text: player.name + " equipped " + WEAPONS[weaponId].label, kind: "weapon" });
   }
 
-  private handleShoot(client: Client, payload: AimPayload): void {
+  private handleShoot(client: Client, payload: unknown): void {
+    const now = Date.now();
+    if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const shooter = this.state.players.get(client.sessionId);
     if (!shooter || this.state.phase !== "live" || shooter.health <= 0 || this.reloading.has(client.sessionId)) return;
-    if (!payload || !Number.isFinite(payload.yaw) || !Number.isFinite(payload.pitch)) return;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+
+    const aim = payload as AimPayload;
+    const sequence = aim.sequence;
+    if (typeof sequence !== "number" || !Number.isSafeInteger(sequence) || sequence <= 0) return;
+    const previousSequence = this.lastShotSequence.get(client.sessionId) ?? 0;
+    if (sequence <= previousSequence) return;
+    this.lastShotSequence.set(client.sessionId, sequence);
+
+    const yaw = aim.yaw;
+    const pitch = aim.pitch;
+    if (typeof yaw !== "number" || typeof pitch !== "number"
+      || !Number.isFinite(yaw) || !Number.isFinite(pitch)
+      || Math.abs(yaw) > 1_000_000 || pitch < -1.38 || pitch > 1.38) return;
+    const shotTimestamp = validateShotTimestamp(aim.clientTimestamp, now);
+    if (shotTimestamp === null) return;
+
+    this.capturePlayerHistory(now);
+    const shooterSnapshot = this.playerHistory.get(client.sessionId)?.getAt(shotTimestamp);
+    const shooterLife = this.lifeGeneration.get(client.sessionId) ?? 0;
+    if (!shooterSnapshot || !shooterSnapshot.alive || shooterSnapshot.lifeId !== shooterLife) return;
+
     const weapon = WEAPONS[shooter.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
-    const now = Date.now();
     const previousShot = this.lastShotAt.get(client.sessionId) ?? 0;
     if (now - previousShot < weapon.fireIntervalMs || shooter.ammo <= 0) return;
     this.lastShotAt.set(client.sessionId, now);
@@ -362,30 +444,46 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     shooter.ammoByWeapon.set(weapon.id, shooter.ammo);
     client.send("shotAck", { ammo: shooter.ammo, weaponId: weapon.id });
 
-    const origin = { x: shooter.x, y: shooter.y + 0.52, z: shooter.z };
+    const normalizedYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const origin = { x: shooterSnapshot.x, y: shooterSnapshot.y + 0.52, z: shooterSnapshot.z };
+    const random = createSeededRandom(hashShotSeed(this.spreadSecret, shooter.sessionId, sequence));
     const damageByTarget = new Map<PlayerState, number>();
     for (let pellet = 0; pellet < weapon.pellets; pellet += 1) {
-      const yaw = payload.yaw + (Math.random() - 0.5) * weapon.spread;
-      const pitch = clamp(payload.pitch + (Math.random() - 0.5) * weapon.spread, -1.35, 1.35);
-      const direction = directionFromYawPitch(yaw, pitch);
+      const pelletYaw = normalizedYaw + (random() - 0.5) * weapon.spread;
+      const pelletPitch = clamp(pitch + (random() - 0.5) * weapon.spread, -1.35, 1.35);
+      const direction = directionFromYawPitch(pelletYaw, pelletPitch);
       let nearestBlocker = weapon.range;
+      // Static map geometry is deliberately never rewound.
       for (const blocker of this.blockers) {
         const distance = rayAabbIntersection(origin, direction, blocker, weapon.range);
         if (distance !== null && distance < nearestBlocker) nearestBlocker = distance;
       }
+
       let nearest: PlayerState | null = null;
       let nearestDistance = nearestBlocker;
       for (const target of this.state.players.values()) {
         if (target.sessionId === shooter.sessionId || target.health <= 0) continue;
-        if (this.state.mode === "tdm" && target.team === shooter.team) continue;
-        const distance = raySphereIntersection(origin, direction,
-          { x: target.x, y: target.y + 0.35, z: target.z }, 0.72, weapon.range);
-        if (distance !== null && distance < nearestDistance) { nearest = target; nearestDistance = distance; }
+        const targetSnapshot = this.playerHistory.get(target.sessionId)?.getAt(shotTimestamp);
+        const targetLife = this.lifeGeneration.get(target.sessionId) ?? 0;
+        if (!targetSnapshot || !targetSnapshot.alive || targetSnapshot.lifeId !== targetLife) continue;
+        if (this.state.mode === "tdm" && targetSnapshot.team === shooterSnapshot.team) continue;
+
+        const distance = raySphereIntersection(
+          origin, direction, targetSnapshot.hitboxCenter, targetSnapshot.hitboxRadius, weapon.range
+        );
+        if (distance !== null && distance < nearestDistance) {
+          nearest = target;
+          nearestDistance = distance;
+        }
       }
       if (nearest) damageByTarget.set(nearest, (damageByTarget.get(nearest) ?? 0) + weapon.damage);
     }
 
-    this.broadcast("shot", { sessionId: shooter.sessionId, x: shooter.x, y: shooter.y, z: shooter.z, yaw: payload.yaw, pitch: payload.pitch, weaponId: weapon.id, hit: damageByTarget.size > 0 });
+    this.broadcast("shot", {
+      sessionId: shooter.sessionId,
+      x: shooterSnapshot.x, y: shooterSnapshot.y, z: shooterSnapshot.z,
+      yaw: normalizedYaw, pitch, weaponId: weapon.id, hit: damageByTarget.size > 0
+    });
     let totalDamage = 0;
     let killed = false;
     for (const [target, requestedDamage] of damageByTarget) {
@@ -395,13 +493,16 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       const victimClient = this.clients.find((candidate) => candidate.sessionId === target.sessionId);
       victimClient?.send("damage", {
         damage: actualDamage,
-        origin: { x: shooter.x, y: shooter.y, z: shooter.z }
+        origin: { x: shooterSnapshot.x, y: shooterSnapshot.y, z: shooterSnapshot.z }
       });
-      if (target.health === 0) { killed = true; this.registerKill(shooter, target, weapon.label); }
+      if (target.health === 0) {
+        killed = true;
+        this.registerKill(shooter, target, weapon.label);
+      }
     }
+    this.capturePlayerHistory(Date.now());
     if (totalDamage > 0) client.send("hit", { damage: totalDamage, killed });
   }
-
   private registerKill(shooter: PlayerState, target: PlayerState, weaponLabel: string): void {
     shooter.kills += 1;
     target.deaths += 1;
@@ -425,13 +526,17 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.lastInputAt.set(targetSessionId, 0);
       this.jumpWasDown.set(targetSessionId, false);
       current.health = 100;
+      this.lifeGeneration.set(current.sessionId, (this.lifeGeneration.get(current.sessionId) ?? 0) + 1);
       current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
       current.ammoByWeapon.set(current.weaponId, current.ammo);
+      this.capturePlayerHistory(Date.now());
       this.broadcast("respawn", { sessionId: current.sessionId });
     }, 1800);
   }
 
   private handleReload(client: Client): void {
+    const now = Date.now();
+    if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
     if (!player || player.health <= 0 || this.reloading.has(client.sessionId)) return;
     const weapon = WEAPONS[player.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
