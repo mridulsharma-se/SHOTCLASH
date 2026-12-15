@@ -254,6 +254,11 @@ export default function App() {
 
     const boot = async (): Promise<void> => {
       let inviteDetails: { roomId: string; mode: "ffa" | "tdm"; mapId: ArenaMapId } | null = null;
+      const partyMatchMeta = privateAction === "party" ? pendingPartyMatchRef.current : null;
+      const partyReservation = privateAction === "party" ? pendingPartyReservationRef.current : null;
+      if (privateAction === "party" && (!partyMatchMeta || !partyReservation)) {
+        throw new Error("The party match reservation has expired. Ask the leader to search again.");
+      }
       if (privateAction === "join") {
         setConnection("VALIDATING INVITE CODE");
         const response = await fetch(
@@ -265,7 +270,7 @@ export default function App() {
         if (!response.ok || !payload.roomId) throw new Error(payload.error || "That private invite code is invalid or the room has closed.");
         inviteDetails = { roomId: payload.roomId, mode: payload.mode ?? "ffa", mapId: payload.mapId ?? "industrial" };
       }
-      engine = new GameEngine(canvasRef.current!, inviteDetails?.mapId ?? mapId);
+      engine = new GameEngine(canvasRef.current!, partyMatchMeta?.mapId ?? inviteDetails?.mapId ?? mapId);
       await engine.start();
       engineRef.current = engine;
       engine.setPauseHandler((paused) => {
@@ -322,7 +327,11 @@ export default function App() {
 
       setConnection("CONNECTING TO ARENA");
       const client = new Client(SERVER_URL);
-      if (privateAction === "create") {
+      if (privateAction === "party") {
+        room = await client.consumeSeatReservation(partyReservation as any);
+        pendingPartyReservationRef.current = null;
+        pendingPartyMatchRef.current = null;
+      } else if (privateAction === "create") {
         room = await client.create("private", {
           name: nickname, mode: gameMode === "tdm" ? "tdm" : "ffa",
           privateRoom: true, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
@@ -341,7 +350,7 @@ export default function App() {
 
       roomRef.current = room;
       setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
-      setActiveRoomCode(privateAction === "public" ? "" : (room.state.inviteCode || room.roomId));
+      setActiveRoomCode(privateAction === "public" || privateAction === "party" ? "" : (room.state.inviteCode || room.roomId));
       setActiveMaxPlayers(room.state.maxPlayers ?? 8);
       setRedScore(room.state.redScore ?? 0);
       setBlueScore(room.state.blueScore ?? 0);
