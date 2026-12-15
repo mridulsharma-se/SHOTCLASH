@@ -1,6 +1,4 @@
 import { matchMaker, type Client } from "@colyseus/core";
-import { getArenaSpawn } from "../../shared/arenaGeometry.js";
-import type { ArenaMapId } from "../../shared/gameConfig.js";
 import { ArenaRoom } from "./ArenaRoom.js";
 import type { PartyRoom } from "./PartyRoom.js";
 
@@ -25,7 +23,9 @@ export class PartyMatchRoom extends ArenaRoom {
   }
 
   async onAuth(_client: Client, options: { inviteCode?: string; partyId?: string }): Promise<boolean> {
-    return typeof options?.partyId === "string" && this.partyRoomIds.includes(options.partyId);
+    return this.canAcceptJoin(_client)
+      && typeof options?.partyId === "string"
+      && this.partyRoomIds.includes(options.partyId);
   }
 
   override onJoin(client: Client, options: { name?: string; partyId?: string }): void {
@@ -43,20 +43,11 @@ export class PartyMatchRoom extends ArenaRoom {
       this.partyTeams.set(options.partyId, team);
     }
 
-    const player = this.state.players.get(client.sessionId);
-    if (!player) return;
-    const ordinal = this.state.players.size - 1;
-    const spawn = getArenaSpawn(this.state.mapId as ArenaMapId, "tdm", ordinal, team);
-    player.team = team;
-    player.x = spawn.x;
-    player.y = 0.92;
-    player.z = spawn.z;
-    player.yaw = Math.atan2(spawn.x, spawn.z);
-    player.vx = 0;
-    player.vy = 0;
-    player.vz = 0;
-    player.grounded = true;
-    player.jumpHeld = false;
+    if (!this.assignPlayerToTeam(client.sessionId, team)) {
+      client.error(4003, "No safe team spawn is currently available.");
+      client.leave(4003, "No safe team spawn available");
+      return;
+    }
     this.partyTeamCounts[team] += 1;
   }
 
