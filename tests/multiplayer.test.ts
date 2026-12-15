@@ -33,6 +33,26 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
   }
 }
 
+async function movePlayerTo(
+  room: any,
+  sessionId: string,
+  x: number,
+  z: number,
+  yaw: number
+): Promise<void> {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const player = room.state.players.get(sessionId);
+    if (!player) throw new Error("Player disappeared during movement test.");
+    if (Math.abs(player.x - x) < 0.05 && Math.abs(player.z - z) < 0.05) break;
+    room.send("move", { x, y: 0.92, z, yaw });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  await waitFor(() => {
+    const player = room.state.players.get(sessionId);
+    return Boolean(player && Math.abs(player.x - x) < 0.05 && Math.abs(player.z - z) < 0.05);
+  });
+}
+
 describe("Colyseus multiplayer rooms", () => {
   beforeAll(async () => {
     const port = await getFreePort();
@@ -70,6 +90,19 @@ describe("Colyseus multiplayer rooms", () => {
       roomA.send("equip", { weaponId: "sniper" });
       await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "sniper");
       expect(stateA.players.get(roomA.sessionId)?.ammo).toBe(5);
+
+      roomA.send("equip", { weaponId: "assaultRifle" });
+      await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "assaultRifle");
+      await movePlayerTo(roomA, roomA.sessionId, 25, 0, Math.PI / 2);
+      await movePlayerTo(roomB, roomB.sessionId, 15, 0, 0);
+
+      for (let shot = 0; shot < 3; shot += 1) {
+        roomA.send("shoot", { yaw: Math.PI / 2, pitch: 0 });
+        await new Promise((resolve) => setTimeout(resolve, 130));
+      }
+      await waitFor(() => stateA.players.get(roomB!.sessionId)?.health === 0);
+      expect(stateA.players.get(roomA.sessionId)?.kills).toBe(1);
+      expect(stateA.players.get(roomA.sessionId)?.ammo).toBe(27);
     } finally {
       await roomA?.leave();
       await roomB?.leave();
