@@ -1,6 +1,6 @@
 # SHOTCLASH Blender asset pipeline
 
-The weapon pack is built from original procedural Blender geometry. No third-party weapon meshes, textures or paid asset packs are used.
+The weapon and character packs are built from original procedural Blender geometry and project-authored PBR materials. No third-party meshes, textures or paid asset packs are used.
 
 ## Requirements
 
@@ -60,4 +60,52 @@ The workflow's asset commit is restricted to that feature branch. It does not pu
 
 ## Character pack
 
-The separate `generate_character_pack.py` script remains an independent, not-yet-integrated character pipeline. This weapon task does not modify or regenerate character assets.
+Generate the red and blue animated soldier GLBs:
+
+```bash
+blender --background --factory-startup \
+  --python tools/blender/generate_character_pack.py -- \
+  --output client/public/assets/characters \
+  --preview-dir /tmp/shotclash-character-previews
+```
+
+Expected outputs:
+
+- `shotclash_soldier_red.glb`
+- `shotclash_soldier_blue.glb`
+- `manifest.json`
+
+Both variants use the same original 19-bone skeleton signature: root, pelvis, spine, neck, head, paired shoulder/upper-arm/lower-arm/hand bones, and paired thigh/shin/foot bones. The model includes helmet/visor, chest and shoulder armour, gloves, utility belt/pouches, backpack, knee protection, boots and a separate skinned carried-weapon mesh. Team-specific PBR materials are embedded in each GLB.
+
+Four named animation clips are exported:
+
+| Clip | Runtime playback |
+|---|---|
+| `SHOTCLASH_Idle` | Loop |
+| `SHOTCLASH_Walk` | Loop |
+| `SHOTCLASH_Run` | Loop |
+| `SHOTCLASH_Death` | One-shot |
+
+The source character faces Blender -Y; glTF Y-up conversion produces Three.js -Z forward. The armature origin is at the feet and the model is authored at metre scale. After export, the generator re-imports each GLB and fails unless the expected armature, bone names, armature modifiers, skin-weight coverage, team material, separate body/weapon meshes, four animation clips, character height and weapon-forward alignment are present. The manifest records file size, SHA-256, vertex/material counts and model bounds.
+
+One studio-lit PNG preview is rendered per team. These renders are inspection outputs, not game assets.
+
+Run the actual-GLB multi-instance smoke test after generation:
+
+```bash
+node tools/blender/verify_character_instances.mjs client/public/assets/characters
+```
+
+It parses both GLBs with Three.js, creates two independent skinned instances per team, verifies separate skeleton/bone objects and AnimationMixers, advances idle and walk clips simultaneously, and checks that per-instance disposal does not release shared geometry before template disposal.
+
+## Runtime integration
+
+`client/src/game/CharacterAssets.ts` caches one GLTF template per team. Remote players and offline AI bots receive safe `SkeletonUtils.clone()` instances with independent `AnimationMixer` instances and actions; immutable template geometries/materials are shared. Network snapshot interpolation remains independent from animation playback. Locomotion speed selects idle, walk or run, and offline bot eliminations play the one-shot death clip. Missing or failed GLBs leave the procedural soldier fallback visible.
+
+On player disconnect or engine disposal, the instance mixer is stopped and uncached and its private skeletons are disposed. Shared template geometries, materials, textures and skeletons are disposed once after all instances have been detached.
+
+## CI generation and verification
+
+The feature-branch CI workflow provisions the official Blender 4.2.23 Linux build, runs both weapon and character generators, re-imports and structurally validates their outputs, runs the multi-instance character smoke test, uploads separate PNG preview artifacts and commits validated GLBs plus manifests to `feat/shotclash-complete-game`. Generated assets are not pushed to `main`.
+
+Structural validation is not a substitute for visual review. Inspect both character preview images before accepting an asset update.
