@@ -36,7 +36,7 @@ export interface MinimapStructure {
  * Add future maps here without changing the renderer.
  */
 export interface MinimapMapData {
-  id: ArenaMapId;
+  id: string;
   title: string;
   code: string;
   bounds: MinimapWorldBounds;
