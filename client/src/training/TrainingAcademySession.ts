@@ -147,6 +147,7 @@ export interface TrainingDifficultyConfig {
   trackingHits: number;
   trackingAccuracy: number;
   recoilShots: number;
+  recoilRapidShots: number;
   recoilAccuracy: number;
   weaponCount: number;
   reloads: number;
@@ -170,6 +171,7 @@ export const TRAINING_DIFFICULTIES: Record<TrainingDifficulty, TrainingDifficult
     trackingHits: 3,
     trackingAccuracy: 35,
     recoilShots: 8,
+    recoilRapidShots: 4,
     recoilAccuracy: 40,
     weaponCount: 2,
     reloads: 1,
@@ -191,6 +193,7 @@ export const TRAINING_DIFFICULTIES: Record<TrainingDifficulty, TrainingDifficult
     trackingHits: 5,
     trackingAccuracy: 50,
     recoilShots: 12,
+    recoilRapidShots: 6,
     recoilAccuracy: 55,
     weaponCount: 3,
     reloads: 1,
@@ -212,6 +215,7 @@ export const TRAINING_DIFFICULTIES: Record<TrainingDifficulty, TrainingDifficult
     trackingHits: 7,
     trackingAccuracy: 65,
     recoilShots: 16,
+    recoilRapidShots: 8,
     recoilAccuracy: 68,
     weaponCount: 4,
     reloads: 2,
@@ -269,6 +273,7 @@ export function getLessonObjectivePreview(
     ];
     case "recoil-control": return [
       { label: "Shots fired", target: config.recoilShots.toString() },
+      { label: "Rapid burst shots", target: config.recoilRapidShots.toString() },
       { label: "Accuracy", target: config.recoilAccuracy + "%" }
     ];
     case "weapon-switching": return [{ label: "Different weapons equipped", target: config.weaponCount.toString() }];
@@ -290,6 +295,7 @@ export class TrainingAcademySession {
   private jumps = 0;
   private shots = 0;
   private hits = 0;
+  private rapidShots = 0;
   private movingTargetHits = 0;
   private fastFlickHits = 0;
   private reactionTimes: number[] = [];
@@ -316,6 +322,7 @@ export class TrainingAcademySession {
       case "shot":
         this.shots += 1;
         if (event.hit) this.hits += 1;
+        if (event.shotIntervalMs !== null && event.shotIntervalMs <= 350) this.rapidShots += 1;
         if (event.movingTargetHit) this.movingTargetHits += 1;
         if (event.reactionMs !== null && Number.isFinite(event.reactionMs) && event.reactionMs >= 0) {
           this.reactionTimes.push(event.reactionMs);
@@ -392,6 +399,7 @@ export class TrainingAcademySession {
         break;
       case "recoil-control":
         add("shots", "Fire a controlled sequence", this.shots, config.recoilShots, "");
+        add("rapid-shots", "Control a rapid burst", this.rapidShots, config.recoilRapidShots, "");
         add("accuracy", "Maintain accuracy", accuracy, config.recoilAccuracy, "%");
         break;
       case "weapon-switching":
@@ -405,7 +413,7 @@ export class TrainingAcademySession {
         break;
       case "ai-combat":
         add("kills", "Eliminate AI opponents", this.botKills, config.botKills, "");
-        add("health", "Finish with health remaining", this.health, config.survivalHealth, "HP");
+        add("health", "Finish with health remaining", this.botKills >= config.botKills ? this.health : 0, config.survivalHealth, "HP");
         break;
     }
 
@@ -434,6 +442,7 @@ export class TrainingAcademySession {
       accuracy,
       shots: this.shots,
       hits: this.hits,
+      rapidShots: this.rapidShots,
       averageReactionMs,
       distanceMeters: this.distanceMeters,
       sprintSeconds,
