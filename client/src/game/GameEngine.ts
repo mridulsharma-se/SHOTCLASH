@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import RAPIER from "@dimforge/rapier3d-compat";
-import type { WeaponId } from "../../../shared/gameConfig.js";
+import { WEAPONS, type WeaponId } from "../../../shared/gameConfig.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -47,6 +47,8 @@ export class GameEngine {
   private lastNetworkAt = 0;
   private accumulator = 0;
   private shootFlashUntil = 0;
+  private lastLocalShotAt = Number.NEGATIVE_INFINITY;
+  private firing = false;
   private aiming = false;
   private disposed = false;
   private handlers: NetworkHandlers = {};
@@ -400,6 +402,7 @@ export class GameEngine {
     this.canvas.addEventListener("mousedown", this.handleMouseDown);
     this.canvas.addEventListener("mouseup", this.handleMouseUp);
     this.canvas.addEventListener("contextmenu", this.handleContextMenu);
+    document.addEventListener("pointerlockchange", this.handlePointerLockChange);
     window.addEventListener("mousemove", this.handleMouseMove);
     window.addEventListener("keydown", this.handleKeyDown);
     window.addEventListener("keyup", this.handleKeyUp);
@@ -415,16 +418,33 @@ export class GameEngine {
   private handleMouseDown = (event: MouseEvent): void => {
     if (document.pointerLockElement !== this.canvas) return;
     if (event.button === 0) {
-      this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
-      this.shootFlashUntil = performance.now() + 58;
-      this.weaponGroup.position.z = -0.48;
-      this.weaponGroup.rotation.x = -0.045;
+      this.firing = true;
+      this.fireWeapon();
     }
     if (event.button === 2) this.aiming = true;
   };
 
   private handleMouseUp = (event: MouseEvent): void => {
+    if (event.button === 0) this.firing = false;
     if (event.button === 2) this.aiming = false;
+  };
+
+  private fireWeapon(): void {
+    const now = performance.now();
+    const weapon = WEAPONS[this.weaponId];
+    if (now - this.lastLocalShotAt < weapon.fireIntervalMs) return;
+    this.lastLocalShotAt = now;
+    this.handlers.onShoot?.({ yaw: this.yaw, pitch: this.pitch });
+    this.shootFlashUntil = now + 58;
+    this.weaponGroup.position.z = -0.48;
+    this.weaponGroup.rotation.x = -0.045;
+  }
+
+  private handlePointerLockChange = (): void => {
+    if (document.pointerLockElement !== this.canvas) {
+      this.firing = false;
+      this.aiming = false;
+    }
   };
 
   private handleContextMenu = (event: MouseEvent): void => {
@@ -532,7 +552,13 @@ export class GameEngine {
     this.weaponGroup.position.z = THREE.MathUtils.lerp(this.weaponGroup.position.z, -0.56, 1 - Math.exp(-20 * delta));
     this.weaponGroup.rotation.x = THREE.MathUtils.lerp(this.weaponGroup.rotation.x, 0, 1 - Math.exp(-16 * delta));
 
-    const flashActive = performance.now() < this.shootFlashUntil;
+    const now = performance.now();
+    const activeWeapon = WEAPONS[this.weaponId];
+    if (this.firing && activeWeapon.automatic && now - this.lastLocalShotAt >= activeWeapon.fireIntervalMs) {
+      this.fireWeapon();
+    }
+
+    const flashActive = now < this.shootFlashUntil;
     this.muzzleFlash.visible = flashActive;
     this.muzzleLight.intensity = flashActive ? 3.8 : 0;
 
@@ -541,7 +567,6 @@ export class GameEngine {
       remote.group.rotation.y = THREE.MathUtils.lerp(remote.group.rotation.y, remote.targetYaw, 1 - Math.exp(-12 * delta));
     }
 
-    const now = performance.now();
     if (now - this.lastNetworkAt >= 50) {
       this.lastNetworkAt = now;
       this.handlers.onMove?.({
@@ -564,6 +589,7 @@ export class GameEngine {
     this.canvas.removeEventListener("mousedown", this.handleMouseDown);
     this.canvas.removeEventListener("mouseup", this.handleMouseUp);
     this.canvas.removeEventListener("contextmenu", this.handleContextMenu);
+    document.removeEventListener("pointerlockchange", this.handlePointerLockChange);
     window.removeEventListener("mousemove", this.handleMouseMove);
     window.removeEventListener("keydown", this.handleKeyDown);
     window.removeEventListener("keyup", this.handleKeyUp);
