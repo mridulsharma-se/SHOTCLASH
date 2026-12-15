@@ -488,7 +488,18 @@ def validate_export(path: Path, preview_path: Path | None):
     missing_animations = [name for name in ANIMATION_NAMES if name not in animation_names]
     if missing_animations:
         raise RuntimeError(f'{path.name}: missing exported animations {missing_animations}; found {animation_names}')
-    node_names = {node.get('name', '') for node in document.get('nodes', [])}
+    if animation_names[:len(ANIMATION_NAMES)] != list(ANIMATION_NAMES):
+        raise RuntimeError(f'{path.name}: walk cycle must be first and clip order must be stable; found {animation_names}')
+    nodes = document.get('nodes', [])
+    root_index = next((i for i, node in enumerate(nodes) if node.get('name') == 'root'), None)
+    if root_index is None:
+        raise RuntimeError(f'{path.name}: root bone was not exported')
+    for animation in document.get('animations', []):
+        for channel in animation.get('channels', []):
+            target = channel.get('target', {})
+            if target.get('node') == root_index and target.get('path') == 'translation':
+                raise RuntimeError(f'{path.name}: root-motion translation found in {animation.get("name", "unnamed clip")}')
+    node_names = {node.get('name', '') for node in nodes}
     missing_bones = [name for name in REQUIRED_BONES if name not in node_names]
     if missing_bones:
         raise RuntimeError(f'{path.name}: missing exported rig bones {missing_bones}')
@@ -496,6 +507,8 @@ def validate_export(path: Path, preview_path: Path | None):
         raise RuntimeError(f'{path.name}: no skin/skeleton exported')
     if len(document.get('textures', [])) < 3:
         raise RuntimeError(f'{path.name}: expected embedded PBR textures, found {len(document.get("textures", []))}')
+    if any('uri' in image for image in document.get('images', [])):
+        raise RuntimeError(f'{path.name}: external texture URI found; GLB textures must be embedded')
     if not document.get('materials'):
         raise RuntimeError(f'{path.name}: no PBR materials exported')
     clear_scene()
@@ -518,6 +531,11 @@ def validate_export(path: Path, preview_path: Path | None):
         raise RuntimeError(f'{path.name}: {triangles:,} triangles exceeds 15,000 limit')
     if not any((mod.type == 'ARMATURE' for obj in meshes for mod in obj.modifiers)):
         raise RuntimeError(f'{path.name}: imported mesh is not skinned')
+    for obj in meshes:
+        for vertex in obj.data.vertices:
+            total_weight = sum(group.weight for group in vertex.groups)
+            if not 0.98 <= total_weight <= 1.02:
+                raise RuntimeError(f'{path.name}: invalid skin weight sum {total_weight:.4f} on vertex {vertex.index}')
     if preview_path:
         render_preview(path, preview_path)
     return {'file': path.name, 'bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'height_m': round(height, 4), 'triangle_count': triangles, 'mesh_objects_after_import': len(meshes), 'skeleton_bones': sorted(imported_bones), 'animations_in_export_order': animation_names, 'pbr_material_count': len(document.get('materials', [])), 'embedded_texture_count': len(document.get('textures', [])), 'embedded_image_count': len(document.get('images', [])), 'preview': str(preview_path) if preview_path else None}
