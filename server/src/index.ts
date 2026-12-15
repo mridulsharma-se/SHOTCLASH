@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import type { Express, NextFunction, Request, Response } from "express";
+import type { Application, NextFunction, Request, Response } from "express";
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { existsSync, statSync } from "node:fs";
@@ -14,7 +14,7 @@ const httpServer = createServer();
 
 const gameServer = new Server({
   transport: new WebSocketTransport({ server: httpServer }),
-  express: (app: Express) => {
+  express: (app: Application) => {
     app.disable("x-powered-by");
     app.use((_request: Request, response: Response, next: NextFunction) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
