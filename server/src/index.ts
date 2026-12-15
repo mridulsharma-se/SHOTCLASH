@@ -1,9 +1,21 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { existsSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { ArenaRoom } from "./ArenaRoom.js";
 import { findPrivateRoom } from "./inviteCodes.js";
+
+type ExpressRequest = IncomingMessage & {
+  params: Record<string, string>;
+  path: string;
+};
+type ExpressResponse = ServerResponse & {
+  status(code: number): ExpressResponse;
+  json(body: unknown): ExpressResponse;
+  sendFile(path: string, callback?: (error?: Error) => void): ExpressResponse;
+};
+type Next = (error?: unknown) => void;
 
 const port = Number(process.env.PORT ?? 2567);
 const distRoot = resolve(process.cwd(), "dist");
