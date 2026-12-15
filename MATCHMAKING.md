@@ -34,7 +34,7 @@ The mode filter is derived from the modes returned by the public listing, so fut
 
 PublicMatchmakingService owns the client-side matchmaking behavior:
 
-1. List rooms from the two public room types.
+1. List all public room types returned by the server endpoint.
 2. Filter to the requested mode, map, and rooms with free capacity.
 3. Try the fullest compatible room first.
 4. If a room fills, locks, or disappears between listing and joining, try the next candidate.
@@ -44,7 +44,9 @@ A room selected from the browser is revalidated against a fresh public listing b
 
 The public Quick Match path uses the same service. Existing public FFA/TDM joinOrCreate() behavior is preserved as its final fallback.
 
-## Private invite rooms use the existing private room type and are marked private in the Colyseus matchmaker. The creator's first session is recorded as the host session; later joins must present the six-character invite code, which is checked against the server-side invite registry. The public listing endpoint never returns private or unlisted rooms. The invite lookup API returns only the room ID and public match settings, not internal authorization data.
+## Private invite rooms
+
+Private rooms continue to use the existing private room type and are marked private in the Colyseus matchmaker. The creator's first session is recorded as the host session; later joins must present the six-character invite code, which is checked against the server-side invite registry. The public listing endpoint never returns private or unlisted rooms. The invite lookup API returns only the room ID and public match settings, not internal authorization data.
 ## Failure handling
 
 - **Full room:** a stale join attempt is retried against the next compatible candidate.
