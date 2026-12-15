@@ -26,6 +26,7 @@ import {
 } from "./BotAI.js";
 import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
 import { CharacterAssets, type CharacterInstance } from "./CharacterAssets.js";
+import type { ReplayPlaybackPlayer } from "./ReplayPlayer.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -251,6 +252,7 @@ export class GameEngine {
   private muzzleLight!: THREE.PointLight;
   private readonly keys = new Set<string>();
   private readonly remotes = new Map<string, RemotePlayer>();
+  private replaySyntheticTick = 0;
   private focused = true;
   private contextLost = false;
   private animationRunning = false;
@@ -592,6 +594,21 @@ export class GameEngine {
     );
   }
 
+  playReplayShot(sessionId: string, weaponId: WeaponId, source: { x: number; y: number; z: number }, perspectiveId: string, viewMode: "first" | "third"): void {
+    const now = performance.now();
+    const remote = this.remotes.get(sessionId);
+    if (remote) { remote.muzzleFlashUntil = now + 68; remote.muzzleFlash.visible = true; }
+    if (sessionId === perspectiveId && viewMode === "first") {
+      this.setWeaponVisual(weaponId);
+      this.shootFlashUntil = now + 68;
+      this.muzzleFlash.visible = true;
+      this.muzzleLight.intensity = WEAPON_VIEWMODELS[weaponId].muzzleLightIntensity;
+      this.weaponRecoil = Math.max(this.weaponRecoil, 0.12);
+      this.cameraRecoil = Math.max(this.cameraRecoil, 0.025);
+    }
+    this.audio.playSpatialShot(weaponId,{x:source.x,y:source.y+1.25,z:source.z},{x:this.camera.position.x,y:this.camera.position.y,z:this.camera.position.z});
+  }
+
   upsertRemotePlayer(sessionId: string, snapshot: PlayerSnapshot): void {
     let remote = this.remotes.get(sessionId);
     if (!remote) {
@@ -730,6 +747,53 @@ export class GameEngine {
     });
     if (remote.snapshots.length > 12) remote.snapshots.shift();
     remote.lastServerTick = snapshot.serverTick;
+  }
+
+  /** Applies a deterministic replay sample to the existing arena scene. */
+  applyReplayFrame(players: readonly ReplayPlaybackPlayer[], perspectiveId: string, viewMode: "first" | "third"): void {
+    const visibleIds = new Set<string>();
+    const connectedPlayers = players.filter((player) => player.connected);
+    const followed = connectedPlayers.find((p) => p.id === perspectiveId) ?? connectedPlayers[0];
+    for (const player of connectedPlayers) {
+      visibleIds.add(player.id);
+      this.upsertRemotePlayer(player.id, {
+        name: player.name, x: player.x, y: player.y, z: player.z, yaw: player.yaw, team: player.team,
+        vx: player.vx, vy: 0, vz: player.vz, grounded: true, jumpHeld: false,
+        lastProcessedInput: 0, serverTick: ++this.replaySyntheticTick
+      });
+      const remote = this.remotes.get(player.id);
+      if (!remote) continue;
+      remote.group.position.set(player.x, player.y - MOVEMENT.groundY, player.z);
+      remote.group.rotation.y = player.yaw;
+      remote.target.set(player.x, player.y - MOVEMENT.groundY, player.z);
+      remote.targetYaw = player.yaw;
+      remote.snapshots.length = 0;
+      remote.group.visible = !(player.id === followed?.id && viewMode === "first");
+      const speed = Math.hypot(player.vx, player.vz);
+      remote.character?.setLocomotion(speed);
+      remote.character?.setDead(!player.alive);
+      remote.character?.update(1 / 60);
+      const stride = Math.min(0.48, speed * 0.11);
+      remote.leftLeg.rotation.x = stride;
+      remote.rightLeg.rotation.x = -stride;
+      remote.leftArm.rotation.x = -stride * 0.55;
+      remote.rightArm.rotation.x = stride * 0.55;
+    }
+    for (const id of Array.from(this.remotes.keys())) if (!visibleIds.has(id)) this.removeRemotePlayer(id);
+    if (!followed) return;
+    this.setWeaponVisual(followed.weaponId);
+    this.weaponGroup.visible = viewMode === "first";
+    this.camera.fov = 76;
+    this.camera.updateProjectionMatrix();
+    if (viewMode === "first") {
+      this.camera.position.set(followed.x, followed.y + 0.55, followed.z);
+      this.camera.rotation.order = "YXZ";
+      this.camera.rotation.set(followed.pitch, followed.yaw, 0);
+    } else {
+      this.camera.position.set(followed.x + Math.sin(followed.yaw) * 4.2, followed.y + 2.35, followed.z + Math.cos(followed.yaw) * 4.2);
+      this.camera.lookAt(followed.x, followed.y + 1.15, followed.z);
+    }
+    this.camera.updateMatrixWorld(true);
   }
 
   private loadRemoteCharacter(sessionId: string, remote: RemotePlayer, team: number): void {
@@ -2233,7 +2297,7 @@ export class GameEngine {
       sequence: ++this.nextInputSequence,
       forward: locked ? 0 : axes.forward, strafe: locked ? 0 : axes.strafe,
       jump: !locked && (this.keys.has("Space") || this.gamepadJump),
-      sprint: !locked && (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")), yaw: this.yaw
+      sprint: !locked && (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")), yaw: this.yaw, pitch: this.pitch
     };
     if (this.networked) {
       this.inputHistory.push(input);
