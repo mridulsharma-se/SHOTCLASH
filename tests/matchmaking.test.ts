@@ -121,7 +121,7 @@ describe("Colyseus public matchmaking and server browser", () => {
         isPublic: true,
         mode: "ffa",
         mapId: "industrial",
-        status: "live"
+        status: "starting"
       });
       expect(publicRooms.some((room) => room.roomId === privateHost!.roomId)).toBe(false);
 
