@@ -15,7 +15,8 @@ Last updated: 2026-12-16
 - [x] Three.js INDUSTRIAL-01 and CARGO-02 arenas with original geometric layouts, lighting, fog, cover, procedural surface textures and a first-person weapon viewmodel.
 - [x] Rapier local capsule physics, WASD movement, mouse look, sprint, jump and pointer lock.
 - [x] Colyseus 0.18 room foundation with an eight-player cap and synchronized player state.
-- [x] Remote player interpolation, guest nicknames, stylized team-colored character models and a basic procedural walk cycle.
+- [x] Remote player interpolation, guest nicknames, team-colored procedural fallbacks and a basic fallback walk cycle.
+- [x] Shared rigged red/blue character runtime for remote players and offline AI bots, using cached GLB templates, SkeletonUtils clones, independent AnimationMixers and movement-based idle/walk/run playback.
 - [x] Shared configuration for five planned weapon classes.
 - [x] Server-side weapon selection, per-weapon fire cadence/ammo/reload, spread, damage, kills, deaths and respawn.
 - [x] Server-side line-of-sight checks against shared map-specific blocker volumes for INDUSTRIAL-01 and CARGO-02.
@@ -35,9 +36,12 @@ Last updated: 2026-12-16
 - [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps, with master volume control, HRTF-spatialized remote gunfire and modern AudioParam listener/panner positioning.
 - [x] Spatial audio lifecycle cleanup: short-lived source, gain and panner nodes disconnect after playback; active sources are stopped safely on disposal; suspended-context resume and context close failures are handled without deprecated setPosition fallbacks.
 - [x] Three.js resource cleanup deduplicates shared geometry, material, texture and skeleton disposal across the scene, remote players and practice bots; late GLTF loads are disposed if the engine has already shut down.
+- [x] Added a GLTF multi-instance smoke test that parses both actual team GLBs, runs independent idle/walk mixers simultaneously and checks per-player skeleton isolation plus shared-geometry disposal boundaries.
 - [x] React startup cleanup aborts in-flight invite lookups and clears hit-marker timers on unmount.
 - [x] Animated brass shell ejection and short-lived impact spark particles.
-- [x] Authored original Blender Python generators for five weapon GLBs and rigged/animated red/blue soldier GLBs; CI now provisions Blender 4.2.23 and runs the weapon export/inspection pipeline, but the latest run has not completed yet.
+- [x] Authored original Blender Python generators for five weapon GLBs and rigged/animated red/blue soldier GLBs.
+- [x] Added a shared character asset manager with independent skeleton clones/mixers, idle/walk/run/death clips, async load-failure fallbacks and per-instance skeleton/shared-template resource cleanup.
+- [x] Extended feature-branch CI to run Blender 4.2.23 character generation, GLB re-import/structural validation, preview rendering, multi-instance animation/resource-lifecycle smoke testing and branch-only asset commits.
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.
 - [x] Offline bot AI upgrade: map-specific A* waypoint navigation, diagonal corner-cut prevention, periodic replanning and stuck recovery on both arenas.
 - [x] Eye-level line-of-sight against the active map's shared 3D blocker volumes; bots investigate last-seen positions but never fire or track through solid cover.
@@ -45,7 +49,7 @@ Last updated: 2026-12-16
 - [x] Tactical patrol, investigation, engagement, strafing/repositioning, retreat and cover-seeking states.
 - [x] Bot weapon selection by engagement distance, independent per-weapon magazines, reload cycles and deterministic per-bot random streams.
 - [x] Map-aware safe bot/player initial spawns and respawns with player/bot separation checks.
-- [x] Optional rigged red/blue soldier GLB loading with the existing procedural soldier retained as a reliable fallback.
+- [x] Rigged red/blue soldier GLB loading for remote players and offline AI bots, with the existing procedural soldiers retained as reliable load-failure fallbacks.
 - [x] HUD feedback for confirmed hits, eliminations, incoming damage and redeployment.
 - [x] Deterministic bot AI tests for both map navigation/line-of-sight, attack cooldowns, difficulty scaling, weapon selection, seeded randomness, respawn deadlines and safe respawn positions.
 - [x] Second map CARGO-02 with matching client geometry, local collision and server-side hit/movement blockers; public matchmaking filters by selected map.
@@ -59,14 +63,14 @@ Last updated: 2026-12-16
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Full Rapier/server collision parity and hands-on latency/performance validation.
 - [ ] Final textured weapon assets.
-- [ ] Generate, inspect and integrate the rigged/animated red/blue character GLBs.
+- [ ] Verify both CI-generated character GLBs are committed, inspect the red/blue preview renders and confirm the generated manifest matches the actual files.
 - [x] Docker image and Compose deployment path with same-origin static client/API/WebSocket serving and a health check.
 - [ ] Production hosting, monitoring and additional anti-cheat hardening.
 - [ ] PostgreSQL persistence, profiles and progression.
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is client-predicted and reconciled against a fixed-timestep server simulation that owns position, velocity, grounded/jump state and map collision; exact Rapier/server collision parity remains outstanding. Hitscan uses bounded 200 ms authoritative history rewind with validated shot timestamps and interpolated hitboxes, while static arena blocker AABBs are checked at current geometry and never rewound. Shot sequences are de-duplicated, malformed/excessive combat messages are rate-limited, and spread is generated deterministically from a server-only secret. All five weapon classes have separate server-side stats and ammo; the shotgun uses eight independently spread server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion, local synthesized audio, HRTF-spatialized remote gunfire with modern AudioParam positioning and safe transient-node cleanup, animated brass shell ejection and impact sparks are implemented; final textured weapon assets remain outstanding. Three.js geometry/material/texture/skeleton resources are deduplicated during scene disposal, and late GLTF loads are cleaned up. The map and character models use procedural geometry while final art assets are pending. The Blender weapon and rigged-character export scripts are authored but have not been executed in this environment. Private rooms now use six-character invite codes and configurable settings; the second map is CARGO-02 with matching collision data.
+This is an early playable foundation, not a finished competitive FPS. Movement is client-predicted and reconciled against a fixed-timestep server simulation that owns position, velocity, grounded/jump state and map collision; exact Rapier/server collision parity remains outstanding. Hitscan uses bounded 200 ms authoritative history rewind with validated shot timestamps and interpolated hitboxes, while static arena blocker AABBs are checked at current geometry and never rewound. Shot sequences are de-duplicated, malformed/excessive combat messages are rate-limited, and spread is generated deterministically from a server-only secret. All five weapon classes have separate server-side stats and ammo; the shotgun uses eight independently spread server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion, local synthesized audio, HRTF-spatialized remote gunfire with modern AudioParam positioning and safe transient-node cleanup, animated brass shell ejection and impact sparks are implemented; final textured weapon assets remain outstanding. Three.js geometry/material/texture/skeleton resources are deduplicated during scene disposal, and late GLTF loads are cleaned up. The character runtime prefers original rigged red/blue GLBs and retains procedural fallbacks. The character binary files are not considered complete until Blender 4.2.23 CI generation succeeds and both preview renders are visually reviewed. The five original weapon GLBs are already generated and integrated. Private rooms now use six-character invite codes and configurable settings; the second map is CARGO-02 with matching collision data.
 
 ## Recent milestone
 
@@ -80,7 +84,7 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 - Added an offline bot-skirmish mode with three AI opponents, obstacle-aware movement, patrol routes, cover seeking and combat.
 - Replaced fixed-angle bot steering with map-specific A* routing, stuck recovery, eye-level cover-aware line-of-sight and safe spawn selection.
 - Added EASY/NORMAL/HARD difficulty tuning, reaction and aim limits, deterministic burst firing, weapon selection, bot magazines/reloads and tactical behavior states.
-- Added optional rigged soldier GLB loading with procedural fallback, plus hit/kill/damage/respawn HUD feedback and deterministic bot AI tests.
+- Added shared rigged soldier GLB loading for remote players and offline bots, with procedural fallbacks, idle/walk/run/death clips and independent skeleton/mixer cleanup, plus hit/kill/damage/respawn HUD feedback and deterministic bot AI tests.
 - Moved server health, invite and static-client routes into Colyseus' Express integration to avoid duplicate HTTP responses on the shared transport server.
 - Added CARGO-02 with a separate matching collision layout.
 - Added six-character private room invites, configurable private FFA/TDM settings and an invite lookup endpoint.

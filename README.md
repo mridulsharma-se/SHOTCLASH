@@ -75,7 +75,7 @@ SHOTCLASH runs as a persistent Node.js/Colyseus service, not a serverless functi
 See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker Compose, production container hosting, HTTPS/WSS reverse-proxy configuration, environment variables, health monitoring, Redis-backed multi-process configuration, and the single-replica default.
 ## Asset generation
 
-Procedural industrial surface textures and arena dressing are generated at runtime. Original Blender Python generators for the weapon pack and rigged red/blue soldier characters are included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
+Procedural industrial surface textures and arena dressing are generated at runtime. Original Blender Python generators for the five weapon viewmodels and rigged red/blue soldiers are included; see `tools/blender/README.md`. Remote players and offline bots share a GLTFLoader/AnimationMixer character system with SkeletonUtils cloning and procedural fallbacks. Feature-branch CI provisions official Blender 4.2.23, generates and re-import-validates both character GLBs, runs a multi-instance animation/resource-lifecycle smoke test, uploads the preview renders and commits the binaries plus manifest only to `feat/shotclash-complete-game`.
 
 ## Project documents
 

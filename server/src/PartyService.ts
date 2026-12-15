@@ -146,20 +146,24 @@ export class PartyService {
     return this.snapshot(party);
   }
 
+  canJoinParty(roomId: string, inviteCode: string): boolean {
+    const party = this.partiesByRoom.get(roomId);
+    return Boolean(
+      party
+      && this.roomByInviteCode.get(this.normalizeCode(inviteCode)) === roomId
+      && party.phase === "lobby"
+      && party.members.size < MAX_PARTY_MEMBERS
+    );
+  }
+
   joinParty(
     roomId: string,
     inviteCode: string,
     member: Omit<PartyMember, "ready" | "connected" | "joinedAt">
   ): PartySnapshot {
     const party = this.requireParty(roomId);
-    if (this.roomByInviteCode.get(this.normalizeCode(inviteCode)) !== roomId) {
-      throw new PartyServiceError("That party invite code is invalid.");
-    }
-    if (party.phase !== "lobby") {
-      throw new PartyServiceError("This party is no longer accepting members.");
-    }
-    if (party.members.size >= MAX_PARTY_MEMBERS) {
-      throw new PartyServiceError("This party is full (maximum four operators).");
+    if (!this.canJoinParty(roomId, inviteCode)) {
+      throw new PartyServiceError("That party invite code is invalid, the party is full, or matchmaking has started.");
     }
     this.assertSessionAvailable(member.sessionId);
     const entry: PartyMember = {
@@ -171,6 +175,7 @@ export class PartyService {
     };
     party.members.set(entry.sessionId, entry);
     this.partyBySession.set(entry.sessionId, roomId);
+    if (!party.members.get(party.leaderSessionId)?.connected) party.leaderSessionId = entry.sessionId;
     this.changed(party);
     return this.snapshot(party);
   }
