@@ -270,7 +270,14 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
 
-  async onAuth(client: Client, options: { inviteCode?: string }): Promise<boolean> {
+  onAuth(client: Client, options: any): boolean | Promise<boolean> {
+    return this.authorizeJoin(client, options);
+  }
+
+  private async authorizeJoin(
+    client: Client,
+    options: { inviteCode?: string }
+  ): Promise<boolean> {
     const existingPlayer = this.state.players.get(client.sessionId);
     if (this.shuttingDown) return false;
     if (this.state.phase === "finished") {
