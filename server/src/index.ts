@@ -1,11 +1,14 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
-import { Server } from "@colyseus/core";
+import { Server, matchMaker } from "@colyseus/core";
 import { RedisDriver } from "@colyseus/redis-driver";
 import { RedisPresence } from "@colyseus/redis-presence";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ArenaRoom } from "./ArenaRoom.js";
+import { PartyRoom } from "./PartyRoom.js";
+import { PartyMatchRoom } from "./PartyMatchRoom.js";
+import { partyService } from "./PartyService.js";
 import { findPrivateRoom } from "./inviteCodes.js";
 
 const port = Number(process.env.PORT ?? 2567);
@@ -88,6 +91,40 @@ async function handleHttpRequest(request: IncomingMessage, response: ServerRespo
     return;
   }
 
+  const partyInviteMatch = request.method === "GET" ? url.pathname.match(/^\\/api\\/party\\/([A-Za-z0-9]{8})$/) : null;
+  if (partyInviteMatch) {
+    if (!serverInitialized || shuttingDown) {
+      sendJson(response, 503, { error: "The game server is not accepting party invites." });
+      return;
+    }
+    const code = partyInviteMatch[1] ?? "";
+    let party = partyService.findPartyByInviteCode(code);
+    if (!party) {
+      const matches = await matchMaker.query({
+        name: "party",
+        private: true,
+        metadata: { inviteCode: code }
+      });
+      const room = matches[0];
+      const metadata = room?.metadata as {
+        memberCount?: number; maxMembers?: number; mode?: "ffa" | "tdm";
+        mapId?: "industrial" | "cargo"; phase?: string;
+      } | undefined;
+      if (room && metadata?.phase === "lobby"
+        && (metadata.memberCount ?? 4) < (metadata.maxMembers ?? 4)) {
+        party = {
+          roomId: room.roomId,
+          memberCount: metadata.memberCount ?? 0,
+          maxMembers: metadata.maxMembers ?? 4,
+          mode: metadata.mode === "tdm" ? "tdm" : "ffa",
+          mapId: metadata.mapId === "cargo" ? "cargo" : "industrial"
+        };
+      }
+    }
+    sendJson(response, party ? 200 : 404, party ?? { error: "Party invite code not found or party is no longer accepting members." });
+    return;
+  }
+
   const inviteMatch = request.method === "GET" ? url.pathname.match(/^\/api\/invite\/([A-Za-z0-9]{6})$/) : null;
   if (inviteMatch) {
     if (!serverInitialized || shuttingDown) {
@@ -156,6 +193,11 @@ const gameServer = new Server({
 gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
 gameServer.define("tdm", ArenaRoom).filterBy(["mapId"]);
 gameServer.define("private", ArenaRoom);
+
+// Party lobbies and party-only match rooms are isolated from existing handlers.
+gameServer.define("party", PartyRoom);
+gameServer.define("party-ffa", PartyMatchRoom);
+gameServer.define("party-tdm", PartyMatchRoom);
 
 gameServer.onBeforeShutdown(() => {
   shuttingDown = true;
