@@ -1,7 +1,7 @@
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createNetServer, type AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Client } from "@colyseus/sdk";
+import { Client, type Room } from "@colyseus/sdk";
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { PartyRoom } from "../server/src/PartyRoom.js";
@@ -58,7 +58,7 @@ describe("PartyService", () => {
     service.createParty("party-a", "ffa", "industrial");
     service.addLeader("party-a", createMember("a"));
     service.createParty("party-b", "tdm", "cargo");
-    service.addLeader("party-b", createMember("b"));
+    service.addLeader("party-b", createMember("party-b-leader"));
 
     const partyA = service.getSnapshot("party-a")!;
     const partyB = service.getSnapshot("party-b")!;
@@ -189,10 +189,39 @@ describe("Colyseus party rooms", () => {
     await gameServer?.gracefullyShutdown(false);
   }, 15000);
 
+  it("rejects invalid invite codes and enforces leader-only member removal", async () => {
+    const leaderClient = new Client(serverUrl);
+    const memberClient = new Client(serverUrl);
+    const outsiderClient = new Client(serverUrl);
+    let leaderRoom: Room | undefined;
+    let memberRoom: Room | undefined;
+
+    try {
+      leaderRoom = await leaderClient.create("party", { name: "SquadLead", mode: "tdm", mapId: "cargo" });
+      const inviteCode = (leaderRoom.state as any).inviteCode as string;
+      await expect(outsiderClient.joinById(leaderRoom.roomId, {
+        name: "Intruder",
+        inviteCode: "00000000"
+      })).rejects.toThrow();
+
+      memberRoom = await memberClient.joinById(leaderRoom.roomId, {
+        name: "Wingman",
+        inviteCode
+      });
+      await waitFor(() => (leaderRoom!.state as any).members.size === 2);
+      leaderRoom.send("party:kick", { sessionId: memberRoom.sessionId });
+      await waitFor(() => (leaderRoom!.state as any).members.size === 1);
+      expect((leaderRoom.state as any).leaderSessionId).toBe(leaderRoom.sessionId);
+    } finally {
+      await memberRoom?.leave().catch(() => undefined);
+      await leaderRoom?.leave().catch(() => undefined);
+    }
+  }, 20000);
+
   it("keeps two ready squads together in the same server-reserved match", async () => {
     const clients = Array.from({ length: 4 }, () => new Client(serverUrl));
-    const partyRooms: Array<Awaited<ReturnType<(typeof clients)[number]["create"]>> | undefined> = [];
-    const matchRooms: Array<any> = [];
+    const partyRooms: Array<Room | undefined> = [];
+    const matchRooms: Array<Room | undefined> = [];
     const reservations = new Map<number, any>();
 
     try {
