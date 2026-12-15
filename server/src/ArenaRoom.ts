@@ -141,6 +141,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     mapId?: string;
     settings?: { maxPlayers?: unknown; scoreLimit?: unknown; matchMinutes?: unknown };
     hostAccessToken?: unknown;
+    inviteProtected?: unknown;
   }): Promise<void> {
     const settings = options?.settings ?? {};
     const clampInteger = (value: unknown, min: number, max: number, fallback: number): number => {
@@ -157,7 +158,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.scoreLimit = this.scoreLimit;
     this.state.remainingSeconds = this.matchSeconds;
     const isPrivate = options?.privateRoom === true;
-    if (isPrivate) {
+    const inviteProtected = isPrivate && options?.inviteProtected === true;
+    if (inviteProtected) {
       const hostAccessToken = typeof options.hostAccessToken === "string"
         ? options.hostAccessToken
         : "";
