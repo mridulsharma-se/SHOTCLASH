@@ -7,6 +7,8 @@ export class PartyMatchRoom extends ArenaRoom {
   private partyRoomIds: string[] = [];
   private readonly partyTeams = new Map<string, number>();
   private readonly partyTeamCounts: [number, number] = [0, 0];
+  private readonly sessionPartyIds = new Map<string, string>();
+  private readonly partyMembers = new Map<string, Set<string>>();
 
   async onCreate(options: {
     mode?: string;
@@ -49,6 +51,26 @@ export class PartyMatchRoom extends ArenaRoom {
       return;
     }
     this.partyTeamCounts[team] += 1;
+    this.sessionPartyIds.set(client.sessionId, options.partyId);
+    const members = this.partyMembers.get(options.partyId) ?? new Set<string>();
+    members.add(client.sessionId);
+    this.partyMembers.set(options.partyId, members);
+  }
+
+  override onLeave(client: Client): void {
+    const partyId = this.sessionPartyIds.get(client.sessionId);
+    const player = this.state.players.get(client.sessionId);
+    if (partyId && player && this.state.mode === "tdm") {
+      this.partyTeamCounts[player.team] = Math.max(0, this.partyTeamCounts[player.team] - 1);
+      const members = this.partyMembers.get(partyId);
+      members?.delete(client.sessionId);
+      if (!members || members.size === 0) {
+        this.partyMembers.delete(partyId);
+        this.partyTeams.delete(partyId);
+      }
+    }
+    this.sessionPartyIds.delete(client.sessionId);
+    super.onLeave(client);
   }
 
   override async onDispose(): Promise<void> {
