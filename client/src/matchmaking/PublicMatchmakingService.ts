@@ -109,8 +109,10 @@ export class PublicMatchmakingService {
       const mode = asMode(metadata.mode) ?? asMode(roomType);
       if (!roomId || !mode || metadata.isPublic === false) continue;
 
-      const clients = Number.isFinite(room.clients) ? Math.max(0, Number(room.clients)) : 0;
-      const maxClients = Number.isFinite(room.maxClients) ? Math.max(1, Number(room.maxClients)) : 8;
+      const parsedClients = Number(room.clients);
+      const parsedMaxClients = Number(room.maxClients);
+      const clients = Number.isFinite(parsedClients) ? Math.max(0, parsedClients) : 0;
+      const maxClients = Number.isFinite(parsedMaxClients) ? Math.max(1, parsedMaxClients) : 8;
       const status = asStatus(metadata);
       const locked = room.locked === true;
       const availableSlots = Math.max(0, maxClients - clients);
