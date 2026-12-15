@@ -219,6 +219,15 @@ export class GameEngine {
 
   playHitConfirm(): void { this.audio.playHitConfirm(); }
 
+  playRemoteShot(weaponId: WeaponId, source: { x: number; y: number; z: number }): void {
+    const listener = this.playerBody.translation();
+    this.audio.playSpatialShot(
+      weaponId,
+      { x: source.x, y: source.y + 1.25, z: source.z },
+      { x: listener.x, y: listener.y + 0.55, z: listener.z }
+    );
+  }
+
   upsertRemotePlayer(sessionId: string, snapshot: PlayerSnapshot): void {
     let remote = this.remotes.get(sessionId);
     if (!remote) {

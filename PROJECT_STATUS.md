@@ -29,7 +29,7 @@ Last updated: 2026-12-16
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
 - [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
 - [x] Menu settings for mouse sensitivity, master volume and fullscreen.
-- [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps, with master volume control.
+- [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps, with master volume control and HRTF-spatialized remote gunfire.
 - [x] Animated brass shell ejection and short-lived impact spark particles.
 - [x] Authored original Blender Python generators for five weapon GLBs and rigged/animated red/blue soldier GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.
@@ -41,14 +41,14 @@ Last updated: 2026-12-16
 
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
-- [ ] Final textured weapon assets and spatialized remote-player audio.
+- [ ] Final textured weapon assets.
 - [ ] Generate, inspect and integrate the rigged/animated red/blue character GLBs.
 - [ ] Anti-cheat hardening, production hosting and monitoring.
 - [ ] PostgreSQL persistence, profiles and progression.
 
 ## Known limitations
 
-This is an early playable foundation, not a finished competitive FPS. Movement is locally predicted with server-side time-based speed, jump-envelope and arena-cover collision validation; the server does not yet simulate full player physics or full Rapier collision parity. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion, local synthesized audio, animated brass shell ejection and impact sparks are implemented; final textured weapon assets and spatialized remote-player audio remain outstanding. The map and character models use procedural geometry while final art assets are pending. The Blender weapon and rigged-character export scripts are authored but have not been executed in this environment. Private rooms now use six-character invite codes and configurable settings; the second map is CARGO-02 with matching collision data.
+This is an early playable foundation, not a finished competitive FPS. Movement is locally predicted with server-side time-based speed, jump-envelope and arena-cover collision validation; the server does not yet simulate full player physics or full Rapier collision parity. Hits are validated against server-known player spheres and shared arena blocker AABBs, but lag compensation remains outstanding. All five weapon classes have separate server-side stats and ammo; the shotgun now uses eight server-validated pellets per shell. Weapon-specific procedural recoil, ADS and reload motion, local synthesized audio, HRTF-spatialized remote gunfire, animated brass shell ejection and impact sparks are implemented; final textured weapon assets remain outstanding. The map and character models use procedural geometry while final art assets are pending. The Blender weapon and rigged-character export scripts are authored but have not been executed in this environment. Private rooms now use six-character invite codes and configurable settings; the second map is CARGO-02 with matching collision data.
 
 ## Recent milestone
 

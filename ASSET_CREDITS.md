@@ -2,7 +2,7 @@
 
 ## Current assets
 
-No third-party art, 3D models, textures, fonts, music or sound files are currently bundled. Local weapon, reload, hit-confirm and footstep effects are synthesized at runtime with the Web Audio API.
+No third-party art, 3D models, textures, fonts, music or sound files are currently bundled. Local weapon, reload, hit-confirm and footstep effects are synthesized at runtime with the Web Audio API; remote gunfire uses HRTF panners. No imported sound files are bundled.
 
 The following visuals are generated procedurally at runtime in `client/src/game/GameEngine.ts`:
 

@@ -229,6 +229,10 @@ export default function App() {
         engine?.reconcileLocalPosition(position);
       });
 
+      room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
+        if (event.sessionId !== room?.sessionId) engine?.playRemoteShot(event.weaponId, event);
+      });
+
       room.onMessage("reload", (event: { sessionId: string; weaponId: WeaponId }) => {
         if (event.sessionId === room?.sessionId) {
           engine?.playReloadAnimation(WEAPONS[event.weaponId]?.reloadMs ?? 1000);

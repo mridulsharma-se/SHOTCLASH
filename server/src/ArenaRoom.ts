@@ -366,7 +366,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       if (nearest) damageByTarget.set(nearest, (damageByTarget.get(nearest) ?? 0) + weapon.damage);
     }
 
-    this.broadcast("shot", { sessionId: shooter.sessionId, yaw: payload.yaw, pitch: payload.pitch, weaponId: weapon.id, hit: damageByTarget.size > 0 });
+    this.broadcast("shot", { sessionId: shooter.sessionId, x: shooter.x, y: shooter.y, z: shooter.z, yaw: payload.yaw, pitch: payload.pitch, weaponId: weapon.id, hit: damageByTarget.size > 0 });
     let totalDamage = 0;
     let killed = false;
     for (const [target, requestedDamage] of damageByTarget) {
