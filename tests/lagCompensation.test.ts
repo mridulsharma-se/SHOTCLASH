@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  allowWithinRollingWindow,
   createSeededRandom,
   hashShotSeed,
   HISTORY_RETENTION_MS,
@@ -41,6 +42,17 @@ describe("bounded lag-compensation history", () => {
     expect(validateShotTimestamp(Number.NaN, 1000)).toBeNull();
     expect(validateShotTimestamp("900", 1000)).toBeNull();
     expect(validateShotTimestamp(1000.5, 1000)).toBeNull();
+  });
+
+  it("enforces a strict rolling one-second combat-message window", () => {
+    const timestamps: number[] = [];
+    for (let index = 0; index < 30; index += 1) {
+      expect(allowWithinRollingWindow(timestamps, 1000 + index)).toBe(true);
+    }
+    expect(allowWithinRollingWindow(timestamps, 1999)).toBe(false);
+    expect(allowWithinRollingWindow(timestamps, 2000)).toBe(true);
+    expect(timestamps).toHaveLength(30);
+    expect(allowWithinRollingWindow(timestamps, Number.NaN)).toBe(false);
   });
 
   it("interpolates historical position, hitbox and shortest-path yaw", () => {

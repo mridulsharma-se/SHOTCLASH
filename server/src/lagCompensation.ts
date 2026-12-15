@@ -127,3 +127,15 @@ export function createSeededRandom(seed: number): () => number {
     return (state >>> 0) / 0x100000000;
   };
 }
+
+export const COMBAT_MESSAGE_WINDOW_MS = 1000;
+export const MAX_COMBAT_MESSAGES_PER_WINDOW = 30;
+
+/** Sliding-window limiter with a bounded timestamp list per player. */
+export function allowWithinRollingWindow(timestamps: number[], now: number): boolean {
+  if (!Number.isSafeInteger(now)) return false;
+  while (timestamps.length > 0 && now - timestamps[0]! >= COMBAT_MESSAGE_WINDOW_MS) timestamps.shift();
+  if (timestamps.length >= MAX_COMBAT_MESSAGES_PER_WINDOW) return false;
+  timestamps.push(now);
+  return true;
+}
