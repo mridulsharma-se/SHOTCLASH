@@ -87,7 +87,11 @@ const defaultInviteCodeStore: PartyInviteCodeStore = {
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options),
-  lock: async (roomId) => { await matchMaker.lock?.(roomId); }
+  lock: async (roomId) => {
+    const remoteRoomCall = matchMaker.remoteRoomCall;
+    if (!remoteRoomCall) throw new Error("Colyseus remote room calls are unavailable.");
+    await remoteRoomCall(roomId, "lock");
+  }
 };
 
 export class PartyServiceError extends Error {
