@@ -43,7 +43,7 @@ describe("Colyseus public matchmaking and server browser", () => {
     app.get("/api/public-rooms", (_request, response, next) => {
       void (async () => {
         const rooms = await matchMaker.query(
-          { locked: false, private: false, metadata: { isPublic: true } },
+          { locked: false, private: false },
           { clients: -1 }
         );
         response.json(rooms
@@ -189,6 +189,7 @@ describe("Colyseus public matchmaking and server browser", () => {
         mode: "ffa",
         mapId: "cargo"
       });
+      await waitFor(() => (room!.state as any).mode === "ffa" && (room!.state as any).mapId === "cargo");
       expect((room.state as any).mode).toBe("ffa");
       expect((room.state as any).mapId).toBe("cargo");
     } finally {
