@@ -109,3 +109,10 @@ On player disconnect or engine disposal, the instance mixer is stopped and uncac
 The feature-branch CI workflow provisions the official Blender 4.2.23 Linux build, runs both weapon and character generators, re-imports and structurally validates their outputs, runs the multi-instance character smoke test, uploads separate PNG preview artifacts and commits validated GLBs plus manifests to `feat/shotclash-complete-game`. Generated assets are not pushed to `main`. On headless Ubuntu runners, the preview renderer also requires the EGL runtime (`libegl1` and `libegl-mesa0`), which the workflow installs before launching Blender.
 
 Structural validation is not a substitute for visual review. Inspect both character preview images before accepting an asset update.
+
+
+### First-person alignment and optic visibility
+
+Every exported weapon uses the grip as its model origin and includes named `SC_GRIP`, `SC_ADS`, `SC_MUZZLE`, and `SC_EJECT` attachment nodes. The muzzle points down the GLB forward axis used by the Three.js viewmodel. Reflex and scope lenses use embedded translucent materials so the in-game reticle remains visible while aiming.
+
+The inspection render pass re-imports each exported GLB into a clean Blender scene, validates the grip, ADS and muzzle markers, checks material and triangle budgets, then renders a separate three-quarter preview for manual review.
