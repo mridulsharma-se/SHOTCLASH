@@ -90,6 +90,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   maxClients = ARENA.maxPlayers;
   maxMessagesPerSecond = 60;
   private readonly lastShotAt = new Map<string, number>();
+  private readonly lastMoveAt = new Map<string, number>();
   private readonly reloading = new Set<string>();
 
   onCreate(options: { mode?: string }): void {
@@ -154,6 +155,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    this.lastMoveAt.set(client.sessionId, Date.now());
     client.send("joined", { sessionId: client.sessionId });
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
   }
@@ -165,6 +167,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
     this.state.players.delete(client.sessionId);
     this.lastShotAt.delete(client.sessionId);
+    this.lastMoveAt.delete(client.sessionId);
     this.reloading.delete(client.sessionId);
   }
 
@@ -198,7 +201,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const dy = payload.y - player.y;
     const dz = payload.z - player.z;
     const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    const maxDelta = 1.15;
+    const now = Date.now();
+    const previousMoveAt = this.lastMoveAt.get(client.sessionId) ?? now - 50;
+    const elapsedSeconds = clamp((now - previousMoveAt) / 1000, 0.01, 0.2);
+    this.lastMoveAt.set(client.sessionId, now);
+    const maxDelta = 9.5 * elapsedSeconds + 0.08;
     const scale = distance > maxDelta ? maxDelta / distance : 1;
     player.x = clamp(player.x + dx * scale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
     player.y = clamp(player.y + dy * scale, 0.82, 8);

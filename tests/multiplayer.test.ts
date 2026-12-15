@@ -40,12 +40,12 @@ async function movePlayerTo(
   z: number,
   yaw: number
 ): Promise<void> {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
     const player = room.state.players.get(sessionId);
     if (!player) throw new Error("Player disappeared during movement test.");
     if (Math.abs(player.x - x) < 0.05 && Math.abs(player.z - z) < 0.05) break;
     room.send("move", { x, y: 0.92, z, yaw });
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 50));
   }
   await waitFor(() => {
     const player = room.state.players.get(sessionId);
@@ -93,6 +93,13 @@ describe("Colyseus multiplayer rooms", () => {
 
       roomA.send("equip", { weaponId: "assaultRifle" });
       await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "assaultRifle");
+      const beforeTeleport = stateA.players.get(roomA.sessionId);
+      const beforeTeleportX = beforeTeleport.x;
+      const beforeTeleportZ = beforeTeleport.z;
+      roomA.send("move", { x: 25, y: 0.92, z: 0, yaw: Math.PI / 2 });
+      await waitFor(() => stateA.players.get(roomA!.sessionId)?.x !== beforeTeleportX);
+      const afterTeleport = stateA.players.get(roomA.sessionId);
+      expect(Math.hypot(afterTeleport.x - beforeTeleportX, afterTeleport.z - beforeTeleportZ)).toBeLessThanOrEqual(0.7);
       await movePlayerTo(roomA, roomA.sessionId, 25, 0, Math.PI / 2);
       await movePlayerTo(roomB, roomB.sessionId, 15, 0, 0);
 
