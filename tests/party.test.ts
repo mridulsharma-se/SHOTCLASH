@@ -280,6 +280,11 @@ describe("Colyseus party rooms", () => {
       }
       const matchRoomId = matchRooms[0]!.roomId;
       expect(matchRooms.every((room) => room?.roomId === matchRoomId)).toBe(true);
+      const outsider = new Client(serverUrl);
+      await expect(outsider.joinById(matchRoomId, {
+        name: "Intruder",
+        partyId: "not-in-this-squad"
+      })).rejects.toThrow();
       await waitFor(() => (matchRooms[0]!.state as any).players.size === 4);
       expect((matchRooms[0]!.state as any).maxPlayers).toBe(8);
       expect((matchRooms[0]!.state as any).mode).toBe("tdm");
