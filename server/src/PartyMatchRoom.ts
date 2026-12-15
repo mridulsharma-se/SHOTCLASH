@@ -29,6 +29,11 @@ export class PartyMatchRoom extends ArenaRoom {
   }
 
   override onJoin(client: Client, options: { name?: string; partyId?: string }): void {
+    if (!options.partyId || !this.partyRoomIds.includes(options.partyId)) {
+      client.error(4003, "This seat is not reserved for your party.");
+      client.leave(4003, "Unreserved party match seat");
+      return;
+    }
     super.onJoin(client, options);
     if (this.state.mode !== "tdm" || !options.partyId) return;
 
