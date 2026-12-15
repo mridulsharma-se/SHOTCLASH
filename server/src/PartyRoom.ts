@@ -136,14 +136,14 @@ export class PartyRoom extends Room<{ state: PartyState }> {
         if (typeof payload?.sessionId !== "string") throw new PartyServiceError("Choose a party member to remove.");
         const targetSessionId = partyService.kickMember(this.roomId, client.sessionId, payload.sessionId);
         const target = this.connectedClients.get(targetSessionId);
+        // Remove the authoritative roster entry before closing the socket;
+        // the subsequent onLeave callback is intentionally idempotent.
+        partyService.leaveParty(this.roomId, targetSessionId);
+        this.connectedClients.delete(targetSessionId);
+        this.syncState();
         if (target) {
           target.send("party:kicked", { message: "The party leader removed you from the squad." });
           target.leave(4003, "Removed from party by the leader");
-        } else {
-          // A disconnected member has no live Client to close, so remove the
-          // reserved roster entry directly; a late reconnect will then fail auth.
-          partyService.leaveParty(this.roomId, targetSessionId);
-          this.syncState();
         }
       } catch (error) { this.sendError(client, error); }
     });
