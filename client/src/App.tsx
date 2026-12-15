@@ -22,13 +22,35 @@ type PlayerRow = {
 
 const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:2567");
 
+type ServerStatus = "checking" | "online" | "offline";
+
+function readStoredString(key: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  try { return window.localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+}
+
+function readStoredNumber(key: string, fallback: number, min: number, max: number): number {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const stored = window.localStorage.getItem(key);
+    if (stored === null) return fallback;
+    const value = Number(stored);
+    return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
+  } catch { return fallback; }
+}
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
-  const [nickname, setNickname] = useState("Rookie");
-  const [mouseSensitivity, setMouseSensitivity] = useState(0.0021);
-  const [masterVolume, setMasterVolume] = useState(0.38);
+  const [nickname, setNickname] = useState(() => readStoredString("shotclash.nickname", "Rookie").slice(0, 16));
+  const [mouseSensitivity, setMouseSensitivity] = useState(() => readStoredNumber("shotclash.sensitivity", 0.0021, 0.0005, 0.005));
+  const [masterVolume, setMasterVolume] = useState(() => readStoredNumber("shotclash.volume", 0.38, 0, 1));
   const [showSettings, setShowSettings] = useState(false);
-  const [connection, setConnection] = useState("SERVER READY");
+  const [connection, setConnection] = useState("CHECKING SERVER");
+  const [serverStatus, setServerStatus] = useState<ServerStatus>("checking");
+  const [isLaunching, setIsLaunching] = useState(false);
+  const [isBooting, setIsBooting] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [damageDirection, setDamageDirection] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [health, setHealth] = useState(100);
   const [ammo, setAmmo] = useState(30);
@@ -43,7 +65,7 @@ export default function App() {
   const [matchEnd, setMatchEnd] = useState("");
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
-  const [mapId, setMapId] = useState<ArenaMapId>("industrial");
+  const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [scoreLimit, setScoreLimit] = useState(20);
   const [matchMinutes, setMatchMinutes] = useState(5);
@@ -62,9 +84,12 @@ export default function App() {
   });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomRef = useRef<Room | null>(null);
+  const engineRef = useRef<GameEngine | null>(null);
+  const launchLock = useRef(false);
   const feedId = useRef(0);
   const playersSignature = useRef("");
   const hitMarkerTimers = useRef(new Set<number>());
+  const feedTimers = useRef(new Set<number>());
   const lastTrainingEventId = useRef(0);
   const combatFeedbackTimer = useRef<number | null>(null);
 
@@ -78,7 +103,48 @@ export default function App() {
   };
 
   useEffect(() => {
+    if (screen !== "menu") return;
+    let mounted = true;
+    let controller: AbortController | null = null;
+    const checkServer = async (): Promise<void> => {
+      controller?.abort();
+      controller = new AbortController();
+      const timeout = window.setTimeout(() => controller?.abort(), 3000);
+      try {
+        const baseUrl = SERVER_URL.endsWith("/") ? SERVER_URL.slice(0, -1) : SERVER_URL;
+        const response = await fetch(baseUrl + "/health", { signal: controller.signal });
+        const payload = await response.json() as { status?: string };
+        if (!response.ok || payload.status !== "ok") throw new Error("Game server health check failed.");
+        if (mounted) setServerStatus("online");
+      } catch {
+        if (mounted) setServerStatus("offline");
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    };
+    void checkServer();
+    const interval = window.setInterval(() => { void checkServer(); }, 15000);
+    return () => {
+      mounted = false;
+      window.clearInterval(interval);
+      controller?.abort();
+    };
+  }, [screen]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("shotclash.nickname", nickname);
+      window.localStorage.setItem("shotclash.sensitivity", String(mouseSensitivity));
+      window.localStorage.setItem("shotclash.volume", String(masterVolume));
+      window.localStorage.setItem("shotclash.map", mapId);
+    } catch { /* Browser storage may be unavailable. */ }
+  }, [nickname, mouseSensitivity, masterVolume, mapId]);
+
+  useEffect(() => {
     if (screen !== "game" || !canvasRef.current) return;
+    setIsBooting(true);
+    setIsPaused(false);
+    setConnection("INITIALIZING GAME");
 
     let cancelled = false;
     const bootController = new AbortController();
@@ -88,6 +154,7 @@ export default function App() {
     const boot = async (): Promise<void> => {
       let inviteDetails: { roomId: string; mode: "ffa" | "tdm"; mapId: ArenaMapId } | null = null;
       if (privateAction === "join") {
+        setConnection("VALIDATING INVITE CODE");
         const response = await fetch(
           SERVER_URL.replace(/\/$/, "") + "/api/invite/" + encodeURIComponent(roomCode.trim().toUpperCase()),
           { signal: bootController.signal }
@@ -99,6 +166,16 @@ export default function App() {
       }
       engine = new GameEngine(canvasRef.current!, inviteDetails?.mapId ?? mapId);
       await engine.start();
+      engineRef.current = engine;
+      engine.setPauseHandler((paused) => {
+        setIsPaused(paused);
+        if (paused) setShowScoreboard(false);
+      });
+      engine.setDamageDirectionHandler((angle) => {
+        setDamageDirection(angle);
+        window.setTimeout(() => setDamageDirection(null), 520);
+      });
+      engine.setPaused(true);
       engine.setBotDifficulty(botDifficulty);
       engine.setSensitivity(mouseSensitivity);
       engine.setAudioVolume(masterVolume);
@@ -135,6 +212,10 @@ export default function App() {
             }, stats.lastEvent === "damage" ? 620 : 820);
           }
         }, { bots: gameMode === "bots" });
+        engine.setPaused(false);
+        setIsBooting(false);
+        setIsLaunching(false);
+        launchLock.current = false;
         return;
       }
 
@@ -288,40 +369,84 @@ export default function App() {
           : "Arena update");
         const next: FeedEntry = { id: ++feedId.current, text, kind: entry.kind || "kill" };
         setFeed((current) => [next, ...current].slice(0, 5));
+        const timer = window.setTimeout(() => {
+          feedTimers.current.delete(timer);
+          setFeed((current) => current.filter((item) => item.id !== next.id));
+        }, 5200);
+        feedTimers.current.add(timer);
       });
 
-      room.onMessage("hit", () => {
+      room.onMessage("hit", (event: { damage?: number; killed?: boolean }) => {
         if (cancelled) return;
         engine?.playHitConfirm();
         showHitMarker();
+        if (event.killed) {
+          setCombatFeedback({ text: "ELIMINATION", kind: "kill" });
+          if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
+          combatFeedbackTimer.current = window.setTimeout(() => {
+            setCombatFeedback(null);
+            combatFeedbackTimer.current = null;
+          }, 820);
+        }
+      });
+
+      room.onMessage("damage", (event: { damage: number; origin: { x: number; y: number; z: number } }) => {
+        if (cancelled) return;
+        setDamageDirection(engine?.getDamageDirection(event.origin) ?? 0);
+        window.setTimeout(() => setDamageDirection(null), 520);
       });
 
       room.onMessage("matchEnd", (result: { winner: string }) => {
         setMatchEnd(result.winner + " takes the arena");
-        setShowScoreboard(true);
+        setShowScoreboard(false);
+        setIsPaused(true);
+        engine?.setPaused(true);
       });
 
       room.onDrop(() => {
-        setConnection("CONNECTION LOST · RECONNECTING");
+        setConnection("RECONNECTING · WAITING FOR SERVER");
+        setIsPaused(true);
+        engine?.setPaused(true);
       });
       room.onReconnect(() => {
-        setConnection("RECONNECTED · " + room?.sessionId.slice(0, 6).toUpperCase());
+        setConnection("ONLINE · RECONNECTED");
+        setServerStatus("online");
+        engine?.setPaused(false);
+        setIsPaused(false);
       });
       room.onLeave((code) => {
         if (cancelled || code === 4000) return;
         setConnection("DISCONNECTED");
         setError("Connection lost. Your reconnect window has expired.");
+        setIsPaused(true);
+        engine?.setPaused(true);
       });
 
       setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
+      setServerStatus("online");
+      engine.setPaused(false);
+      setIsBooting(false);
+      setIsLaunching(false);
+      launchLock.current = false;
       refreshRows();
     };
 
     boot().catch((cause: unknown) => {
       if (cancelled) return;
       const message = cause instanceof Error ? cause.message : "Unable to connect to the game server.";
-      setError(message);
-      setConnection("SERVER OFFLINE");
+      const roomFull = /full|capacity|maximum clients/i.test(message);
+      const localMode = gameMode === "practice" || gameMode === "bots";
+      setError(roomFull
+        ? "This room is full. Ask the host for another invite or create a new room."
+        : /invite code|invite not found|room has closed|room closed/i.test(message)
+          ? message
+          : localMode ? "The local game engine could not start. Check WebGL support and reload."
+            : "The game server is unavailable or could not accept the connection. Please retry.");
+      setConnection(roomFull ? "ROOM FULL" : localMode ? "ENGINE ERROR" : "SERVER UNAVAILABLE");
+      setIsBooting(false);
+      setIsLaunching(false);
+      launchLock.current = false;
+      engineRef.current = null;
       setScreen("menu");
     });
 
@@ -330,16 +455,24 @@ export default function App() {
       bootController.abort();
       for (const timer of hitMarkerTimers.current) window.clearTimeout(timer);
       hitMarkerTimers.current.clear();
+      for (const timer of feedTimers.current) window.clearTimeout(timer);
+      feedTimers.current.clear();
       if (combatFeedbackTimer.current !== null) window.clearTimeout(combatFeedbackTimer.current);
       combatFeedbackTimer.current = null;
       void room?.leave().catch(() => undefined);
       engine?.dispose();
+      if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity, masterVolume, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
+  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
   useEffect(() => {
-    if (screen !== "game" || gameMode === "practice" || gameMode === "bots") return;
+    engineRef.current?.setSensitivity(mouseSensitivity);
+    engineRef.current?.setAudioVolume(masterVolume);
+  }, [mouseSensitivity, masterVolume]);
+
+  useEffect(() => {
+    if (screen !== "game" || gameMode === "practice" || gameMode === "bots" || isPaused || matchEnd) return;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.code === "Tab") {
         event.preventDefault();
@@ -355,7 +488,7 @@ export default function App() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [screen, gameMode]);
+  }, [screen, gameMode, isPaused, matchEnd]);
 
   const resetMatchUi = (): void => {
     setError("");
@@ -369,6 +502,11 @@ export default function App() {
     setDeaths(0);
     setMatchEnd("");
     setHitMarker(false);
+    setDamageDirection(null);
+    setIsPaused(false);
+    setIsBooting(false);
+    setIsLaunching(false);
+    setShowSettings(false);
     setRedScore(0);
     setBlueScore(0);
     setTrainingStats({
@@ -385,40 +523,62 @@ export default function App() {
     setShowScoreboard(false);
   };
 
-  const enterArena = (): void => {
-    setPrivateAction("public");
-    setActiveMode(gameMode);
-    resetMatchUi();
-    setScreen("game");
-  };
-
-  const createPrivateRoom = (): void => {
-    resetMatchUi();
-    const mode = gameMode === "tdm" ? "tdm" : "ffa";
-    setGameMode(mode);
-    setActiveMode(mode);
-    setPrivateAction("create");
-    setScreen("game");
-  };
-
-  const joinPrivateRoom = (): void => {
-    if (!roomCode.trim()) {
-      setError("Enter a room ID to join.");
+  const beginMatch = (action: "public" | "create" | "join", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
+    if (launchLock.current) return;
+    const cleanName = nickname.trim().replace(/\\s+/g, " ").slice(0, 16);
+    if (!cleanName) {
+      setError("Enter a callsign before deploying.");
       return;
     }
+    if (action === "join" && !/^[A-Z0-9]{6}$/.test(roomCode.trim().toUpperCase())) {
+      setError("Enter the complete six-character invite code.");
+      return;
+    }
+    launchLock.current = true;
+    setIsLaunching(true);
+    setError("");
+    setNickname(cleanName);
     resetMatchUi();
-    setGameMode("ffa");
-    setActiveMode("ffa");
-    setPrivateAction("join");
+    setGameMode(mode);
+    setActiveMode(mode);
+    setPrivateAction(action);
     setScreen("game");
   };
+
+  const enterArena = (): void => beginMatch("public", gameMode);
+
+  const createPrivateRoom = (): void => {
+    if (gameMode === "practice" || gameMode === "bots") {
+      setError("Private rooms are available for FFA and Team Deathmatch.");
+      return;
+    }
+    beginMatch("create", gameMode === "tdm" ? "tdm" : "ffa");
+  };
+
+  const joinPrivateRoom = (): void => beginMatch("join", "ffa");
 
   const leaveArena = (): void => {
     roomRef.current?.leave();
+    roomRef.current = null;
     setActiveRoomCode("");
     setPrivateAction("public");
     setActiveMode("ffa");
+    setIsPaused(false);
+    setIsBooting(false);
+    setIsLaunching(false);
+    launchLock.current = false;
+    setShowSettings(false);
     setScreen("menu");
+  };
+
+  const pauseArena = (): void => {
+    setShowScoreboard(false);
+    setIsPaused(true);
+    engineRef.current?.setPaused(true);
+  };
+
+  const resumeArena = (): void => {
+    engineRef.current?.resume();
   };
 
   const toggleFullscreen = (): void => {
@@ -428,18 +588,24 @@ export default function App() {
 
   const formattedTime = Math.floor(matchSeconds / 60).toString().padStart(2, "0")
     + ":" + (matchSeconds % 60).toString().padStart(2, "0");
+  const isLocalMode = gameMode === "practice" || gameMode === "bots";
+  const menuStatusText = isLocalMode ? "LOCAL · NO SERVER REQUIRED"
+    : serverStatus === "online" ? "SERVER ONLINE"
+      : serverStatus === "offline" ? "SERVER UNAVAILABLE" : "CHECKING SERVER";
 
   if (screen === "game") {
     return (
-      <main className="game-screen">
+      <main className={"game-screen" + (damageDirection !== null ? " damage-active" : "")}>
         <canvas ref={canvasRef} className="game-canvas" aria-label="SHOTCLASH 3D arena" />
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
           <div className="match-clock"><span className="live-dot" /> {activeMode === "practice" || activeMode === "bots" ? "LOCAL" : formattedTime} <small>{activeMode === "tdm" ? "TEAM DEATHMATCH" : activeMode === "practice" ? "TRAINING RANGE" : activeMode === "bots" ? "BOT SKIRMISH · " + botDifficulty : "FREE FOR ALL"}</small></div>
+          {activeMode === "tdm" && <div className="hud-team-score"><b className="red-score">RED {redScore}</b><span>—</span><b className="blue-score">BLUE {blueScore}</b></div>}
           <div className="hud-actions">
-            {activeRoomCode ? <button className="room-code-button" title="Copy six-character private invite code" onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button> : <span className="connection-pill">{connection}</span>}
-            <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
+            {activeRoomCode && <button className="room-code-button" title="Copy private invite code" aria-label={"Copy room code " + activeRoomCode} onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button>}
+            <span className={"connection-pill " + (connection.startsWith("ONLINE") ? "online" : connection.startsWith("RECONNECTING") ? "reconnecting" : "")}>{connection}</span>
+            <button className="icon-button pause-trigger" onClick={pauseArena} title="Pause match" aria-label="Pause match">Ⅱ</button>
           </div>
         </header>
 
@@ -459,10 +625,15 @@ export default function App() {
 
         {combatFeedback && <div className={"combat-feedback " + combatFeedback.kind}>{combatFeedback.text}</div>}
 
-        <div className={"crosshair " + (hitMarker ? "hit" : "")}>
+        <div className={"crosshair " + (hitMarker ? "hit" : "")} aria-hidden="true">
           <i /><i /><i /><i />
           {hitMarker && <b>×</b>}
         </div>
+        {damageDirection !== null && (
+          <div className="damage-direction" style={{ transform: "translate(-50%, -50%) rotate(" + damageDirection + "deg)" }} aria-label="Damage came from this direction">
+            <i />
+          </div>
+        )}
 
         <div className="hud-bottom">
           <section className="health-panel">
@@ -498,7 +669,52 @@ export default function App() {
           </div>
         )}
 
-        <div className="game-hint">{activeMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : activeMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span></div>
+        {isBooting && (
+          <div className="game-loading" role="status" aria-live="polite">
+            <span className="loading-spinner" />
+            <b>PREPARING ARENA</b>
+            <small>{connection}</small>
+          </div>
+        )}
+
+        {!matchEnd && isPaused && !isBooting && (
+          <div className="overlay-shell">
+            <section className="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+              <span className="eyebrow">SHOTCLASH · FIELD CONTROL</span>
+              <h2 id="pause-title">MATCH PAUSED</h2>
+              <p>{connection === "DISCONNECTED" ? "Connection lost. Return to the menu and retry the arena." : "Movement and local simulation are frozen until you resume."}</p>
+              <button className="overlay-primary" onClick={resumeArena} disabled={connection === "DISCONNECTED"}>RESUME MATCH <b>→</b></button>
+              <button className="overlay-secondary" onClick={() => setShowSettings((current) => !current)}>{showSettings ? "CLOSE SETTINGS" : "SETTINGS"}</button>
+              {showSettings && (
+                <div className="pause-settings">
+                  <label htmlFor="pause-sensitivity"><span>MOUSE SENSITIVITY</span><b>{(mouseSensitivity * 1000).toFixed(1)}</b></label>
+                  <input id="pause-sensitivity" type="range" min="0.0005" max="0.005" step="0.0001" value={mouseSensitivity} onChange={(event) => setMouseSensitivity(Number(event.target.value))} />
+                  <label htmlFor="pause-volume"><span>MASTER VOLUME</span><b>{Math.round(masterVolume * 100)}%</b></label>
+                  <input id="pause-volume" type="range" min="0" max="1" step="0.05" value={masterVolume} onChange={(event) => setMasterVolume(Number(event.target.value))} />
+                  <button className="overlay-secondary" onClick={toggleFullscreen}>TOGGLE FULLSCREEN</button>
+                </div>
+              )}
+              <button className="overlay-quiet" onClick={leaveArena}>LEAVE MATCH</button>
+            </section>
+          </div>
+        )}
+
+        {matchEnd && (
+          <div className="match-end-overlay">
+            <section className="match-end-panel" role="dialog" aria-modal="true" aria-labelledby="match-end-title">
+              <span className="eyebrow">MATCH COMPLETE</span>
+              <h2 id="match-end-title">{matchEnd}</h2>
+              {activeMode === "tdm" ? (
+                <div className="final-score"><b className="red-score">RED <strong>{redScore}</strong></b><b className="blue-score">BLUE <strong>{blueScore}</strong></b></div>
+              ) : (
+                <div className="final-score"><b>KILLS <strong>{kills}</strong></b><b>DEATHS <strong>{deaths}</strong></b></div>
+              )}
+              <button className="overlay-primary" onClick={leaveArena}>RETURN TO MENU <b>→</b></button>
+            </section>
+          </div>
+        )}
+
+        <div className="game-hint">{activeMode === "practice" ? "PRACTISE ON STATIC + MOVING TARGETS" : activeMode === "bots" ? "ELIMINATE THE BOTS · USE COVER WHEN OUTNUMBERED" : "CLICK TO LOCK MOUSE"} <span>WASD MOVE</span><span>SPACE JUMP</span><span>SHIFT SPRINT</span><span>R RELOAD</span><span>ESC PAUSE</span></div>
       </main>
     );
   }
@@ -529,7 +745,7 @@ export default function App() {
         </div>
 
         <div className="launch-card">
-          <div className="card-topline"><span>QUICK PLAY</span><span className="ready-status"><i /> READY</span></div>
+          <div className="card-topline"><span>QUICK PLAY</span><span className={"server-status " + (isLocalMode ? "local" : serverStatus)} role="status" aria-live="polite"><i /> {menuStatusText}</span></div>
           <div className="launch-title">ENTER THE<br /><strong>ARENA</strong></div>
           <label className="field-label" htmlFor="nickname">CALLSIGN</label>
           <input
@@ -541,19 +757,23 @@ export default function App() {
             placeholder="Enter your callsign"
           />
           <div className="map-select-row">
-            <span>MAP</span>
-            <div className="map-options">
-              <button className={mapId === "industrial" ? "selected" : ""} onClick={() => setMapId("industrial")}>INDUSTRIAL-01</button>
-              <button className={mapId === "cargo" ? "selected" : ""} onClick={() => setMapId("cargo")}>CARGO-02</button>
+            <span>SELECT MAP</span>
+            <div className="map-options" role="group" aria-label="Choose arena map">
+              <button className={mapId === "industrial" ? "selected" : ""} aria-pressed={mapId === "industrial"} onClick={() => setMapId("industrial")}>
+                <span className="map-swatch industrial-swatch" /><span><b>INDUSTRIAL-01</b><small>WAREHOUSE / CLOSE QUARTERS</small></span>
+              </button>
+              <button className={mapId === "cargo" ? "selected" : ""} aria-pressed={mapId === "cargo"} onClick={() => setMapId("cargo")}>
+                <span className="map-swatch cargo-swatch" /><span><b>CARGO-02</b><small>CONTAINER YARD / OPEN LANES</small></span>
+              </button>
             </div>
           </div>
           <div className="mode-row">
-            <span>GAME MODE</span>
-            <div className="mode-options">
-              <button className={gameMode === "ffa" ? "selected" : ""} onClick={() => setGameMode("ffa")}>FFA</button>
-              <button className={gameMode === "tdm" ? "selected" : ""} onClick={() => setGameMode("tdm")}>TEAM DEATHMATCH</button>
-              <button className={gameMode === "practice" ? "selected" : ""} onClick={() => setGameMode("practice")}>PRACTICE</button>
-              <button className={gameMode === "bots" ? "selected" : ""} onClick={() => setGameMode("bots")}>BOT SKIRMISH</button>
+            <span>CHOOSE GAME MODE</span>
+            <div className="mode-options" role="group" aria-label="Choose game mode">
+              <button className={gameMode === "ffa" ? "selected" : ""} aria-pressed={gameMode === "ffa"} onClick={() => setGameMode("ffa")}><strong>FFA</strong><small>Every operator for themselves</small></button>
+              <button className={gameMode === "tdm" ? "selected" : ""} aria-pressed={gameMode === "tdm"} onClick={() => setGameMode("tdm")}><strong>TDM</strong><small>Two teams. One scoreline.</small></button>
+              <button className={gameMode === "practice" ? "selected" : ""} aria-pressed={gameMode === "practice"} onClick={() => setGameMode("practice")}><strong>PRACTICE</strong><small>Targets and weapon drills</small></button>
+              <button className={gameMode === "bots" ? "selected" : ""} aria-pressed={gameMode === "bots"} onClick={() => setGameMode("bots")}><strong>BOT SKIRMISH</strong><small>Three offline opponents</small></button>
             </div>
           </div>
           {gameMode === "bots" && (
@@ -574,10 +794,11 @@ export default function App() {
           </button>
           <div className="card-foot"><span><i /> PUBLIC ARENA</span><span>UP TO 8 PLAYERS</span></div>
           <div className="private-tools">
-            <button className="private-create" onClick={createPrivateRoom}>CREATE PRIVATE {gameMode === "tdm" ? "TDM" : "FFA"} ROOM ↗</button>
+            <div className="private-section-heading"><span>PRIVATE MATCH</span><small>HOST A ROOM OR JOIN BY CODE</small></div>
+            <button className="private-create" onClick={createPrivateRoom} disabled={isLaunching || isLocalMode}>CREATE PRIVATE {gameMode === "tdm" ? "TDM" : "FFA"} ROOM <b>↗</b></button>
             <div className="private-join">
-              <input aria-label="Six-character private invite code" maxLength={6} value={roomCode} onChange={(event) => setRoomCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="6-CHARACTER INVITE CODE" />
-              <button onClick={joinPrivateRoom}>JOIN</button>
+              <input aria-label="Six-character private invite code" maxLength={6} disabled={isLaunching} value={roomCode} onChange={(event) => setRoomCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="6-CHARACTER INVITE CODE" />
+              <button onClick={joinPrivateRoom} disabled={isLaunching || roomCode.length !== 6}>JOIN</button>
             </div>
             <div className="private-config">
               <label>PLAYERS
@@ -620,20 +841,20 @@ export default function App() {
       </section>
 
       <section className="map-strip">
-        <div className="map-preview">
+        <div className={"map-preview " + (mapId === "cargo" ? "cargo-preview" : "industrial-preview")} aria-hidden="true">
           <div className="map-orbit orbit-one" /><div className="map-orbit orbit-two" />
           <div className="map-block block-a" /><div className="map-block block-b" /><div className="map-block block-c" />
           <div className="map-crosshair">+</div>
-          <div className="map-tag">MAP 001</div>
+          <div className="map-tag">{mapId === "cargo" ? "MAP 002" : "MAP 001"}</div>
         </div>
         <div className="map-info">
           <span className="eyebrow">CURRENT BATTLEFIELD</span>
-          <h3>INDUSTRIAL <em>01</em></h3>
-          <p>Close quarters. Long sightlines. No safe corners.</p>
+          <h3>{mapId === "cargo" ? <>CARGO <em>02</em></> : <>INDUSTRIAL <em>01</em></>}</h3>
+          <p>{mapId === "cargo" ? "Stacked freight lanes. Container sightlines. Elevated routes." : "Close quarters. Long sightlines. No safe corners."}</p>
         </div>
-        <div className="map-detail"><span>ENVIRONMENT</span><b>ABANDONED DEPOT</b></div>
-        <div className="map-detail"><span>COMBAT STYLE</span><b>RUN &amp; GUN</b></div>
-        <div className="map-index">01 <span>/ 04</span></div>
+        <div className="map-detail"><span>ENVIRONMENT</span><b>{mapId === "cargo" ? "CONTAINER TERMINAL" : "ABANDONED DEPOT"}</b></div>
+        <div className="map-detail"><span>COMBAT STYLE</span><b>{mapId === "cargo" ? "LANE CONTROL" : "RUN &amp; GUN"}</b></div>
+        <div className="map-index">{mapId === "cargo" ? "02" : "01"} <span>/ 02</span></div>
       </section>
 
       <footer className="menu-footer">

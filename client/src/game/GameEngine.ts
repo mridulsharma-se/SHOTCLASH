@@ -237,6 +237,10 @@ export class GameEngine {
   private firing = false;
   private aiming = false;
   private disposed = false;
+  private paused = false;
+  private pointerLockObserved = false;
+  private onPauseChange?: (paused: boolean) => void;
+  private onDamageDirection?: (angle: number) => void;
   private handlers: NetworkHandlers = {};
   private animationFrame = 0;
   private trainingMode = false;
@@ -297,6 +301,69 @@ export class GameEngine {
   setNetworkHandlers(handlers: NetworkHandlers): void {
     this.handlers = handlers;
     this.networked = typeof handlers.onInput === "function";
+  }
+
+  setPauseHandler(handler?: (paused: boolean) => void): void {
+    this.onPauseChange = handler;
+  }
+
+  setDamageDirectionHandler(handler?: (angle: number) => void): void {
+    this.onDamageDirection = handler;
+  }
+
+  setPaused(paused: boolean): void {
+    if (this.disposed) return;
+    if (!paused) {
+      if (this.paused) {
+        this.paused = false;
+        this.onPauseChange?.(false);
+      }
+      return;
+    }
+    if (this.paused) return;
+    this.paused = true;
+    this.keys.clear();
+    this.firing = false;
+    this.aiming = false;
+    this.movementState = { ...this.movementState, vx: 0, vy: 0, vz: 0, jumpWasDown: false };
+    if (this.playerBody) this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    if (this.networked) {
+      const neutralInput: MovementInput = {
+        sequence: ++this.nextInputSequence,
+        forward: 0, strafe: 0, jump: false, sprint: false, yaw: this.yaw
+      };
+      this.inputHistory.push(neutralInput);
+      if (this.inputHistory.length > MOVEMENT.maxInputHistory) this.inputHistory.shift();
+      this.handlers.onInput?.(neutralInput);
+    }
+    if (document.pointerLockElement === this.canvas) document.exitPointerLock();
+  }
+
+  resume(): void {
+    if (this.disposed) return;
+    if (document.pointerLockElement === this.canvas) {
+      this.setPaused(false);
+      return;
+    }
+    try {
+      void Promise.resolve(this.canvas.requestPointerLock()).catch(() => {
+        if (!this.paused) this.setPaused(true);
+        else this.onPauseChange?.(true);
+      });
+    } catch {
+      if (!this.paused) this.setPaused(true);
+      else this.onPauseChange?.(true);
+    }
+  }
+
+  getDamageDirection(origin: { x: number; z: number }): number {
+    const dx = origin.x - this.movementState.x;
+    const dz = origin.z - this.movementState.z;
+    const forwardX = -Math.sin(this.yaw);
+    const forwardZ = -Math.cos(this.yaw);
+    const rightX = Math.cos(this.yaw);
+    const rightZ = -Math.sin(this.yaw);
+    return Math.atan2(dx * rightX + dz * rightZ, dx * forwardX + dz * forwardZ) * 180 / Math.PI;
   }
 
   setBotDifficulty(difficulty: BotDifficulty): void {
@@ -1534,6 +1601,7 @@ export class GameEngine {
             const pelletFactor = weapon.pellets > 1 ? 2 : 1;
             const damage = Math.max(1, Math.round(weapon.damage * pelletFactor * profile.damageScale));
             this.practiceHealth = Math.max(0, this.practiceHealth - damage);
+            this.onDamageDirection?.(this.getDamageDirection({ x: botPosition.x, z: botPosition.z }));
             if (this.practiceHealth === 0 && this.practicePlayerRespawnAt === 0) {
               this.practiceDeaths += 1;
               this.practicePlayerRespawnAt = now + 1750;
@@ -1791,13 +1859,14 @@ export class GameEngine {
   }
 
   private handleCanvasClick = (): void => {
+    if (this.paused) return;
     if (document.pointerLockElement !== this.canvas) {
       this.canvas.requestPointerLock();
     }
   };
 
   private handleMouseDown = (event: MouseEvent): void => {
-    if (document.pointerLockElement !== this.canvas) return;
+    if (this.paused || document.pointerLockElement !== this.canvas) return;
     if (event.button === 0) {
       this.firing = true;
       this.fireWeapon();
@@ -1828,10 +1897,15 @@ export class GameEngine {
   }
 
   private handlePointerLockChange = (): void => {
-    if (document.pointerLockElement !== this.canvas) {
-      this.firing = false;
-      this.aiming = false;
+    if (document.pointerLockElement === this.canvas) {
+      this.pointerLockObserved = true;
+      if (this.paused) this.setPaused(false);
+      return;
     }
+    this.firing = false;
+    this.aiming = false;
+    this.keys.clear();
+    if (this.pointerLockObserved && !this.paused && !this.disposed) this.setPaused(true);
   };
 
   private handleContextMenu = (event: MouseEvent): void => {
@@ -1839,7 +1913,7 @@ export class GameEngine {
   };
 
   private handleMouseMove = (event: MouseEvent): void => {
-    if (document.pointerLockElement !== this.canvas) return;
+    if (this.paused || document.pointerLockElement !== this.canvas) return;
     const aimScale = this.aiming ? 0.72 : 1;
     this.yaw -= event.movementX * this.sensitivity * aimScale;
     this.pitch -= event.movementY * this.sensitivity * aimScale;
@@ -1847,6 +1921,7 @@ export class GameEngine {
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
+    if (this.paused) return;
     this.keys.add(event.code);
     if (event.code === "Space") event.preventDefault();
     if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
@@ -1907,6 +1982,10 @@ export class GameEngine {
   private animate = (): void => {
     if (this.disposed) return;
     this.animationFrame = requestAnimationFrame(this.animate);
+    if (this.paused) {
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
 
     const delta = Math.min(this.clock.getDelta(), 0.1);
     this.accumulator += delta;
@@ -2044,6 +2123,8 @@ export class GameEngine {
 
     this.renderer?.dispose();
     this.audio.dispose();
+    this.onPauseChange = undefined;
+    this.onDamageDirection = undefined;
     this.world?.free();
   }
 }

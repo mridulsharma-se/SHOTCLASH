@@ -392,6 +392,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       const actualDamage = Math.min(target.health, requestedDamage);
       target.health = Math.max(0, target.health - requestedDamage);
       totalDamage += actualDamage;
+      const victimClient = this.clients.find((candidate) => candidate.sessionId === target.sessionId);
+      victimClient?.send("damage", {
+        damage: actualDamage,
+        origin: { x: shooter.x, y: shooter.y, z: shooter.z }
+      });
       if (target.health === 0) { killed = true; this.registerKill(shooter, target, weapon.label); }
     }
     if (totalDamage > 0) client.send("hit", { damage: totalDamage, killed });
