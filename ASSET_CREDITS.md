@@ -9,7 +9,7 @@ The following visuals are generated procedurally at runtime in `client/src/game/
 - INDUSTRIAL-01 arena floor, walls, cover blocks, lighting accents and gantry.
 - Five moving practice targets and their stands.
 - First-person weapon viewmodels for the VX-4 CARBINE, LONGSHOT 7, BREACH-12, VECTOR-9 and SIDEKICK.
-- Simple remote-player capsule stand-ins.
+- Modular stylized remote-player characters with team-colored armour, helmet/visor, carried weapon silhouette and procedural limb swing.
 
 These are original project geometry rather than imported asset files. They are not rigged character assets or exported GLB models.
 

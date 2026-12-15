@@ -34,6 +34,11 @@ interface RemotePlayer {
   group: THREE.Group;
   target: THREE.Vector3;
   targetYaw: number;
+  leftArm: THREE.Group;
+  rightArm: THREE.Group;
+  leftLeg: THREE.Group;
+  rightLeg: THREE.Group;
+  walkPhase: number;
 }
 
 export class GameEngine {
@@ -158,35 +163,106 @@ export class GameEngine {
     let remote = this.remotes.get(sessionId);
     if (!remote) {
       const group = new THREE.Group();
-      const bodyMaterial = new THREE.MeshStandardMaterial({
-        color: snapshot.team === 0 ? 0xe58a45 : 0x4ba6d8,
-        roughness: 0.72,
-        metalness: 0.08
-      });
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.95, 4, 8), bodyMaterial);
-      body.castShadow = true;
-      body.position.y = 0.88;
-      group.add(body);
+      const teamColor = snapshot.team === 0 ? 0xe58a45 : 0x4ba6d8;
+      const armorMaterial = new THREE.MeshStandardMaterial({ color: teamColor, roughness: 0.66, metalness: 0.16 });
+      const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x17232b, roughness: 0.82, metalness: 0.18 });
+      const steelMaterial = new THREE.MeshStandardMaterial({ color: 0x53656d, roughness: 0.38, metalness: 0.72 });
+      const visorMaterial = new THREE.MeshStandardMaterial({ color: 0x9fe8f4, emissive: 0x174b5c, emissiveIntensity: 0.6, metalness: 0.62 });
+      const accentMaterial = new THREE.MeshStandardMaterial({ color: 0xf07835, emissive: 0x6e2609, emissiveIntensity: 0.32, metalness: 0.38 });
 
-      const visor = new THREE.Mesh(
-        new THREE.BoxGeometry(0.38, 0.12, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0x9fe8f4, emissive: 0x174b5c, metalness: 0.6 })
-      );
-      visor.position.set(0, 1.55, -0.22);
-      group.add(visor);
+      const addBox = (parent: THREE.Group, size: [number, number, number], position: [number, number, number], material: THREE.Material): THREE.Mesh => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+        mesh.position.set(...position);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+      };
+      const addSphere = (parent: THREE.Group, radius: number, position: [number, number, number], material: THREE.Material): THREE.Mesh => {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), material);
+        mesh.position.set(...position);
+        mesh.castShadow = true;
+        parent.add(mesh);
+        return mesh;
+      };
+
+      // Armoured torso, helmet, visor and backpack.
+      addBox(group, [0.52, 0.7, 0.32], [0, 1.13, 0], armorMaterial);
+      addBox(group, [0.43, 0.28, 0.055], [0, 1.23, -0.19], steelMaterial);
+      addBox(group, [0.055, 0.22, 0.025], [0, 1.23, -0.226], accentMaterial);
+      addBox(group, [0.5, 0.1, 0.34], [0, 0.76, 0], darkMaterial);
+      addBox(group, [0.34, 0.42, 0.18], [0, 1.24, 0.22], darkMaterial);
+      addSphere(group, 0.2, [0, 1.7, 0], armorMaterial);
+      const helmet = addSphere(group, 0.225, [0, 1.82, 0.025], darkMaterial);
+      helmet.scale.set(1.08, 0.72, 1.08);
+      addBox(group, [0.36, 0.11, 0.065], [0, 1.72, -0.185], visorMaterial);
+      addSphere(group, 0.16, [0, 2.12, 0], accentMaterial);
+
+      const leftShoulder = addSphere(group, 0.17, [-0.34, 1.38, 0], armorMaterial);
+      leftShoulder.scale.set(1.1, 0.82, 0.9);
+      const rightShoulder = addSphere(group, 0.17, [0.34, 1.38, 0], armorMaterial);
+      rightShoulder.scale.set(1.1, 0.82, 0.9);
+
+      const leftArm = new THREE.Group();
+      leftArm.position.set(-0.34, 1.34, 0);
+      group.add(leftArm);
+      const leftArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.38, 4, 8), darkMaterial);
+      leftArmMesh.position.y = -0.22;
+      leftArmMesh.rotation.z = 0.08;
+      leftArm.add(leftArmMesh);
+      addSphere(leftArm, 0.09, [0, -0.44, -0.06], steelMaterial);
+
+      const rightArm = new THREE.Group();
+      rightArm.position.set(0.34, 1.34, 0);
+      group.add(rightArm);
+      const rightArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.38, 4, 8), darkMaterial);
+      rightArmMesh.position.y = -0.22;
+      rightArmMesh.rotation.z = -0.08;
+      rightArm.add(rightArmMesh);
+      addSphere(rightArm, 0.09, [0, -0.44, -0.06], steelMaterial);
+      addBox(rightArm, [0.12, 0.11, 0.36], [0.015, -0.31, -0.28], darkMaterial);
+      const carriedBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.38, 10), steelMaterial);
+      carriedBarrel.rotation.x = -Math.PI / 2;
+      carriedBarrel.position.set(0.015, -0.28, -0.62);
+      rightArm.add(carriedBarrel);
+
+      const leftLeg = new THREE.Group();
+      leftLeg.position.set(-0.14, 0.72, 0);
+      group.add(leftLeg);
+      const leftLegMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 4, 8), darkMaterial);
+      leftLegMesh.position.y = -0.24;
+      leftLeg.add(leftLegMesh);
+      addBox(leftLeg, [0.2, 0.13, 0.3], steelMaterial, [0, -0.48, -0.045]);
+
+      const rightLeg = new THREE.Group();
+      rightLeg.position.set(0.14, 0.72, 0);
+      group.add(rightLeg);
+      const rightLegMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 4, 8), darkMaterial);
+      rightLegMesh.position.y = -0.24;
+      rightLeg.add(rightLegMesh);
+      addBox(rightLeg, [0.2, 0.13, 0.3], steelMaterial, [0, -0.48, -0.045]);
 
       const marker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.07, 8, 8),
+        new THREE.SphereGeometry(0.065, 8, 8),
         new THREE.MeshBasicMaterial({ color: snapshot.team === 0 ? 0xffa35a : 0x55c7ff })
       );
-      marker.position.set(0, 2.05, 0);
+      marker.position.set(0, 2.34, 0);
       group.add(marker);
 
       this.scene.add(group);
-      remote = { group, target: new THREE.Vector3(snapshot.x, snapshot.y, snapshot.z), targetYaw: snapshot.yaw };
+      remote = {
+        group,
+        target: new THREE.Vector3(snapshot.x, snapshot.y - 0.92, snapshot.z),
+        targetYaw: snapshot.yaw,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg,
+        walkPhase: 0
+      };
       this.remotes.set(sessionId, remote);
     }
-    remote.target.set(snapshot.x, snapshot.y, snapshot.z);
+    remote.target.set(snapshot.x, snapshot.y - 0.92, snapshot.z);
     remote.targetYaw = snapshot.yaw;
   }
 
@@ -761,7 +837,15 @@ export class GameEngine {
     this.muzzleLight.intensity = flashActive ? 3.8 : 0;
 
     for (const remote of this.remotes.values()) {
+      const movingRemote = remote.group.position.distanceTo(remote.target) > 0.035;
+      if (movingRemote) remote.walkPhase += delta * 10.5;
+      const stride = movingRemote ? Math.sin(remote.walkPhase) * 0.42 : 0;
+      remote.leftLeg.rotation.x = THREE.MathUtils.lerp(remote.leftLeg.rotation.x, stride, 1 - Math.exp(-14 * delta));
+      remote.rightLeg.rotation.x = THREE.MathUtils.lerp(remote.rightLeg.rotation.x, -stride, 1 - Math.exp(-14 * delta));
+      remote.leftArm.rotation.x = THREE.MathUtils.lerp(remote.leftArm.rotation.x, -stride * 0.55, 1 - Math.exp(-14 * delta));
+      remote.rightArm.rotation.x = THREE.MathUtils.lerp(remote.rightArm.rotation.x, stride * 0.55, 1 - Math.exp(-14 * delta));
       remote.group.position.lerp(remote.target, 1 - Math.exp(-12 * delta));
+      if (movingRemote) remote.group.position.y += Math.abs(Math.sin(remote.walkPhase * 2)) * 0.025;
       remote.group.rotation.y = THREE.MathUtils.lerp(remote.group.rotation.y, remote.targetYaw, 1 - Math.exp(-12 * delta));
     }
     if (this.trainingMode) this.updatePracticeTargets(now);

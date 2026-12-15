@@ -15,7 +15,7 @@ Last updated: 2026-12-16
 - [x] Three.js industrial arena with original geometric layout, lighting, fog, cover and a first-person rifle viewmodel.
 - [x] Rapier local capsule physics, WASD movement, mouse look, sprint, jump and pointer lock.
 - [x] Colyseus 0.18 room foundation with an eight-player cap and synchronized player state.
-- [x] Remote player interpolation and guest nicknames.
+- [x] Remote player interpolation, guest nicknames, stylized team-colored character models and a basic procedural walk cycle.
 - [x] Shared configuration for five planned weapon classes.
 - [x] Server-side weapon selection, per-weapon fire cadence/ammo/reload, spread, damage, kills, deaths and respawn.
 - [x] Server-side line-of-sight checks against shared industrial-arena blocker volumes.
@@ -38,7 +38,7 @@ Last updated: 2026-12-16
 - [ ] Fully server-simulated movement, full physics collision parity and lag compensation.
 - [ ] Final textured weapon assets, shell ejection and weapon audio.
 
-- [ ] Additional maps, polished character/weapon assets, audio and advanced effects.
+- [ ] Additional maps, rigged/animated production character assets, textured weapon assets, audio and advanced effects.
 - [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.
 - [ ] PostgreSQL persistence, profiles and progression.
 
