@@ -89,7 +89,7 @@ const defaultInviteCodeStore: PartyInviteCodeStore = {
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options),
-  lock: async (roomId) => { await matchMaker.lock?.(roomId); }
+  lock: async (roomId) => { await matchMaker.remoteRoomCall(roomId, "lock", []); }
 };
 
 export class PartyServiceError extends Error {

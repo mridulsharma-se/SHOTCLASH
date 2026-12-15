@@ -207,7 +207,7 @@ describe("PartyService", () => {
     }
     expect(createCalls).toEqual(["party-tdm"]);
     expect(joinCalls).toEqual(["party-match-1", "party-match-1", "party-match-1"]);
-    expect(Array.from(deliveries.values()).every((reservation) => reservation.room.roomId === "party-match-1")).toBe(true);
+    expect(Array.from(deliveries.values()).every((reservation) => reservation.roomId === "party-match-1")).toBe(true);
     expect(service.getSnapshot("party-one")?.phase).toBe("inMatch");
     expect(service.getSnapshot("party-two")?.phase).toBe("inMatch");
 
