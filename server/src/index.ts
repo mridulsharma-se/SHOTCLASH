@@ -168,7 +168,14 @@ const gameServer = new Server({
           return;
         }
         const invite = await findPrivateRoom(code);
-        response.status(invite ? 200 : 404).json(invite ?? { error: "Invite code not found or room closed." });
+        response.status(invite ? 200 : 404).json(invite ? {
+          roomId: invite.roomId,
+          mode: invite.mode,
+          mapId: invite.mapId,
+          maxPlayers: invite.maxPlayers,
+          scoreLimit: invite.scoreLimit,
+          matchSeconds: invite.matchSeconds
+        } : { error: "Invite code not found or room closed." });
       })().catch(next);
     });
 
@@ -207,8 +214,8 @@ const gameServer = new Server({
   ...(publicServerUrl ? { publicAddress: publicServerUrl } : {})
 });
 
-gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
-gameServer.define("tdm", ArenaRoom).filterBy(["mapId"]);
+gameServer.define("ffa", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
+gameServer.define("tdm", ArenaRoom).filterBy(["mode", "mapId"]).sortBy({ clients: -1 });
 gameServer.define("private", ArenaRoom);
 gameServer.define("party", PartyRoom);
 gameServer.define("party-ffa", PartyMatchRoom);
