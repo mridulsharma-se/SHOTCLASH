@@ -19,10 +19,15 @@ describe("offline bot navigation", () => {
     const grid = createNavigationGrid(ARENA_BLOCKERS);
     const path = findPath(grid, -8, 0, 8, 0);
     expect(path.length).toBeGreaterThan(0);
-    expect(path.length / 2).toBeGreaterThan(8);
+    expect(path.length / 2).toBeGreaterThan(6);
+    let detoursAroundCover = false;
     for (let index = 0; index < path.length; index += 2) {
-      expect(isPointWalkable(path[index]!, path[index + 1]!, ARENA_BLOCKERS)).toBe(true);
+      const x = path[index]!;
+      const z = path[index + 1]!;
+      expect(isPointWalkable(x, z, ARENA_BLOCKERS)).toBe(true);
+      if (Math.abs(z) > 0.1) detoursAroundCover = true;
     }
+    expect(detoursAroundCover).toBe(true);
   });
 
   it("routes around CARGO-02 container lanes using cargo-specific blockers", () => {
