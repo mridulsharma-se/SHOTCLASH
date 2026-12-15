@@ -113,8 +113,8 @@ export default function App() {
       try {
         const baseUrl = SERVER_URL.endsWith("/") ? SERVER_URL.slice(0, -1) : SERVER_URL;
         const response = await fetch(baseUrl + "/health", { signal: controller.signal });
-        const payload = await response.json() as { status?: string };
-        if (!response.ok || payload.status !== "ok") throw new Error("Game server health check failed.");
+        const payload = await response.json() as { status?: string; ok?: boolean };
+        if (!response.ok || (payload.ok !== true && payload.status !== "ok")) throw new Error("Game server health check failed.");
         if (mounted) setServerStatus("online");
       } catch {
         if (mounted) setServerStatus("offline");
@@ -435,14 +435,15 @@ export default function App() {
       if (cancelled) return;
       const message = cause instanceof Error ? cause.message : "Unable to connect to the game server.";
       const roomFull = /full|capacity|maximum clients/i.test(message);
+      const invalidInvite = /invite code|invite not found|room has closed|room closed/i.test(message);
       const localMode = gameMode === "practice" || gameMode === "bots";
       setError(roomFull
         ? "This room is full. Ask the host for another invite or create a new room."
-        : /invite code|invite not found|room has closed|room closed/i.test(message)
+        : invalidInvite
           ? message
           : localMode ? "The local game engine could not start. Check WebGL support and reload."
             : "The game server is unavailable or could not accept the connection. Please retry.");
-      setConnection(roomFull ? "ROOM FULL" : localMode ? "ENGINE ERROR" : "SERVER UNAVAILABLE");
+      setConnection(roomFull ? "ROOM FULL" : invalidInvite ? "INVALID INVITE CODE" : localMode ? "ENGINE ERROR" : "SERVER UNAVAILABLE");
       setIsBooting(false);
       setIsLaunching(false);
       launchLock.current = false;
@@ -779,9 +780,9 @@ export default function App() {
           {gameMode === "bots" && (
             <div className="bot-difficulty-row">
               <span>BOT DIFFICULTY</span>
-              <div className="bot-difficulty-options">
+              <div className="bot-difficulty-options" role="group" aria-label="Bot difficulty">
                 {(["EASY", "NORMAL", "HARD"] as const).map((level) => (
-                  <button key={level} className={botDifficulty === level ? "selected" : ""} onClick={() => setBotDifficulty(level)}>
+                  <button key={level} className={botDifficulty === level ? "selected" : ""} aria-pressed={botDifficulty === level} onClick={() => setBotDifficulty(level)}>
                     {level}
                   </button>
                 ))}
@@ -789,8 +790,8 @@ export default function App() {
               <small>{botDifficulty === "EASY" ? "Relaxed reactions · forgiving aim" : botDifficulty === "HARD" ? "Sharper aim · tactical cover" : "Balanced reactions · fair firefights"}</small>
             </div>
           )}
-          <button className="launch-button" onClick={enterArena}>
-            <span>{gameMode === "practice" ? "ENTER TRAINING" : gameMode === "bots" ? "START BOT MATCH" : "DEPLOY NOW"}</span><b>→</b>
+          <button className="launch-button" onClick={enterArena} disabled={isLaunching}>
+            <span>{isLaunching ? "CONNECTING..." : isLocalMode ? (gameMode === "practice" ? "ENTER TRAINING" : "START BOT SKIRMISH") : serverStatus === "offline" ? "RETRY SERVER CONNECTION" : "DEPLOY NOW"}</span><b>→</b>
           </button>
           <div className="card-foot"><span><i /> PUBLIC ARENA</span><span>UP TO 8 PLAYERS</span></div>
           <div className="private-tools">
@@ -836,7 +837,7 @@ export default function App() {
               <button onClick={toggleFullscreen}>TOGGLE FULLSCREEN ↗</button>
             </div>
           )}
-          {error && <div className="error-message">{error}</div>}
+          {error && <div className="error-message" role="alert" aria-live="assertive">{error}</div>}
         </div>
       </section>
 
