@@ -243,7 +243,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.jumpHeld = false;
       this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
     }
-    void this.allowReconnection(client, 25);
+    void this.allowReconnection(client, 25).catch(() => undefined);
   }
 
   onReconnect(client: Client): void {
