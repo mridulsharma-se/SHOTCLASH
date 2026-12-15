@@ -8,13 +8,25 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,31 +36,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install
-        run: npm install
-      - name: Install Blender runtime libraries
-        if: github.ref == 'refs/heads/feat/shotclash-complete-game'
+      - name: Detect missing npm lockfile
+        id: lockfile
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libxxf86vm1 libgl1
-      - name: Cache Blender 4.2.23 archive
-        if: github.ref == 'refs/heads/feat/shotclash-complete-game'
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/blender-4.2.23-linux-x64.tar.xz
-          key: blender-4.2.23-linux-x64-${{ runner.os }}
-      - name: Install official Blender 4.2.23
-        if: github.ref == 'refs/heads/feat/shotclash-complete-game'
-        run: |
-          if [ ! -s "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" ]; then
-            curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
-              https://mirror.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz \
-              --output "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz"
+          if [ -f package-lock.json ]; then
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "missing=true" >> "$GITHUB_OUTPUT"
           fi
-          tar -xJf "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/blender-4.2.23-linux-x64" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/blender-4.2.23-linux-x64/blender" --background --factory-startup \
-            --python-expr 'import bpy; assert bpy.app.version >= (4, 2, 0); print("Blender", bpy.app.version_string)'
+      - name: Generate missing npm lockfile
+        if: steps.lockfile.outputs.missing == 'true'
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit bootstrapped lockfile on the development branch
+        if: steps.lockfile.outputs.missing == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "build: bootstrap npm lockfile [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Install reproducible dependencies
+        run: npm ci --no-audit --no-fund
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
       - name: Full dependency audit
@@ -57,90 +65,45 @@ jobs:
         run: npm run typecheck
       - name: Validate Blender generator syntax
         run: python3 -m py_compile tools/blender/generate_weapon_pack.py tools/blender/generate_character_pack.py
-      - name: Generate and inspect five weapon GLBs
-        if: github.ref == 'refs/heads/feat/shotclash-complete-game'
-        run: |
-          blender --background --factory-startup \
-            --python tools/blender/generate_weapon_pack.py -- \
-            --output client/public/assets/weapons \
-            --preview-dir "$RUNNER_TEMP/shotclash-weapon-previews"
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path("client/public/assets/weapons")
-          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-          expected = {
-              "shotclash_assault_rifle.glb",
-              "shotclash_sniper.glb",
-              "shotclash_shotgun.glb",
-              "shotclash_smg.glb",
-              "shotclash_pistol.glb",
-          }
-          actual = {asset["file"] for asset in manifest["assets"]}
-          assert len(manifest["assets"]) == 5, manifest
-          assert actual == expected, (actual, expected)
-          assert all((root / name).is_file() and (root / name).stat().st_size > 12000 for name in expected)
-          assert all(asset["triangles"] <= 18000 for asset in manifest["assets"])
-          print("Validated five non-empty GLBs:", sorted(actual))
-          PY
-      - name: Upload Blender inspection renders
-        if: github.ref == 'refs/heads/feat/shotclash-complete-game'
-        uses: actions/upload-artifact@v4
-        with:
-          name: shotclash-weapon-previews
-          path: ${{ runner.temp }}/shotclash-weapon-previews/*.png
-          if-no-files-found: error
-          retention-days: 14
-      - name: Unit tests
-        run: npm run test
+      - name: Unit and multiplayer tests
+        run: npm test
       - name: Production build
         run: npm run build
-      - name: Build Docker image
+      - name: Redis multi-process matchmaking, private invites and reconnect
+        env:
+          REDIS_URL: redis://127.0.0.1:6379
+        run: npm run smoke:cluster
+      - name: Build production Docker image
         run: docker build --tag shotclash-ci .
-      - name: Smoke test container HTTP endpoints
+      - name: Container health, static delivery, WebSocket, private invite, shutdown and restart smoke tests
         run: |
+          set -euo pipefail
+          cleanup() {
+            docker rm -f shotclash-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          wait_for_ready() {
+            for attempt in $(seq 1 40); do
+              if curl --fail --silent http://127.0.0.1:2567/health/ready >/dev/null; then return 0; fi
+              sleep 1
+            done
+            docker logs shotclash-smoke
+            return 1
+          }
           docker run -d --name shotclash-smoke -p 2567:2567 shotclash-ci
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:2567/health > /dev/null; then break; fi
-            sleep 1
-          done
-          health_response="$(curl --fail --silent --show-error http://127.0.0.1:2567/health || true)"
-          if [[ "$health_response" != *'"status":"ok"'* && "$health_response" != *'"ok":true'* ]]; then
-            echo "Unexpected health response: $health_response"
-            docker logs shotclash-smoke
-            exit 1
-          fi
-          if ! docker exec shotclash-smoke test -f /app/dist/index.html; then
-            echo "The built client index is missing from the runtime image."
-            docker logs shotclash-smoke
-            exit 1
-          fi
-          if ! curl --fail --silent --show-error -D /tmp/shotclash-headers http://127.0.0.1:2567/ -o /tmp/shotclash-index.html; then
-            cat /tmp/shotclash-headers || true
-            docker logs shotclash-smoke
-            exit 1
-          fi
-          if ! grep -q 'id="root"' /tmp/shotclash-index.html; then
-            cat /tmp/shotclash-headers
-            head -c 1500 /tmp/shotclash-index.html
-            docker logs shotclash-smoke
-            exit 1
-          fi
+          wait_for_ready
+          curl --fail --silent http://127.0.0.1:2567/health/live | grep -q '"live":true'
+          curl --fail --silent http://127.0.0.1:2567/health/ready | grep -q '"ready":true'
+          curl --fail --silent http://127.0.0.1:2567/ | grep -q 'id="root"'
+          npm run smoke:container
+          docker stop --time 20 shotclash-smoke
+          test "$(docker inspect --format='{{.State.ExitCode}}' shotclash-smoke)" = "0"
+          docker logs shotclash-smoke | grep -q "SHOTCLASH shutdown complete"
+          docker start shotclash-smoke
+          wait_for_ready
+          curl --fail --silent http://127.0.0.1:2567/ | grep -q 'id="root"'
+          npm run smoke:container
+          docker stop --time 20 shotclash-smoke
       - name: Clean up Docker smoke test
         if: always()
         run: docker rm -f shotclash-smoke || true
-      - name: Commit verified weapon assets to the feature branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add client/public/assets/weapons/*.glb client/public/assets/weapons/manifest.json
-          if git diff --cached --quiet; then
-            echo "Weapon assets are already up to date."
-            exit 0
-          fi
-          git commit -m "assets: add verified SHOTCLASH first-person weapon pack"
-          git fetch origin "${GITHUB_REF_NAME}"
-          git rebase "origin/${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"

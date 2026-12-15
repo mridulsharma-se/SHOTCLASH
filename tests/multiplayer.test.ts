@@ -575,7 +575,7 @@ describe("Colyseus multiplayer rooms", () => {
       const privateStateHost = privateHost.state as any;
       await waitFor(() => typeof privateStateHost.inviteCode === "string" && /^[A-F0-9]{6}$/.test(privateStateHost.inviteCode));
       expect(privateStateHost.inviteCode).toMatch(/^[A-F0-9]{6}$/);
-      expect(findPrivateRoom(privateStateHost.inviteCode)).toMatchObject({
+      await expect(findPrivateRoom(privateStateHost.inviteCode)).resolves.toMatchObject({
         roomId: privateHost.roomId, mode: "tdm", mapId: "cargo",
         maxPlayers: 4, scoreLimit: 10, matchSeconds: 180
       });
