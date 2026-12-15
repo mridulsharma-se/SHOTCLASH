@@ -40,4 +40,4 @@ This is an early playable foundation, not a finished competitive FPS. Movement i
 
 ## Validation
 
-GitHub Actions run 49638148304 completed successfully: npm install, production dependency audit (no high/critical production advisories), TypeScript typecheck, Vitest unit tests and Vite production build all passed. A local browser session and two-client multiplayer smoke test were not available in this environment, so in-browser gameplay and network behavior still require hands-on verification.
+GitHub Actions run 49639404941 completed successfully: npm install, production dependency audit (no high/critical production advisories), TypeScript typecheck, Vitest unit tests and Vite production build all passed. A local browser session and two-client multiplayer smoke test were not available in this environment, so in-browser gameplay and network behavior still require hands-on verification.
