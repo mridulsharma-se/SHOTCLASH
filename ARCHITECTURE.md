@@ -19,11 +19,11 @@ This is an MVP authority boundary, not a complete anti-cheat system. Production 
 
 ## Networking
 
-Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms joined by room ID. Rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
+Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms joined by six-character invite codes resolved by the game server HTTP endpoint. Private room settings include player cap, score limit and match duration. Rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
 
 ## Rendering and physics
 
-Three.js renders a low-poly industrial arena and first-person weapon. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies.
+Three.js renders INDUSTRIAL-01 or CARGO-02 and first-person weapons. The selected map ID chooses matching visual geometry and shared server-side blocker volumes. Rapier simulates the local player's capsule against static arena collision. The renderer caps device pixel ratio to reduce GPU load and resizes with the viewport. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms and footsteps without external audio dependencies.
 
 ## Asset provenance
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot, type TrainingStats } from "./game/GameEngine.js";
-import { WEAPONS, type WeaponId } from "../../shared/gameConfig.js";
+import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -40,6 +40,11 @@ export default function App() {
   const [matchSeconds, setMatchSeconds] = useState(300);
   const [matchEnd, setMatchEnd] = useState("");
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
+  const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
+  const [mapId, setMapId] = useState<ArenaMapId>("industrial");
+  const [maxPlayers, setMaxPlayers] = useState(8);
+  const [scoreLimit, setScoreLimit] = useState(20);
+  const [matchMinutes, setMatchMinutes] = useState(5);
   const [privateAction, setPrivateAction] = useState<"public" | "create" | "join">("public");
   const [roomCode, setRoomCode] = useState("");
   const [activeRoomCode, setActiveRoomCode] = useState("");
@@ -59,7 +64,14 @@ export default function App() {
     let room: Room | null = null;
 
     const boot = async (): Promise<void> => {
-      engine = new GameEngine(canvasRef.current!);
+      let inviteDetails: { roomId: string; mode: "ffa" | "tdm"; mapId: ArenaMapId } | null = null;
+      if (privateAction === "join") {
+        const response = await fetch(SERVER_URL.replace(/\/$/, "") + "/api/invite/" + encodeURIComponent(roomCode.trim().toUpperCase()));
+        const payload = await response.json() as { roomId?: string; mode?: "ffa" | "tdm"; mapId?: ArenaMapId; error?: string };
+        if (!response.ok || !payload.roomId) throw new Error(payload.error || "That private invite code is invalid or the room has closed.");
+        inviteDetails = { roomId: payload.roomId, mode: payload.mode ?? "ffa", mapId: payload.mapId ?? "industrial" };
+      }
+      engine = new GameEngine(canvasRef.current!, inviteDetails?.mapId ?? mapId);
       await engine.start();
       engine.setSensitivity(mouseSensitivity);
       engine.setAudioVolume(masterVolume);
@@ -69,6 +81,7 @@ export default function App() {
       }
 
       if (gameMode === "practice" || gameMode === "bots") {
+        setActiveMode(gameMode);
         setConnection(gameMode === "bots" ? "LOCAL BOT SKIRMISH" : "LOCAL TRAINING");
         setActiveRoomCode("");
         setHealth(100);
@@ -88,11 +101,15 @@ export default function App() {
       setConnection("CONNECTING TO ARENA");
       const client = new Client(SERVER_URL);
       if (privateAction === "create") {
-        room = await client.create("private", { name: nickname, mode: "ffa" });
+        room = await client.create("private", {
+          name: nickname, mode: gameMode === "tdm" ? "tdm" : "ffa",
+          privateRoom: true, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
+        });
       } else if (privateAction === "join") {
-        room = await client.joinById(roomCode.trim(), { name: nickname });
+        if (!inviteDetails) throw new Error("Private room details were not found.");
+        room = await client.joinById(inviteDetails.roomId, { name: nickname });
       } else {
-        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode });
+        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode, mapId });
       }
       if (cancelled) {
         room.leave();
@@ -101,7 +118,8 @@ export default function App() {
       }
 
       roomRef.current = room;
-      setActiveRoomCode(privateAction === "public" ? "" : room.roomId);
+      setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
+      setActiveRoomCode(privateAction === "public" ? "" : (room.state.inviteCode || room.roomId));
       setRedScore(room.state.redScore ?? 0);
       setBlueScore(room.state.blueScore ?? 0);
       setMatchSeconds(room.state.remainingSeconds ?? 300);
@@ -249,7 +267,7 @@ export default function App() {
       engine?.dispose();
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity, masterVolume]);
+  }, [screen, nickname, gameMode, privateAction, roomCode, mouseSensitivity, masterVolume, mapId, maxPlayers, scoreLimit, matchMinutes]);
 
   useEffect(() => {
     if (screen !== "game" || gameMode === "practice" || gameMode === "bots") return;
@@ -290,13 +308,16 @@ export default function App() {
 
   const enterArena = (): void => {
     setPrivateAction("public");
+    setActiveMode(gameMode);
     resetMatchUi();
     setScreen("game");
   };
 
   const createPrivateRoom = (): void => {
     resetMatchUi();
-    setGameMode("ffa");
+    const mode = gameMode === "tdm" ? "tdm" : "ffa";
+    setGameMode(mode);
+    setActiveMode(mode);
     setPrivateAction("create");
     setScreen("game");
   };
@@ -308,6 +329,7 @@ export default function App() {
     }
     resetMatchUi();
     setGameMode("ffa");
+    setActiveMode("ffa");
     setPrivateAction("join");
     setScreen("game");
   };
@@ -316,6 +338,7 @@ export default function App() {
     roomRef.current?.leave();
     setActiveRoomCode("");
     setPrivateAction("public");
+    setActiveMode("ffa");
     setScreen("menu");
   };
 
@@ -419,7 +442,7 @@ export default function App() {
           <p className="hero-description">No downloads. No waiting around.<br />Just you, your aim, and the arena.</p>
           <div className="hero-stats">
             <div><b>08</b><span>PLAYER LOBBY</span></div>
-            <div><b>01</b><span>LIVE MAP</span></div>
+            <div><b>02</b><span>LIVE MAPS</span></div>
             <div><b>∞</b><span>WAYS TO CLASH</span></div>
           </div>
         </div>
@@ -436,6 +459,13 @@ export default function App() {
             onKeyDown={(event) => { if (event.key === "Enter") enterArena(); }}
             placeholder="Enter your callsign"
           />
+          <div className="map-select-row">
+            <span>MAP</span>
+            <div className="map-options">
+              <button className={mapId === "industrial" ? "selected" : ""} onClick={() => setMapId("industrial")}>INDUSTRIAL-01</button>
+              <button className={mapId === "cargo" ? "selected" : ""} onClick={() => setMapId("cargo")}>CARGO-02</button>
+            </div>
+          </div>
           <div className="mode-row">
             <span>GAME MODE</span>
             <div className="mode-options">
@@ -450,10 +480,27 @@ export default function App() {
           </button>
           <div className="card-foot"><span><i /> PUBLIC ARENA</span><span>UP TO 8 PLAYERS</span></div>
           <div className="private-tools">
-            <button className="private-create" onClick={createPrivateRoom}>CREATE PRIVATE ROOM ↗</button>
+            <button className="private-create" onClick={createPrivateRoom}>CREATE PRIVATE {gameMode === "tdm" ? "TDM" : "FFA"} ROOM ↗</button>
             <div className="private-join">
-              <input aria-label="Private room ID" value={roomCode} onChange={(event) => setRoomCode(event.target.value)} placeholder="PASTE ROOM ID" />
+              <input aria-label="Six-character private invite code" maxLength={6} value={roomCode} onChange={(event) => setRoomCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="6-CHARACTER INVITE CODE" />
               <button onClick={joinPrivateRoom}>JOIN</button>
+            </div>
+            <div className="private-config">
+              <label>PLAYERS
+                <select value={maxPlayers} onChange={(event) => setMaxPlayers(Number(event.target.value))}>
+                  {[2, 4, 6, 8].map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+              <label>KILL LIMIT
+                <select value={scoreLimit} onChange={(event) => setScoreLimit(Number(event.target.value))}>
+                  {[5, 10, 15, 20, 30, 40, 50].map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+              <label>MATCH
+                <select value={matchMinutes} onChange={(event) => setMatchMinutes(Number(event.target.value))}>
+                  {[3, 5, 8, 10, 15].map((value) => <option key={value} value={value}>{value} MIN</option>)}
+                </select>
+              </label>
             </div>
           </div>
           <button className="settings-toggle" onClick={() => setShowSettings((current) => !current)}>

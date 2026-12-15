@@ -252,3 +252,12 @@ button { cursor: pointer; }
 
 .mode-options { flex-wrap: wrap; }
 .mode-options button { min-height: 26px; }
+
+.map-select-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0; color: #82949d; font-size: 8px; font-weight: 850; letter-spacing: .13em; }
+.map-options { display: flex; gap: 5px; }
+.map-options button { min-height: 27px; padding: 0 8px; border: 1px solid rgba(191,213,224,.13); color: #8799a2; background: rgba(5,11,15,.65); font-size: 7px; font-weight: 850; letter-spacing: .08em; }
+.map-options button.selected { border-color: rgba(240,120,53,.6); color: #ffb17f; background: rgba(240,120,53,.1); }
+.private-config { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+.private-config label { display: flex; flex-direction: column; gap: 5px; color: #82949d; font-size: 7px; font-weight: 850; letter-spacing: .1em; }
+.private-config select { width: 100%; padding: 7px 6px; border: 1px solid rgba(191,213,224,.15); color: #d7e0e4; background: #0b141b; font-size: 9px; }
+.private-join input { text-transform: uppercase; letter-spacing: .18em; }
