@@ -99,13 +99,16 @@ describe("Colyseus multiplayer rooms", () => {
       const beforeMove = stateB.players.get(roomB.sessionId);
       const beforeX = beforeMove.x;
       const beforeZ = beforeMove.z;
-      // Client-supplied coordinates are not accepted as movement commands.
-      roomB.send("move", { x: 25, y: 0.92, z: 0, yaw: 0 });
+      // Extra client-supplied coordinates are ignored by the strict input parser.
+      roomB.send("input", {
+        sequence: 1, forward: 0, strafe: 0, jump: false, sprint: false, yaw: 0,
+        x: 25, y: 0.92, z: 0
+      });
       await new Promise((resolve) => setTimeout(resolve, 100));
       const afterLegacyPosition = stateB.players.get(roomB.sessionId);
       expect(Math.hypot(afterLegacyPosition.x - beforeX, afterLegacyPosition.z - beforeZ)).toBeLessThan(0.05);
       roomB.send("input", {
-        sequence: 1, forward: 0, strafe: 1, jump: false, sprint: false, yaw: 0
+        sequence: 2, forward: 0, strafe: 1, jump: false, sprint: false, yaw: 0
       });
       await waitFor(() => stateA.players.size === 2 && stateB.players.get(roomB!.sessionId)?.x !== beforeX);
       const afterMove = stateB.players.get(roomB.sessionId);
