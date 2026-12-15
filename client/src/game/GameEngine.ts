@@ -719,6 +719,7 @@ export class GameEngine {
     this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, this.aiming ? 58 : 76, 1 - Math.exp(-13 * delta));
     this.camera.updateProjectionMatrix();
 
+    const now = performance.now();
     const moving = Math.abs(velocity.x) + Math.abs(velocity.z) > 0.7;
     const bob = moving ? Math.sin(performance.now() * 0.012) * 0.008 : 0;
     const reloadProgress = this.reloadAnimationActive
@@ -732,7 +733,6 @@ export class GameEngine {
     this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
     this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));
 
-    const now = performance.now();
     const activeWeapon = WEAPONS[this.weaponId];
     if (this.firing && activeWeapon.automatic && now - this.lastLocalShotAt >= activeWeapon.fireIntervalMs) {
       this.fireWeapon();
