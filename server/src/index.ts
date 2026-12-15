@@ -16,6 +16,16 @@ const gameServer = new Server({
   transport: new WebSocketTransport({ server: httpServer }),
   express: (app: Express) => {
     app.disable("x-powered-by");
+    app.use((_request: Request, response: Response, next: NextFunction) => {
+      response.setHeader("Access-Control-Allow-Origin", "*");
+      response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      if (_request.method === "OPTIONS") {
+        response.status(204).end();
+        return;
+      }
+      next();
+    });
 
     app.get("/health", (_request: Request, response: Response) => {
       response.setHeader("Access-Control-Allow-Origin", "*");
