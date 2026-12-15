@@ -117,6 +117,7 @@ jobs:
       - name: Full dependency audit
         run: npm audit --audit-level=high
       - name: Typecheck
+        id: typecheck
         run: npm run typecheck
       - name: Validate Blender generator syntax
         if: steps.blender_changes.outputs.run == 'true'
@@ -198,14 +199,20 @@ jobs:
       - name: Unit and multiplayer tests
         run: npm run test
       - name: Production build
+        id: production_build
+        if: always() && steps.typecheck.outcome == 'success'
         run: npm run build
       - name: Redis multi-process matchmaking, private invites and reconnect
+        if: always() && steps.production_build.outcome == 'success'
         env:
           REDIS_URL: redis://127.0.0.1:6379
         run: npm run smoke:cluster
       - name: Build production Docker image
+        id: docker_build
+        if: always() && steps.production_build.outcome == 'success'
         run: docker build --tag shotclash-ci .
       - name: Container health, static delivery, WebSocket, private invite, shutdown and restart smoke tests
+        if: always() && steps.docker_build.outcome == 'success'
         run: |
           set -euo pipefail
           cleanup() {
