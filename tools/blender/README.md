@@ -126,3 +126,17 @@ The feature-branch workflow provisions Blender 4.2.23 LTS from the official Blen
 
 
 **Coordinate convention:** `SC_GRIP` is the model origin; `SC_ADS` sits on the optical sightline; `SC_MUZZLE` is authored along positive Blender Y and becomes negative Three.js Z after glTF axis conversion. The runtime validates that direction after re-import.
+
+
+### Weapon output contract
+
+The weapon generator writes exactly these public assets:
+
+- `shotclash_assault_rifle.glb` — VX-4 CARBINE
+- `shotclash_sniper.glb` — LONGSHOT 7
+- `shotclash_shotgun.glb` — BREACH-12
+- `shotclash_smg.glb` — VECTOR-9
+- `shotclash_pistol.glb` — SIDEKICK
+- `manifest.json` — attachment metadata, dimensions, triangle counts, embedded material names, and content hashes
+
+All five files are exported and re-imported by Blender before the CI asset commit is allowed.
