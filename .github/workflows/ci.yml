@@ -161,6 +161,17 @@ jobs:
           assert all(asset["triangles"] <= 18000 for asset in manifest["assets"])
           print("Validated five non-empty GLBs:", sorted(actual))
           PY
+      - name: Upload generated weapon GLBs
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-weapon-glb-assets
+          path: |
+            client/public/assets/weapons/*.glb
+            client/public/assets/weapons/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Generate, re-import and validate red/blue character GLBs
         if: steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |

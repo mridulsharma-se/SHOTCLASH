@@ -95,13 +95,13 @@ def make_material(name: str, color: tuple[float, float, float, float],
 
 def make_materials():
     return {
-        "graphite": make_material("SC / Graphite alloy", (0.035, 0.052, 0.064, 1), 0.82, 0.29),
-        "steel": make_material("SC / Brushed steel", (0.27, 0.34, 0.37, 1), 0.86, 0.24),
-        "polymer": make_material("SC / Reinforced polymer", (0.045, 0.061, 0.068, 1), 0.10, 0.84),
-        "orange": make_material("SC / Signal orange", (0.92, 0.22, 0.045, 1), 0.38, 0.38, 0.08),
-        "glass": make_material("SC / Optic glass", (0.035, 0.26, 0.32, 0.32), 0.18, 0.12, 0.08, alpha=0.32, transmission=0.72),
-        "brass": make_material("SC / Cartridge brass", (0.58, 0.34, 0.10, 1), 0.78, 0.26),
-        "shell": make_material("SC / Shell polymer", (0.48, 0.045, 0.025, 1), 0.18, 0.48),
+        "graphite": make_material("SC / Graphite alloy", (0.022, 0.032, 0.040, 1), 0.62, 0.36),
+        "steel": make_material("SC / Dark brushed steel", (0.14, 0.18, 0.20, 1), 0.72, 0.32),
+        "polymer": make_material("SC / Reinforced polymer", (0.028, 0.038, 0.044, 1), 0.04, 0.78),
+        "orange": make_material("SC / Signal orange", (0.78, 0.17, 0.04, 1), 0.28, 0.46, 0.02),
+        "glass": make_material("SC / Optic glass", (0.035, 0.22, 0.27, 0.18), 0.05, 0.10, 0.02, alpha=0.18, transmission=0.82),
+        "brass": make_material("SC / Cartridge brass", (0.48, 0.28, 0.08, 1), 0.68, 0.32),
+        "shell": make_material("SC / Shell polymer", (0.34, 0.035, 0.02, 1), 0.05, 0.62),
     }
 
 
@@ -196,15 +196,15 @@ def add_torus(name: str, major: float, minor: float,
 
 
 def add_rail(parts: list, name: str, start_y: float, end_y: float,
-             z: float, width: float, mat, pitch: float = 0.045):
-    parts.append(add_box(f"{name} / rail spine", (width, end_y - start_y, 0.025),
-                         (0.0, (start_y + end_y) / 2, z), mat, 0.004))
+             z: float, width: float, mat, pitch: float = 0.04):
+    parts.append(add_box(f"{name} / rail spine", (width, end_y - start_y, 0.018),
+                         (0.0, (start_y + end_y) / 2, z), mat, 0.003))
     count = max(2, int((end_y - start_y) / pitch))
     for index in range(count + 1):
         y = start_y + (end_y - start_y) * index / count
         parts.append(add_box(f"{name} / transverse tooth {index:02d}",
-                             (width + 0.012, 0.018, 0.018), (0.0, y, z + 0.018),
-                             mat, 0.003))
+                             (width + 0.006, 0.012, 0.012), (0.0, y, z + 0.013),
+                             mat, 0.002))
 
 
 def add_screw(parts: list, name: str, x: float, y: float, z: float,
@@ -252,21 +252,26 @@ def add_reflex_sight(parts: list, name: str, y: float, z: float, mats: dict,
 
 
 def add_scope(parts: list, name: str, y: float, z: float, mats: dict):
-    parts.append(add_box(f"{name} / rail mount", (0.11, 0.42, 0.045),
-                         (0.0, y, z - 0.095), mats["graphite"], 0.009))
-    parts.append(add_cylinder_y(f"{name} / 30mm tube", 0.061, 0.56,
-                                (0.0, y, z), mats["graphite"], 32))
-    for side, offset in (("objective", 0.25), ("ocular", -0.25)):
-        parts.append(add_cylinder_y(f"{name} / {side} ring", 0.082, 0.055,
+    parts.append(add_box(f"{name} / rail mount", (0.12, 0.46, 0.05),
+                         (0.0, y, z - 0.105), mats["graphite"], 0.01))
+    parts.append(add_cylinder_y(f"{name} / 34mm optic tube", 0.068, 0.66,
+                                (0.0, y, z), mats["graphite"], 40))
+    for side, offset in (("objective", 0.30), ("ocular", -0.30)):
+        parts.append(add_cylinder_y(f"{name} / {side} reinforced ring", 0.092, 0.065,
                                     (0.0, y + offset, z), mats["steel"], 32))
-        parts.append(add_cylinder_y(f"{name} / {side} glass", 0.068, 0.012,
+        parts.append(add_cylinder_y(f"{name} / {side} translucent lens", 0.076, 0.012,
                                     (0.0, y + offset * 1.08, z), mats["glass"], 32))
-    parts.append(add_cylinder_z(f"{name} / elevation turret", 0.052, 0.13,
-                                (0.0, y, z + 0.105), mats["steel"], 24))
-    parts.append(add_cylinder_x(f"{name} / windage turret", 0.048, 0.13,
-                                (0.095, y, z), mats["steel"], 24))
-    parts.append(add_cylinder_z(f"{name} / turret cap", 0.035, 0.012,
-                                (0.0, y, z + 0.18), mats["orange"], 20))
+    for index, offset in enumerate((-0.12, 0.12)):
+        parts.append(add_cylinder_y(f"{name} / knurled zoom ring {index + 1}", 0.073, 0.026,
+                                    (0.0, y + offset, z), mats["steel"], 32))
+    parts.append(add_cylinder_z(f"{name} / elevation turret", 0.055, 0.15,
+                                (0.0, y, z + 0.115), mats["steel"], 28))
+    parts.append(add_cylinder_x(f"{name} / windage turret", 0.05, 0.15,
+                                (0.105, y, z), mats["steel"], 28))
+    parts.append(add_cylinder_z(f"{name} / turret cap", 0.038, 0.014,
+                                (0.0, y, z + 0.195), mats["orange"], 24))
+    parts.append(add_box(f"{name} / turret witness mark", (0.018, 0.045, 0.012),
+                         (0.0, y, z + 0.205), mats["graphite"], 0.002))
 
 
 def add_muzzle_brake(parts: list, name: str, y: float, z: float,
@@ -309,8 +314,33 @@ def add_stock(parts: list, name: str, mats: dict, compact: bool = False):
                              (0.0, -0.43, 0.255), mats["polymer"], 0.018))
 
 
+def add_precision_stock(parts: list, name: str, mats: dict):
+    parts.append(add_box(f"{name} / monolithic chassis spine", (0.17, 0.48, 0.085),
+                         (0.0, -0.43, 0.15), mats["graphite"], 0.022))
+    parts.append(add_box(f"{name} / adjustable cheek riser", (0.19, 0.30, 0.065),
+                         (0.0, -0.39, 0.285), mats["polymer"], 0.018))
+    parts.append(add_box(f"{name} / recoil butt pad", (0.22, 0.06, 0.23),
+                         (0.0, -0.69, 0.12), mats["polymer"], 0.018))
+    parts.append(add_box(f"{name} / steel butt plate", (0.23, 0.025, 0.22),
+                         (0.0, -0.735, 0.12), mats["steel"], 0.006))
+    parts.append(add_box(f"{name} / adjustable comb clamp", (0.12, 0.08, 0.035),
+                         (0.0, -0.40, 0.235), mats["steel"], 0.006))
+    for side in (-1, 1):
+        parts.append(add_box(f"{name} / skeletonized stock strut {side:+d}",
+                             (0.035, 0.42, 0.05), (side * 0.075, -0.45, 0.045),
+                             mats["steel"], 0.01, (math.radians(-4), 0.0, 0.0)))
+        parts.append(add_cylinder_x(f"{name} / cheek adjustment post {side:+d}",
+                                    0.014, 0.04, (side * 0.105, -0.39, 0.25),
+                                    mats["steel"], 16))
+        add_screw(parts, f"{name} / stock fastener {side:+d}", side * 0.09, -0.50, 0.16,
+                  mats, 0.01)
+    parts.append(add_box(f"{name} / rear sling bridge", (0.20, 0.065, 0.05),
+                         (0.0, -0.66, 0.25), mats["steel"], 0.008))
+
+
 def add_magazine(parts: list, name: str, y: float, z: float, mats: dict,
-                 curved: bool = True, width: float = 0.14):
+                  curved: bool = True, width: float = 0.14):
+    body_mat = mats["polymer"]
     if curved:
         segments = [
             (y, z, 0.17, 0.14),
@@ -318,23 +348,38 @@ def add_magazine(parts: list, name: str, y: float, z: float, mats: dict,
             (y + 0.075, z - 0.21, 0.14, 0.12),
         ]
         for index, (segment_y, segment_z, height, depth) in enumerate(segments):
-            parts.append(add_box(f"{name} / curved magazine segment {index + 1}",
+            parts.append(add_box(f"{name} / curved polymer body segment {index + 1}",
                                  (width, depth, height), (0.0, segment_y, segment_z),
-                                 mats["steel"], 0.018,
-                                 (math.radians(4 + index * 7), 0.0, 0.0)))
+                                 body_mat, 0.016, (math.radians(4 + index * 7), 0.0, 0.0)))
+        floor_z = z - 0.292
     else:
-        parts.append(add_box(f"{name} / straight magazine", (width, 0.18, 0.28),
-                             (0.0, y, z - 0.12), mats["steel"], 0.018))
-    parts.append(add_box(f"{name} / floor plate", (width + 0.012, 0.055, 0.025),
-                         (0.0, y + 0.045, z - 0.34), mats["graphite"], 0.006))
+        parts.append(add_box(f"{name} / straight polymer body", (width, 0.18, 0.28),
+                             (0.0, y, z - 0.12), body_mat, 0.016))
+        floor_z = z - 0.275
+    parts.append(add_box(f"{name} / steel feed-lip block", (width * 0.78, 0.07, 0.022),
+                         (0.0, y - 0.015, z + 0.012), mats["steel"], 0.004))
+    parts.append(add_box(f"{name} / reinforced floor plate", (width + 0.012, 0.055, 0.025),
+                         (0.0, y + 0.045, floor_z), mats["graphite"], 0.006))
+    for side in (-1, 1):
+        for index in range(4):
+            window_z = z - (0.035 + index * 0.045)
+            parts.append(add_box(f"{name} / witness window {side:+d}-{index + 1}",
+                                 (0.004, 0.024, 0.014),
+                                 (side * (width / 2 + 0.002), y - 0.005, window_z),
+                                 mats["graphite"], 0.001))
+        parts.append(add_box(f"{name} / side reinforcement rib {side:+d}",
+                             (0.006, 0.014, 0.18),
+                             (side * (width / 2 + 0.004), y + 0.025, z - 0.11),
+                             mats["steel"], 0.002))
 
 
 def add_shell(parts: list, name: str, x: float, y: float, z: float, mats: dict):
-    parts.append(add_cylinder_x(f"{name} / polymer hull", 0.025, 0.13,
-                                (x, y, z), mats["shell"], 16))
-    parts.append(add_cylinder_x(f"{name} / brass head", 0.026, 0.025,
-                                (x + (0.075 if x > 0 else -0.075), y, z),
-                                mats["brass"], 16))
+    parts.append(add_cylinder_x(f"{name} / polymer hull", 0.019, 0.095,
+                                (x, y, z), mats["shell"], 20))
+    parts.append(add_cylinder_x(f"{name} / brass rim", 0.022, 0.012,
+                                (x - 0.052, y, z), mats["brass"], 20))
+    parts.append(add_cylinder_x(f"{name} / brass head", 0.020, 0.018,
+                                (x + 0.052, y, z), mats["brass"], 20))
 
 
 def add_marker(name: str, location: tuple[float, float, float], root):
@@ -362,9 +407,14 @@ def build_assault_rifle(mats: dict):
     add_muzzle_brake(parts, "VX4 / compensator", 1.48, 0.205, mats, 0.049)
     add_stock(parts, "VX4 / six-position stock", mats)
     add_magazine(parts, "VX4 / 30-round curved magazine", 0.07, -0.015, mats, True, 0.14)
+    parts.append(add_box("VX4 / flared magazine well", (0.225, 0.22, 0.085),
+                         (0.0, 0.045, 0.035), mats["graphite"], 0.018))
+    parts.append(add_box("VX4 / magwell steel lip", (0.235, 0.17, 0.018),
+                         (0.0, 0.045, -0.008), mats["steel"], 0.004))
     add_grip(parts, "VX4 / ergonomic pistol grip", -0.045, -0.13, mats)
     add_trigger(parts, "VX4 / trigger assembly", -0.04, 0.10, mats)
     add_rail(parts, "VX4 / full-length picatinny", -0.12, 0.82, 0.315, 0.12, mats["steel"])
+    add_rail(parts, "VX4 / lower accessory rail", 0.34, 0.72, 0.105, 0.075, mats["graphite"], 0.055)
     add_reflex_sight(parts, "VX4 / prism reflex optic", 0.08, 0.48, mats)
     parts.append(add_box("VX4 / charging handle", (0.08, 0.10, 0.035),
                          (0.0, -0.12, 0.30), mats["steel"], 0.006))
@@ -381,6 +431,12 @@ def build_assault_rifle(mats: dict):
         for y in (-0.12, 0.12, 0.52, 0.75):
             add_screw(parts, f"VX4 / receiver fastener {side:+d}-{y:.2f}",
                       side * 0.12, y, 0.20, mats)
+        parts.append(add_box(f"VX4 / ambidextrous bolt catch {side:+d}",
+                             (0.018, 0.075, 0.028), (side * 0.125, -0.02, 0.15),
+                             mats["steel"], 0.005))
+        parts.append(add_cylinder_x(f"VX4 / QD sling socket {side:+d}",
+                                    0.024, 0.018, (side * 0.125, -0.30, 0.17),
+                                    mats["steel"], 16))
     parts.append(add_box("VX4 / front sight tower", (0.07, 0.055, 0.12),
                          (0.0, 0.88, 0.35), mats["steel"], 0.009))
     parts.append(add_box("VX4 / front sight post", (0.018, 0.025, 0.08),
@@ -411,7 +467,7 @@ def build_sniper(mats: dict):
                                     0.032, 0.018, (0.0, 0.52 + index * 0.23, 0.20),
                                     mats["graphite"], 24))
     add_muzzle_brake(parts, "LONGSHOT / multi-port brake", 2.03, 0.20, mats, 0.052)
-    add_stock(parts, "LONGSHOT / adjustable chassis stock", mats)
+    add_precision_stock(parts, "LONGSHOT / adjustable precision chassis", mats)
     add_grip(parts, "LONGSHOT / vertical precision grip", -0.06, -0.13, mats,
              width=0.15, length=0.23, height=0.30)
     add_trigger(parts, "LONGSHOT / match trigger", -0.04, 0.10, mats)
@@ -425,8 +481,6 @@ def build_sniper(mats: dict):
                          (math.radians(-20), 0.0, 0.0)))
     parts.append(add_sphere("LONGSHOT / bolt knob", 0.045,
                             (0.20, -0.01, 0.025), mats["orange"]))
-    parts.append(add_box("LONGSHOT / cheek riser", (0.18, 0.34, 0.07),
-                         (0.0, -0.42, 0.32), mats["polymer"], 0.02))
     add_bipod(parts, "LONGSHOT / folding bipod", 0.91, 0.07, mats)
     for side in (-1, 1):
         for y in (-0.08, 0.15, 0.40, 0.72, 0.95):
@@ -449,6 +503,12 @@ def build_shotgun(mats: dict):
                          (0.0, 0.10, 0.20), mats["graphite"], 0.03))
     parts.append(add_box("BREACH / receiver side plate", (0.015, 0.31, 0.13),
                          (0.145, 0.10, 0.20), mats["steel"], 0.012))
+    parts.append(add_box("BREACH / vented barrel heat shield", (0.13, 0.48, 0.065),
+                         (0.0, 0.91, 0.285), mats["graphite"], 0.015))
+    for index in range(5):
+        parts.append(add_box(f"BREACH / heat shield vent {index + 1}",
+                             (0.135, 0.018, 0.008), (0.0, 0.73 + index * 0.09, 0.321),
+                             mats["steel"], 0.002))
     parts.append(add_cylinder_y("BREACH / 12-gauge barrel", 0.046, 1.10,
                                 (0.0, 0.91, 0.20), mats["steel"], 28))
     parts.append(add_cylinder_y("BREACH / tubular magazine", 0.036, 0.82,
@@ -471,8 +531,11 @@ def build_shotgun(mats: dict):
     parts.append(add_box("BREACH / side saddle carrier", (0.025, 0.31, 0.14),
                          (0.16, 0.11, 0.17), mats["polymer"], 0.01))
     for index in range(3):
+        shell_y = -0.015 + index * 0.105
         add_shell(parts, f"BREACH / side-saddle shell {index + 1}",
-                  0.185, -0.015 + index * 0.105, 0.18, mats)
+                  0.185, shell_y, 0.18, mats)
+        parts.append(add_torus(f"BREACH / shell retaining loop {index + 1}",
+                               0.024, 0.0035, (0.225, shell_y, 0.18), mats["steel"]))
     parts.append(add_box("BREACH / loading port", (0.018, 0.18, 0.08),
                          (-0.145, 0.12, 0.20), mats["steel"], 0.008))
     parts.append(add_box("BREACH / orange safety indicator", (0.018, 0.07, 0.03),
@@ -503,7 +566,9 @@ def build_smg(mats: dict):
                                 (0.0, 1.06, 0.20), mats["graphite"], 24))
     parts.append(add_cylinder_y("VECTOR / suppressor end ring", 0.052, 0.025,
                                 (0.0, 1.18, 0.20), mats["steel"], 24))
-    add_magazine(parts, "VECTOR / 36-round curved magazine", 0.08, -0.01, mats, True, 0.13)
+    add_magazine(parts, "VECTOR / 30-round straight magazine", 0.08, -0.01, mats, False, 0.13)
+    parts.append(add_box("VECTOR / compact magazine well", (0.205, 0.20, 0.07),
+                         (0.0, 0.075, 0.055), mats["graphite"], 0.016))
     add_grip(parts, "VECTOR / compact pistol grip", -0.06, -0.13, mats,
              width=0.14, length=0.20, height=0.27)
     add_trigger(parts, "VECTOR / trigger group", -0.04, 0.10, mats)
@@ -553,6 +618,15 @@ def build_pistol(mats: dict):
                          (0.0, -0.23, 0.17), mats["polymer"], 0.012))
     add_grip(parts, "SIDEKICK / stippled grip", -0.10, -0.12, mats,
              width=0.14, length=0.24, height=0.31)
+    for side in (-1, 1):
+        parts.append(add_box(f"SIDEKICK / textured grip panel {side:+d}",
+                             (0.012, 0.17, 0.22), (side * 0.075, -0.10, -0.12),
+                             mats["graphite"], 0.012))
+        for index in range(5):
+            parts.append(add_box(f"SIDEKICK / grip panel groove {side:+d}-{index + 1}",
+                                 (0.004, 0.12, 0.006),
+                                 (side * 0.081, -0.16 + index * 0.03, -0.12),
+                                 mats["steel"], 0.001))
     add_trigger(parts, "SIDEKICK / trigger guard", -0.11, 0.095, mats)
     add_magazine(parts, "SIDEKICK / 12-round magazine", -0.09, -0.10, mats,
                  False, 0.115)
@@ -705,12 +779,12 @@ def render_inspection_preview(weapon_id: str, preview_dir: Path):
     scene.world = world
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.012, 0.018, 0.024, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.45
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.24
 
     floor_mat = bpy.data.materials.new("Inspection / charcoal floor")
-    floor_mat.diffuse_color = (0.025, 0.035, 0.042, 1)
+    floor_mat.diffuse_color = (0.012, 0.018, 0.024, 1)
     floor_mat.use_nodes = True
-    floor_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.025, 0.035, 0.042, 1)
+    floor_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.012, 0.018, 0.024, 1)
     floor_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.78
     bpy.ops.mesh.primitive_plane_add(size=8.0, location=(0.0, 0.3, -0.42))
     floor = bpy.context.object
@@ -728,9 +802,9 @@ def render_inspection_preview(weapon_id: str, preview_dir: Path):
     scene.camera = camera
 
     light_specs = [
-        ((-3.0, -1.8, 4.0), 850, 4.0, (0.78, 0.88, 1.0)),
-        ((2.5, 2.2, 3.2), 1050, 3.0, (1.0, 0.58, 0.32)),
-        ((-2.0, 3.0, 1.8), 650, 2.5, (0.30, 0.68, 0.82)),
+        ((-3.0, -1.8, 4.0), 560, 4.0, (0.78, 0.88, 1.0)),
+        ((2.5, 2.2, 3.2), 720, 3.0, (1.0, 0.62, 0.38)),
+        ((-2.0, 3.0, 1.8), 420, 2.5, (0.30, 0.68, 0.82)),
     ]
     for index, (location, energy, size, color) in enumerate(light_specs):
         data = bpy.data.lights.new(f"Inspection / area {index + 1}", type="AREA")
