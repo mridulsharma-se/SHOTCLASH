@@ -559,6 +559,7 @@ describe("Colyseus multiplayer rooms", () => {
 
       privateHost = await clientA.create("private", {
         name: "Host", mode: "tdm", privateRoom: true, mapId: "cargo",
+        hostAccessToken: "c".repeat(64),
         settings: { maxPlayers: 4, scoreLimit: 10, matchMinutes: 3 }
       });
       const privateStateHost = privateHost.state as any;
@@ -568,7 +569,10 @@ describe("Colyseus multiplayer rooms", () => {
         roomId: privateHost.roomId, mode: "tdm", mapId: "cargo",
         maxPlayers: 4, scoreLimit: 10, matchSeconds: 180
       });
-      privateGuest = await clientB.joinById(privateHost.roomId, { name: "Guest" });
+      privateGuest = await clientB.joinById(privateHost.roomId, {
+        name: "Guest",
+        inviteCode: privateStateHost.inviteCode
+      });
       const privateStateGuest = privateGuest.state as any;
       await waitFor(() => privateStateHost.players.size === 2 && privateStateGuest.players.size === 2);
 
