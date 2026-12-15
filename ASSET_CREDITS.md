@@ -4,14 +4,15 @@
 
 No third-party art, 3D models, textures, fonts, music or sound files are currently bundled. Local weapon, reload, hit-confirm and footstep effects are synthesized at runtime with the Web Audio API; remote gunfire uses HRTF panners. No imported sound files are bundled.
 
-The following visuals are generated procedurally at runtime in `client/src/game/GameEngine.ts`:
+The following visuals are generated procedurally at runtime in `client/src/game/GameEngine.ts` and `client/src/game/IndustrialDressing.ts`:
 
-- INDUSTRIAL-01 arena floor, walls, cover blocks, lighting accents, gantry, seeded canvas-generated surface textures and procedural industrial dressing from `client/src/game/IndustrialDressing.ts`.
+- INDUSTRIAL-01 floor and wall color textures, seeded concrete relief/roughness maps, brushed-metal texture, central-cover trim, perimeter service pipes, control cabinets, extraction fans, cable trays, maintenance hoist, safety bands and aisle markings.
+- CARGO-02 base and upper shipping-container geometry, paint variation, instanced corrugation and roof ribs, corner castings, paired door panels, locking rods, serial/weight stencils, loading-dock bumpers and overhead container-handling gear.
 - Five moving practice targets and their stands.
 - First-person weapon viewmodels for the VX-4 CARBINE, LONGSHOT 7, BREACH-12, VECTOR-9 and SIDEKICK.
 - Modular stylized remote-player characters with team-colored armour, helmet/visor, carried weapon silhouette and procedural limb swing.
 
-These are original project geometry rather than imported asset files. The Blender character exporter is authored but its rigged GLB outputs have not yet been generated or visually inspected.
+The new map textures, stencils, props and geometry are original procedural project assets; no third-party material, model, texture or sound was introduced. Cargo upper-container tiers are intentional gameplay cover with matching Rapier colliders and shared server AABBs. All other new dressing is decorative and non-collidable. The Blender character exporter is authored but its rigged GLB outputs have not yet been generated or visually inspected.
 
 ## Future asset record format
 
