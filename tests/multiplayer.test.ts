@@ -812,6 +812,7 @@ describe("Colyseus multiplayer rooms", () => {
         privateRoom: true,
         mapId: "cargo"
       });
+      await waitFor(() => /^[A-F0-9]{6}$/.test((room!.state as any).inviteCode ?? ""));
       const code = (room.state as any).inviteCode as string;
       expect(await findPrivateRoom(code)).toBeDefined();
       await room.leave();
