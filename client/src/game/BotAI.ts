@@ -375,6 +375,10 @@ export function isAttackReady(now: number, nextShotAt: number, reloadUntil = 0):
   return now >= nextShotAt && now >= reloadUntil;
 }
 
+export function isRespawnReady(now: number, respawnAt: number): boolean {
+  return now >= respawnAt;
+}
+
 export function getWeaponForDistance(distance: number): WeaponId {
   if (distance <= 6.5) return "shotgun";
   if (distance <= 13.5) return "smg";
