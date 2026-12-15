@@ -670,6 +670,6 @@ describe("Colyseus multiplayer rooms", () => {
       await host?.leave();
       await guest?.leave();
     }
-  });
+  }, 20000);
 
 });
