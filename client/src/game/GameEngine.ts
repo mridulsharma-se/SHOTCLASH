@@ -18,7 +18,7 @@ import {
 } from "../../../shared/trainingRange.js";
 import {
   angleDifference, chooseSafeSpawn, createNavigationGrid, findPath, getBotDifficultyProfile,
-  getBotHitChance, getWeaponForDistance, hasLineOfSight, isAttackReady, isPointWalkable,
+  getBotHitChance, getWeaponForDistance, hasLineOfSight, isAttackReady, isPointWalkable, isRespawnReady,
   nextBotRandom, rotateAngleToward, type BotBehaviorState, type BotDifficulty, type BotPoint,
   type NavigationGrid
 } from "./BotAI.js";
@@ -1381,7 +1381,7 @@ export class GameEngine {
     const playerMoving = Math.hypot(this.movementState.vx, this.movementState.vz) > 1.05;
     const profile = getBotDifficultyProfile(this.botDifficulty);
 
-    if (this.practiceHealth <= 0 && this.practicePlayerRespawnAt > 0 && now >= this.practicePlayerRespawnAt) {
+    if (this.practiceHealth <= 0 && this.practicePlayerRespawnAt > 0 && isRespawnReady(now, this.practicePlayerRespawnAt)) {
       const occupied: BotPoint[] = [];
       for (const bot of this.practiceBots) {
         if (bot.alive) occupied.push({ x: bot.group.position.x, z: bot.group.position.z });
@@ -1396,7 +1396,7 @@ export class GameEngine {
 
     for (const bot of this.practiceBots) {
       if (!bot.alive) {
-        if (now >= bot.respawnAt) {
+        if (isRespawnReady(now, bot.respawnAt)) {
           const occupied: BotPoint[] = [{ x: playerX, z: playerZ }];
           for (const other of this.practiceBots) {
             if (other !== bot && other.alive) {
