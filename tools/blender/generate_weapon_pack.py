@@ -918,6 +918,8 @@ def main():
 
     manifest = {
         "schemaVersion": 1,
+        "generatorVersion": 2,
+        "assetPack": "SHOTCLASH first-person weapon viewmodels",
         "generator": "tools/blender/generate_weapon_pack.py",
         "blenderVersion": bpy.app.version_string,
         "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
