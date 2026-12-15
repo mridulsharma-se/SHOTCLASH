@@ -47,7 +47,7 @@ function makeReservation(roomId: string, sessionId: string): PartySeatReservatio
     roomId,
     sessionId,
     reconnectionToken: "test-reconnection-token"
-  };
+  } as unknown as PartySeatReservation;
 }
 
 describe("PartyService", () => {

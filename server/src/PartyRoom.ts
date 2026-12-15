@@ -239,7 +239,7 @@ export class PartyRoom extends Room<{ state: PartyState }> {
       mode: snapshot.mode,
       mapId: snapshot.mapId,
       phase: snapshot.phase
-    });
+    }).catch(() => undefined);
 
     const memberIds = new Set(snapshot.members.map((member) => member.sessionId));
     for (const sessionId of this.state.members.keys()) {
