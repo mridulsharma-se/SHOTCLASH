@@ -1,5 +1,4 @@
 import type { ArenaAabb } from "../../../shared/arenaGeometry.js";
-import { rayAabbIntersection } from "../../../shared/combat.js";
 import type { WeaponId } from "../../../shared/gameConfig.js";
 
 export type BotDifficulty = "EASY" | "NORMAL" | "HARD";
@@ -283,7 +282,7 @@ export function findPath(
   return path;
 }
 
-/** Checks an eye-level ray against the exact map-specific blocker AABBs. */
+/** Checks an eye-level ray against the exact map-specific blocker AABBs without per-call allocations. */
 export function hasLineOfSight(
   from: BotPoint,
   to: BotPoint,
@@ -294,11 +293,49 @@ export function hasLineOfSight(
   const dz = to.z - from.z;
   const distance = Math.hypot(dx, dz);
   if (distance <= 0.1) return true;
-  const origin = { x: from.x, y: eyeHeight, z: from.z };
-  const direction = { x: dx / distance, y: 0, z: dz / distance };
+
+  const directionX = dx / distance;
+  const directionZ = dz / distance;
   const maxDistance = Math.max(0, distance - 0.28);
   for (const blocker of blockers) {
-    if (rayAabbIntersection(origin, direction, blocker, maxDistance) !== null) return false;
+    if (eyeHeight < blocker.min.y || eyeHeight > blocker.max.y) continue;
+
+    let near = 0;
+    let far = maxDistance;
+    let intersects = true;
+
+    if (Math.abs(directionX) < 1e-8) {
+      if (from.x < blocker.min.x || from.x > blocker.max.x) intersects = false;
+    } else {
+      let first = (blocker.min.x - from.x) / directionX;
+      let second = (blocker.max.x - from.x) / directionX;
+      if (first > second) {
+        const swap = first;
+        first = second;
+        second = swap;
+      }
+      near = Math.max(near, first);
+      far = Math.min(far, second);
+      if (far < near) intersects = false;
+    }
+
+    if (!intersects) continue;
+    if (Math.abs(directionZ) < 1e-8) {
+      if (from.z < blocker.min.z || from.z > blocker.max.z) intersects = false;
+    } else {
+      let first = (blocker.min.z - from.z) / directionZ;
+      let second = (blocker.max.z - from.z) / directionZ;
+      if (first > second) {
+        const swap = first;
+        first = second;
+        second = swap;
+      }
+      near = Math.max(near, first);
+      far = Math.min(far, second);
+      if (far < near) intersects = false;
+    }
+
+    if (intersects && far >= 0 && near <= maxDistance && far >= near) return false;
   }
   return true;
 }
