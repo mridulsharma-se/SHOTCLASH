@@ -258,7 +258,7 @@ interface BoxInstance {
 }
 
 function addInstancedBoxes(
-  scene: THREE.Scene,
+  scene: THREE.Object3D,
   size: [number, number, number],
   material: THREE.Material,
   instances: BoxInstance[]
@@ -342,7 +342,7 @@ function makeSignTexture(mapId: ArenaMapId): THREE.CanvasTexture {
   }, 1, 1);
 }
 
-export function addIndustrialDressing(scene: THREE.Scene, mapId: ArenaMapId): void {
+export function addIndustrialDressing(scene: THREE.Object3D, mapId: ArenaMapId): void {
   const brushedMetal = createBrushedMetalTexture();
   const metalRelief = createReliefTexture(70120, "wall");
   const frame = new THREE.MeshStandardMaterial({
