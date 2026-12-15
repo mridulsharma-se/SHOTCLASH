@@ -1759,7 +1759,7 @@ export class GameEngine {
     const reactionMs = reactionValues.length > 0 ? Math.min(...reactionValues) : null;
     this.emitPracticeStats(didHit, didKill ? "kill" : didHit ? "hit" : null);
     this.emitTrainingTelemetry({
-      type: "shot", hit: didHit, movingTargetHit, reactionMs,
+      type: "shot", hit: didHit, movingTargetHit, reactionMs, shotIntervalMs,
       botHit: botDamage.size > 0, weaponId: this.weaponId
     });
     if (didKill) this.emitTrainingTelemetry({ type: "bot-kill", totalKills: this.practiceBotKills });
