@@ -87,12 +87,12 @@ function sendMovementInput(
 }
 
 async function moveWithInput(
-  room: any, sessionId: string, forward: number, yaw: number, durationMs: number
+  room: any, sessionId: string, forward: number, yaw: number, durationMs: number, strafe = 0
 ): Promise<void> {
   const endAt = Date.now() + durationMs;
   while (Date.now() < endAt) {
     if (!room.state?.players?.get(sessionId)) throw new Error("Moving test player disconnected.");
-    sendMovementInput(room, sessionId, { forward, strafe: 0, jump: false, sprint: true, yaw });
+    sendMovementInput(room, sessionId, { forward, strafe, jump: false, sprint: true, yaw });
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 }
@@ -363,13 +363,13 @@ describe("Colyseus multiplayer rooms", () => {
       await movePlayerTo(roomA, roomA.sessionId, -18, -26.5, -Math.PI / 2);
       await movePlayerTo(roomC!, roomC!.sessionId, 12, -26.5, -Math.PI / 2);
       await waitFor(() => state.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
-      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 1200);
+      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 1200, 1);
       const historicalX = state.players.get(roomC!.sessionId)?.x;
       expect(historicalX).toBeGreaterThan(20.5);
       const shotTimestamp = Date.now();
 
       // Continue along the same lane so the present-time target is outside the historical ray.
-      await moveWithInput(roomC, roomC.sessionId, 1, -Math.PI / 2, 150);
+      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 150, 1);
       expect(state.players.get(roomC.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
