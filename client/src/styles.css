@@ -511,3 +511,6 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
   .map-preview { height: 66px; }
   .menu-footer { min-height: 44px; }
 }
+
+.menu-header-links { display: flex; align-items: center; gap: 18px; }
+@media (max-width: 640px) { .menu-header-links { gap: 10px; } }
