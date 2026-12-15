@@ -31,7 +31,9 @@ Last updated: 2026-12-16
 - [ ] Hands-on two-browser gameplay smoke test and latency/performance testing.
 - [ ] Server-simulated movement, full physics collision parity and lag compensation.
 - [x] Eight-pellet shotgun hitscan with per-pellet spread and one-shell ammunition accounting.
-- [ ] Weapon-specific recoil tuning, reload animations and polished per-weapon assets.
+- [x] Weapon-specific procedural first-person models, camera recoil and server-confirmed reload animation.
+- [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
+- [ ] Final textured weapon assets, shell ejection and weapon audio.
 
 - [ ] Additional maps, polished character/weapon assets, audio and advanced effects.
 - [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.

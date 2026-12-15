@@ -193,6 +193,12 @@ export default function App() {
         setBlueScore((current) => current === nextBlue ? current : nextBlue);
       });
 
+      room.onMessage("reload", (event: { sessionId: string; weaponId: WeaponId }) => {
+        if (event.sessionId === room?.sessionId) {
+          engine?.playReloadAnimation(WEAPONS[event.weaponId]?.reloadMs ?? 1000);
+        }
+      });
+
       room.onMessage("feed", (entry: { attacker?: string; victim?: string; text?: string; weapon?: string; kind?: string }) => {
         const text = entry.text || (entry.attacker && entry.victim
           ? entry.attacker + " eliminated " + entry.victim
