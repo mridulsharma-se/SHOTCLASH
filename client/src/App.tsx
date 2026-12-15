@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Client, type Room } from "colyseus.js";
+import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type PlayerSnapshot } from "./game/GameEngine.js";
 import { WEAPONS, type WeaponId } from "../../shared/gameConfig.js";
 
@@ -18,7 +18,7 @@ type PlayerRow = {
   team: number;
 };
 
-const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || "ws://localhost:2567";
+const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || "http://localhost:2567";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");

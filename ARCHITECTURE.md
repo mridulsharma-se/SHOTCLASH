@@ -15,7 +15,7 @@ This is an MVP authority boundary, not a complete anti-cheat system. Production 
 
 ## Networking
 
-Colyseus rooms are capped at eight clients by default. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
+Colyseus 0.18 rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
 
 ## Rendering and physics
 

@@ -14,7 +14,7 @@ Last updated: 2026-12-16
 - [x] Vite + React + TypeScript client scaffold and custom competitive menu/HUD.
 - [x] Three.js industrial arena with original geometric layout, lighting, fog, cover and a first-person rifle viewmodel.
 - [x] Rapier local capsule physics, WASD movement, mouse look, sprint, jump and pointer lock.
-- [x] Colyseus room foundation with an eight-player cap and synchronized player state.
+- [x] Colyseus 0.18 room foundation with an eight-player cap and synchronized player state.
 - [x] Remote player interpolation and guest nicknames.
 - [x] Shared configuration for five planned weapon classes.
 - [x] Server-side weapon selection, per-weapon fire cadence/ammo/reload, spread, damage, kills, deaths and respawn.

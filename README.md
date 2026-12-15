@@ -34,7 +34,7 @@ SHOTCLASH is an original, stylized competitive browser FPS. The first milestone 
 
 4. Open http://localhost:5173 in two browser windows to test room presence.
 
-The client runs on port 5173. The Colyseus server runs on port 2567.
+The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The browser SDK connects through the server HTTP(S) endpoint and upgrades to WebSocket.
 
 ## Controls
 
@@ -56,6 +56,7 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 - npm run typecheck
 - npm run test
 - npm run build
+- npm audit --omit=dev --audit-level=high
 
 ## Multiplayer deployment
 

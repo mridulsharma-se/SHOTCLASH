@@ -56,27 +56,23 @@ type MovePayload = { x: number; y: number; z: number; yaw: number };
 type AimPayload = { yaw: number; pitch: number };
 type EquipPayload = { weaponId?: unknown };
 
-export class ArenaRoom extends Room<ArenaState> {
+export class ArenaRoom extends Room<{ state: ArenaState }> {
+  state = new ArenaState();
   maxClients = ARENA.maxPlayers;
   maxMessagesPerSecond = 60;
   private readonly lastShotAt = new Map<string, number>();
   private readonly reloading = new Set<string>();
 
   onCreate(): void {
-    this.setState(new ArenaState());
-
     this.onMessage("move", (client, payload: MovePayload) => {
       this.handleMove(client, payload);
     });
-
     this.onMessage("shoot", (client, payload: AimPayload) => {
       this.handleShoot(client, payload);
     });
-
     this.onMessage("reload", (client) => {
       this.handleReload(client);
     });
-
     this.onMessage("equip", (client, payload: EquipPayload) => {
       this.handleEquip(client, payload);
     });
@@ -134,14 +130,10 @@ export class ArenaRoom extends Room<ArenaState> {
 
   private getSpawn(ordinal: number): { x: number; z: number } {
     const spawns = [
-      { x: -18, z: -18 },
-      { x: 18, z: 18 },
-      { x: 18, z: -18 },
-      { x: -18, z: 18 },
-      { x: 0, z: -22 },
-      { x: 0, z: 22 },
-      { x: -22, z: 0 },
-      { x: 22, z: 0 }
+      { x: -18, z: -18 }, { x: 18, z: 18 },
+      { x: 18, z: -18 }, { x: -18, z: 18 },
+      { x: 0, z: -22 }, { x: 0, z: 22 },
+      { x: -22, z: 0 }, { x: 22, z: 0 }
     ];
     return spawns[ordinal % spawns.length] ?? { x: 0, z: 0 };
   }
@@ -149,7 +141,6 @@ export class ArenaRoom extends Room<ArenaState> {
   private handleMove(client: Client, payload: MovePayload): void {
     const player = this.state.players.get(client.sessionId);
     if (!player || this.state.phase !== "live" || !payload || player.health <= 0) return;
-
     const values = [payload.x, payload.y, payload.z, payload.yaw];
     if (!values.every(Number.isFinite)) return;
 
@@ -157,7 +148,6 @@ export class ArenaRoom extends Room<ArenaState> {
     const dy = payload.y - player.y;
     const dz = payload.z - player.z;
     const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
     const maxDelta = 1.15;
     const scale = distance > maxDelta ? maxDelta / distance : 1;
     player.x = clamp(player.x + dx * scale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
@@ -171,7 +161,6 @@ export class ArenaRoom extends Room<ArenaState> {
     if (!player || player.health <= 0 || this.reloading.has(client.sessionId)) return;
     const requested = payload?.weaponId;
     if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
-
     const weaponId = requested as WeaponId;
     if (player.weaponId === weaponId) return;
     player.weaponId = weaponId;
@@ -230,7 +219,6 @@ export class ArenaRoom extends Room<ArenaState> {
       weaponId: weapon.id,
       hit: nearest !== null
     });
-
     if (!nearest) return;
 
     nearest.health = Math.max(0, nearest.health - weapon.damage);
@@ -241,7 +229,6 @@ export class ArenaRoom extends Room<ArenaState> {
     nearest.deaths += 1;
     if (shooter.team === 0) this.state.redScore += 1;
     else this.state.blueScore += 1;
-
     this.broadcast("feed", {
       attacker: shooter.name,
       victim: nearest.name,

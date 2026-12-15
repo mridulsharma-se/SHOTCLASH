@@ -15,11 +15,11 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "@colyseus/schema": "^3.0.0",
-    "@colyseus/ws-transport": "^0.16.5",
+    "@colyseus/schema": "^5.0.53",
+    "@colyseus/sdk": "^0.18.10",
+    "@colyseus/ws-transport": "^0.18.5",
     "@dimforge/rapier3d-compat": "^0.21.0",
-    "colyseus": "^0.16.5",
-    "colyseus.js": "^0.16.20",
+    "colyseus": "^0.18.12",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "three": "^0.180.0"
