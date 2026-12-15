@@ -48,7 +48,7 @@ describe("Colyseus multiplayer rooms", () => {
   }, 15000);
 
   afterAll(async () => {
-    await gameServer?.gracefullyShutdown();
+    await gameServer?.gracefullyShutdown(false);
   }, 15000);
 
   it("joins two players into one FFA room and synchronizes weapon changes", async () => {
