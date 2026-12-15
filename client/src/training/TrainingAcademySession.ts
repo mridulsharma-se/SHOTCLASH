@@ -1,4 +1,4 @@
-import { WEAPONS, type WeaponId } from "../../../shared/gameConfig.js";
+import type { WeaponId } from "../../../shared/gameConfig.js";
 import type { BotDifficulty } from "../game/BotAI.js";
 import type {
   TrainingDifficulty,
@@ -339,7 +339,7 @@ export class TrainingAcademySession {
         this.coverStartedAt = null;
         break;
       case "bot-kill":
-        this.botKills = Math.max(this.botKills + 1, event.totalKills);
+        this.botKills = Math.max(this.botKills, event.totalKills);
         break;
       case "damage":
         this.health = Math.max(0, Math.min(100, event.health));
