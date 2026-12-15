@@ -1,14 +1,15 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { Room, type Client } from "@colyseus/core";
 import { ArraySchema, MapSchema, Schema, defineTypes } from "@colyseus/schema";
-import { ARENA, MATCH, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type MatchEndReason, type MatchPhase, type WeaponId } from "../../shared/gameConfig.js";
+import { ARENA, ARENA_MAP_IDS, MATCH, MOVEMENT, WEAPONS, clamp, isArenaMapId, type ArenaMapId, type MatchEndReason, type MatchPhase, type WeaponId } from "../../shared/gameConfig.js";
 import { neutralMovementInput, parseMovementInput, simulateMovementStep, type MovementInput } from "../../shared/movement.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawnCandidates, isPlayerPositionBlocked, type ArenaAabb, type ArenaSpawn } from "../../shared/arenaGeometry.js";
-import { findPrivateRoom, registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import { findPrivateRoom, registerPrivateRoom, removePrivateRoom, updatePrivateRoomMap } from "./inviteCodes.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { chooseMapFromVotes, MapRotation, MapVoteSession } from "./mapVoting.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -106,6 +107,13 @@ defineTypes(ScoreboardEntryState, {
   connected: "boolean"
 });
 
+class MapVoteOptionState extends Schema {
+  declare votes: number;
+  declare rotationRank: number;
+  constructor() { super(); this.votes = 0; this.rotationRank = 0; }
+}
+defineTypes(MapVoteOptionState, { votes: "number", rotationRank: "number" });
+
 class ArenaState extends Schema {
   declare players: MapSchema<PlayerState>;
   declare mode: string;
@@ -120,6 +128,9 @@ class ArenaState extends Schema {
   declare maxPlayers: number;
   declare scoreLimit: number;
   declare mapId: string;
+  declare mapVoteOptions: MapSchema<MapVoteOptionState>;
+  declare mapVoteSeconds: number;
+  declare recentMaps: ArraySchema<string>;
   declare winner: string;
   declare endReason: string;
   declare matchSummary: string;
@@ -140,6 +151,9 @@ class ArenaState extends Schema {
     this.maxPlayers = ARENA.maxPlayers;
     this.scoreLimit = ARENA.scoreLimit;
     this.mapId = "industrial";
+    this.mapVoteOptions = new MapSchema<MapVoteOptionState>();
+    this.mapVoteSeconds = 0;
+    this.recentMaps = new ArraySchema<string>();
     this.winner = "";
     this.endReason = "";
     this.matchSummary = "";
@@ -161,6 +175,9 @@ defineTypes(ArenaState, {
   maxPlayers: "number",
   scoreLimit: "number",
   mapId: "string",
+  mapVoteOptions: { map: MapVoteOptionState },
+  mapVoteSeconds: "number",
+  recentMaps: ["string"],
   winner: "string",
   endReason: "string",
   matchSummary: "string",
@@ -210,6 +227,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
   private scoreLimit: number = ARENA.scoreLimit;
   private matchSeconds: number = ARENA.matchSeconds;
+  private readonly mapVoteDurationMs = 15_000;
+  private readonly mapVoteSession = new MapVoteSession();
+  private mapRotation!: MapRotation;
+  private mapVoteEndsAt = 0;
   private startAt = 0;
   private matchEndsAt = 0;
   private spawnSequence = 0;
@@ -231,8 +252,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     };
     this.autoDispose = true;
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
-    this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
-    this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
+    this.state.mapId = isArenaMapId(options?.mapId) ? options.mapId : "industrial";
+    this.blockers = getArenaBlockers(this.state.mapId as ArenaMapId);
+    this.mapRotation = new MapRotation(this.state.mapId as ArenaMapId);
+    this.state.recentMaps.push(this.state.mapId);
     await this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
     this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
@@ -246,7 +269,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.state.inviteCode = await registerPrivateRoom({
         roomId: this.roomId,
         mode: this.state.mode as "ffa" | "tdm",
-        mapId: this.state.mapId as "industrial" | "cargo",
+        mapId: this.state.mapId as ArenaMapId,
         maxPlayers: this.maxClients,
         scoreLimit: this.scoreLimit,
         matchSeconds: this.matchSeconds
@@ -263,6 +286,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     });
     this.onMessage("equip", (client, payload: unknown) => {
       this.handleEquip(client, payload);
+    });
+    this.onMessage("mapVote", (client, payload: unknown) => {
+      this.handleMapVote(client, payload);
     });
 
     this.clock.setInterval(() => this.simulateMovementTick(), 1000 / MOVEMENT.tickRate);
@@ -296,7 +322,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   onJoin(client: Client, options: { name?: string }): void {
-    if (this.state.phase === "finished" || this.shuttingDown) return;
+    if ((this.state.phase === "finished" && this.state.mapVoteSeconds <= 0) || this.shuttingDown) return;
     if (this.privateRoom && this.hostSessionId === null) this.hostSessionId = client.sessionId;
     const player = new PlayerState();
     const team = this.assignTeam();
@@ -322,6 +348,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.lastInputAt.set(client.sessionId, Date.now());
     this.jumpWasDown.set(client.sessionId, false);
     this.capturePlayerHistory(Date.now());
+    if (this.state.phase === "finished" && this.state.mapVoteSeconds > 0) {
+      this.mapVoteSession.addPlayer(client.sessionId);
+      this.sendMapVoteSnapshot(client);
+      this.broadcastMapVoteUpdate();
+    }
     if (this.state.phase === "waiting") this.startMatchCountdown();
     client.send("joined", { sessionId: client.sessionId, team });
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
@@ -354,6 +385,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.reloadTimers.clear();
     this.pendingRespawns.clear();
     this.combatMessageWindows.clear();
+    this.mapVoteSession.reset();
     try {
       await removePrivateRoom(this.roomId);
     } catch {
@@ -384,7 +416,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
-      if (this.state.phase === "finished") client.send("matchEnd", this.buildMatchEndPayload());
+      if (this.state.phase === "finished") {
+        client.send("matchEnd", this.buildMatchEndPayload());
+        if (this.state.mapVoteSeconds > 0) this.sendMapVoteSnapshot(client);
+      }
     }
   }
 
@@ -406,6 +441,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.reloading.delete(client.sessionId);
     this.clearReloadTimer(client.sessionId);
     this.pendingRespawns.delete(client.sessionId);
+    const removedVote = this.mapVoteSession.removePlayer(client.sessionId);
+    if (removedVote) {
+      const option = this.state.mapVoteOptions.get(removedVote);
+      if (option) option.votes = this.mapVoteSession.getCount(removedVote);
+    }
+    if (this.state.mapVoteSeconds > 0) this.broadcastMapVoteUpdate();
   }
 
   private consumeCombatMessage(sessionId: string, now: number): boolean {
@@ -483,7 +524,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   protected canAcceptJoin(client: Client): boolean {
     const existingPlayer = this.state.players.get(client.sessionId);
     if (this.shuttingDown) return false;
-    if (this.state.phase === "finished") return Boolean(existingPlayer && !existingPlayer.connected);
+    if (this.state.phase === "finished" && this.state.mapVoteSeconds <= 0) return Boolean(existingPlayer && !existingPlayer.connected);
     return true;
   }
 
@@ -585,6 +626,15 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private tickMatch(): void {
     if (this.shuttingDown) return;
     const now = Date.now();
+    if (this.state.phase === "finished" && this.state.mapVoteSeconds > 0) {
+      const remaining = Math.max(0, Math.ceil((this.mapVoteEndsAt - now) / 1000));
+      if (remaining !== this.state.mapVoteSeconds) {
+        this.state.mapVoteSeconds = remaining;
+        this.broadcastMapVoteUpdate();
+      }
+      if (remaining === 0) this.resolveMapVote();
+      return;
+    }
     if (this.state.phase === "starting") {
       if (now < this.startAt || !this.transitionTo("live")) return;
       this.state.startedAt = now;
@@ -916,7 +966,6 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.state.finalScoreboard.push(entry);
     }
 
-    this.lock();
     this.pendingRespawns.clear();
     this.reloading.clear();
     for (const timer of this.reloadTimers.values()) timer?.clear?.();
@@ -931,12 +980,140 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.lastInputAt.set(player.sessionId, 0);
       this.jumpWasDown.set(player.sessionId, false);
     }
-    this.state.inviteCode = "";
-    void removePrivateRoom(this.roomId).catch(() => undefined);
+    this.state.mapVoteSeconds = Math.ceil(this.mapVoteDurationMs / 1000);
+    this.mapVoteEndsAt = now + this.mapVoteDurationMs;
+    this.mapVoteSession.start(ARENA_MAP_IDS, Array.from(this.state.players.keys()));
+    this.state.mapVoteOptions.clear();
+    this.mapRotation.getRotationOrder(ARENA_MAP_IDS).forEach((mapId, rotationRank) => {
+      const option = new MapVoteOptionState();
+      option.rotationRank = rotationRank;
+      this.state.mapVoteOptions.set(mapId, option);
+    });
     this.broadcast("matchEnd", this.buildMatchEndPayload());
+    this.broadcastMapVoteUpdate();
     this.clock.setTimeout(() => {
       if (this.state.phase === "finished") void this.disconnect();
     }, MATCH.postMatchRoomLifetimeMs);
+  }
+
+  private handleMapVote(client: Client, payload: unknown): void {
+    if (this.state.phase !== "finished" || this.state.mapVoteSeconds <= 0) {
+      client.send("mapVoteRejected", { reason: "Voting is closed." });
+      return;
+    }
+    const player = this.state.players.get(client.sessionId);
+    if (!player || !player.connected) {
+      client.send("mapVoteRejected", { reason: "You are not an active voter." });
+      return;
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      client.send("mapVoteRejected", { reason: "Invalid map vote." });
+      return;
+    }
+    const requestedMapId = (payload as { mapId?: unknown }).mapId;
+    if (!isArenaMapId(requestedMapId) || !this.state.mapVoteOptions.has(requestedMapId)) {
+      client.send("mapVoteRejected", { reason: "That map is not available in this vote." });
+      return;
+    }
+    const result = this.mapVoteSession.castVote(client.sessionId, requestedMapId);
+    if (!result.accepted) {
+      const reason = result.reason === "already-voted" ? "You have already voted. Votes cannot be changed."
+        : result.reason === "not-eligible" ? "You are not eligible for this vote."
+        : "That map is not available in this vote.";
+      client.send("mapVoteRejected", { reason, mapId: this.mapVoteSession.getVote(client.sessionId) });
+      return;
+    }
+    const option = this.state.mapVoteOptions.get(requestedMapId);
+    if (option) option.votes = this.mapVoteSession.getCount(requestedMapId);
+    client.send("mapVoteAccepted", { mapId: requestedMapId });
+    this.broadcastMapVoteUpdate();
+  }
+
+  private createMapVoteSnapshot() {
+    return {
+      options: Array.from(this.state.mapVoteOptions.entries()).map(([mapId, option]) => ({
+        mapId: mapId as ArenaMapId, votes: option.votes, rotationRank: option.rotationRank
+      })),
+      secondsRemaining: this.state.mapVoteSeconds,
+      votesCast: this.mapVoteSession.getVotesCast(),
+      eligibleVoters: this.state.players.size,
+      recentMaps: Array.from(this.state.recentMaps) as ArenaMapId[]
+    };
+  }
+
+  private sendMapVoteSnapshot(client: Client): void {
+    if (this.state.mapVoteSeconds <= 0) return;
+    client.send("mapVoteUpdate", this.createMapVoteSnapshot());
+    const currentVote = this.mapVoteSession.getVote(client.sessionId);
+    if (currentVote) client.send("mapVoteAccepted", { mapId: currentVote, restored: true });
+  }
+
+  private broadcastMapVoteUpdate(): void {
+    if (this.state.mapVoteSeconds > 0) this.broadcast("mapVoteUpdate", this.createMapVoteSnapshot());
+  }
+
+  private resolveMapVote(): void {
+    if (this.state.phase !== "finished" || this.state.mapVoteSeconds > 0) return;
+    if (this.state.players.size === 0) {
+      this.mapVoteSession.reset();
+      this.state.mapVoteOptions.clear();
+      return;
+    }
+    const options = Array.from(this.state.mapVoteOptions.entries()).map(([mapId, option]) => ({
+      mapId: mapId as ArenaMapId, votes: option.votes
+    }));
+    const previousMapId = this.state.mapId as ArenaMapId;
+    const nextMapId = chooseMapFromVotes(options, this.mapRotation.getRotationOrder(ARENA_MAP_IDS), (max) => randomInt(max));
+    this.state.mapId = nextMapId;
+    this.blockers = getArenaBlockers(nextMapId);
+    this.mapRotation.record(nextMapId);
+    this.state.recentMaps.push(nextMapId);
+    while (this.state.recentMaps.length > 5) this.state.recentMaps.shift();
+    this.pendingRespawns.clear();
+    this.reloading.clear();
+    for (const timer of this.reloadTimers.values()) timer?.clear?.();
+    this.reloadTimers.clear();
+    while (this.state.finalScoreboard.length > 0) this.state.finalScoreboard.pop();
+    this.state.winner = ""; this.state.endReason = ""; this.state.matchSummary = "";
+    this.state.startedAt = 0; this.state.finishedAt = 0;
+    this.state.remainingSeconds = this.matchSeconds;
+    this.state.redScore = 0; this.state.blueScore = 0; this.state.phaseEndsAt = 0;
+    this.startAt = 0; this.matchEndsAt = 0;
+    this.spawnSequence = 0; this.spawnSequenceByTeam[0] = 0; this.spawnSequenceByTeam[1] = 0;
+    for (const player of this.state.players.values()) player.health = 0;
+    const now = Date.now();
+    let ordinal = 0;
+    for (const player of this.state.players.values()) {
+      const candidates = getArenaSpawnCandidates(nextMapId, this.state.mode === "tdm" ? "tdm" : "ffa", player.team);
+      const spawn = this.findSafeSpawn(player.team, player.sessionId) ?? candidates[ordinal % Math.max(1, candidates.length)];
+      if (spawn) { player.x = spawn.x; player.y = MOVEMENT.groundY; player.z = spawn.z; player.yaw = Math.atan2(spawn.x, spawn.z); }
+      player.vx = 0; player.vy = 0; player.vz = 0; player.grounded = true; player.jumpHeld = false;
+      player.health = 100; player.kills = 0; player.deaths = 0; player.spawnProtectionUntil = now + MATCH.spawnProtectionMs;
+      for (const [weaponId, config] of Object.entries(WEAPONS)) player.ammoByWeapon.set(weaponId, config.magazine);
+      const equippedWeapon = player.weaponId as WeaponId;
+      player.ammo = WEAPONS[equippedWeapon]?.magazine ?? WEAPONS.assaultRifle.magazine;
+      player.ammoByWeapon.set(equippedWeapon, player.ammo);
+      player.lastProcessedInput = this.lastReceivedInputSequence.get(player.sessionId) ?? player.lastProcessedInput;
+      player.serverTick = this.serverTick;
+      this.lifeGeneration.set(player.sessionId, (this.lifeGeneration.get(player.sessionId) ?? 0) + 1);
+      this.activeInputs.set(player.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
+      this.lastInputAt.set(player.sessionId, now); this.jumpWasDown.set(player.sessionId, false);
+      this.lastShotAt.delete(player.sessionId); this.lastShotSequence.delete(player.sessionId);
+      this.combatMessageWindows.delete(player.sessionId);
+      ordinal += 1;
+    }
+    this.mapVoteSession.reset(); this.state.mapVoteOptions.clear(); this.state.mapVoteSeconds = 0; this.mapVoteEndsAt = 0;
+    this.state.phase = "waiting";
+    this.capturePlayerHistory(now);
+    void this.setMetadata({ mode: this.state.mode, mapId: nextMapId }).catch(() => undefined);
+    if (this.state.inviteCode) void updatePrivateRoomMap(this.roomId, nextMapId).catch(() => undefined);
+    this.startMatchCountdown();
+    this.broadcast("mapSelected", { mapId: nextMapId, previousMapId, recentMaps: Array.from(this.state.recentMaps) });
+    this.broadcast("feed", { text: "Next deployment: " + nextMapId, kind: "map" });
+  }
+
+  private broadcastMapVoteUpdate(): void {
+    if (this.state.mapVoteSeconds > 0) this.broadcast("mapVoteUpdate", this.createMapVoteSnapshot());
   }
 
   private determineTimeoutWinner(
