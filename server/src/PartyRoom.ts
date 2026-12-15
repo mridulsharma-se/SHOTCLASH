@@ -170,10 +170,12 @@ export class PartyRoom extends Room<{ state: PartyState }> {
 
   onAuth(_client: Client, options: PartyJoinOptions): boolean {
     const snapshot = partyService.getSnapshot(this.roomId);
-    if (!snapshot) return false;
-    if (snapshot.members.length === 0) return true;
-    return typeof options?.inviteCode === "string"
-      && partyService.canJoinParty(this.roomId, options.inviteCode);
+    const inviteCode = typeof options?.inviteCode === "string" ? options.inviteCode : "";
+    // Colyseus authenticates create requests before onCreate has registered the
+    // party record. Only an invite-code-free first connection may bootstrap it.
+    if (!snapshot) return inviteCode.length === 0;
+    if (inviteCode.length === 0) return snapshot.members.length === 0;
+    return partyService.canJoinParty(this.roomId, inviteCode);
   }
 
   onJoin(client: Client, options: PartyJoinOptions): void {
