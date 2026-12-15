@@ -40,6 +40,9 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 
 - Public Free For All (FFA)
 - Public Team Deathmatch (TDM) with two teams, team spawns and team score limit
+- Gun Game with a server-owned five-weapon ladder; eliminations advance the killer and a final-weapon elimination wins
+- Capture the Flag (CTF) with balanced teams, home/carried/dropped flags, returns, captures and death/disconnect drops
+- Hardpoint with five map-specific control points, uncontested server-timed scoring and 60-second rotations
 - Offline Training Range with stationary and moving respawning targets, local score/accuracy tracking and weapon testing
 - Offline Bot Skirmish with three AI opponents, cover seeking, patrol movement, shooting, player damage and respawns
 - Private FFA and TDM rooms: create a room and share its six-character invite code; configure player cap, kill limit and match length
@@ -87,3 +90,14 @@ Procedural industrial surface textures and arena dressing are generated at runti
 ## Current scope
 
 The repository is being developed on feat/shotclash-complete-game. This is an early playable foundation, not a claim that every planned weapon, map, mode, anti-cheat feature, or production deployment is complete.
+
+
+## Additional multiplayer modes
+
+The public Colyseus room types include three independent modes in addition to FFA and TDM:
+
+- **Gun Game:** every entrant starts with the same assault rifle. A kill advances the killer through the SMG, shotgun, sniper and pistol. Death does not reset progress; the first player to score a final-weapon elimination wins.
+- **Capture the Flag:** red and blue flags have home, carried and dropped states. Players can recover their own dropped flag, steal the opposing flag and score only when their own flag is home. Deaths and disconnects drop carried flags; captures return the stolen flag to its base.
+- **Hardpoint:** a map-specific objective rotates every 60 seconds. A team scores one point per full second of uncontested control. Contested or empty objectives do not score, and a control change restarts the partial scoring interval.
+
+Mode rules, objective locations, score limits and HUD snapshots are owned by server-side mode controllers. Clients display replicated state but cannot award points, advance weapons, move flags or choose objective rotations.

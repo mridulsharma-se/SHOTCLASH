@@ -9,6 +9,8 @@ import { findPrivateRoom, registerPrivateRoom, removePrivateRoom } from "./invit
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
+import { createServerGameMode } from "./modes/index.js";
+import type { GameModeContext, GameModeId, GameModeHudState, ModePlayer, ServerGameMode } from "../../shared/gameModes.js";
 
 class PlayerState extends Schema {
   declare sessionId: string;
@@ -120,6 +122,7 @@ class ArenaState extends Schema {
   declare maxPlayers: number;
   declare scoreLimit: number;
   declare mapId: string;
+  declare modeStateJson: string;
   declare winner: string;
   declare endReason: string;
   declare matchSummary: string;
@@ -140,6 +143,7 @@ class ArenaState extends Schema {
     this.maxPlayers = ARENA.maxPlayers;
     this.scoreLimit = ARENA.scoreLimit;
     this.mapId = "industrial";
+    this.modeStateJson = JSON.stringify({ mode: "standard" });
     this.winner = "";
     this.endReason = "";
     this.matchSummary = "";
@@ -161,6 +165,7 @@ defineTypes(ArenaState, {
   maxPlayers: "number",
   scoreLimit: "number",
   mapId: "string",
+  modeStateJson: "string",
   winner: "string",
   endReason: "string",
   matchSummary: "string",
@@ -175,7 +180,7 @@ type MatchEndPayload = {
   winner: string;
   reason: MatchEndReason;
   summary: string;
-  mode: "ffa" | "tdm";
+  mode: GameModeId;
   redScore: number;
   blueScore: number;
   finalScoreboard: Array<{
@@ -217,6 +222,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private privateRoom = false;
   private hostSessionId: string | null = null;
   private shuttingDown = false;
+  private modeController: ServerGameMode | null = null;
+  private modePublishAccumulatorMs = 0;
 
   async onCreate(options: {
     mode?: string;
@@ -230,16 +237,53 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       return Number.isFinite(parsed) ? clamp(parsed, min, max) : fallback;
     };
     this.autoDispose = true;
-    this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
+    const supportedModes: GameModeId[] = ["ffa", "tdm", "gungame", "ctf", "hardpoint"];
+    const requestedMode = typeof options?.mode === "string" && supportedModes.includes(options.mode as GameModeId)
+      ? options.mode as GameModeId
+      : "ffa";
+    if (options?.privateRoom === true && requestedMode !== "ffa" && requestedMode !== "tdm") {
+      throw new Error("Private rooms currently support FFA and Team Deathmatch only.");
+    }
+    this.state.mode = requestedMode;
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
     await this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
-    this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
+    this.scoreLimit = this.state.mode === "ctf" ? 3
+      : this.state.mode === "hardpoint" ? 100
+        : this.state.mode === "gungame" ? 5
+          : clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
     this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
     this.state.maxPlayers = this.maxClients;
     this.state.scoreLimit = this.scoreLimit;
     this.state.remainingSeconds = this.matchSeconds;
+    const modeContext: GameModeContext = {
+      mapId: this.state.mapId as ArenaMapId,
+      getPlayers: () => Array.from(this.state.players.values()).map((player) => this.toModePlayer(player)),
+      getPlayer: (sessionId) => {
+        const player = this.state.players.get(sessionId);
+        return player ? this.toModePlayer(player) : undefined;
+      },
+      setWeapon: (sessionId, weaponId) => {
+        const player = this.state.players.get(sessionId);
+        if (!player) return;
+        player.weaponId = weaponId;
+        player.ammo = WEAPONS[weaponId].magazine;
+        player.ammoByWeapon.set(weaponId, player.ammo);
+        this.reloading.delete(sessionId);
+        this.clients.find((candidate) => candidate.sessionId === sessionId)?.send("equipped", { weaponId });
+      },
+      addTeamScore: (team, points) => {
+        if (team === 0) this.state.redScore += points;
+        else this.state.blueScore += points;
+      },
+      broadcast: (type, payload) => this.broadcast(type, payload),
+      finish: (winner) => this.finishMatch("score_limit", winner)
+    };
+    this.modeController = this.state.mode === "ffa" || this.state.mode === "tdm"
+      ? null
+      : createServerGameMode(this.state.mode as GameModeId, modeContext, this.scoreLimit);
+    this.publishModeState();
     this.privateRoom = options?.privateRoom === true;
     if (this.privateRoom) {
       await this.setPrivate(true);
@@ -315,6 +359,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    this.modeController?.onPlayerJoin(this.toModePlayer(player));
+    this.publishModeState();
     this.lifeGeneration.set(client.sessionId, 0);
     player.serverTick = this.serverTick;
     this.lastReceivedInputSequence.set(client.sessionId, 0);
@@ -354,6 +400,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.reloadTimers.clear();
     this.pendingRespawns.clear();
     this.combatMessageWindows.clear();
+    this.modeController = null;
     try {
       await removePrivateRoom(this.roomId);
     } catch {
@@ -370,6 +417,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       player.vx = 0; player.vy = 0; player.vz = 0;
+      this.modeController?.onPlayerDisconnect(this.toModePlayer(player));
+      this.publishModeState();
       this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
     }
     void this.allowReconnection(client, MATCH.reconnectWindowSeconds).catch(() => undefined);
@@ -383,6 +432,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.lastInputAt.set(client.sessionId, 0);
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
+      this.publishModeState();
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
       if (this.state.phase === "finished") client.send("matchEnd", this.buildMatchEndPayload());
     }
@@ -391,9 +441,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   onLeave(client: Client): void {
     const player = this.state.players.get(client.sessionId);
     if (player) {
+      this.modeController?.onPlayerLeave(this.toModePlayer(player));
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });
     }
     this.state.players.delete(client.sessionId);
+    this.publishModeState();
     this.lastShotAt.delete(client.sessionId);
     this.lastShotSequence.delete(client.sessionId);
     this.playerHistory.delete(client.sessionId);
@@ -453,16 +505,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       b.kills - a.kills || a.deaths - b.deaths || a.name.localeCompare(b.name)
     );
 
-    let winner = "DRAW";
-    if (this.state.mode === "tdm") {
-      winner = this.state.redScore === this.state.blueScore
-        ? "DRAW"
-        : this.state.redScore > this.state.blueScore ? "RED TEAM" : "BLUE TEAM";
-    } else if (scoreboard[0]) {
-      winner = scoreboard[1] && scoreboard[1].kills === scoreboard[0].kills
-        ? "DRAW"
-        : scoreboard[0].name;
-    }
+    const winner = this.state.phase === "finished" && this.state.winner
+      ? this.state.winner
+      : this.determineTimeoutWinner(scoreboard);
 
     return {
       mode: this.state.mode,
@@ -510,8 +555,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     return true;
   }
 
+  private isTeamMode(): boolean {
+    return this.state.mode === "tdm" || this.state.mode === "ctf" || this.state.mode === "hardpoint";
+  }
+
   private assignTeam(): number {
-    if (this.state.mode !== "tdm") return this.state.players.size % 2;
+    if (!this.isTeamMode()) return this.state.players.size % 2;
     let red = 0;
     let blue = 0;
     for (const player of this.state.players.values()) {
@@ -521,8 +570,25 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     return red <= blue ? 0 : 1;
   }
 
+  private toModePlayer(player: PlayerState): ModePlayer {
+    return {
+      sessionId: player.sessionId,
+      name: player.name,
+      team: player.team === 1 ? 1 : 0,
+      x: player.x,
+      z: player.z,
+      health: player.health,
+      connected: player.connected
+    };
+  }
+
+  private publishModeState(): void {
+    const hud: GameModeHudState = this.modeController?.getHudState() ?? { mode: "standard" };
+    this.state.modeStateJson = JSON.stringify(hud);
+  }
+
   private findSafeSpawn(team: number, ignoreSessionId?: string): ArenaSpawn | null {
-    const isTdm = this.state.mode === "tdm";
+    const isTdm = this.isTeamMode();
     const candidates = getArenaSpawnCandidates(
       this.state.mapId as ArenaMapId,
       isTdm ? "tdm" : "ffa",
@@ -704,6 +770,12 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(sessionId, next.jumpWasDown);
     }
     this.capturePlayerHistory(now);
+    this.modeController?.tick(1000 / MOVEMENT.tickRate);
+    this.modePublishAccumulatorMs += 1000 / MOVEMENT.tickRate;
+    if (this.modePublishAccumulatorMs >= 250) {
+      this.modePublishAccumulatorMs %= 250;
+      this.publishModeState();
+    }
   }
 
   private handleEquip(client: Client, payload: unknown): void {
@@ -713,6 +785,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+    if (this.state.mode === "gungame") return;
     const requested = (payload as EquipPayload).weaponId;
     if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
     const weaponId = requested as WeaponId;
@@ -782,7 +855,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         const targetLife = this.lifeGeneration.get(target.sessionId) ?? 0;
         if (!targetSnapshot || !targetSnapshot.alive || targetSnapshot.lifeId !== targetLife) continue;
         if (target.spawnProtectionUntil > shotTimestamp) continue;
-        if (this.state.mode === "tdm" && targetSnapshot.team === shooterSnapshot.team) continue;
+        if (this.isTeamMode() && targetSnapshot.team === shooterSnapshot.team) continue;
 
         const distance = raySphereIntersection(
           origin, direction, targetSnapshot.hitboxCenter, targetSnapshot.hitboxRadius, weapon.range
@@ -838,12 +911,16 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       if (shooter.team === 0) this.state.redScore += 1;
       else this.state.blueScore += 1;
     }
+    this.modeController?.onPlayerDeath(this.toModePlayer(target));
+    this.modeController?.onElimination(this.toModePlayer(shooter), this.toModePlayer(target));
+    this.publishModeState();
     this.broadcast("feed", { attacker: shooter.name, victim: target.name, weapon: weaponLabel, kind: "kill" });
 
+    if (this.state.phase !== "live") return;
     if (this.state.mode === "tdm") {
       if (this.state.redScore >= this.scoreLimit) this.finishMatch("score_limit", "RED TEAM");
       else if (this.state.blueScore >= this.scoreLimit) this.finishMatch("score_limit", "BLUE TEAM");
-    } else if (shooter.kills >= this.scoreLimit) {
+    } else if (this.state.mode === "ffa" && shooter.kills >= this.scoreLimit) {
       this.finishMatch("score_limit", shooter.name);
     }
   }
@@ -933,6 +1010,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
     this.state.inviteCode = "";
     void removePrivateRoom(this.roomId).catch(() => undefined);
+    this.publishModeState();
     this.broadcast("matchEnd", this.buildMatchEndPayload());
     this.clock.setTimeout(() => {
       if (this.state.phase === "finished") void this.disconnect();
@@ -950,9 +1028,23 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       connected: boolean;
     }>
   ): string {
-    if (this.state.mode === "tdm") {
+    if (this.isTeamMode()) {
       if (this.state.redScore === this.state.blueScore) return "DRAW";
       return this.state.redScore > this.state.blueScore ? "RED TEAM" : "BLUE TEAM";
+    }
+    if (this.state.mode === "gungame") {
+      const hud = this.modeController?.getHudState();
+      if (hud?.mode === "gungame") {
+        const leader = hud.players[0];
+        const runnerUp = hud.players[1];
+        if (!leader) return "DRAW";
+        const leaderKills = scoreboard.find((row) => row.sessionId === leader.sessionId)?.kills ?? 0;
+        const runnerUpKills = runnerUp
+          ? scoreboard.find((row) => row.sessionId === runnerUp.sessionId)?.kills ?? 0
+          : -1;
+        if (runnerUp && leader.stage === runnerUp.stage && leaderKills === runnerUpKills) return "DRAW";
+        return leader.name;
+      }
     }
     const leader = scoreboard[0];
     if (!leader) return "DRAW";
@@ -965,7 +1057,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       winner: this.state.winner,
       reason: this.state.endReason as MatchEndReason,
       summary: this.state.matchSummary,
-      mode: this.state.mode === "tdm" ? "tdm" : "ffa",
+      mode: this.state.mode as GameModeId,
       redScore: this.state.redScore,
       blueScore: this.state.blueScore,
       finalScoreboard: Array.from(this.state.finalScoreboard).map((entry) => ({

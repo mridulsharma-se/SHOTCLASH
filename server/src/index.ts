@@ -214,6 +214,9 @@ const gameServer = new Server({
 
 gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
 gameServer.define("tdm", ArenaRoom).filterBy(["mapId"]);
+gameServer.define("gungame", ArenaRoom).filterBy(["mapId"]);
+gameServer.define("ctf", ArenaRoom).filterBy(["mapId"]);
+gameServer.define("hardpoint", ArenaRoom).filterBy(["mapId"]);
 gameServer.define("private", ArenaRoom);
 gameServer.define("party", PartyRoom);
 gameServer.define("party-ffa", PartyMatchRoom);

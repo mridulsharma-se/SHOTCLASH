@@ -3,6 +3,7 @@ import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import type { FlagHudState, GameModeHudState, GameModeId, SelectableGameModeId } from "../../shared/gameModes.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -42,6 +43,26 @@ type PartyInfo = {
   members: PartyMemberRow[];
 };
 type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };
+
+function parseModeHudState(value: unknown): GameModeHudState {
+  if (typeof value !== "string") return { mode: "standard" };
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== "object" || !("mode" in parsed)) return { mode: "standard" };
+    return parsed as GameModeHudState;
+  } catch {
+    return { mode: "standard" };
+  }
+}
+
+function isTeamGameMode(mode: SelectableGameModeId): boolean {
+  return mode === "tdm" || mode === "ctf" || mode === "hardpoint";
+}
+
+function flagStatusLabel(flag: FlagHudState): string {
+  if (flag.status === "carried") return "CARRIED · " + (flag.carrierName || "OPERATOR");
+  return flag.status.toUpperCase();
+}
 
 function readStoredString(key: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
@@ -96,8 +117,10 @@ export default function App() {
   const [hitMarker, setHitMarker] = useState(false);
   const [matchSeconds, setMatchSeconds] = useState(300);
   const [matchEnd, setMatchEnd] = useState("");
-  const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
-  const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
+  const [gameMode, setGameMode] = useState<SelectableGameModeId>("ffa");
+  const [activeMode, setActiveMode] = useState<SelectableGameModeId>("ffa");
+  const [modeHud, setModeHud] = useState<GameModeHudState>({ mode: "standard" });
+  const [localSessionId, setLocalSessionId] = useState("");
   const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [scoreLimit, setScoreLimit] = useState(20);
@@ -425,7 +448,7 @@ export default function App() {
         if (!inviteDetails) throw new Error("Private room details were not found.");
         room = await client.joinById(inviteDetails.roomId, { name: nickname, inviteCode: roomCode.trim().toUpperCase() });
       } else {
-        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode, mapId });
+        room = await client.joinOrCreate(gameMode, { name: nickname, mode: gameMode, mapId });
       }
       if (cancelled) {
         room.leave();
@@ -434,7 +457,9 @@ export default function App() {
       }
 
       roomRef.current = room;
-      setActiveMode(room.state.mode === "tdm" ? "tdm" : "ffa");
+      setActiveMode((room.state.mode || "ffa") as GameModeId);
+      setLocalSessionId(room.sessionId);
+      setModeHud(parseModeHudState(room.state.modeStateJson));
       setActiveRoomCode(privateAction === "public" || privateAction === "party" ? "" : (room.state.inviteCode || room.roomId));
       setActiveMaxPlayers(room.state.maxPlayers ?? 8);
       setRedScore(room.state.redScore ?? 0);
@@ -474,6 +499,7 @@ export default function App() {
         }
       };
 
+      let previousModeStateJson = room.state.modeStateJson ?? "";
       const boundPlayers = new Set<string>();
       const bindPlayer = (player: any, sessionId: string): void => {
         if (boundPlayers.has(sessionId)) return;
@@ -551,6 +577,11 @@ export default function App() {
         if (privateAction !== "public" && inviteCode) setActiveRoomCode(inviteCode);
         const nextMaxPlayers = room?.state.maxPlayers ?? 8;
         setActiveMaxPlayers((current) => current === nextMaxPlayers ? current : nextMaxPlayers);
+        const nextModeStateJson = room?.state.modeStateJson ?? "";
+        if (nextModeStateJson !== previousModeStateJson) {
+          previousModeStateJson = nextModeStateJson;
+          setModeHud(parseModeHudState(nextModeStateJson));
+        }
 
         const phase = room?.state.phase;
         if (phase === "starting") {
@@ -782,6 +813,8 @@ export default function App() {
     setIsBooting(false);setIsLaunching(false);setShowSettings(false);
     setRedScore(0);
     setBlueScore(0);
+    setModeHud({ mode: "standard" });
+    setLocalSessionId("");
     setTrainingStats({
       score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30,
       weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
@@ -796,7 +829,7 @@ export default function App() {
     setShowScoreboard(false);
   };
 
-  const beginMatch = (action: "public" | "create" | "join" | "party", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
+  const beginMatch = (action: "public" | "create" | "join" | "party", mode: SelectableGameModeId): void => {
     if (launchLock.current) return;
     const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
@@ -821,16 +854,20 @@ export default function App() {
   const enterArena = (): void => beginMatch("public", gameMode);
 
   const createPrivateRoom = (): void => {
-    if (gameMode === "practice" || gameMode === "bots") {
-      setError("Private rooms are available for FFA and Team Deathmatch.");
+    if (gameMode !== "ffa" && gameMode !== "tdm") {
+      setError("Private rooms currently support FFA and Team Deathmatch only.");
       return;
     }
-    beginMatch("create", gameMode === "tdm" ? "tdm" : "ffa");
+    beginMatch("create", gameMode);
   };
 
   const joinPrivateRoom = (): void => beginMatch("join", "ffa");
 
   const createParty = async (): Promise<void> => {
+    if (gameMode !== "ffa" && gameMode !== "tdm") {
+      setError("Party matchmaking currently supports FFA and Team Deathmatch.");
+      return;
+    }
     if (partyBusy || partyRoomRef.current) return;
     const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
@@ -937,6 +974,8 @@ export default function App() {
     setActiveRoomCode("");
     setPrivateAction("public");
     setActiveMode("ffa");
+    setModeHud({ mode: "standard" });
+    setLocalSessionId("");
     setIsPaused(false);
     setIsBooting(false);
     setIsLaunching(false);
@@ -968,6 +1007,16 @@ export default function App() {
   const menuStatusText = isLocalMode ? "LOCAL · NO SERVER REQUIRED"
     : serverStatus === "online" ? "SERVER ONLINE"
       : serverStatus === "offline" ? "SERVER UNAVAILABLE" : "CHECKING SERVER";
+  const teamModeActive = isTeamGameMode(activeMode);
+  const activeModeLabel = activeMode === "tdm" ? "TEAM DEATHMATCH"
+    : activeMode === "gungame" ? "GUN GAME"
+      : activeMode === "ctf" ? "CAPTURE THE FLAG"
+        : activeMode === "hardpoint" ? "HARDPOINT"
+          : activeMode === "practice" ? "TRAINING RANGE"
+            : activeMode === "bots" ? "BOT SKIRMISH · " + botDifficulty : "FREE FOR ALL";
+  const localGunGameProgress = modeHud.mode === "gungame"
+    ? modeHud.players.find((player) => player.sessionId === localSessionId)
+    : undefined;
   const partySessionId = partyRoomRef.current?.sessionId ?? "";
   const ownPartyMember = partyInfo?.members.find((member) => member.sessionId === partySessionId);
   const isPartyLeader = Boolean(partyInfo && partyInfo.leaderSessionId === partySessionId);
@@ -981,8 +1030,8 @@ export default function App() {
         <div className="game-vignette" />
         <header className="hud-top">
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
-          <div className="match-clock"><span className="live-dot" /> {activeMode === "practice" || activeMode === "bots" ? "LOCAL" : formattedTime} <small>{activeMode === "tdm" ? "TEAM DEATHMATCH" : activeMode === "practice" ? "TRAINING RANGE" : activeMode === "bots" ? "BOT SKIRMISH · " + botDifficulty : "FREE FOR ALL"}</small></div>
-          {activeMode === "tdm" && <div className="hud-team-score"><b className="red-score">RED {redScore}</b><span>—</span><b className="blue-score">BLUE {blueScore}</b></div>}
+          <div className="match-clock"><span className="live-dot" /> {activeMode === "practice" || activeMode === "bots" ? "LOCAL" : formattedTime} <small>{activeModeLabel}</small></div>
+          {teamModeActive && <div className="hud-team-score"><b className="red-score">RED {redScore}</b><span>—</span><b className="blue-score">BLUE {blueScore}</b></div>}
           <div className="hud-actions">
             {activeRoomCode && <button className="room-code-button" title="Copy private invite code" aria-label={"Copy room code " + activeRoomCode} onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button>}
             {gamepadStatus&&<span className="gamepad-pill" title={gamepadStatus}>GAMEPAD READY</span>}
@@ -1009,6 +1058,30 @@ export default function App() {
             <div><span>{activeMode === "bots" ? "BOT KILLS" : "SCORE"}</span><b>{activeMode === "bots" ? trainingStats.botKills : trainingStats.score.toString().padStart(4, "0")}</b></div>
             <div><span>{activeMode === "bots" ? "BOTS ALIVE" : "HITS"}</span><b>{activeMode === "bots" ? trainingStats.botsAlive : trainingStats.hits + " / " + trainingStats.shots}</b></div>
             <div><span>{activeMode === "bots" ? "DEATHS" : "ACCURACY"}</span><b>{activeMode === "bots" ? trainingStats.deaths : trainingStats.accuracy + "%"}</b></div>
+          </div>
+        )}
+
+        {activeMode === "gungame" && modeHud.mode === "gungame" && localGunGameProgress && (
+          <div className="mode-objective-readout gun-game-readout">
+            <div><span>WEAPON STAGE</span><b>{localGunGameProgress.stage + 1} / {modeHud.weaponOrder.length}</b></div>
+            <div><span>CURRENT WEAPON</span><b>{WEAPONS[localGunGameProgress.weaponId].label}</b></div>
+            <div><span>NEXT</span><b>{modeHud.weaponOrder[localGunGameProgress.stage + 1] ? WEAPONS[modeHud.weaponOrder[localGunGameProgress.stage + 1]!].label : "FINAL ELIMINATION"}</b></div>
+          </div>
+        )}
+
+        {activeMode === "ctf" && modeHud.mode === "ctf" && (
+          <div className="mode-objective-readout ctf-readout">
+            <div><span>RED FLAG</span><b>{flagStatusLabel(modeHud.flags.red)} · {Math.round(modeHud.flags.red.x)},{Math.round(modeHud.flags.red.z)}</b></div>
+            <div><span>BLUE FLAG</span><b>{flagStatusLabel(modeHud.flags.blue)} · {Math.round(modeHud.flags.blue.x)},{Math.round(modeHud.flags.blue.z)}</b></div>
+            <div><span>CAPTURES</span><b>{redScore} — {blueScore} / {modeHud.captureLimit}</b></div>
+          </div>
+        )}
+
+        {activeMode === "hardpoint" && modeHud.mode === "hardpoint" && (
+          <div className="mode-objective-readout hardpoint-readout">
+            <div><span>HARDPOINT {modeHud.pointIndex + 1} / {modeHud.pointCount}</span><b>{modeHud.pointName} · {Math.round(modeHud.x)},{Math.round(modeHud.z)}</b></div>
+            <div><span>ROTATES IN</span><b>{modeHud.secondsUntilRotation}s</b></div>
+            <div><span>CONTROL</span><b>{modeHud.contested ? "CONTESTED" : modeHud.controllingTeam === null ? "NEUTRAL" : modeHud.controllingTeam === 0 ? "RED CONTROL" : "BLUE CONTROL"}</b></div>
           </div>
         )}
 
@@ -1039,7 +1112,7 @@ export default function App() {
           <section className="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
             <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
-            <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
+            <div className="ammo-caption">{activeMode === "gungame" ? "ELIMINATIONS ADVANCE YOUR WEAPON" : "1–5 SWITCH WEAPON · R RELOAD"}</div>
           </section>
         </div>
 
@@ -1050,7 +1123,7 @@ export default function App() {
                 <div><span className="eyebrow">LIVE MATCH</span><h2>ARENA SCOREBOARD</h2></div>
                 <span className="player-count">{players.length} / {activeMaxPlayers} PLAYERS</span>
               </div>
-              {activeMode === "tdm" && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
+              {teamModeActive && <div className="team-scoreline"><b>RED {redScore}</b><b>BLUE {blueScore}</b></div>}
               <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
               {players.map((player) => (
                 <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
@@ -1092,7 +1165,7 @@ export default function App() {
             <section className="match-end-panel" role="dialog" aria-modal="true" aria-labelledby="match-end-title">
               <span className="eyebrow">MATCH COMPLETE</span>
               <h2 id="match-end-title">{matchEnd}</h2>
-              {activeMode === "tdm" ? (
+              {teamModeActive ? (
                 <div className="final-score"><b className="red-score">RED <strong>{redScore}</strong></b><b className="blue-score">BLUE <strong>{blueScore}</strong></b></div>
               ) : (
                 <div className="final-score"><b>KILLS <strong>{kills}</strong></b><b>DEATHS <strong>{deaths}</strong></b></div>
@@ -1169,6 +1242,9 @@ export default function App() {
             <div className="mode-options" role="group" aria-label="Choose game mode">
               <button className={gameMode === "ffa" ? "selected" : ""} aria-pressed={gameMode === "ffa"} onClick={() => setGameMode("ffa")}><strong>FFA</strong><small>Every operator for themselves</small></button>
               <button className={gameMode === "tdm" ? "selected" : ""} aria-pressed={gameMode === "tdm"} onClick={() => setGameMode("tdm")}><strong>TDM</strong><small>Two teams. One scoreline.</small></button>
+              <button className={gameMode === "gungame" ? "selected" : ""} aria-pressed={gameMode === "gungame"} onClick={() => setGameMode("gungame")}><strong>GUN GAME</strong><small>Eliminations advance your weapon</small></button>
+              <button className={gameMode === "ctf" ? "selected" : ""} aria-pressed={gameMode === "ctf"} onClick={() => setGameMode("ctf")}><strong>CTF</strong><small>Steal the flag. Bring it home.</small></button>
+              <button className={gameMode === "hardpoint" ? "selected" : ""} aria-pressed={gameMode === "hardpoint"} onClick={() => setGameMode("hardpoint")}><strong>HARDPOINT</strong><small>Hold the rotating objective</small></button>
               <button className={gameMode === "practice" ? "selected" : ""} aria-pressed={gameMode === "practice"} onClick={() => setGameMode("practice")}><strong>PRACTICE</strong><small>Targets and weapon drills</small></button>
               <button className={gameMode === "bots" ? "selected" : ""} aria-pressed={gameMode === "bots"} onClick={() => setGameMode("bots")}><strong>BOT SKIRMISH</strong><small>Three offline opponents</small></button>
             </div>
@@ -1192,7 +1268,8 @@ export default function App() {
           <div className="card-foot"><span><i /> PUBLIC ARENA</span><span>UP TO 8 PLAYERS</span></div>
           <div className="private-tools">
             <div className="private-section-heading"><span>PRIVATE MATCH</span><small>HOST A ROOM OR JOIN BY CODE</small></div>
-            <button className="private-create" onClick={createPrivateRoom} disabled={isLaunching || isLocalMode}>CREATE PRIVATE {gameMode === "tdm" ? "TDM" : "FFA"} ROOM <b>↗</b></button>
+            <button className="private-create" onClick={createPrivateRoom} disabled={isLaunching || isLocalMode || (gameMode !== "ffa" && gameMode !== "tdm")}>CREATE PRIVATE {gameMode === "tdm" ? "TDM" : "FFA"} ROOM <b>↗</b></button>
+            {gameMode !== "ffa" && gameMode !== "tdm" && !isLocalMode && <small className="private-mode-note">PRIVATE ROOMS SUPPORT FFA AND TDM. THIS MODE USES PUBLIC MATCHMAKING.</small>}
             <div className="private-join">
               <input aria-label="Six-character private invite code" maxLength={6} disabled={isLaunching} value={roomCode} onChange={(event) => setRoomCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="6-CHARACTER INVITE CODE" />
               <button onClick={joinPrivateRoom} disabled={isLaunching || roomCode.length !== 6}>JOIN</button>
@@ -1222,7 +1299,7 @@ export default function App() {
             </div>
             {!partyInfo ? (
               <>
-                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode || serverStatus !== "online"}>
+                <button className="party-create-button" onClick={() => void createParty()} disabled={partyBusy || isLaunching || isLocalMode || serverStatus !== "online" || (gameMode !== "ffa" && gameMode !== "tdm")}>
                   {partyBusy ? "CONNECTING..." : "CREATE PARTY"} <b>+</b>
                 </button>
                 <div className="party-join-row">

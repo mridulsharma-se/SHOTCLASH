@@ -82,3 +82,20 @@ Multiple replicas require the same REDIS_URL on every process, SHOTCLASH_REPLICA
 Colyseus handles SIGTERM and SIGINT. The server marks readiness false before draining; Colyseus excludes the process from matchmaking and locks its rooms. Each room sends a shutdown summary to connected clients, stops accepting gameplay actions, retains the scoreboard during an eight-second drain window, then disconnects. Colyseus subsequently disposes rooms and closes the transport. Match state is not durably persisted: the summary is delivered to connected clients, not written to a database.
 
 See DEPLOYMENT.md for the operational configuration and reverse-proxy example.
+
+
+## Multiplayer game-mode architecture
+
+The public arena server shares one room lifecycle, movement simulation, combat validation, respawn pipeline and scoreboard across FFA, TDM and the additional objective modes. Mode-specific rules are isolated behind the typed `ServerGameMode` contract in `shared/gameModes.ts`.
+
+- `GameModeContext` exposes read-only player snapshots plus narrowly scoped server operations for equipping a weapon, awarding team points, broadcasting an objective event and finishing a match.
+- `ArenaRoom` owns authentication, team assignment, spawn protection, combat, reconnection, respawns, match timing and replication. It invokes mode lifecycle hooks for joins, disconnects, leaves, deaths, eliminations and live simulation ticks.
+- `GunGameMode` owns the weapon ladder and per-session progression. The server rejects manual weapon changes while this mode is active.
+- `CaptureTheFlagMode` owns flag state transitions, pickup/return/drop rules and capture validation. A capture is accepted only when the carrier reaches their base while their own flag is home.
+- `HardpointMode` owns map-specific objective locations, 60-second rotations, contested-state detection and uncontested one-point-per-second scoring. Partial hold time resets when control is lost or changes teams.
+- Mode HUD snapshots are serialized to `ArenaState.modeStateJson`; clients render them but cannot mutate objective state or scores.
+
+Add future maps by providing their typed CTF bases and Hardpoint locations in `shared/gameModes.ts`. FFA and TDM continue using the existing room rules and are not reimplemented by the new controllers.
+
+
+Game-mode integration tests wait for the first replicated room state and the LIVE match phase before issuing movement or combat inputs. This keeps the tests aligned with the server-owned countdown and avoids treating the asynchronous initial Colyseus state patch as an already available object.

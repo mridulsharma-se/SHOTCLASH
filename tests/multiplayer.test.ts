@@ -127,6 +127,9 @@ describe("Colyseus multiplayer rooms", () => {
     });
     gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
     gameServer.define("tdm", ArenaRoom).filterBy(["mapId"]);
+    gameServer.define("gungame", ArenaRoom).filterBy(["mapId"]);
+    gameServer.define("ctf", ArenaRoom).filterBy(["mapId"]);
+    gameServer.define("hardpoint", ArenaRoom).filterBy(["mapId"]);
     gameServer.define("private", ArenaRoom);
     await gameServer.listen(port);
     serverUrl = "http://127.0.0.1:" + port;
@@ -823,5 +826,75 @@ describe("Colyseus multiplayer rooms", () => {
       await room?.leave();
     }
   }, 15000);
+
+  it("starts Gun Game players on one server-selected weapon and rejects manual switching", async () => {
+    const clientA = new Client(serverUrl);
+    const clientB = new Client(serverUrl);
+    let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
+    let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    try {
+      roomA = await clientA.joinOrCreate("gungame", { name: "LadderOne", mode: "gungame", mapId: "industrial" });
+      roomB = await clientB.joinOrCreate("gungame", { name: "LadderTwo", mode: "gungame", mapId: "industrial" });
+      const state = roomA.state as any;
+      await waitFor(() => state.players.size === 2);
+      await waitForLive(roomA);
+      expect(state.mode).toBe("gungame");
+      expect(state.players.get(roomA.sessionId)?.weaponId).toBe("assaultRifle");
+      expect(state.players.get(roomB.sessionId)?.weaponId).toBe("assaultRifle");
+      roomA.send("equip", { weaponId: "sniper" });
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      expect(state.players.get(roomA.sessionId)?.weaponId).toBe("assaultRifle");
+      expect(JSON.parse(state.modeStateJson).mode).toBe("gungame");
+    } finally {
+      await roomA?.leave();
+      await roomB?.leave();
+    }
+  }, 20000);
+
+  it("balances Capture the Flag teams and synchronizes both home flags", async () => {
+    const clients = [new Client(serverUrl), new Client(serverUrl), new Client(serverUrl)];
+    const rooms: any[] = [];
+    try {
+      for (let index = 0; index < clients.length; index += 1) {
+        rooms.push(await clients[index]!.joinOrCreate("ctf", {
+          name: "Flag" + index, mode: "ctf", mapId: "cargo"
+        }));
+      }
+      const state = rooms[0]!.state as any;
+      await waitFor(() => state.players.size === 3);
+      const teams = Array.from(state.players.values()).map((player: any) => player.team);
+      expect(teams.filter((team: number) => team === 0)).toHaveLength(2);
+      expect(teams.filter((team: number) => team === 1)).toHaveLength(1);
+      const hud = JSON.parse(state.modeStateJson);
+      expect(hud.mode).toBe("ctf");
+      expect(hud.flags.red.status).toBe("home");
+      expect(hud.flags.blue.status).toBe("home");
+    } finally {
+      for (const room of rooms) await room?.leave();
+    }
+  }, 20000);
+
+  it("awards Hardpoint score from server-validated player presence", async () => {
+    const client = new Client(serverUrl);
+    let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
+    try {
+      const hardpointRoom = await client.joinOrCreate("hardpoint", { name: "Controller", mode: "hardpoint", mapId: "industrial" });
+      room = hardpointRoom;
+      await waitFor(() => (hardpointRoom.state as any)?.players?.size === 1);
+      const state = hardpointRoom.state as any;
+      await waitForLive(hardpointRoom);
+      const player = state.players.get(hardpointRoom.sessionId);
+      expect(player.team).toBe(0);
+      await movePlayerTo(hardpointRoom, hardpointRoom.sessionId, -24, 0, 0);
+      await waitFor(() => state.redScore >= 1, 7000);
+      await waitFor(() => JSON.parse(state.modeStateJson).controllingTeam === 0, 2000);
+      expect(state.blueScore).toBe(0);
+      const hud = JSON.parse(state.modeStateJson);
+      expect(hud.mode).toBe("hardpoint");
+      expect(hud.controllingTeam).toBe(0);
+    } finally {
+      await room?.leave();
+    }
+  }, 25000);
 
 });
