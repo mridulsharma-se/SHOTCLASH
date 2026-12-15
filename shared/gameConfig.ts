@@ -87,6 +87,24 @@ export const ARENA = {
   tickRate: 20
 } as const;
 
+
+export const MOVEMENT = {
+  tickRate: 60,
+  fixedDeltaSeconds: 1 / 60,
+  walkSpeed: 6.3,
+  sprintSpeed: 9.1,
+  acceleration: 14,
+  deceleration: 18,
+  airAcceleration: 6,
+  gravity: 19.5,
+  jumpVelocity: 6.6,
+  groundY: 0.92,
+  inputTimeoutMs: 220,
+  maxSequenceGap: 4096,
+  maxInputHistory: 512,
+  remoteInterpolationDelayMs: 100
+} as const;
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

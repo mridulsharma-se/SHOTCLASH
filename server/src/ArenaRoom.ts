@@ -1,8 +1,9 @@
 import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
-import { ARENA, WEAPONS, clamp, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { ARENA, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { neutralMovementInput, parseMovementInput, simulateMovementStep, type MovementInput } from "../../shared/movement.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
-import { getArenaBlockers, getArenaSpawn, isPlayerPositionBlocked, type ArenaAabb } from "../../shared/arenaGeometry.js";
+import { getArenaBlockers, getArenaSpawn, type ArenaAabb } from "../../shared/arenaGeometry.js";
 import { registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
 
 class PlayerState extends Schema {
@@ -12,6 +13,9 @@ class PlayerState extends Schema {
   declare y: number;
   declare z: number;
   declare yaw: number;
+  declare vx: number; declare vy: number; declare vz: number;
+  declare grounded: boolean; declare jumpHeld: boolean;
+  declare lastProcessedInput: number; declare serverTick: number;
   declare health: number;
   declare ammo: number;
   declare ammoByWeapon: MapSchema<number>;
@@ -29,6 +33,9 @@ class PlayerState extends Schema {
     this.y = 0.92;
     this.z = 0;
     this.yaw = 0;
+    this.vx = 0; this.vy = 0; this.vz = 0;
+    this.grounded = true; this.jumpHeld = false;
+    this.lastProcessedInput = 0; this.serverTick = 0;
     this.health = 100;
     this.ammo = WEAPONS.assaultRifle.magazine;
     this.ammoByWeapon = new MapSchema<number>();
@@ -47,6 +54,9 @@ defineTypes(PlayerState, {
   y: "number",
   z: "number",
   yaw: "number",
+  vx: "number", vy: "number", vz: "number",
+  grounded: "boolean", jumpHeld: "boolean",
+  lastProcessedInput: "number", serverTick: "number",
   health: "number",
   ammo: "number",
   ammoByWeapon: { map: "number" },
@@ -97,16 +107,20 @@ defineTypes(ArenaState, {
   mapId: "string"
 });
 
-type MovePayload = { x: number; y: number; z: number; yaw: number };
+type MovementInputPayload = MovementInput;
 type AimPayload = { yaw: number; pitch: number };
 type EquipPayload = { weaponId?: unknown };
 
 export class ArenaRoom extends Room<{ state: ArenaState }> {
   state = new ArenaState();
   maxClients: number = ARENA.maxPlayers;
-  maxMessagesPerSecond = 60;
+  maxMessagesPerSecond = 120;
   private readonly lastShotAt = new Map<string, number>();
-  private readonly lastMoveAt = new Map<string, number>();
+  private readonly lastInputAt = new Map<string, number>();
+  private readonly lastReceivedInputSequence = new Map<string, number>();
+  private readonly activeInputs = new Map<string, MovementInput>();
+  private readonly jumpWasDown = new Map<string, boolean>();
+  private serverTick = 0;
   private readonly reloading = new Set<string>();
   private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
   private scoreLimit: number = ARENA.scoreLimit;
@@ -143,8 +157,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         matchSeconds: this.matchSeconds
       });
     }
-    this.onMessage("move", (client, payload: MovePayload) => {
-      this.handleMove(client, payload);
+    this.onMessage("input", (client, payload: MovementInputPayload) => {
+      this.handleInput(client, payload);
     });
     this.onMessage("shoot", (client, payload: AimPayload) => {
       this.handleShoot(client, payload);
@@ -155,6 +169,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.onMessage("equip", (client, payload: EquipPayload) => {
       this.handleEquip(client, payload);
     });
+
+    this.clock.setInterval(() => this.simulateMovementTick(), 1000 / MOVEMENT.tickRate);
 
     this.clock.setInterval(() => {
       if (this.state.phase !== "live") return;
@@ -204,7 +220,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
-    this.lastMoveAt.set(client.sessionId, Date.now());
+    player.serverTick = this.serverTick;
+    this.lastReceivedInputSequence.set(client.sessionId, 0);
+    this.activeInputs.set(client.sessionId, neutralMovementInput(0, player.yaw));
+    this.lastInputAt.set(client.sessionId, Date.now());
+    this.jumpWasDown.set(client.sessionId, false);
     client.send("joined", { sessionId: client.sessionId });
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
   }
@@ -217,6 +237,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = false;
+      this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
+      this.lastInputAt.set(client.sessionId, 0);
+      this.jumpWasDown.set(client.sessionId, false);
+      player.jumpHeld = false;
       this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
     }
     void this.allowReconnection(client, 25);
@@ -226,6 +250,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const player = this.state.players.get(client.sessionId);
     if (player) {
       player.connected = true;
+      this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
+      this.lastInputAt.set(client.sessionId, 0);
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
     }
   }
@@ -237,7 +263,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
     this.state.players.delete(client.sessionId);
     this.lastShotAt.delete(client.sessionId);
-    this.lastMoveAt.delete(client.sessionId);
+    this.lastInputAt.delete(client.sessionId);
+    this.lastReceivedInputSequence.delete(client.sessionId);
+    this.activeInputs.delete(client.sessionId);
+    this.jumpWasDown.delete(client.sessionId);
     this.reloading.delete(client.sessionId);
   }
 
@@ -256,60 +285,54 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     );
   }
 
-  private handleMove(client: Client, payload: MovePayload): void {
+  private handleInput(client: Client, payload: MovementInputPayload): void {
     const player = this.state.players.get(client.sessionId);
-    if (!player || this.state.phase !== "live" || !payload || player.health <= 0) return;
-    const values = [payload.x, payload.y, payload.z, payload.yaw];
-    if (!values.every(Number.isFinite)) return;
+    if (!player || this.state.phase !== "live") return;
+    const input = parseMovementInput(payload);
+    if (!input) return;
+    const previousSequence = this.lastReceivedInputSequence.get(client.sessionId) ?? 0;
+    if (input.sequence <= previousSequence) return;
+    if (input.sequence - previousSequence > MOVEMENT.maxSequenceGap) return;
+    this.lastReceivedInputSequence.set(client.sessionId, input.sequence);
+    this.activeInputs.set(client.sessionId, input);
+    this.lastInputAt.set(client.sessionId, Date.now());
+  }
 
+  private simulateMovementTick(): void {
+    this.serverTick += 1;
     const now = Date.now();
-    const previousMoveAt = this.lastMoveAt.get(client.sessionId) ?? now - 50;
-    const elapsedSeconds = clamp((now - previousMoveAt) / 1000, 0.01, 0.2);
-    this.lastMoveAt.set(client.sessionId, now);
+    for (const player of this.state.players.values()) {
+      const sessionId = player.sessionId;
+      const receivedInput = this.activeInputs.get(sessionId);
+      const receivedSequence = this.lastReceivedInputSequence.get(sessionId) ?? player.lastProcessedInput;
+      if (receivedSequence > player.lastProcessedInput) player.lastProcessedInput = receivedSequence;
 
-    const dx = payload.x - player.x;
-    const dz = payload.z - player.z;
-    const horizontalDistance = Math.hypot(dx, dz);
-    const maxHorizontalDelta = 9.5 * elapsedSeconds + 0.08;
-    const horizontalScale = horizontalDistance > maxHorizontalDelta ? maxHorizontalDelta / horizontalDistance : 1;
-    const requestedVertical = payload.y - player.y;
-    const maxVerticalDelta = 6.8 * elapsedSeconds + 0.04;
-    const verticalDelta = clamp(requestedVertical, -maxVerticalDelta, maxVerticalDelta);
-    const speedClamped = horizontalDistance > maxHorizontalDelta || Math.abs(requestedVertical) > maxVerticalDelta;
-
-    const candidateX = clamp(player.x + dx * horizontalScale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
-    const candidateY = clamp(player.y + verticalDelta, 0.82, 2.25);
-    const candidateZ = clamp(player.z + dz * horizontalScale, -ARENA.halfExtent + 1, ARENA.halfExtent - 1);
-    let nextX = player.x;
-    let nextZ = player.z;
-    let nextY = candidateY;
-    const blocked = isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: candidateZ }, this.blockers);
-
-    if (!blocked) {
-      nextX = candidateX;
-      nextZ = candidateZ;
-    } else {
-      const xFirst = Math.abs(dx) >= Math.abs(dz);
-      if (xFirst) {
-        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: player.z }, this.blockers)) nextX = candidateX;
-        if (!isPlayerPositionBlocked({ x: nextX, y: candidateY, z: candidateZ }, this.blockers)) nextZ = candidateZ;
-      } else {
-        if (!isPlayerPositionBlocked({ x: player.x, y: candidateY, z: candidateZ }, this.blockers)) nextZ = candidateZ;
-        if (!isPlayerPositionBlocked({ x: candidateX, y: candidateY, z: nextZ }, this.blockers)) nextX = candidateX;
+      if (player.health <= 0) {
+        player.vx = 0; player.vy = 0; player.vz = 0;
+        player.grounded = true; player.jumpHeld = false;
+        this.jumpWasDown.set(sessionId, false);
+        player.serverTick = this.serverTick;
+        continue;
       }
-      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ }, this.blockers)) {
-        nextX = player.x;
-        nextZ = player.z;
-      }
-      if (isPlayerPositionBlocked({ x: nextX, y: candidateY, z: nextZ }, this.blockers)) nextY = player.y;
-    }
 
-    player.x = nextX;
-    player.y = nextY;
-    player.z = nextZ;
-    player.yaw = payload.yaw;
-    if (blocked || speedClamped) {
-      client.send("moveCorrection", { x: player.x, y: player.y, z: player.z, yaw: player.yaw });
+      const inputIsFresh = player.connected
+        && now - (this.lastInputAt.get(sessionId) ?? 0) <= MOVEMENT.inputTimeoutMs;
+      const input = inputIsFresh && receivedInput
+        ? receivedInput
+        : neutralMovementInput(player.lastProcessedInput, player.yaw);
+      const currentState = {
+        x: player.x, y: player.y, z: player.z,
+        vx: player.vx, vy: player.vy, vz: player.vz,
+        yaw: player.yaw, grounded: player.grounded,
+        jumpWasDown: this.jumpWasDown.get(sessionId) ?? player.jumpHeld
+      };
+      const next = simulateMovementStep(currentState, input, this.blockers, MOVEMENT.fixedDeltaSeconds);
+      player.x = next.x; player.y = next.y; player.z = next.z;
+      player.vx = next.vx; player.vy = next.vy; player.vz = next.vz;
+      player.yaw = next.yaw; player.grounded = next.grounded;
+      player.jumpHeld = next.jumpWasDown;
+      player.serverTick = this.serverTick;
+      this.jumpWasDown.set(sessionId, next.jumpWasDown);
     }
   }
 
@@ -387,8 +410,15 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       const current = this.state.players.get(targetSessionId);
       if (!current) return;
       const spawn = this.getSpawn(current.deaths + this.state.players.size, current.team);
-      current.x = spawn.x; current.y = 0.92; current.z = spawn.z;
+      current.x = spawn.x; current.y = MOVEMENT.groundY; current.z = spawn.z;
+      current.vx = 0; current.vy = 0; current.vz = 0;
+      current.grounded = true; current.jumpHeld = false;
+      current.lastProcessedInput = this.lastReceivedInputSequence.get(targetSessionId) ?? current.lastProcessedInput;
+      current.serverTick = this.serverTick;
       current.yaw = Math.atan2(spawn.x, spawn.z);
+      this.activeInputs.set(targetSessionId, neutralMovementInput(current.lastProcessedInput, current.yaw));
+      this.lastInputAt.set(targetSessionId, 0);
+      this.jumpWasDown.set(targetSessionId, false);
       current.health = 100;
       current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
       current.ammoByWeapon.set(current.weaponId, current.ammo);
