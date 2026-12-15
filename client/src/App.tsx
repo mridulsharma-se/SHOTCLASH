@@ -48,6 +48,7 @@ function readStoredNumber(key: string, fallback: number, min: number, max: numbe
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
+  const [gameSessionKey, setGameSessionKey] = useState(0);
   const [nickname, setNickname] = useState(() => readStoredString("shotclash.nickname", "Rookie").slice(0, 16));
   const [mouseSensitivity, setMouseSensitivity] = useState(() => readStoredNumber("shotclash.sensitivity", 0.0021, 0.0005, 0.005));
   const [masterVolume, setMasterVolume] = useState(() => readStoredNumber("shotclash.volume", 0.38, 0, 1));
@@ -518,7 +519,7 @@ export default function App() {
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
+  }, [screen, gameSessionKey, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
   useEffect(() => {
     engineRef.current?.setSensitivity(mouseSensitivity);
@@ -596,6 +597,7 @@ export default function App() {
     setGameMode(mode);
     setActiveMode(mode);
     setPrivateAction(action);
+    setGameSessionKey((current) => current + 1);
     setScreen("game");
   };
 
