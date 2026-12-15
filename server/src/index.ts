@@ -173,6 +173,7 @@ const gameServer = new Server({
             return room.name !== "private"
               && room.locked !== true
               && room.private !== true
+              && room.unlisted !== true
               && metadata?.isPublic === true
               && metadata.status !== "finished"
               && metadata.status !== "shutting-down"
@@ -185,6 +186,7 @@ const gameServer = new Server({
             maxClients: room.maxClients,
             locked: room.locked,
             private: room.private,
+            unlisted: room.unlisted,
             metadata: room.metadata
           }));
         response.setHeader("Cache-Control", "no-store");
