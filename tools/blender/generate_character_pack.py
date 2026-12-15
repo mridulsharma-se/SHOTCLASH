@@ -397,7 +397,7 @@ def build_character(team: str, output: Path):
         filepath=str(filepath),
         export_format="GLB",
         use_selection=True,
-        export_apply=True,
+        export_apply=False,
         export_animations=True,
         export_skins=True,
         export_nla_strips=True,
@@ -483,8 +483,15 @@ def validate_export(filepath: Path, team: str):
         raise RuntimeError(filepath.name + ": expected exactly one imported armature, got " + str(len(armatures)))
     if len(meshes) < 2:
         raise RuntimeError(filepath.name + ": expected separate body and carried-weapon meshes")
-    if any(not any(modifier.type == "ARMATURE" for modifier in mesh.modifiers) for mesh in meshes):
-        raise RuntimeError(filepath.name + ": one or more exported meshes are not armature-skinned")
+    unskinned_meshes = [
+        mesh.name
+        for mesh in meshes
+        if not any(modifier.type == "ARMATURE" for modifier in mesh.modifiers)
+    ]
+    if unskinned_meshes:
+        raise RuntimeError(
+            filepath.name + ": exported meshes are not armature-skinned: " + ", ".join(unskinned_meshes)
+        )
 
     rig = armatures[0]
     bone_names = sorted(bone.name for bone in rig.data.bones)
