@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { matchMaker } from "@colyseus/core";
+import { matchMaker, remoteRoomCall } from "@colyseus/core";
 import { ARENA, type ArenaMapId } from "../../shared/gameConfig.js";
 
 export type PartyMode = "ffa" | "tdm";
@@ -87,7 +87,7 @@ const defaultInviteCodeStore: PartyInviteCodeStore = {
 const defaultMatchmaker: PartyMatchmaker = {
   create: (roomName, options) => matchMaker.create(roomName, options),
   joinById: (roomId, options) => matchMaker.joinById(roomId, options),
-  lock: async (roomId) => { await matchMaker.lock?.(roomId); }
+  lock: async (roomId) => { await remoteRoomCall(roomId, "lock"); }
 };
 
 export class PartyServiceError extends Error {
