@@ -55,6 +55,14 @@ Three.js renders INDUSTRIAL-01 or CARGO-02 and the first-person weapons. The sel
 - `getArenaSpawnCandidates(mapId, mode, team)` in `shared/arenaGeometry.ts` supplies deterministic map-aware alternatives. The room validates each candidate against the matching blocker set and active-player separation before use; TDM candidates remain on mirrored team lanes.
 - Any future solid cover must be reflected in the rendered arena, the matching map AABBs, and a regression test. Decorative dressing remains non-collidable unless deliberately promoted to gameplay cover.
 
+## Between-match map voting
+
+A completed multiplayer round enters a 15-second server-owned ballot in the same Colyseus room. The available maps are sourced from the shared `ARENA_MAPS` registry. The server validates every vote, permits one vote per eligible session, replicates live counts, removes votes when players leave, and preserves votes through temporary reconnects. Players joining during the ballot are added as eligible voters and receive the current snapshot.
+
+The highest vote total wins. Tied positive totals are resolved with server-side cryptographic randomness; a ballot with no votes falls back to the least-recently-played map. Each room keeps a bounded recent-map history, orders ballot options by rotation priority, resets match scores and player spawns, updates public matchmaking and private-invite map metadata, and broadcasts the selected map. The client replaces only map-owned Three.js and Rapier resources, preserving the renderer, camera, weapon, network handlers and remote-player system.
+
+Register future maps in `shared/gameConfig.ts` under `ARENA_MAPS`. The lobby selector, vote ballot, server validation and rotation candidates derive from this registry. Each registered map must also provide a supported layout and matching collision/spawn data in `shared/arenaGeometry.ts`; a new unique layout additionally needs its corresponding arena renderer.
+
 ## Combat and offline modes
 
 The server owns weapon ammunition and cadence, checks hits against server-known player positions and shared blocker volumes, applies damage, and owns kills/deaths/respawns. A small Web Audio synthesizer creates local weapon reports, reload clicks, hit confirms, and footsteps. Remote shot events carry shooter position so clients can spatialize gunfire with Web Audio HRTF panners. The client simulates short-lived brass shell casings and impact sparks.
