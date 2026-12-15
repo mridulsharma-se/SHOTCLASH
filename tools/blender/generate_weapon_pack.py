@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import math
+import random
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -73,15 +74,54 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def make_wear_texture(name: str, color: tuple[float, float, float, float], seed: int):
+    """Create a small packed albedo tile with restrained machining grain and scuffs."""
+    size = 96
+    rng = random.Random(seed)
+    pixels = [0.0] * (size * size * 4)
+    for y in range(size):
+        for x in range(size):
+            factor = 1.0 + rng.uniform(-0.035, 0.035)
+            offset = (y * size + x) * 4
+            for channel in range(3):
+                pixels[offset + channel] = max(0.0, min(1.0, color[channel] * factor))
+            pixels[offset + 3] = 1.0
+    for _ in range(34):
+        x0, y0 = rng.randrange(size), rng.randrange(size)
+        dx, dy = rng.choice((-1, 0, 1)), rng.choice((-1, 0, 1))
+        for step in range(rng.randrange(4, 19)):
+            x, y = (x0 + dx * step) % size, (y0 + dy * step) % size
+            offset = (y * size + x) * 4
+            for channel in range(3):
+                pixels[offset + channel] = min(1.0, color[channel] * 1.22 + 0.035)
+    image = bpy.data.images.new(name, width=size, height=size, alpha=False, float_buffer=False)
+    image.pixels.foreach_set(pixels)
+    image.colorspace_settings.name = "sRGB"
+    image.pack()
+    return image
+
+
 def make_material(name: str, color: tuple[float, float, float, float],
                   metallic: float, roughness: float, emission: float = 0.0):
     material = bpy.data.materials.new(name)
     material.diffuse_color = color
     material.use_nodes = True
-    shader = material.node_tree.nodes.get("Principled BSDF")
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    shader = nodes.get("Principled BSDF")
     shader.inputs["Base Color"].default_value = color
     shader.inputs["Metallic"].default_value = metallic
     shader.inputs["Roughness"].default_value = roughness
+    if "SC / Optic glass" not in name:
+        seed = sum((index + 1) * ord(char) for index, char in enumerate(name))
+        image = make_wear_texture(f"{name} / embedded micro-wear", color, seed)
+        texture = nodes.new("ShaderNodeTexImage")
+        texture.name = f"{name} / packed albedo"
+        texture.label = "Embedded micro-wear / edge scuff"
+        texture.image = image
+        texture.interpolation = "Linear"
+        links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+        material["sc_embedded_albedo"] = image.name
     if emission > 0:
         shader.inputs["Emission Color"].default_value = color
         shader.inputs["Emission Strength"].default_value = emission
@@ -90,15 +130,15 @@ def make_material(name: str, color: tuple[float, float, float, float],
 
 def make_materials():
     return {
-        "graphite": make_material("SC / Graphite alloy", (0.035, 0.052, 0.064, 1), 0.82, 0.29),
-        "steel": make_material("SC / Brushed steel", (0.27, 0.34, 0.37, 1), 0.86, 0.24),
-        "polymer": make_material("SC / Reinforced polymer", (0.045, 0.061, 0.068, 1), 0.10, 0.84),
-        "orange": make_material("SC / Signal orange", (0.92, 0.22, 0.045, 1), 0.38, 0.38, 0.08),
-        "glass": make_material("SC / Optic glass", (0.035, 0.26, 0.32, 1), 0.58, 0.14, 0.12),
+        "graphite": make_material("SC / Brushed gunmetal", (0.035, 0.052, 0.064, 1), 0.86, 0.28),
+        "steel": make_material("SC / Machined anodized steel", (0.27, 0.34, 0.37, 1), 0.88, 0.23),
+        "polymer": make_material("SC / Matte reinforced polymer", (0.045, 0.061, 0.068, 1), 0.08, 0.82),
+        "rubber": make_material("SC / Tactical grip rubber", (0.014, 0.020, 0.024, 1), 0.02, 0.94),
+        "orange": make_material("SC / Signal orange", (0.92, 0.22, 0.045, 1), 0.35, 0.36, 0.06),
+        "glass": make_material("SC / Optic glass", (0.035, 0.26, 0.32, 1), 0.58, 0.14, 0.10),
         "brass": make_material("SC / Cartridge brass", (0.58, 0.34, 0.10, 1), 0.78, 0.26),
-        "shell": make_material("SC / Shell polymer", (0.48, 0.045, 0.025, 1), 0.18, 0.48),
+        "shell": make_material("SC / Polymer shell casing", (0.48, 0.045, 0.025, 1), 0.18, 0.48),
     }
-
 
 def add_box(name: str, dimensions: tuple[float, float, float],
             location: tuple[float, float, float], mat, bevel: float = 0.012,
