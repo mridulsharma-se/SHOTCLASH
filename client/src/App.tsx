@@ -162,6 +162,7 @@ export default function App() {
     refreshPartyInfo(room);
     room.state.onChange(() => refreshPartyInfo(room));
     room.onMessage("party:error", (payload: { message?: string }) => {
+      setPartyStatus("CONNECTED");
       setError(payload.message || "Party action could not be completed.");
     });
     room.onMessage("party:matchmakingError", (payload: { message?: string }) => {
@@ -187,6 +188,7 @@ export default function App() {
       };
       pendingPartyReservationRef.current = reservation;
       pendingPartyMatchRef.current = matchMeta;
+      setPartyStatus("IN MATCH");
       setGameMode(matchMeta.mode);
       setMapId(matchMeta.mapId);
       beginMatch("party", matchMeta.mode);
