@@ -96,3 +96,6 @@ The public arena server shares one room lifecycle, movement simulation, combat v
 - Mode HUD snapshots are serialized to `ArenaState.modeStateJson`; clients render them but cannot mutate objective state or scores.
 
 Add future maps by providing their typed CTF bases and Hardpoint locations in `shared/gameModes.ts`. FFA and TDM continue using the existing room rules and are not reimplemented by the new controllers.
+
+
+Game-mode integration tests wait for the first replicated room state and the LIVE match phase before issuing movement or combat inputs. This keeps the tests aligned with the server-owned countdown and avoids treating the asynchronous initial Colyseus state patch as an already available object.
