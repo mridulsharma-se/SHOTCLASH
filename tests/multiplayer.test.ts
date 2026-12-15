@@ -118,7 +118,7 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       room = await client.joinOrCreate("ffa", { name: "Runner", mode: "ffa" });
       const state = room.state as any;
-      await waitFor(() => state.players.size === 1);
+      await waitFor(() => state?.players?.size === 1);
       let corrections = 0;
       room.onMessage("moveCorrection", () => { corrections += 1; });
       for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -133,25 +133,29 @@ describe("Colyseus multiplayer rooms", () => {
   }, 20000);
 
   it("applies eight shotgun pellets while consuming one shell", async () => {
-    const clientA = new Client(serverUrl), clientB = new Client(serverUrl);
+    const clientA = new Client(serverUrl), clientB = new Client(serverUrl), clientC = new Client(serverUrl);
     let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
     let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
+    let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa" });
-      roomB = await clientB.joinOrCreate("ffa", { name: "Target", mode: "ffa" });
-      const stateA = roomA.state as any, stateB = roomB.state as any;
-      await waitFor(() => stateA.players.size === 2 && stateB.players.size === 2);
-      await Promise.all([
-        movePlayerTo(roomA, roomA.sessionId, 0, 10, 0),
-        movePlayerTo(roomB, roomB.sessionId, 0, 4, 0)
-      ]);
+      roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa" });
+      roomC = await clientC.joinOrCreate("ffa", { name: "Target", mode: "ffa" });
+      const stateA = roomA.state as any;
+      await waitFor(() => stateA?.players?.size === 3);
+      await movePlayerTo(roomC, roomC.sessionId, -12, -18, -Math.PI / 2);
+
       roomA.send("equip", { weaponId: "shotgun" });
       await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "shotgun");
-      roomA.send("shoot", { yaw: 0, pitch: 0 });
-      await waitFor(() => stateA.players.get(roomB!.sessionId)?.health < 100);
-      expect(stateA.players.get(roomB.sessionId)?.health).toBe(4);
+      roomA.send("shoot", { yaw: -Math.PI / 2, pitch: 0 });
+      await waitFor(() => stateA.players.get(roomC!.sessionId)?.health < 100);
+      expect(stateA.players.get(roomC.sessionId)?.health).toBe(4);
       expect(stateA.players.get(roomA.sessionId)?.ammo).toBe(5);
-    } finally { await roomA?.leave(); await roomB?.leave(); }
+    } finally {
+      await roomA?.leave();
+      await roomB?.leave();
+      await roomC?.leave();
+    }
   }, 25000);
 
   it("creates TDM teams and lets a second client join a private room by ID", async () => {
