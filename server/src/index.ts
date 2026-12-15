@@ -54,12 +54,17 @@ matchMaker.controller.getCorsHeaders = (headers) => {
 };
 
 const publicServerUrl = process.env.PUBLIC_SERVER_URL?.trim() || undefined;
-if (publicServerUrl) {
+const publicAddress = publicServerUrl ? (() => {
   const parsedPublicUrl = new URL(publicServerUrl);
   if (isProduction && parsedPublicUrl.protocol !== "https:") {
     throw new Error("PUBLIC_SERVER_URL must use https:// in production.");
   }
-}
+  if (parsedPublicUrl.username || parsedPublicUrl.password || parsedPublicUrl.search || parsedPublicUrl.hash) {
+    throw new Error("PUBLIC_SERVER_URL must not contain credentials, query parameters, or fragments.");
+  }
+  // Colyseus publicAddress is an advertised host/path, not a URL with a scheme.
+  return parsedPublicUrl.host + parsedPublicUrl.pathname.replace(/\/$/, "");
+})() : undefined;
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be an integer between 1 and 65535.");
 if (!Number.isInteger(replicaCount) || replicaCount < 1) throw new Error("SHOTCLASH_REPLICA_COUNT must be a positive integer.");
 if (replicaCount > 1 && !redisUrl) throw new Error("Multiple replicas require REDIS_URL for shared Colyseus presence, driver, and invite lookup.");
@@ -204,7 +209,7 @@ const gameServer = new Server({
     });
   },
   ...(redisUrl ? { presence: new RedisPresence(redisUrl), driver: new RedisDriver(redisUrl) } : {}),
-  ...(publicServerUrl ? { publicAddress: publicServerUrl } : {})
+  ...(publicAddress ? { publicAddress } : {})
 });
 
 gameServer.define("ffa", ArenaRoom).filterBy(["mapId"]);
