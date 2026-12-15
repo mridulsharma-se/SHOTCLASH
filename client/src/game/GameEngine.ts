@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import RAPIER from "@dimforge/rapier3d-compat";
+import type { WeaponId } from "../../../shared/gameConfig.js";
 
 export interface PlayerSnapshot {
   name: string;
@@ -14,6 +15,7 @@ export interface NetworkHandlers {
   onMove?: (position: { x: number; y: number; z: number; yaw: number }) => void;
   onShoot?: (aim: { yaw: number; pitch: number }) => void;
   onReload?: () => void;
+  onEquip?: (weaponId: WeaponId) => void;
 }
 
 interface RemotePlayer {
@@ -41,6 +43,7 @@ export class GameEngine {
   private yaw = 0;
   private pitch = 0;
   private sensitivity = 0.0021;
+  private weaponId: WeaponId = "assaultRifle";
   private lastNetworkAt = 0;
   private accumulator = 0;
   private shootFlashUntil = 0;
@@ -75,6 +78,11 @@ export class GameEngine {
     this.playerBody.setTranslation({ x: position.x, y: position.y, z: position.z }, true);
     this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     if (typeof position.yaw === "number") this.yaw = position.yaw;
+  }
+
+  setWeaponVisual(weaponId: WeaponId): void {
+    if (this.weaponId === weaponId) return;
+    this.buildWeapon(weaponId);
   }
 
   getAim(): { yaw: number; pitch: number } {
@@ -292,7 +300,19 @@ export class GameEngine {
     this.world.createCollider(capsule, this.playerBody);
   }
 
-  private buildWeapon(): void {
+  private buildWeapon(weaponId: WeaponId = this.weaponId): void {
+    if (this.weaponGroup) {
+      this.camera.remove(this.weaponGroup);
+      this.weaponGroup.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          const material = object.material;
+          if (Array.isArray(material)) material.forEach((item) => item.dispose());
+          else material.dispose();
+        }
+      });
+    }
+    this.weaponId = weaponId;
     this.weaponGroup = new THREE.Group();
     const gunBody = new THREE.MeshStandardMaterial({ color: 0x202a30, metalness: 0.72, roughness: 0.32 });
     const gunEdge = new THREE.MeshStandardMaterial({ color: 0x68777d, metalness: 0.78, roughness: 0.28 });
@@ -350,6 +370,26 @@ export class GameEngine {
     this.muzzleLight.position.copy(this.muzzleFlash.position);
     this.weaponGroup.add(this.muzzleLight);
 
+    if (weaponId === "sniper") {
+      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.34, 12), gunEdge);
+      scope.rotation.x = Math.PI / 2;
+      scope.position.set(0, 0.22, -0.42);
+      this.weaponGroup.add(scope);
+    } else if (weaponId === "shotgun") {
+      const secondBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.52, 10), gunEdge);
+      secondBarrel.rotation.x = Math.PI / 2;
+      secondBarrel.position.set(0.075, 0.015, -0.82);
+      this.weaponGroup.add(secondBarrel);
+    }
+
+    const scales: Record<WeaponId, [number, number, number]> = {
+      assaultRifle: [1, 1, 1],
+      sniper: [1.08, 1.08, 1.28],
+      shotgun: [1.18, 1.1, 1.08],
+      smg: [0.88, 0.9, 0.82],
+      pistol: [0.7, 0.72, 0.72]
+    };
+    this.weaponGroup.scale.set(...scales[weaponId]);
     this.weaponGroup.position.set(0.34, -0.29, -0.56);
     this.camera.add(this.weaponGroup);
     this.scene.add(this.camera);
@@ -409,6 +449,17 @@ export class GameEngine {
       }
     }
     if (event.code === "KeyR" && !event.repeat) this.handlers.onReload?.();
+    const weaponKeys: Record<string, WeaponId> = {
+      Digit1: "assaultRifle",
+      Digit2: "sniper",
+      Digit3: "shotgun",
+      Digit4: "smg",
+      Digit5: "pistol"
+    };
+    const selectedWeapon = weaponKeys[event.code];
+    if (selectedWeapon && !event.repeat) {
+      this.handlers.onEquip?.(selectedWeapon);
+    }
   };
 
   private handleKeyUp = (event: KeyboardEvent): void => {

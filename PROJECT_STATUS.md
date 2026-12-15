@@ -17,7 +17,8 @@ Last updated: 2026-12-16
 - [x] Colyseus room foundation with an eight-player cap and synchronized player state.
 - [x] Remote player interpolation and guest nicknames.
 - [x] Shared configuration for five planned weapon classes.
-- [x] Server-side rifle fire cadence, ammo, reload, ray/sphere hit checks, damage, kills, deaths and respawn foundation.
+- [x] Server-side weapon selection, per-weapon fire cadence/ammo/reload, spread, damage, kills, deaths and respawn.
+- [x] Server-side line-of-sight checks against shared industrial-arena blocker volumes.
 - [x] Match timer, kill limit, kill feed, hit marker and scoreboard.
 - [x] CI workflow, environment example, architecture and contribution docs.
 - [x] Unit tests for shared combat math.
@@ -27,7 +28,7 @@ Last updated: 2026-12-16
 - [x] GitHub Actions: dependency install, TypeScript typecheck, unit tests and production build passed (run 49636230782).
 - [ ] Two-browser multiplayer smoke test.
 - [ ] Server-simulated movement, map-occlusion hit validation and lag compensation.
-- [ ] Weapon selection and unique behavior for sniper, shotgun, SMG and pistol.
+- [ ] Shotgun multi-pellet behavior, weapon-specific recoil tuning, reload animations and polished per-weapon assets.
 - [ ] Team Deathmatch and private room codes.
 - [ ] Additional maps, polished character/weapon assets, audio and advanced effects.
 - [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.

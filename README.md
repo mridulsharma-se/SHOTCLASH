@@ -43,6 +43,7 @@ The client runs on port 5173. The Colyseus server runs on port 2567.
 - Left click — fire
 - Right click — aim
 - R — reload
+- 1–5 — switch weapons
 - Space — jump
 - Shift — sprint
 - Esc — release pointer lock

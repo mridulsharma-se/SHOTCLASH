@@ -23,7 +23,7 @@ Three.js renders a low-poly industrial arena and first-person weapon. Rapier sim
 
 ## Future expansion
 
-- Weapon selection and server-side weapon-specific validation.
+- Shotgun pellet patterns, per-weapon recoil, reload animations, and weapon balancing.
 - Team Deathmatch scoring and balanced teams.
 - Private room codes and matchmaking.
 - Map data separated from rendering and collision.

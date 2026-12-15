@@ -1,7 +1,8 @@
 import { Room, type Client } from "colyseus";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
-import { ARENA, WEAPONS, clamp } from "../../shared/gameConfig.js";
-import { directionFromYawPitch, raySphereIntersection } from "../../shared/combat.js";
+import { ARENA, WEAPONS, clamp, type WeaponId } from "../../shared/gameConfig.js";
+import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
+import { ARENA_BLOCKERS } from "../../shared/arenaGeometry.js";
 
 class PlayerState extends Schema {
   sessionId = "";
@@ -12,6 +13,7 @@ class PlayerState extends Schema {
   yaw = 0;
   health = 100;
   ammo = WEAPONS.assaultRifle.magazine;
+  weaponId = "assaultRifle";
   kills = 0;
   deaths = 0;
   team = 0;
@@ -26,6 +28,7 @@ defineTypes(PlayerState, {
   yaw: "number",
   health: "number",
   ammo: "number",
+  weaponId: "string",
   kills: "number",
   deaths: "number",
   team: "number"
@@ -49,9 +52,11 @@ defineTypes(ArenaState, {
 
 type MovePayload = { x: number; y: number; z: number; yaw: number };
 type AimPayload = { yaw: number; pitch: number };
+type EquipPayload = { weaponId?: unknown };
 
 export class ArenaRoom extends Room<ArenaState> {
   maxClients = ARENA.maxPlayers;
+  maxMessagesPerSecond = 60;
   private readonly lastShotAt = new Map<string, number>();
   private readonly reloading = new Set<string>();
 
@@ -68,6 +73,10 @@ export class ArenaRoom extends Room<ArenaState> {
 
     this.onMessage("reload", (client) => {
       this.handleReload(client);
+    });
+
+    this.onMessage("equip", (client, payload: EquipPayload) => {
+      this.handleEquip(client, payload);
     });
 
     this.clock.setInterval(() => {
@@ -134,7 +143,7 @@ export class ArenaRoom extends Room<ArenaState> {
 
   private handleMove(client: Client, payload: MovePayload): void {
     const player = this.state.players.get(client.sessionId);
-    if (!player || this.state.phase !== "live" || !payload) return;
+    if (!player || this.state.phase !== "live" || !payload || player.health <= 0) return;
 
     const values = [payload.x, payload.y, payload.z, payload.yaw];
     if (!values.every(Number.isFinite)) return;
@@ -152,28 +161,47 @@ export class ArenaRoom extends Room<ArenaState> {
     player.yaw = payload.yaw;
   }
 
+  private handleEquip(client: Client, payload: EquipPayload): void {
+    const player = this.state.players.get(client.sessionId);
+    if (!player || player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    const requested = payload?.weaponId;
+    if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
+
+    const weaponId = requested as WeaponId;
+    if (player.weaponId === weaponId) return;
+    player.weaponId = weaponId;
+    player.ammo = WEAPONS[weaponId].magazine;
+    client.send("equipped", { weaponId });
+    this.broadcast("feed", { text: player.name + " equipped " + WEAPONS[weaponId].label, kind: "weapon" });
+  }
+
   private handleShoot(client: Client, payload: AimPayload): void {
     const shooter = this.state.players.get(client.sessionId);
-    if (!shooter || this.state.phase !== "live" || this.reloading.has(client.sessionId)) return;
+    if (!shooter || this.state.phase !== "live" || shooter.health <= 0 || this.reloading.has(client.sessionId)) return;
     if (!payload || !Number.isFinite(payload.yaw) || !Number.isFinite(payload.pitch)) return;
 
+    const weapon = WEAPONS[shooter.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
     const now = Date.now();
-    const weapon = WEAPONS.assaultRifle;
     const previousShot = this.lastShotAt.get(client.sessionId) ?? 0;
     if (now - previousShot < weapon.fireIntervalMs || shooter.ammo <= 0) return;
 
     this.lastShotAt.set(client.sessionId, now);
     shooter.ammo -= 1;
-    client.send("shotAck", { ammo: shooter.ammo });
-    this.broadcast("shot", { sessionId: shooter.sessionId, yaw: payload.yaw, pitch: payload.pitch });
+    client.send("shotAck", { ammo: shooter.ammo, weaponId: weapon.id });
 
-    const yaw = payload.yaw;
-    const pitch = clamp(payload.pitch, -1.35, 1.35);
+    const yaw = payload.yaw + (Math.random() - 0.5) * weapon.spread;
+    const pitch = clamp(payload.pitch + (Math.random() - 0.5) * weapon.spread, -1.35, 1.35);
     const origin = { x: shooter.x, y: shooter.y + 0.52, z: shooter.z };
     const direction = directionFromYawPitch(yaw, pitch);
-    let nearest: PlayerState | null = null;
-    let nearestDistance = weapon.range;
 
+    let nearestBlocker = weapon.range;
+    for (const blocker of ARENA_BLOCKERS) {
+      const distance = rayAabbIntersection(origin, direction, blocker, weapon.range);
+      if (distance !== null && distance < nearestBlocker) nearestBlocker = distance;
+    }
+
+    let nearest: PlayerState | null = null;
+    let nearestDistance = nearestBlocker;
     for (const target of this.state.players.values()) {
       if (target.sessionId === shooter.sessionId || target.health <= 0) continue;
       const distance = raySphereIntersection(
@@ -188,6 +216,14 @@ export class ArenaRoom extends Room<ArenaState> {
         nearestDistance = distance;
       }
     }
+
+    this.broadcast("shot", {
+      sessionId: shooter.sessionId,
+      yaw: payload.yaw,
+      pitch: payload.pitch,
+      weaponId: weapon.id,
+      hit: nearest !== null
+    });
 
     if (!nearest) return;
 
@@ -216,21 +252,23 @@ export class ArenaRoom extends Room<ArenaState> {
       current.z = spawn.z;
       current.yaw = Math.atan2(spawn.x, spawn.z);
       current.health = 100;
-      current.ammo = weapon.magazine;
+      current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
       this.broadcast("respawn", { sessionId: current.sessionId });
     }, 1800);
   }
 
   private handleReload(client: Client): void {
     const player = this.state.players.get(client.sessionId);
-    if (!player || player.ammo === WEAPONS.assaultRifle.magazine || this.reloading.has(client.sessionId)) return;
+    if (!player || player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    const weapon = WEAPONS[player.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
+    if (player.ammo === weapon.magazine) return;
 
     this.reloading.add(client.sessionId);
-    this.broadcast("reload", { sessionId: client.sessionId });
+    this.broadcast("reload", { sessionId: client.sessionId, weaponId: weapon.id });
     this.clock.setTimeout(() => {
       const current = this.state.players.get(client.sessionId);
-      if (current) current.ammo = WEAPONS.assaultRifle.magazine;
+      if (current) current.ammo = WEAPONS[current.weaponId as WeaponId].magazine;
       this.reloading.delete(client.sessionId);
-    }, WEAPONS.assaultRifle.reloadMs);
+    }, weapon.reloadMs);
   }
 }

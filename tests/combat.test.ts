@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { directionFromYawPitch, raySphereIntersection } from "../shared/combat.js";
+import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../shared/combat.js";
+import { ARENA_BLOCKERS } from "../shared/arenaGeometry.js";
 
 describe("FPS combat math", () => {
   it("points down the negative Z axis at zero yaw and pitch", () => {
-    expect(directionFromYawPitch(0, 0)).toEqual({ x: -0, y: 0, z: -1 });
+    const direction = directionFromYawPitch(0, 0);
+    expect(direction.x).toBeCloseTo(0);
+    expect(direction.y).toBeCloseTo(0);
+    expect(direction.z).toBeCloseTo(-1);
   });
 
   it("finds a sphere directly in front of the shooter", () => {
@@ -35,6 +39,26 @@ describe("FPS combat math", () => {
       { x: 0, y: 0, z: -30 },
       1,
       20
+    );
+    expect(distance).toBeNull();
+  });
+
+  it("blocks shots behind an industrial arena wall", () => {
+    const distance = rayAabbIntersection(
+      { x: 0, y: 2, z: 0 },
+      { x: 0, y: 0, z: -1 },
+      ARENA_BLOCKERS[0],
+      100
+    );
+    expect(distance).toBe(29.4);
+  });
+
+  it("rejects rays that miss all blocker bounds", () => {
+    const distance = rayAabbIntersection(
+      { x: 0, y: 2, z: 0 },
+      { x: 0, y: 0, z: -1 },
+      ARENA_BLOCKERS[4],
+      100
     );
     expect(distance).toBeNull();
   });

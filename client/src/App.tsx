@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "colyseus.js";
 import { GameEngine, type PlayerSnapshot } from "./game/GameEngine.js";
+import { WEAPONS, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -26,6 +27,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [health, setHealth] = useState(100);
   const [ammo, setAmmo] = useState(30);
+  const [weaponId, setWeaponId] = useState<WeaponId>("assaultRifle");
   const [kills, setKills] = useState(0);
   const [deaths, setDeaths] = useState(0);
   const [players, setPlayers] = useState<PlayerRow[]>([]);
@@ -66,7 +68,8 @@ export default function App() {
       engine.setNetworkHandlers({
         onMove: (position) => room?.send("move", position),
         onShoot: (aim) => room?.send("shoot", aim),
-        onReload: () => room?.send("reload")
+        onReload: () => room?.send("reload"),
+        onEquip: (selectedWeapon) => room?.send("equip", { weaponId: selectedWeapon })
       });
 
       const refreshRows = (): void => {
@@ -110,6 +113,8 @@ export default function App() {
             previousHealth = player.health;
             setHealth(player.health);
             setAmmo(player.ammo);
+            setWeaponId(player.weaponId as WeaponId);
+            engine.setWeaponVisual(player.weaponId as WeaponId);
             setKills(player.kills);
             setDeaths(player.deaths);
           } else {
@@ -201,6 +206,7 @@ export default function App() {
     setPlayers([]);
     setHealth(100);
     setAmmo(30);
+    setWeaponId("assaultRifle");
     setKills(0);
     setDeaths(0);
     setMatchEnd("");
@@ -248,9 +254,9 @@ export default function App() {
             <div className="stat-line"><span>KILLS <b>{kills}</b></span><span>DEATHS <b>{deaths}</b></span></div>
           </section>
           <section className="weapon-panel">
-            <div className="weapon-name">VX-4 <span>CARBINE</span></div>
-            <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ 30</small></div>
-            <div className="ammo-caption">ASSAULT RIFLE · 5.56 MM</div>
+            <div className="weapon-name">{WEAPONS[weaponId].label}</div>
+            <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
+            <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
           </section>
         </div>
 
@@ -343,7 +349,7 @@ export default function App() {
       </section>
 
       <footer className="menu-footer">
-        <div className="controls-list"><span>CONTROLS</span><b>WASD <small>MOVE</small></b><b>MOUSE <small>AIM</small></b><b>LMB <small>FIRE</small></b><b>R <small>RELOAD</small></b><b>SPACE <small>JUMP</small></b></div>
+        <div className="controls-list"><span>CONTROLS</span><b>WASD <small>MOVE</small></b><b>MOUSE <small>AIM</small></b><b>LMB <small>FIRE</small></b><b>R <small>RELOAD</small></b><b>SPACE <small>JUMP</small></b><b>1–5 <small>WEAPON</small></b></div>
         <div className="footer-note">BUILT FOR THE WEB. MADE FOR THE CLASH.</div>
         <div className="version">SHOTCLASH © 2026</div>
       </footer>
