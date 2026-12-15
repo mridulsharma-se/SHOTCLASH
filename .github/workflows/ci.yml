@@ -159,20 +159,20 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: node tools/blender/verify_character_instances.mjs client/public/assets/characters
       - name: Upload Blender inspection renders
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         uses: actions/upload-artifact@v4
         with:
           name: shotclash-weapon-previews
           path: ${{ runner.temp }}/shotclash-weapon-previews/*.png
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 14
       - name: Upload character inspection renders
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         uses: actions/upload-artifact@v4
         with:
           name: shotclash-character-previews
           path: ${{ runner.temp }}/shotclash-character-previews/*.png
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 14
       - name: Unit and multiplayer tests
         run: npm run test

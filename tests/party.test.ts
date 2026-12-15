@@ -236,20 +236,20 @@ describe("Colyseus party rooms", () => {
     }
   }, 20000);
 
-  it("keeps two ready squads together in the same server-reserved match", async () => {
+  it("keeps two ready squads together and assigns TDM squads to opposing teams", async () => {
     const clients = Array.from({ length: 4 }, () => new Client(serverUrl));
     const partyRooms: Array<Room | undefined> = [];
     const matchRooms: Array<Room | undefined> = [];
     const reservations = new Map<number, any>();
 
     try {
-      const partyOne = await clients[0]!.create("party", { name: "Alpha", mode: "ffa", mapId: "industrial" });
+      const partyOne = await clients[0]!.create("party", { name: "Alpha", mode: "tdm", mapId: "industrial" });
       partyRooms[0] = partyOne;
       const codeOne = (partyOne.state as any).inviteCode as string;
       const wingOne = await clients[1]!.joinById(partyOne.roomId, { name: "Bravo", inviteCode: codeOne });
       partyRooms[1] = wingOne;
 
-      const partyTwo = await clients[2]!.create("party", { name: "Charlie", mode: "ffa", mapId: "industrial" });
+      const partyTwo = await clients[2]!.create("party", { name: "Charlie", mode: "tdm", mapId: "industrial" });
       partyRooms[2] = partyTwo;
       const codeTwo = (partyTwo.state as any).inviteCode as string;
       const wingTwo = await clients[3]!.joinById(partyTwo.roomId, { name: "Delta", inviteCode: codeTwo });
@@ -278,7 +278,15 @@ describe("Colyseus party rooms", () => {
       expect(matchRooms.every((room) => room?.roomId === matchRoomId)).toBe(true);
       await waitFor(() => (matchRooms[0]!.state as any).players.size === 4);
       expect((matchRooms[0]!.state as any).maxPlayers).toBe(8);
-      expect((matchRooms[0]!.state as any).mode).toBe("ffa");
+      expect((matchRooms[0]!.state as any).mode).toBe("tdm");
+      const players = (matchRooms[0]!.state as any).players;
+      const alphaTeam = players.get(partyOne.sessionId).team;
+      const bravoTeam = players.get(wingOne.sessionId).team;
+      const charlieTeam = players.get(partyTwo.sessionId).team;
+      const deltaTeam = players.get(wingTwo.sessionId).team;
+      expect(alphaTeam).toBe(bravoTeam);
+      expect(charlieTeam).toBe(deltaTeam);
+      expect(alphaTeam).not.toBe(charlieTeam);
     } finally {
       for (const room of matchRooms) await room?.leave().catch(() => undefined);
       for (const room of partyRooms) await room?.leave().catch(() => undefined);
