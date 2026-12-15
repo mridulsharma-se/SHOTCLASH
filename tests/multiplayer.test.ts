@@ -60,14 +60,16 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       roomA = await clientA.joinOrCreate("ffa", { name: "Alpha", mode: "ffa" });
       roomB = await clientB.joinOrCreate("ffa", { name: "Bravo", mode: "ffa" });
+      const stateA = roomA.state as any;
+      const stateB = roomB.state as any;
 
-      await waitFor(() => roomA!.state.players.size === 2 && roomB!.state.players.size === 2);
-      expect(roomA.state.mode).toBe("ffa");
-      expect(roomA.state.players.size).toBe(2);
+      await waitFor(() => stateA.players.size === 2 && stateB.players.size === 2);
+      expect(stateA.mode).toBe("ffa");
+      expect(stateA.players.size).toBe(2);
 
       roomA.send("equip", { weaponId: "sniper" });
-      await waitFor(() => roomA!.state.players.get(roomA!.sessionId)?.weaponId === "sniper");
-      expect(roomA.state.players.get(roomA.sessionId)?.ammo).toBe(5);
+      await waitFor(() => stateA.players.get(roomA!.sessionId)?.weaponId === "sniper");
+      expect(stateA.players.get(roomA.sessionId)?.ammo).toBe(5);
     } finally {
       await roomA?.leave();
       await roomB?.leave();
@@ -85,11 +87,13 @@ describe("Colyseus multiplayer rooms", () => {
     try {
       tdmA = await clientA.joinOrCreate("tdm", { name: "Red", mode: "tdm" });
       tdmB = await clientB.joinOrCreate("tdm", { name: "Blue", mode: "tdm" });
-      await waitFor(() => tdmA!.state.players.size === 2 && tdmB!.state.players.size === 2);
+      const tdmStateA = tdmA.state as any;
+      const tdmStateB = tdmB.state as any;
+      await waitFor(() => tdmStateA.players.size === 2 && tdmStateB.players.size === 2);
 
-      expect(tdmA.state.mode).toBe("tdm");
-      expect(tdmA.state.players.get(tdmA.sessionId)?.team).not.toBe(
-        tdmA.state.players.get(tdmB.sessionId)?.team
+      expect(tdmStateA.mode).toBe("tdm");
+      expect(tdmStateA.players.get(tdmA.sessionId)?.team).not.toBe(
+        tdmStateA.players.get(tdmB.sessionId)?.team
       );
 
       await tdmA.leave();
@@ -99,10 +103,12 @@ describe("Colyseus multiplayer rooms", () => {
 
       privateHost = await clientA.create("private", { name: "Host", mode: "ffa" });
       privateGuest = await clientB.joinById(privateHost.roomId, { name: "Guest" });
-      await waitFor(() => privateHost!.state.players.size === 2 && privateGuest!.state.players.size === 2);
+      const privateStateHost = privateHost.state as any;
+      const privateStateGuest = privateGuest.state as any;
+      await waitFor(() => privateStateHost.players.size === 2 && privateStateGuest.players.size === 2);
 
-      expect(privateHost.state.mode).toBe("ffa");
-      expect(privateHost.state.players.size).toBe(2);
+      expect(privateStateHost.mode).toBe("ffa");
+      expect(privateStateHost.players.size).toBe(2);
     } finally {
       await privateHost?.leave();
       await privateGuest?.leave();
