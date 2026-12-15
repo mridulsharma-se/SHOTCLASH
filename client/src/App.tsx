@@ -1076,44 +1076,67 @@ export default function App() {
           </div>
         )}
 
-        {matchPhase === "voting" && (
+        {matchPhase === "voting" ? (
           <div className="map-vote-overlay">
             <section className="map-vote-panel" role="dialog" aria-modal="true" aria-labelledby="map-vote-title">
-              <div className="map-vote-topline"><span>MATCH COMPLETE · NEXT DEPLOYMENT</span><strong>{mapVoteSeconds.toString().padStart(2, "0")}s</strong></div>
+              <div className="map-vote-topline">
+                <span>MATCH COMPLETE · NEXT DEPLOYMENT</span>
+                <strong>{mapVoteSeconds.toString().padStart(2, "0")}s</strong>
+              </div>
               <span className="eyebrow">SHOTCLASH MAP ROTATION</span>
               <h2 id="map-vote-title">VOTE FOR THE NEXT <em>BATTLEFIELD</em></h2>
-              <p className="map-vote-summary">{matchEnd || "The previous round is complete."} · {mapVoteCount} / {eligibleVoters} operators voted</p>
+              <p className="map-vote-summary">
+                {matchEnd || "The previous round is complete."} · {mapVoteCount} / {eligibleVoters} operators voted
+              </p>
               <div className="map-vote-grid">
-                {displayedMapVoteOptions.map((option) => {
-                  const map = ARENA_MAPS[option.mapId];
-                  const progress = highestMapVotes > 0 ? Math.round((option.votes / highestMapVotes) * 100) : 0;
-                  return <button key={option.mapId}
+                {displayedMapVoteOptions.map((option) => (
+                  <button
+                    key={option.mapId}
                     className={"map-vote-card" + (myMapVote === option.mapId ? " selected" : "")}
                     onClick={() => castMapVote(option.mapId)}
                     disabled={myMapVote !== null || mapVoteSeconds <= 0}
-                    aria-pressed={myMapVote === option.mapId}>
-                    <div className={"map-vote-preview " + map.theme + "-preview"><span>{map.label}</span></div>
-                    <div className="map-vote-card-copy"><strong>{map.label}</strong><small>{map.subtitle}</small></div>
-                    <div className="map-vote-meter"><span style={{ width: progress + "%" }} /></div>
+                    aria-pressed={myMapVote === option.mapId}
+                  >
+                    <div className={"map-vote-preview " + ARENA_MAPS[option.mapId].theme + "-preview"}>
+                      <span>{ARENA_MAPS[option.mapId].label}</span>
+                    </div>
+                    <div className="map-vote-card-copy">
+                      <strong>{ARENA_MAPS[option.mapId].label}</strong>
+                      <small>{ARENA_MAPS[option.mapId].subtitle}</small>
+                    </div>
+                    <div className="map-vote-meter">
+                      <span style={{
+                        width: (highestMapVotes > 0
+                          ? Math.round((option.votes / highestMapVotes) * 100)
+                          : 0) + "%"
+                      }} />
+                    </div>
                     <div className="map-vote-card-meta">
-                      <b>{option.votes}</b><span>{option.votes === 1 ? "VOTE" : "VOTES"}</span>
+                      <b>{option.votes}</b>
+                      <span>{option.votes === 1 ? "VOTE" : "VOTES"}</span>
                       {mapVoteRecentMaps.includes(option.mapId) && <small>RECENT</small>}
                       {myMapVote === option.mapId && <small className="your-map-vote">YOUR VOTE</small>}
                     </div>
-                  </button>;
-                })}
+                  </button>
+                ))}
               </div>
               <div className="map-vote-footer">
-                <span>{myMapVote ? "VOTE LOCKED · " + ARENA_MAPS[myMapVote].label : "ONE VOTE PER OPERATOR · VOTES CANNOT BE CHANGED"}</span>
+                <span>
+                  {myMapVote
+                    ? "VOTE LOCKED · " + ARENA_MAPS[myMapVote].label
+                    : "ONE VOTE PER OPERATOR · VOTES CANNOT BE CHANGED"}
+                </span>
                 <button onClick={leaveArena}>LEAVE MATCH</button>
               </div>
               {mapVoteNotice && <p className="map-vote-notice" role="status">{mapVoteNotice}</p>}
-              <div className="map-vote-recent">RECENT ROTATION: {mapVoteRecentMaps.length > 0
-                ? mapVoteRecentMaps.map((recentMap) => ARENA_MAPS[recentMap].label).join(" → ")
-                : "NO PREVIOUS MAPS"}</div>
+              <div className="map-vote-recent">
+                RECENT ROTATION: {mapVoteRecentMaps.length > 0
+                  ? mapVoteRecentMaps.map((recentMap) => ARENA_MAPS[recentMap].label).join(" → ")
+                  : "NO PREVIOUS MAPS"}
+              </div>
             </section>
           </div>
-        )}
+        ) : null}
 
         {matchEnd && matchPhase !== "voting" && (
           <div className="match-end-overlay">
