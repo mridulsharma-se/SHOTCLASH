@@ -5,6 +5,7 @@ import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shar
 import { simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
 import { getArenaBlockers, isPlayerPositionBlocked, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   TRAINING_RANGE_CAMERA_HEIGHT,
   TRAINING_RANGE_PITCH,
@@ -15,6 +16,12 @@ import {
   getTrainingTargetX,
   calculateTrainingAccuracy
 } from "../../../shared/trainingRange.js";
+import {
+  angleDifference, chooseSafeSpawn, createNavigationGrid, findPath, getBotDifficultyProfile,
+  getBotHitChance, getWeaponForDistance, hasLineOfSight, isAttackReady, isPointWalkable,
+  nextBotRandom, rotateAngleToward, type BotBehaviorState, type BotDifficulty, type BotPoint,
+  type NavigationGrid
+} from "./BotAI.js";
 import { addIndustrialDressing, createIndustrialMaterials } from "./IndustrialDressing.js";
 
 export interface PlayerSnapshot {
@@ -40,11 +47,14 @@ export interface NetworkHandlers {
   onEquip?: (weaponId: WeaponId) => void;
 }
 
+type PracticeEvent = "hit" | "kill" | "damage" | "respawn";
+
 export interface TrainingStats {
   score: number; hits: number; shots: number; accuracy: number;
   ammo: number; magazine: number; weaponId: WeaponId;
   reloading: boolean; lastShotHit: boolean;
   health: number; botKills: number; deaths: number; botsAlive: number;
+  lastEvent: PracticeEvent | null; eventId: number;
 }
 
 interface PracticeTarget {
@@ -54,9 +64,50 @@ interface PracticeTarget {
 }
 
 interface PracticeBot {
-  id: number; group: THREE.Group; hitMeshes: THREE.Mesh[];
-  health: number; alive: boolean; respawnAt: number; nextShotAt: number;
-  patrolIndex: number; strafeSign: number; walkPhase: number; coverUntil: number;
+  id: number;
+  group: THREE.Group;
+  fallbackGroup: THREE.Group;
+  hitMeshes: THREE.Mesh[];
+  muzzleFlash: THREE.Mesh;
+  mixer: THREE.AnimationMixer | null;
+  walkAction: THREE.AnimationAction | null;
+  health: number;
+  alive: boolean;
+  respawnAt: number;
+  nextShotAt: number;
+  patrolIndex: number;
+  strafeSign: number;
+  walkPhase: number;
+  state: BotBehaviorState;
+  stateUntil: number;
+  nextDecisionAt: number;
+  destinationX: number;
+  destinationZ: number;
+  coverX: number;
+  coverZ: number;
+  coverCooldownUntil: number;
+  coverHoldUntil: number;
+  hasVisualContact: boolean;
+  reactionReadyAt: number;
+  lastSeenAt: number;
+  lastSeenX: number;
+  lastSeenZ: number;
+  weaponId: WeaponId;
+  ammo: number;
+  ammoByWeapon: Record<WeaponId, number>;
+  reloadingUntil: number;
+  burstShotsRemaining: number;
+  burstPauseUntil: number;
+  path: Float32Array;
+  pathIndex: number;
+  pathTargetX: number;
+  pathTargetZ: number;
+  nextPathAt: number;
+  lastProgressAt: number;
+  lastWaypointDistance: number;
+  rngState: number;
+  muzzleFlashUntil: number;
+  damageFlashUntil: number;
 }
 
 interface ShellCasing {
@@ -99,10 +150,14 @@ interface RemotePlayer {
   muzzleFlashUntil: number;
 }
 
-function spawnsForPracticeBot(id: number): { x: number; z: number } {
-  const spawns = [{ x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }];
-  return spawns[id % spawns.length]!;
-}
+const PRACTICE_BOT_SPAWNS: readonly BotPoint[] = [
+  { x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }, { x: -25, z: 25 },
+  { x: -25, z: 0 }, { x: 25, z: 0 }, { x: 0, z: -25 }, { x: 0, z: 25 }
+];
+const PRACTICE_PLAYER_SPAWNS: readonly BotPoint[] = [
+  { x: 0, z: 18 }, { x: 0, z: -25 }, { x: -25, z: 0 }, { x: 25, z: 0 },
+  { x: 0, z: 25 }, { x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }
+];
 
 export class GameEngine {
   private readonly canvas: HTMLCanvasElement;
@@ -148,6 +203,11 @@ export class GameEngine {
   private trainingMode = false;
   private readonly practiceTargets: PracticeTarget[] = [];
   private readonly practiceBots: PracticeBot[] = [];
+  private readonly practiceNavigationGrid: NavigationGrid;
+  private readonly botCharacterLoader = new GLTFLoader();
+  private botDifficulty: BotDifficulty = "NORMAL";
+  private practiceEventId = 0;
+  private practiceLastEvent: PracticeEvent | null = null;
   private botMode = false;
   private practiceHealth = 100;
   private practiceBotKills = 0;
@@ -179,6 +239,7 @@ export class GameEngine {
     this.canvas = canvas;
     this.mapId = mapId;
     this.arenaBlockers = getArenaBlockers(mapId);
+    this.practiceNavigationGrid = createNavigationGrid(this.arenaBlockers);
   }
 
   async start(): Promise<void> {
@@ -199,6 +260,10 @@ export class GameEngine {
     this.networked = typeof handlers.onInput === "function";
   }
 
+  setBotDifficulty(difficulty: BotDifficulty): void {
+    this.botDifficulty = difficulty;
+  }
+
   setTrainingMode(enabled: boolean, onUpdate?: (stats: TrainingStats) => void, options: { bots?: boolean } = {}): void {
     this.trainingMode = enabled;
     this.botMode = enabled && options.bots === true;
@@ -217,6 +282,8 @@ export class GameEngine {
     this.practiceBotKills = 0;
     this.practiceDeaths = 0;
     this.practicePlayerRespawnAt = 0;
+    this.practiceEventId = 0;
+    this.practiceLastEvent = null;
     if (this.botMode) {
       this.buildPracticeBots();
     } else {
@@ -891,14 +958,31 @@ export class GameEngine {
     }
   }
 
-  private emitPracticeStats(lastShotHit = false): void {
+  private emitPracticeStats(lastShotHit = false, event: PracticeEvent | null = null): void {
     const weapon = WEAPONS[this.weaponId];
-    this.onPracticeUpdate?.({ score: this.practiceScore, hits: this.practiceHits, shots: this.practiceShots,
+    if (event) {
+      this.practiceLastEvent = event;
+      this.practiceEventId += 1;
+    }
+    let botsAlive = 0;
+    for (const bot of this.practiceBots) if (bot.alive) botsAlive += 1;
+    this.onPracticeUpdate?.({
+      score: this.practiceScore,
+      hits: this.practiceHits,
+      shots: this.practiceShots,
       accuracy: calculateTrainingAccuracy(this.practiceHits, this.practiceShots),
-      ammo: this.practiceAmmo, magazine: weapon.magazine, weaponId: this.weaponId,
-      reloading: this.practiceReloading, lastShotHit, health: this.practiceHealth,
-      botKills: this.practiceBotKills, deaths: this.practiceDeaths,
-      botsAlive: this.practiceBots.filter((bot) => bot.alive).length });
+      ammo: this.practiceAmmo,
+      magazine: weapon.magazine,
+      weaponId: this.weaponId,
+      reloading: this.practiceReloading,
+      lastShotHit,
+      health: this.practiceHealth,
+      botKills: this.practiceBotKills,
+      deaths: this.practiceDeaths,
+      botsAlive,
+      lastEvent: this.practiceLastEvent,
+      eventId: this.practiceEventId
+    });
   }
 
   private buildPracticeBots(): void {
@@ -907,174 +991,518 @@ export class GameEngine {
     const dark = new THREE.MeshStandardMaterial({ color: 0x17232b, roughness: 0.82, metalness: 0.16 });
     const steel = new THREE.MeshStandardMaterial({ color: 0x68777d, roughness: 0.38, metalness: 0.7 });
     const visor = new THREE.MeshStandardMaterial({ color: 0xffb47b, emissive: 0x7a2c0b, emissiveIntensity: 0.55, metalness: 0.5 });
-    const spawns = [{ x: -25, z: -25 }, { x: 25, z: -25 }, { x: 25, z: 25 }];
-    spawns.forEach((spawn, id) => {
+    const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    const playerPosition = this.playerBody.translation();
+    const occupied: BotPoint[] = [{ x: playerPosition.x, z: playerPosition.z }];
+    const now = performance.now();
+
+    for (let id = 0; id < 3; id += 1) {
+      const spawn = chooseSafeSpawn(PRACTICE_BOT_SPAWNS, this.arenaBlockers, occupied, 8)
+        ?? PRACTICE_BOT_SPAWNS[id]!;
+      occupied.push(spawn);
+
       const group = new THREE.Group();
+      const fallbackGroup = new THREE.Group();
+      group.add(fallbackGroup);
+
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.34), armor);
       body.position.y = 1.16;
       body.castShadow = true;
-      body.userData.practiceBotId = id;
-      group.add(body);
+      fallbackGroup.add(body);
+
       const chest = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.04), steel);
       chest.position.set(0, 1.18, -0.19);
-      group.add(chest);
+      fallbackGroup.add(chest);
+
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), dark);
       head.position.y = 1.72;
-      head.userData.practiceBotId = id;
-      group.add(head);
+      fallbackGroup.add(head);
+
       const face = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.045), visor);
       face.position.set(0, 1.73, -0.2);
-      group.add(face);
+      fallbackGroup.add(face);
+
       const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.45, 0.18), dark);
       backpack.position.set(0, 1.22, 0.23);
-      group.add(backpack);
+      fallbackGroup.add(backpack);
+
       const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.42, 4, 8), dark);
       leftArm.position.set(-0.39, 1.12, -0.02);
       leftArm.rotation.z = 0.12;
-      group.add(leftArm);
+      fallbackGroup.add(leftArm);
+
       const rightArm = leftArm.clone();
       rightArm.position.x = 0.39;
       rightArm.rotation.z = -0.12;
-      group.add(rightArm);
+      fallbackGroup.add(rightArm);
+
       const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.48, 4, 8), dark);
       leftLeg.position.set(-0.15, 0.43, 0);
-      group.add(leftLeg);
+      fallbackGroup.add(leftLeg);
+
       const rightLeg = leftLeg.clone();
       rightLeg.position.x = 0.15;
-      group.add(rightLeg);
+      fallbackGroup.add(rightLeg);
+
       const weapon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.62), steel);
       weapon.position.set(0.08, 1.08, -0.45);
-      group.add(weapon);
-      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), visor);
-      muzzle.position.set(0.08, 1.08, -0.78);
-      group.add(muzzle);
+      fallbackGroup.add(weapon);
+
+      const bodyHit = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.18, 0.44), hitMaterial);
+      bodyHit.position.set(0, 1.08, 0);
+      bodyHit.userData.practiceBotId = id;
+      group.add(bodyHit);
+
+      const headHit = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), hitMaterial);
+      headHit.position.set(0, 1.72, 0);
+      headHit.userData.practiceBotId = id;
+      group.add(headHit);
+
+      const muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), visor);
+      muzzleFlash.position.set(0.08, 1.08, -0.82);
+      muzzleFlash.visible = false;
+      group.add(muzzleFlash);
+
       group.position.set(spawn.x, 0, spawn.z);
       this.scene.add(group);
-      this.practiceBots.push({
-        id, group, hitMeshes: [body, head], health: 100, alive: true,
-        respawnAt: 0, nextShotAt: performance.now() + 900 + id * 350,
-        patrolIndex: (id * 2) % this.practicePatrolPoints.length,
-        strafeSign: id % 2 === 0 ? 1 : -1, walkPhase: 0, coverUntil: 0
+
+      const ammoByWeapon: Record<WeaponId, number> = {
+        assaultRifle: WEAPONS.assaultRifle.magazine,
+        sniper: WEAPONS.sniper.magazine,
+        shotgun: WEAPONS.shotgun.magazine,
+        smg: WEAPONS.smg.magazine,
+        pistol: WEAPONS.pistol.magazine
+      };
+      const patrolIndex = (id * 2) % this.practicePatrolPoints.length;
+      const patrol = this.practicePatrolPoints[patrolIndex]!;
+      const bot: PracticeBot = {
+        id,
+        group,
+        fallbackGroup,
+        hitMeshes: [bodyHit, headHit],
+        muzzleFlash,
+        mixer: null,
+        walkAction: null,
+        health: 100,
+        alive: true,
+        respawnAt: 0,
+        nextShotAt: now + 900 + id * 260,
+        patrolIndex,
+        strafeSign: id % 2 === 0 ? 1 : -1,
+        walkPhase: 0,
+        state: "PATROL",
+        stateUntil: 0,
+        nextDecisionAt: 0,
+        destinationX: patrol.x,
+        destinationZ: patrol.z,
+        coverX: spawn.x,
+        coverZ: spawn.z,
+        coverCooldownUntil: 0,
+        coverHoldUntil: 0,
+        hasVisualContact: false,
+        reactionReadyAt: 0,
+        lastSeenAt: 0,
+        lastSeenX: spawn.x,
+        lastSeenZ: spawn.z,
+        weaponId: "assaultRifle",
+        ammo: WEAPONS.assaultRifle.magazine,
+        ammoByWeapon,
+        reloadingUntil: 0,
+        burstShotsRemaining: 0,
+        burstPauseUntil: 0,
+        path: new Float32Array(0),
+        pathIndex: 0,
+        pathTargetX: Number.POSITIVE_INFINITY,
+        pathTargetZ: Number.POSITIVE_INFINITY,
+        nextPathAt: 0,
+        lastProgressAt: now,
+        lastWaypointDistance: Number.POSITIVE_INFINITY,
+        rngState: (0x9e3779b9 ^ Math.imul(id + 1, 0x85ebca6b)) >>> 0,
+        muzzleFlashUntil: 0,
+        damageFlashUntil: 0
+      };
+      this.practiceBots.push(bot);
+      this.loadPracticeBotCharacter(bot);
+    }
+  }
+
+  private loadPracticeBotCharacter(bot: PracticeBot): void {
+    const team = bot.id % 2 === 0 ? "red" : "blue";
+    const assetUrl = "/assets/characters/shotclash_soldier_" + team + ".glb";
+    void this.botCharacterLoader.loadAsync(assetUrl).then((gltf) => {
+      if (this.disposed) return;
+      const model = gltf.scene;
+      model.position.set(0, 0, 0);
+      model.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.castShadow = true;
+          object.receiveShadow = true;
+        }
       });
+      bot.group.add(model);
+      bot.fallbackGroup.visible = false;
+      if (gltf.animations.length > 0) {
+        bot.mixer = new THREE.AnimationMixer(model);
+        bot.walkAction = bot.mixer.clipAction(gltf.animations[0]!);
+        bot.walkAction.play();
+        bot.walkAction.paused = true;
+      }
+    }).catch(() => {
+      // Generated character assets are optional; the original procedural soldier remains visible.
     });
   }
 
-  private botHasLineOfSight(from: THREE.Vector3, to: THREE.Vector3): boolean {
-    const delta = to.clone().sub(from);
-    const distance = delta.length();
-    if (distance <= 0.1) return true;
-    delta.normalize();
-    const origin = { x: from.x, y: 1.35, z: from.z };
-    for (const blocker of this.arenaBlockers) {
-      const hit = rayAabbIntersection(origin, { x: delta.x, y: 0, z: delta.z }, blocker, distance - 0.8);
-      if (hit !== null) return false;
-    }
-    return true;
+  private botHasLineOfSight(from: THREE.Vector3 | BotPoint, to: THREE.Vector3 | BotPoint): boolean {
+    return hasLineOfSight(from, to, this.arenaBlockers, 1.35);
   }
 
-  private botMoveToward(bot: PracticeBot, target: THREE.Vector3, delta: number): void {
-    const current = bot.group.position;
-    const desired = target.clone().sub(current);
-    desired.y = 0;
-    if (desired.lengthSq() < 0.2) return;
-    desired.normalize();
-    const step = Math.min(3.25 * delta, 0.18);
-    const choices = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI * 0.75, -Math.PI * 0.75, Math.PI];
-    let best: THREE.Vector3 | null = null;
-    let bestScore = Number.NEGATIVE_INFINITY;
-    for (const angle of choices) {
-      const direction = desired.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
-      const candidate = current.clone().addScaledVector(direction, step);
-      if (isPlayerPositionBlocked({ x: candidate.x, y: 0.92, z: candidate.z }, this.arenaBlockers)) continue;
-      const score = -candidate.distanceTo(target) + direction.dot(desired) * 0.3;
-      if (score > bestScore) { bestScore = score; best = candidate; }
-    }
-    if (best) {
-      current.x = best.x;
-      current.z = best.z;
-      bot.walkPhase += delta * 10;
-    }
-  }
-
-  private findBotCover(bot: PracticeBot, player: THREE.Vector3): THREE.Vector3 | null {
-    let best: THREE.Vector3 | null = null;
+  private findBotCover(bot: PracticeBot, playerX: number, playerZ: number): BotPoint | null {
+    let bestX = 0;
+    let bestZ = 0;
     let bestDistance = Number.POSITIVE_INFINITY;
-    for (const blocker of this.arenaBlockers.slice(4)) {
-      const candidates = [
-        [blocker.min.x - 1.15, (blocker.min.z + blocker.max.z) / 2],
-        [blocker.max.x + 1.15, (blocker.min.z + blocker.max.z) / 2],
-        [(blocker.min.x + blocker.max.x) / 2, blocker.min.z - 1.15],
-        [(blocker.min.x + blocker.max.x) / 2, blocker.max.z + 1.15]
-      ];
-      for (const [x, z] of candidates) {
-        if (x === undefined || z === undefined || isPlayerPositionBlocked({ x, y: 0.92, z })) continue;
-        const candidate = new THREE.Vector3(x, 0, z);
-        const distanceToPlayer = candidate.distanceTo(player);
-        if (distanceToPlayer < 5 || distanceToPlayer > 15 || this.botHasLineOfSight(player, candidate)) continue;
-        const distanceToBot = candidate.distanceTo(bot.group.position);
-        if (distanceToBot < bestDistance) { bestDistance = distanceToBot; best = candidate; }
+    let found = false;
+
+    for (let index = 4; index < this.arenaBlockers.length; index += 1) {
+      const blocker = this.arenaBlockers[index]!;
+      const middleX = (blocker.min.x + blocker.max.x) * 0.5;
+      const middleZ = (blocker.min.z + blocker.max.z) * 0.5;
+      for (let side = 0; side < 4; side += 1) {
+        let x = middleX;
+        let z = middleZ;
+        if (side === 0) x = blocker.min.x - 1.05;
+        else if (side === 1) x = blocker.max.x + 1.05;
+        else if (side === 2) z = blocker.min.z - 1.05;
+        else z = blocker.max.z + 1.05;
+
+        if (!isPointWalkable(x, z, this.arenaBlockers, 0.78)) continue;
+        const playerDistance = Math.hypot(x - playerX, z - playerZ);
+        if (playerDistance < 5 || playerDistance > 17) continue;
+        if (this.botHasLineOfSight({ x, z }, { x: playerX, z: playerZ })) continue;
+        const botDistance = Math.hypot(x - bot.group.position.x, z - bot.group.position.z);
+        if (botDistance < bestDistance) {
+          bestDistance = botDistance;
+          bestX = x;
+          bestZ = z;
+          found = true;
+        }
       }
     }
-    return best;
+    return found ? { x: bestX, z: bestZ } : null;
+  }
+
+  private moveBotAlongPath(bot: PracticeBot, destinationX: number, destinationZ: number, delta: number, now: number, speed: number): void {
+    const position = bot.group.position;
+    const targetShift = Math.hypot(destinationX - bot.pathTargetX, destinationZ - bot.pathTargetZ);
+    const routeLength = bot.path.length / 2;
+    const routeComplete = routeLength > 0 && bot.pathIndex >= routeLength;
+    if (now >= bot.nextPathAt || targetShift > 2.5) {
+      bot.path = findPath(this.practiceNavigationGrid, position.x, position.z, destinationX, destinationZ);
+      bot.pathIndex = 0;
+      bot.pathTargetX = destinationX;
+      bot.pathTargetZ = destinationZ;
+      bot.nextPathAt = now + 650;
+      bot.lastProgressAt = now;
+      bot.lastWaypointDistance = Number.POSITIVE_INFINITY;
+    } else if (routeComplete) {
+      return;
+    }
+
+    const count = bot.path.length / 2;
+    while (bot.pathIndex < count) {
+      const offset = bot.pathIndex * 2;
+      const waypointX = bot.path[offset]!;
+      const waypointZ = bot.path[offset + 1]!;
+      if (Math.hypot(waypointX - position.x, waypointZ - position.z) > 0.88) break;
+      bot.pathIndex += 1;
+    }
+    if (bot.pathIndex >= count) return;
+
+    const offset = bot.pathIndex * 2;
+    const waypointX = bot.path[offset]!;
+    const waypointZ = bot.path[offset + 1]!;
+    const dx = waypointX - position.x;
+    const dz = waypointZ - position.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance <= 0.001) return;
+
+    const step = Math.min(speed * delta, distance);
+    const candidateX = position.x + (dx / distance) * step;
+    const candidateZ = position.z + (dz / distance) * step;
+    if (isPointWalkable(candidateX, candidateZ, this.arenaBlockers, 0.68)) {
+      position.x = candidateX;
+      position.z = candidateZ;
+      bot.walkPhase += delta * 10;
+    } else {
+      bot.nextPathAt = now;
+      return;
+    }
+
+    const remaining = Math.hypot(waypointX - position.x, waypointZ - position.z);
+    if (remaining < bot.lastWaypointDistance - 0.025) {
+      bot.lastWaypointDistance = remaining;
+      bot.lastProgressAt = now;
+    } else if (now - bot.lastProgressAt > 950) {
+      bot.nextPathAt = now;
+      bot.pathIndex = count;
+      bot.strafeSign *= -1;
+      bot.lastProgressAt = now;
+    }
   }
 
   private updatePracticeBots(delta: number, now: number): void {
     const playerPosition = this.playerBody.translation();
-    const player = new THREE.Vector3(playerPosition.x, 0, playerPosition.z);
+    const playerX = playerPosition.x;
+    const playerZ = playerPosition.z;
+    const playerVelocity = this.playerBody.linvel();
+    const playerMoving = Math.hypot(playerVelocity.x, playerVelocity.z) > 1.05;
+    const profile = getBotDifficultyProfile(this.botDifficulty);
+
     if (this.practiceHealth <= 0 && this.practicePlayerRespawnAt > 0 && now >= this.practicePlayerRespawnAt) {
-      this.setLocalPosition({ x: 0, y: MOVEMENT.groundY, z: 18, yaw: this.yaw });
+      const occupied: BotPoint[] = [];
+      for (const bot of this.practiceBots) {
+        if (bot.alive) occupied.push({ x: bot.group.position.x, z: bot.group.position.z });
+      }
+      const spawn = chooseSafeSpawn(PRACTICE_PLAYER_SPAWNS, this.arenaBlockers, occupied, 8)
+        ?? { x: 0, z: 18 };
+      this.playerBody.setTranslation({ x: spawn.x, y: 0.98, z: spawn.z }, true);
+      this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
       this.practiceHealth = 100;
       this.practicePlayerRespawnAt = 0;
-      this.emitPracticeStats();
+      this.emitPracticeStats(false, "respawn");
     }
+
     for (const bot of this.practiceBots) {
       if (!bot.alive) {
         if (now >= bot.respawnAt) {
-          const spawn = spawnsForPracticeBot(bot.id);
+          const occupied: BotPoint[] = [{ x: playerX, z: playerZ }];
+          for (const other of this.practiceBots) {
+            if (other !== bot && other.alive) {
+              occupied.push({ x: other.group.position.x, z: other.group.position.z });
+            }
+          }
+          const spawn = chooseSafeSpawn(PRACTICE_BOT_SPAWNS, this.arenaBlockers, occupied, 8);
+          if (!spawn) {
+            bot.respawnAt = now + 500;
+            continue;
+          }
           bot.group.position.set(spawn.x, 0, spawn.z);
+          bot.group.rotation.set(0, 0, 0);
+          bot.group.scale.setScalar(1);
           bot.health = 100;
           bot.alive = true;
           bot.group.visible = true;
-          bot.nextShotAt = now + 900;
+          bot.weaponId = "assaultRifle";
+          bot.ammoByWeapon.assaultRifle = WEAPONS.assaultRifle.magazine;
+          bot.ammoByWeapon.sniper = WEAPONS.sniper.magazine;
+          bot.ammoByWeapon.shotgun = WEAPONS.shotgun.magazine;
+          bot.ammoByWeapon.smg = WEAPONS.smg.magazine;
+          bot.ammoByWeapon.pistol = WEAPONS.pistol.magazine;
+          bot.ammo = WEAPONS.assaultRifle.magazine;
+          bot.reloadingUntil = 0;
+          bot.burstShotsRemaining = 0;
+          bot.burstPauseUntil = 0;
+          bot.nextShotAt = now + profile.reactionMs;
+          bot.hasVisualContact = false;
+          bot.lastSeenAt = 0;
+          bot.state = "PATROL";
+          bot.nextDecisionAt = 0;
+          bot.path = new Float32Array(0);
+          bot.pathIndex = 0;
+          bot.pathTargetX = Number.POSITIVE_INFINITY;
+          bot.pathTargetZ = Number.POSITIVE_INFINITY;
+          bot.nextPathAt = 0;
+          bot.lastProgressAt = now;
+          bot.coverCooldownUntil = 0;
+          bot.coverHoldUntil = 0;
+          continue;
         }
         continue;
       }
+
       const botPosition = bot.group.position;
-      const distance = botPosition.distanceTo(player);
-      const seesPlayer = distance < 28 && this.botHasLineOfSight(botPosition, player);
-      let destination: THREE.Vector3 | null = null;
+      const dxToPlayer = playerX - botPosition.x;
+      const dzToPlayer = playerZ - botPosition.z;
+      const distance = Math.hypot(dxToPlayer, dzToPlayer);
+      const seesPlayer = this.practiceHealth > 0
+        && distance <= profile.maxSightRange
+        && this.botHasLineOfSight(botPosition, playerPosition);
 
-      if (bot.health <= 45 && now >= bot.coverUntil) {
-        const cover = this.findBotCover(bot, player);
-        if (cover) { destination = cover; bot.coverUntil = now + 2200; }
+      if (seesPlayer) {
+        if (!bot.hasVisualContact) bot.reactionReadyAt = now + profile.reactionMs;
+        bot.hasVisualContact = true;
+        bot.lastSeenAt = now;
+        bot.lastSeenX = playerX;
+        bot.lastSeenZ = playerZ;
+      } else {
+        bot.hasVisualContact = false;
       }
-      if (!destination && seesPlayer) {
-        if (distance > 13) destination = player;
-        else if (distance < 7) destination = botPosition.clone().add(player.clone().sub(botPosition).normalize().multiplyScalar(-4));
-        else {
-          const radial = player.clone().sub(botPosition).normalize();
-          destination = botPosition.clone().add(new THREE.Vector3(-radial.z, 0, radial.x).multiplyScalar(bot.strafeSign * 5));
+
+      if (bot.reloadingUntil > 0 && now >= bot.reloadingUntil) {
+        const reloadedWeapon = WEAPONS[bot.weaponId];
+        bot.ammo = reloadedWeapon.magazine;
+        bot.ammoByWeapon[bot.weaponId] = bot.ammo;
+        bot.reloadingUntil = 0;
+        bot.nextShotAt = Math.max(bot.nextShotAt, now + 100);
+      }
+
+      if (bot.state === "SEEK_COVER" && now >= bot.stateUntil) {
+        bot.state = "INVESTIGATE";
+        bot.coverHoldUntil = 0;
+        bot.nextDecisionAt = now;
+      }
+
+      if (now >= bot.nextDecisionAt) {
+        bot.nextDecisionAt = now + 360;
+        if (bot.state === "SEEK_COVER" && now < bot.stateUntil) {
+          bot.destinationX = bot.coverX;
+          bot.destinationZ = bot.coverZ;
+        } else if (seesPlayer) {
+          if (bot.health <= profile.coverHealthThreshold && now >= bot.coverCooldownUntil) {
+            const cover = this.findBotCover(bot, playerX, playerZ);
+            bot.coverCooldownUntil = now + 2400;
+            if (cover) {
+              bot.state = "SEEK_COVER";
+              bot.coverX = cover.x;
+              bot.coverZ = cover.z;
+              bot.stateUntil = now + 4600;
+              bot.coverHoldUntil = 0;
+              bot.destinationX = cover.x;
+              bot.destinationZ = cover.z;
+            }
+          }
+
+          if (bot.state !== "SEEK_COVER") {
+            if (distance < 6.5) {
+              bot.state = "RETREAT";
+              const inverseDistance = 1 / Math.max(0.001, distance);
+              bot.destinationX = botPosition.x - dxToPlayer * inverseDistance * 6;
+              bot.destinationZ = botPosition.z - dzToPlayer * inverseDistance * 6;
+            } else if (distance < 14) {
+              bot.state = "REPOSITION";
+              const inverseDistance = 1 / Math.max(0.001, distance);
+              const radialX = dxToPlayer * inverseDistance;
+              const radialZ = dzToPlayer * inverseDistance;
+              bot.destinationX = botPosition.x - radialZ * bot.strafeSign * 5 + radialX * 1.1;
+              bot.destinationZ = botPosition.z + radialX * bot.strafeSign * 5 + radialZ * 1.1;
+            } else {
+              bot.state = "ENGAGE";
+              bot.destinationX = playerX;
+              bot.destinationZ = playerZ;
+            }
+          }
+        } else if (bot.lastSeenAt > 0 && now - bot.lastSeenAt < 2300) {
+          bot.state = "INVESTIGATE";
+          bot.destinationX = bot.lastSeenX;
+          bot.destinationZ = bot.lastSeenZ;
+        } else {
+          bot.state = "PATROL";
+          const patrol = this.practicePatrolPoints[bot.patrolIndex]!;
+          if (Math.hypot(patrol.x - botPosition.x, patrol.z - botPosition.z) < 2.1) {
+            bot.patrolIndex = (bot.patrolIndex + 1) % this.practicePatrolPoints.length;
+          }
+          const nextPatrol = this.practicePatrolPoints[bot.patrolIndex]!;
+          bot.destinationX = nextPatrol.x;
+          bot.destinationZ = nextPatrol.z;
         }
       }
-      if (!destination) {
+
+      if (bot.state === "SEEK_COVER") {
+        const coverDistance = Math.hypot(bot.coverX - botPosition.x, bot.coverZ - botPosition.z);
+        if (coverDistance < 1.15) {
+          if (bot.coverHoldUntil === 0) bot.coverHoldUntil = now + 720;
+          else if (now >= bot.coverHoldUntil) {
+            bot.state = "INVESTIGATE";
+            bot.nextDecisionAt = now;
+            bot.coverHoldUntil = 0;
+          }
+        }
+        bot.destinationX = bot.coverX;
+        bot.destinationZ = bot.coverZ;
+      } else if (bot.state === "ENGAGE" && seesPlayer) {
+        bot.destinationX = playerX;
+        bot.destinationZ = playerZ;
+      } else if (bot.state === "INVESTIGATE") {
+        bot.destinationX = bot.lastSeenX;
+        bot.destinationZ = bot.lastSeenZ;
+        if (!seesPlayer && Math.hypot(bot.destinationX - botPosition.x, bot.destinationZ - botPosition.z) < 1.6) {
+          bot.lastSeenAt = 0;
+          bot.state = "PATROL";
+          bot.nextDecisionAt = now;
+        }
+      } else if (bot.state === "PATROL") {
         const patrol = this.practicePatrolPoints[bot.patrolIndex]!;
-        if (botPosition.distanceTo(patrol) < 2.2) bot.patrolIndex = (bot.patrolIndex + 1) % this.practicePatrolPoints.length;
-        destination = this.practicePatrolPoints[bot.patrolIndex]!;
+        bot.destinationX = patrol.x;
+        bot.destinationZ = patrol.z;
       }
-      this.botMoveToward(bot, destination, delta);
-      const aimDirection = player.clone().sub(botPosition);
-      bot.group.rotation.y = Math.atan2(-aimDirection.x, -aimDirection.z);
-      const moving = botPosition.distanceTo(destination) > 0.7;
-      bot.group.position.y = moving ? Math.abs(Math.sin(bot.walkPhase * 2)) * 0.025 : 0;
 
-      if (seesPlayer && distance < 25 && now >= bot.nextShotAt && this.practiceHealth > 0) {
-        bot.nextShotAt = now + 820 + Math.random() * 420;
-        this.practiceHealth = Math.max(0, this.practiceHealth - (8 + Math.floor(Math.random() * 5)));
-        if (this.practiceHealth === 0 && this.practicePlayerRespawnAt === 0) {
-          this.practiceDeaths += 1;
-          this.practicePlayerRespawnAt = now + 1700;
+      const movingBefore = Math.hypot(bot.destinationX - botPosition.x, bot.destinationZ - botPosition.z) > 0.8;
+      this.moveBotAlongPath(bot, bot.destinationX, bot.destinationZ, delta, now, profile.movementSpeed);
+      const moving = Math.hypot(bot.destinationX - botPosition.x, bot.destinationZ - botPosition.z) > 0.8;
+      if (bot.mixer) {
+        if (bot.walkAction) bot.walkAction.paused = !moving;
+        bot.mixer.update(delta);
+      }
+      bot.group.position.y = moving ? Math.abs(Math.sin(bot.walkPhase * 2)) * 0.025 : 0;
+      bot.group.scale.setScalar(now < bot.damageFlashUntil ? 1.035 : 1);
+      bot.muzzleFlash.visible = now < bot.muzzleFlashUntil;
+
+      const hasAimMemory = seesPlayer || (bot.lastSeenAt > 0 && now - bot.lastSeenAt < 2300);
+      const aimX = seesPlayer ? playerX : bot.lastSeenX;
+      const aimZ = seesPlayer ? playerZ : bot.lastSeenZ;
+      if (hasAimMemory) {
+        const targetYaw = Math.atan2(-(aimX - botPosition.x), -(aimZ - botPosition.z));
+        bot.group.rotation.y = rotateAngleToward(bot.group.rotation.y, targetYaw, profile.aimTurnRate * delta);
+      }
+
+      if (seesPlayer && distance <= profile.maxEngageRange && now >= bot.reactionReadyAt && this.practiceHealth > 0) {
+        const desiredWeapon = getWeaponForDistance(distance);
+        if (desiredWeapon !== bot.weaponId && bot.reloadingUntil === 0) {
+          bot.weaponId = desiredWeapon;
+          bot.ammo = bot.ammoByWeapon[desiredWeapon];
+          bot.burstShotsRemaining = 0;
+          bot.burstPauseUntil = now + 90;
         }
-        this.emitPracticeStats();
+
+        const weapon = WEAPONS[bot.weaponId];
+        if (bot.ammo <= 0 && bot.reloadingUntil === 0) {
+          bot.reloadingUntil = now + weapon.reloadMs;
+          bot.burstShotsRemaining = 0;
+        }
+
+        const targetYaw = Math.atan2(-dxToPlayer, -dzToPlayer);
+        const aimError = Math.abs(angleDifference(targetYaw, bot.group.rotation.y));
+        if (bot.reloadingUntil === 0
+          && aimError <= profile.aimTolerance
+          && now >= bot.burstPauseUntil
+          && isAttackReady(now, bot.nextShotAt, bot.reloadingUntil)) {
+          if (bot.burstShotsRemaining <= 0) {
+            bot.burstShotsRemaining = profile.burstMin
+              + Math.floor(nextBotRandom(bot) * (profile.burstMax - profile.burstMin + 1));
+          }
+          bot.ammo = Math.max(0, bot.ammo - 1);
+          bot.ammoByWeapon[bot.weaponId] = bot.ammo;
+          bot.nextShotAt = now + weapon.fireIntervalMs * profile.fireIntervalScale;
+          bot.burstShotsRemaining -= 1;
+          bot.muzzleFlashUntil = now + 72;
+          bot.muzzleFlash.visible = true;
+
+          const hitChance = getBotHitChance(profile, distance, weapon.range, playerMoving, movingBefore);
+          if (nextBotRandom(bot) < hitChance) {
+            const pelletFactor = weapon.pellets > 1 ? 2 : 1;
+            const damage = Math.max(1, Math.round(weapon.damage * pelletFactor * profile.damageScale));
+            this.practiceHealth = Math.max(0, this.practiceHealth - damage);
+            if (this.practiceHealth === 0 && this.practicePlayerRespawnAt === 0) {
+              this.practiceDeaths += 1;
+              this.practicePlayerRespawnAt = now + 1750;
+            }
+            this.emitPracticeStats(false, "damage");
+          }
+
+          if (bot.burstShotsRemaining <= 0) {
+            bot.burstPauseUntil = now + profile.burstPauseMs * (0.85 + nextBotRandom(bot) * 0.3);
+            bot.nextShotAt = Math.max(bot.nextShotAt, bot.burstPauseUntil);
+          }
+        }
       }
     }
   }
@@ -1123,10 +1551,12 @@ export class GameEngine {
       target.active = false; target.group.visible = false; target.respawnAt = now + 1100;
       this.practiceScore += 100;
     }
+    let didKill = false;
     for (const [botIndex, damage] of botDamage) {
       const bot = this.practiceBots[botIndex];
       if (!bot?.alive) continue;
       bot.health = Math.max(0, bot.health - damage);
+      bot.damageFlashUntil = now + 145;
       this.practiceScore += 25;
       if (bot.health === 0) {
         bot.alive = false;
@@ -1134,11 +1564,12 @@ export class GameEngine {
         bot.respawnAt = now + 3200;
         this.practiceBotKills += 1;
         this.practiceScore += 225;
+        didKill = true;
       }
     }
     const didHit = hitTargets.size > 0 || botDamage.size > 0;
     if (didHit) this.practiceHits += 1;
-    this.emitPracticeStats(didHit);
+    this.emitPracticeStats(didHit, didKill ? "kill" : didHit ? "hit" : null);
   }
 
   private reloadPracticeWeapon(): void {
@@ -1560,6 +1991,7 @@ export class GameEngine {
     }
     this.impactEffects.length = 0;
     for (const bot of this.practiceBots) {
+      bot.mixer?.stopAllAction();
       this.scene.remove(bot.group);
       bot.group.traverse((object) => {
         if (object instanceof THREE.Mesh) {
