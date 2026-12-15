@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../shared/combat.js";
-import { ARENA_BLOCKERS, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
+import { ARENA_BLOCKERS, CARGO_BLOCKERS, getArenaBlockers, isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
 import { WEAPONS } from "../shared/gameConfig.js";
 
 describe("FPS combat math", () => {
@@ -8,6 +8,12 @@ describe("FPS combat math", () => {
     expect(isPlayerPositionBlocked({ x: 0, y: 0.92, z: 0 })).toBe(true);
     expect(isPlayerPositionBlocked({ x: -20, y: 0.92, z: 0 })).toBe(false);
     expect(isPlayerPositionBlocked({ x: 0, y: 2.25, z: 0 })).toBe(false);
+  });
+
+  it("selects cargo map collision separately from industrial collision", () => {
+    expect(getArenaBlockers("cargo")).toBe(CARGO_BLOCKERS);
+    expect(isPlayerPositionBlocked({ x: -16, y: 0.92, z: -14 }, CARGO_BLOCKERS)).toBe(true);
+    expect(isPlayerPositionBlocked({ x: -16, y: 0.92, z: -14 }, ARENA_BLOCKERS)).toBe(false);
   });
 
   it("configures the shotgun as eight pellets per shell", () => {

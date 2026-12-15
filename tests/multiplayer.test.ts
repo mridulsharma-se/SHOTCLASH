@@ -6,6 +6,7 @@ import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ArenaRoom } from "../server/src/ArenaRoom.js";
 import { isPlayerPositionBlocked } from "../shared/arenaGeometry.js";
+import { findPrivateRoom } from "../server/src/inviteCodes.js";
 
 let gameServer: Server | undefined;
 let serverUrl = "";
@@ -183,14 +184,28 @@ describe("Colyseus multiplayer rooms", () => {
       tdmA = undefined;
       tdmB = undefined;
 
-      privateHost = await clientA.create("private", { name: "Host", mode: "ffa" });
-      privateGuest = await clientB.joinById(privateHost.roomId, { name: "Guest" });
+      privateHost = await clientA.create("private", {
+        name: "Host", mode: "tdm", privateRoom: true, mapId: "cargo",
+        settings: { maxPlayers: 4, scoreLimit: 10, matchMinutes: 3 }
+      });
       const privateStateHost = privateHost.state as any;
+      expect(privateStateHost.inviteCode).toMatch(/^[A-F0-9]{6}$/);
+      expect(findPrivateRoom(privateStateHost.inviteCode)).toMatchObject({
+        roomId: privateHost.roomId, mode: "tdm", mapId: "cargo",
+        maxPlayers: 4, scoreLimit: 10, matchSeconds: 180
+      });
+      privateGuest = await clientB.joinById(privateHost.roomId, { name: "Guest" });
       const privateStateGuest = privateGuest.state as any;
       await waitFor(() => privateStateHost.players.size === 2 && privateStateGuest.players.size === 2);
 
-      expect(privateStateHost.mode).toBe("ffa");
-      expect(privateStateHost.players.size).toBe(2);
+      expect(privateStateHost.mode).toBe("tdm");
+      expect(privateStateHost.mapId).toBe("cargo");
+      expect(privateStateHost.maxPlayers).toBe(4);
+      expect(privateStateHost.scoreLimit).toBe(10);
+      expect(privateStateHost.remainingSeconds).toBe(180);
+      expect(privateStateHost.players.get(privateHost.sessionId)?.team).not.toBe(
+        privateStateHost.players.get(privateGuest.sessionId)?.team
+      );
     } finally {
       await privateHost?.leave();
       await privateGuest?.leave();
