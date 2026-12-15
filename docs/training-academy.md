@@ -25,7 +25,7 @@ Open **TRAINING ACADEMY** from the main menu. The dashboard lists ten lessons, s
 
 `TrainingAcademySession` consumes typed telemetry emitted by `GameEngine`. The engine reports movement distance, sprint time, jump edges, mouse deltas, trigger-pull hits, moving-target hits, target reaction time, weapon changes, completed low-magazine reloads, cover intervals, bot eliminations, and health.
 
-Accuracy is calculated per trigger pull, matching the existing Training Range stat model. Reaction time is measured from a target's activation/respawn timestamp to the successful hit. The evaluator turns lesson-specific thresholds into live objective progress and a completion snapshot.
+Accuracy is calculated per trigger pull, matching the existing Training Range stat model. Reaction time is measured from a target's activation/respawn timestamp to the successful hit. Recoil-control scoring combines shot volume, rapid-fire cadence and accuracy so the drill measures control during bursts rather than slow single taps. The AI-combat health objective is evaluated after the required eliminations. The evaluator turns lesson-specific thresholds into live objective progress and a completion snapshot.
 
 Difficulty changes the objective thresholds and maps to the existing EASY, NORMAL, or HARD bot profile for bot lessons.
 
