@@ -3,6 +3,8 @@ import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
+import { ATTACHMENTS, createDefaultLoadout, getWeaponStats, validateLoadout, type PlayerLoadout } from "../../shared/loadouts.js";
+import { WeaponLoadoutWorkbench } from "./LoadoutWorkbench.js";
 
 type Screen = "menu" | "game";
 type FeedEntry = {
@@ -62,6 +64,18 @@ const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, "CUSTOM">, GraphicsSettin
   MEDIUM: { renderScale: 1, shadowQuality: "MEDIUM", textureQuality: "MEDIUM", effectsQuality: "MEDIUM", fieldOfView: 90 },
   HIGH: { renderScale: 1.25, shadowQuality: "HIGH", textureQuality: "HIGH", effectsQuality: "HIGH", fieldOfView: 90 }
 };
+function readStoredLoadout(): PlayerLoadout {
+  if (typeof window === "undefined") return createDefaultLoadout();
+  try {
+    const stored = window.localStorage.getItem("shotclash.loadout");
+    if (!stored) return createDefaultLoadout();
+    const result = validateLoadout(JSON.parse(stored));
+    return result.valid ? result.loadout : createDefaultLoadout();
+  } catch {
+    return createDefaultLoadout();
+  }
+}
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [nickname, setNickname] = useState(() => readStoredString("shotclash.nickname", "Rookie").slice(0, 16));
@@ -87,7 +101,9 @@ export default function App() {
   const [error, setError] = useState("");
   const [health, setHealth] = useState(100);
   const [ammo, setAmmo] = useState(30);
-  const [weaponId, setWeaponId] = useState<WeaponId>("assaultRifle");
+  const [loadout, setLoadout] = useState<PlayerLoadout>(readStoredLoadout);
+  const [showLoadoutEditor, setShowLoadoutEditor] = useState(false);
+  const [weaponId, setWeaponId] = useState<WeaponId>(() => loadout.primary.weaponId);
   const [kills, setKills] = useState(0);
   const [deaths, setDeaths] = useState(0);
   const [players, setPlayers] = useState<PlayerRow[]>([]);
@@ -327,6 +343,23 @@ export default function App() {
   },[renderScale,shadowQuality,textureQuality,effectsQuality,fieldOfView,gamepadDeadZone,gamepadLookSensitivity]);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem("shotclash.loadout", JSON.stringify(loadout));
+    } catch {
+      // Keep the selected build for this session when browser storage is unavailable.
+    }
+  }, [loadout]);
+
+  useEffect(() => {
+    if (!showLoadoutEditor) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowLoadoutEditor(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showLoadoutEditor]);
+
+  useEffect(() => {
     if (screen !== "game" || !canvasRef.current) return;
     setIsBooting(true);
     setIsPaused(false);
@@ -364,6 +397,7 @@ export default function App() {
       engine.setGamepadSettings({deadZone:gamepadDeadZone,lookSensitivity:gamepadLookSensitivity});
       engine.setPaused(true);
       await engine.start();
+      engine.setLoadout(loadout);
       engineRef.current=engine;
       engine.setBotDifficulty(botDifficulty);
       engine.setSensitivity(mouseSensitivity);
@@ -414,18 +448,20 @@ export default function App() {
         : new Client(SERVER_URL);
       if (privateAction === "party") {
         room = await client.consumeSeatReservation(partyReservation as any);
+        room.onMessage("loadoutRejected", (event: { reason?: string }) => setError(event.reason ?? "The server rejected this loadout."));
+        room.send("setLoadout", { loadout });
         pendingPartyReservationRef.current = null;
         pendingPartyMatchRef.current = null;
       } else if (privateAction === "create") {
         room = await client.create("private", {
           name: nickname, mode: gameMode === "tdm" ? "tdm" : "ffa",
-          privateRoom: true, mapId, settings: { maxPlayers, scoreLimit, matchMinutes }
+          privateRoom: true, mapId, loadout, settings: { maxPlayers, scoreLimit, matchMinutes }
         });
       } else if (privateAction === "join") {
         if (!inviteDetails) throw new Error("Private room details were not found.");
-        room = await client.joinById(inviteDetails.roomId, { name: nickname, inviteCode: roomCode.trim().toUpperCase() });
+        room = await client.joinById(inviteDetails.roomId, { name: nickname, loadout });
       } else {
-        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode, mapId });
+        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode, mapId, loadout });
       }
       if (cancelled) {
         room.leave();
@@ -440,14 +476,9 @@ export default function App() {
       setRedScore(room.state.redScore ?? 0);
       setBlueScore(room.state.blueScore ?? 0);
       setMatchSeconds(room.state.remainingSeconds ?? 300);
-      let shotSequence = 0;
       engine.setNetworkHandlers({
         onInput: (input) => { try { room?.send("input", input); } catch { /* reconnect will resume with the next sequence */ } },
-        onShoot: (aim) => room?.send("shoot", {
-          ...aim,
-          sequence: ++shotSequence,
-          clientTimestamp: Date.now()
-        }),
+        onShoot: (aim) => room?.send("shoot", aim),
         onReload: () => room?.send("reload"),
         onEquip: (selectedWeapon) => room?.send("equip", { weaponId: selectedWeapon })
       });
@@ -551,28 +582,6 @@ export default function App() {
         if (privateAction !== "public" && inviteCode) setActiveRoomCode(inviteCode);
         const nextMaxPlayers = room?.state.maxPlayers ?? 8;
         setActiveMaxPlayers((current) => current === nextMaxPlayers ? current : nextMaxPlayers);
-
-        const phase = room?.state.phase;
-        if (phase === "starting") {
-          engine?.setPaused(true);
-          setIsPaused(false);
-          setConnection("MATCH STARTING");
-        } else if (phase === "live") {
-          engine?.setPaused(false);
-          setIsPaused(false);
-          setConnection("ONLINE · " + room?.sessionId.slice(0, 6).toUpperCase());
-        } else if (phase === "finished") {
-          engine?.setPaused(true);
-          setIsPaused(true);
-          setConnection("MATCH FINISHED");
-          setActiveRoomCode("");
-          const finalRows = Array.from(room?.state.finalScoreboard ?? []) as PlayerRow[];
-          if (finalRows.length > 0) setPlayers(finalRows);
-          if (room?.state.matchSummary) {
-            setMatchEnd(room.state.matchSummary);
-            setShowScoreboard(false);
-          }
-        }
       });
 
       room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
@@ -581,7 +590,7 @@ export default function App() {
 
       room.onMessage("reload", (event: { sessionId: string; weaponId: WeaponId }) => {
         if (event.sessionId === room?.sessionId) {
-          engine?.playReloadAnimation(WEAPONS[event.weaponId]?.reloadMs ?? 1000);
+          engine?.playReloadAnimation(getWeaponStats(loadout, event.weaponId).reloadMs);
         }
       });
 
@@ -618,17 +627,8 @@ export default function App() {
         window.setTimeout(() => setDamageDirection(null), 520);
       });
 
-      room.onMessage("matchEnd", (result: {
-        winner: string;
-        summary?: string;
-        finalScoreboard?: PlayerRow[];
-      }) => {
-        if (Array.isArray(result.finalScoreboard) && result.finalScoreboard.length > 0) {
-          setPlayers(result.finalScoreboard);
-        }
-        setMatchEnd(result.summary || result.winner + " takes the arena");
-        setActiveRoomCode("");
-        setConnection("MATCH FINISHED");
+      room.onMessage("matchEnd", (result: { winner: string }) => {
+        setMatchEnd(result.winner + " takes the arena");
         setShowScoreboard(false);
         setIsPaused(true);
         engine?.setPaused(true);
@@ -657,47 +657,22 @@ export default function App() {
         engine?.setPaused(true);
       });
       room.onReconnect(() => {
+        setConnection("ONLINE · RECONNECTED");
         setServerStatus("online");
-        if (room?.state.phase === "finished") {
-          setConnection("MATCH FINISHED");
-          setMatchEnd(room.state.matchSummary || "MATCH FINISHED");
-          setShowScoreboard(false);
-          engine?.setPaused(true);
-          setIsPaused(true);
-        } else if (room?.state.phase === "live") {
-          setConnection("ONLINE · RECONNECTED");
-          engine?.setPaused(false);
-          setIsPaused(false);
-        } else {
-          setConnection("MATCH STARTING");
-          engine?.setPaused(true);
-          setIsPaused(false);
-        }
+        engine?.setPaused(false);
+        setIsPaused(false);
       });
       room.onLeave((code) => {
-        if (cancelled || code === 4000 || serverShuttingDown.current || room?.state.phase === "finished") return;
+        if (cancelled || code === 4000 || serverShuttingDown.current) return;
         setConnection("DISCONNECTED");
         setError("Connection lost. Your reconnect window has expired.");
         setIsPaused(true);
         engine?.setPaused(true);
       });
 
+      setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
       setServerStatus("online");
-      if (room.state.phase === "live") {
-        setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
-        engine.setPaused(false);
-        setIsPaused(false);
-      } else if (room.state.phase === "finished") {
-        setConnection("MATCH FINISHED");
-        setMatchEnd(room.state.matchSummary || "MATCH FINISHED");
-        setShowScoreboard(false);
-        engine.setPaused(true);
-        setIsPaused(true);
-      } else {
-        setConnection("MATCH STARTING");
-        engine.setPaused(true);
-        setIsPaused(false);
-      }
+      engine.setPaused(false);
       setIsBooting(false);
       setIsLaunching(false);
       launchLock.current = false;
@@ -739,7 +714,7 @@ export default function App() {
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
     };
-  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
+  }, [screen, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty, loadout]);
 
   useEffect(() => {
     engineRef.current?.setSensitivity(mouseSensitivity);
@@ -772,19 +747,20 @@ export default function App() {
     setPlayers([]);
     playersSignature.current = "";
     setHealth(100);
-    setAmmo(30);
-    setWeaponId("assaultRifle");
+    setAmmo(getWeaponStats(loadout, loadout.primary.weaponId).magazine);
+    setWeaponId(loadout.primary.weaponId);
     setKills(0);
     setDeaths(0);
     setMatchEnd("");
     setHitMarker(false);
     setDamageDirection(null);setIsPaused(false);setRuntimeStatus(null);setGamepadStatus("");
-    setIsBooting(false);setIsLaunching(false);setShowSettings(false);
+    setIsBooting(false);setIsLaunching(false);setShowSettings(false);setShowLoadoutEditor(false);
     setRedScore(0);
     setBlueScore(0);
+    const primaryStats = getWeaponStats(loadout, loadout.primary.weaponId);
     setTrainingStats({
-      score: 0, hits: 0, shots: 0, accuracy: 0, ammo: 30, magazine: 30,
-      weaponId: "assaultRifle", reloading: false, lastShotHit: false, health: 100,
+      score: 0, hits: 0, shots: 0, accuracy: 0, ammo: primaryStats.magazine, magazine: primaryStats.magazine,
+      weaponId: loadout.primary.weaponId, reloading: false, lastShotHit: false, health: 100,
       botKills: 0, deaths: 0, botsAlive: 0, lastEvent: null, eventId: 0
     });
     lastTrainingEventId.current = 0;
@@ -815,6 +791,7 @@ export default function App() {
     setGameMode(mode);
     setActiveMode(mode);
     setPrivateAction(action);
+    setShowLoadoutEditor(false);
     setScreen("game");
   };
 
@@ -1038,8 +1015,8 @@ export default function App() {
           </section>
           <section className="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
-            <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
-            <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
+            <div className="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {getWeaponStats(loadout, weaponId).magazine}</small></div>
+            <div className="ammo-caption">1–2 SWITCH WEAPON · R RELOAD</div>
           </section>
         </div>
 
@@ -1097,15 +1074,6 @@ export default function App() {
               ) : (
                 <div className="final-score"><b>KILLS <strong>{kills}</strong></b><b>DEATHS <strong>{deaths}</strong></b></div>
               )}
-              <div className="match-final-scoreboard">
-                <div className="scoreboard-columns"><span>PLAYER</span><span>K</span><span>D</span><span>STATUS</span></div>
-                {players.map((player) => (
-                  <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
-                    <span><i className={player.team === 0 ? "team-orange" : "team-blue"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
-                    <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health <= 0 ? "DOWN" : player.connected ? "ACTIVE" : "RECONNECTING"}</span>
-                  </div>
-                ))}
-              </div>
               <button className="overlay-primary" onClick={leaveArena}>RETURN TO MENU <b>→</b></button>
             </section>
           </div>
@@ -1302,6 +1270,25 @@ export default function App() {
               </>
             )}
           </section>
+          <section className="loadout-lobby-summary" aria-label="Selected lobby loadout">
+            <div className="loadout-summary-heading"><span>YOUR FIELD LOADOUT</span><small>{Object.values(loadout.primary.attachments).filter(Boolean).length + Object.values(loadout.secondary.attachments).filter(Boolean).length} MODS FITTED</small></div>
+            <div className="loadout-summary-weapons">
+              <div><span>01 / PRIMARY</span><b>{WEAPONS[loadout.primary.weaponId].label}</b><small>{Object.values(loadout.primary.attachments).filter(Boolean).map(id => ATTACHMENTS.find(attachment => attachment.id === id)?.name).filter(Boolean).join(" · ") || "STOCK CONFIGURATION"}</small></div>
+              <div><span>02 / SECONDARY</span><b>{WEAPONS[loadout.secondary.weaponId].label}</b><small>{Object.values(loadout.secondary.attachments).filter(Boolean).map(id => ATTACHMENTS.find(attachment => attachment.id === id)?.name).filter(Boolean).join(" · ") || "STOCK CONFIGURATION"}</small></div>
+            </div>
+            <button type="button" className="loadout-edit-trigger" onClick={() => setShowLoadoutEditor(true)}>CUSTOMIZE WEAPONS <b>↗</b></button>
+          </section>
+          {showLoadoutEditor && (
+            <div className="loadout-modal-backdrop" onClick={() => setShowLoadoutEditor(false)}>
+              <section className="loadout-modal" role="dialog" aria-modal="true" aria-labelledby="loadout-modal-title" onClick={(event) => event.stopPropagation()}>
+                <div className="loadout-modal-topline">
+                  <div><span className="loadout-eyebrow">SHOTCLASH / OPERATOR ARMORY</span><h2 id="loadout-modal-title">LOADOUT CUSTOMIZATION</h2></div>
+                  <button type="button" className="loadout-modal-close" aria-label="Close loadout editor" onClick={() => setShowLoadoutEditor(false)}>×</button>
+                </div>
+                <WeaponLoadoutWorkbench loadout={loadout} onChange={setLoadout} />
+              </section>
+            </div>
+          )}
           <button className="settings-toggle" onClick={() => setShowSettings((current) => !current)}>
             {showSettings ? "CLOSE SETTINGS −" : "MOUSE / DISPLAY SETTINGS +"}
           </button>

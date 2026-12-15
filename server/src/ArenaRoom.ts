@@ -6,6 +6,8 @@ import { neutralMovementInput, parseMovementInput, simulateMovementStep, type Mo
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawnCandidates, isPlayerPositionBlocked, type ArenaAabb, type ArenaSpawn } from "../../shared/arenaGeometry.js";
 import { findPrivateRoom, registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import { createDefaultLoadout, type PlayerLoadout } from "../../shared/loadouts.js";
+import { getLoadoutWeaponConfig, resolvePlayerLoadout } from "./loadoutService.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
@@ -24,6 +26,9 @@ class PlayerState extends Schema {
   declare ammo: number;
   declare ammoByWeapon: MapSchema<number>;
   declare weaponId: string;
+  declare primaryWeaponId: string;
+  declare secondaryWeaponId: string;
+  declare loadoutJson: string;
   declare kills: number;
   declare deaths: number;
   declare team: number;
@@ -45,6 +50,9 @@ class PlayerState extends Schema {
     this.ammo = WEAPONS.assaultRifle.magazine;
     this.ammoByWeapon = new MapSchema<number>();
     this.weaponId = "assaultRifle";
+    this.primaryWeaponId = "assaultRifle";
+    this.secondaryWeaponId = "pistol";
+    this.loadoutJson = JSON.stringify(createDefaultLoadout());
     this.kills = 0;
     this.deaths = 0;
     this.team = 0;
@@ -67,6 +75,9 @@ defineTypes(PlayerState, {
   ammo: "number",
   ammoByWeapon: { map: "number" },
   weaponId: "string",
+  primaryWeaponId: "string",
+  secondaryWeaponId: "string",
+  loadoutJson: "string",
   kills: "number",
   deaths: "number",
   team: "number",
@@ -205,6 +216,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private readonly jumpWasDown = new Map<string, boolean>();
   private serverTick = 0;
   private readonly reloading = new Set<string>();
+  private readonly playerLoadouts = new Map<string, PlayerLoadout>();
+  private readonly loadoutConfigured = new Map<string, boolean>();
   private readonly pendingRespawns = new Map<string, number>();
   private readonly reloadTimers = new Map<string, any>();
   private blockers: readonly ArenaAabb[] = getArenaBlockers("industrial");
@@ -264,6 +277,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.onMessage("equip", (client, payload: unknown) => {
       this.handleEquip(client, payload);
     });
+    this.onMessage("setLoadout", (client, payload: unknown) => {
+      this.handleSetLoadout(client, payload);
+    });
 
     this.clock.setInterval(() => this.simulateMovementTick(), 1000 / MOVEMENT.tickRate);
     this.clock.setInterval(() => this.tickMatch(), 100);
@@ -295,7 +311,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       && registered?.roomId === this.roomId;
   }
 
-  onJoin(client: Client, options: { name?: string }): void {
+  onJoin(client: Client, options: { name?: string; loadout?: unknown }): void {
     if (this.state.phase === "finished" || this.shuttingDown) return;
     if (this.privateRoom && this.hostSessionId === null) this.hostSessionId = client.sessionId;
     const player = new PlayerState();
@@ -311,9 +327,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     player.team = team;
     player.connected = true;
     player.spawnProtectionUntil = Date.now() + MATCH.spawnProtectionMs;
-    for (const [weaponId, config] of Object.entries(WEAPONS)) {
-      player.ammoByWeapon.set(weaponId, config.magazine);
-    }
+    const resolved = resolvePlayerLoadout(options?.loadout);
+    this.applyPlayerLoadout(player, resolved.loadout);
+    this.loadoutConfigured.set(client.sessionId, options?.loadout !== undefined);
     this.state.players.set(client.sessionId, player);
     this.lifeGeneration.set(client.sessionId, 0);
     player.serverTick = this.serverTick;
@@ -323,6 +339,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.jumpWasDown.set(client.sessionId, false);
     this.capturePlayerHistory(Date.now());
     if (this.state.phase === "waiting") this.startMatchCountdown();
+    if (!resolved.accepted) client.send("loadoutRejected", { reason: resolved.reason ?? "Invalid loadout; the default build was equipped." });
     client.send("joined", { sessionId: client.sessionId, team });
     this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
   }
@@ -350,6 +367,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.activeInputs.clear();
     this.jumpWasDown.clear();
     this.reloading.clear();
+    this.playerLoadouts.clear();
+    this.loadoutConfigured.clear();
     for (const timer of this.reloadTimers.values()) timer?.clear?.();
     this.reloadTimers.clear();
     this.pendingRespawns.clear();
@@ -404,6 +423,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.activeInputs.delete(client.sessionId);
     this.jumpWasDown.delete(client.sessionId);
     this.reloading.delete(client.sessionId);
+    this.playerLoadouts.delete(client.sessionId);
+    this.loadoutConfigured.delete(client.sessionId);
     this.clearReloadTimer(client.sessionId);
     this.pendingRespawns.delete(client.sessionId);
   }
@@ -633,12 +654,16 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.spawnProtectionUntil = now + MATCH.spawnProtectionMs;
       player.lastProcessedInput = this.lastReceivedInputSequence.get(sessionId) ?? player.lastProcessedInput;
       player.serverTick = this.serverTick;
-      for (const [weaponId, config] of Object.entries(WEAPONS)) {
-        player.ammoByWeapon.set(weaponId, config.magazine);
+      const loadout = this.playerLoadouts.get(sessionId);
+      if (loadout) {
+        for (const build of [loadout.primary, loadout.secondary]) {
+          const config = getLoadoutWeaponConfig(loadout, build.weaponId);
+          if (config) player.ammoByWeapon.set(build.weaponId, config.magazine);
+        }
       }
-      const activeWeapon = WEAPONS[player.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
-      player.ammo = activeWeapon.magazine;
-      player.ammoByWeapon.set(activeWeapon.id, player.ammo);
+      const activeWeapon = loadout ? getLoadoutWeaponConfig(loadout, player.weaponId as WeaponId) : null;
+      player.ammo = activeWeapon?.magazine ?? WEAPONS.assaultRifle.magazine;
+      player.ammoByWeapon.set(player.weaponId, player.ammo);
       this.activeInputs.set(sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(sessionId, 0);
       this.jumpWasDown.set(sessionId, false);
@@ -706,19 +731,64 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.capturePlayerHistory(now);
   }
 
+  private applyPlayerLoadout(player: PlayerState, loadout: PlayerLoadout): void {
+    this.playerLoadouts.set(player.sessionId, loadout);
+    player.primaryWeaponId = loadout.primary.weaponId;
+    player.secondaryWeaponId = loadout.secondary.weaponId;
+    player.loadoutJson = JSON.stringify(loadout);
+    player.weaponId = loadout.primary.weaponId;
+    for (const build of [loadout.primary, loadout.secondary]) {
+      const config = getLoadoutWeaponConfig(loadout, build.weaponId);
+      if (config) player.ammoByWeapon.set(build.weaponId, config.magazine);
+    }
+    player.ammo = getLoadoutWeaponConfig(loadout, loadout.primary.weaponId)?.magazine ?? WEAPONS.assaultRifle.magazine;
+  }
+
+  private handleSetLoadout(client: Client, payload: unknown): void {
+    if (this.state.phase === "finished" || this.shuttingDown) return;
+    const now = Date.now();
+    if (!this.consumeCombatMessage(client.sessionId, now)) return;
+    const player = this.state.players.get(client.sessionId);
+    if (!player || player.health <= 0 || this.loadoutConfigured.get(client.sessionId) === true) {
+      client.send("loadoutRejected", { reason: "Loadouts can only be configured once before combat begins." });
+      return;
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)
+      || !Object.prototype.hasOwnProperty.call(payload, "loadout")) {
+      this.loadoutConfigured.set(client.sessionId, true);
+      client.send("loadoutRejected", { reason: "Malformed loadout payload." });
+      return;
+    }
+    const resolved = resolvePlayerLoadout((payload as { loadout?: unknown }).loadout);
+    this.loadoutConfigured.set(client.sessionId, true);
+    this.applyPlayerLoadout(player, resolved.loadout);
+    if (!resolved.accepted) {
+      client.send("loadoutRejected", { reason: resolved.reason ?? "Invalid loadout; the default build was equipped." });
+      return;
+    }
+    client.send("loadoutAccepted", { loadout: resolved.loadout });
+  }
+
   private handleEquip(client: Client, payload: unknown): void {
     if (this.state.phase !== "live" || this.shuttingDown) return;
     const now = Date.now();
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
     if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
+    this.loadoutConfigured.set(client.sessionId, true);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
     const requested = (payload as EquipPayload).weaponId;
     if (typeof requested !== "string" || !Object.prototype.hasOwnProperty.call(WEAPONS, requested)) return;
     const weaponId = requested as WeaponId;
+    const loadout = this.playerLoadouts.get(client.sessionId);
+    const weapon = loadout ? getLoadoutWeaponConfig(loadout, weaponId) : null;
+    if (!weapon) {
+      client.send("equipRejected", { reason: "That weapon is not in your validated loadout." });
+      return;
+    }
     if (player.weaponId === weaponId) return;
     player.weaponId = weaponId;
-    player.ammo = player.ammoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
+    player.ammo = player.ammoByWeapon.get(weaponId) ?? weapon.magazine;
     client.send("equipped", { weaponId });
     this.broadcast("feed", { text: player.name + " equipped " + WEAPONS[weaponId].label, kind: "weapon" });
   }
@@ -729,6 +799,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const shooter = this.state.players.get(client.sessionId);
     if (!shooter || this.state.phase !== "live" || shooter.health <= 0 || this.reloading.has(client.sessionId)) return;
+    this.loadoutConfigured.set(client.sessionId, true);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
 
     const aim = payload as AimPayload;
@@ -751,7 +822,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     const shooterLife = this.lifeGeneration.get(client.sessionId) ?? 0;
     if (!shooterSnapshot || !shooterSnapshot.alive || shooterSnapshot.lifeId !== shooterLife) return;
 
-    const weapon = WEAPONS[shooter.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
+    const loadout = this.playerLoadouts.get(shooter.sessionId);
+    const weapon = loadout ? getLoadoutWeaponConfig(loadout, shooter.weaponId as WeaponId) : null;
+    if (!weapon) return;
     const previousShot = this.lastShotAt.get(client.sessionId) ?? 0;
     if (now - previousShot < weapon.fireIntervalMs || shooter.ammo <= 0) return;
     this.lastShotAt.set(client.sessionId, now);
@@ -854,8 +927,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     if (!this.consumeCombatMessage(client.sessionId, now)) return;
     const player = this.state.players.get(client.sessionId);
     if (!player || this.state.phase !== "live" || player.health <= 0 || this.reloading.has(client.sessionId)) return;
-    const weapon = WEAPONS[player.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
-    if (player.ammo === weapon.magazine) return;
+    this.loadoutConfigured.set(client.sessionId, true);
+    const loadout = this.playerLoadouts.get(player.sessionId);
+    const weapon = loadout ? getLoadoutWeaponConfig(loadout, player.weaponId as WeaponId) : null;
+    if (!weapon || player.ammo === weapon.magazine) return;
 
     this.clearReloadTimer(client.sessionId);
     this.reloading.add(client.sessionId);
@@ -864,8 +939,9 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.reloadTimers.delete(client.sessionId);
       const current = this.state.players.get(client.sessionId);
       if (current && this.state.phase === "live" && current.health > 0) {
-        const currentWeapon = WEAPONS[current.weaponId as WeaponId] ?? WEAPONS.assaultRifle;
-        current.ammo = currentWeapon.magazine;
+        const currentLoadout = this.playerLoadouts.get(current.sessionId);
+        const currentWeapon = currentLoadout ? getLoadoutWeaponConfig(currentLoadout, current.weaponId as WeaponId) : null;
+        if (currentWeapon) current.ammo = currentWeapon.magazine;
         current.ammoByWeapon.set(current.weaponId, current.ammo);
       }
       this.reloading.delete(client.sessionId);

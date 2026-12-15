@@ -82,3 +82,9 @@ Multiple replicas require the same REDIS_URL on every process, SHOTCLASH_REPLICA
 Colyseus handles SIGTERM and SIGINT. The server marks readiness false before draining; Colyseus excludes the process from matchmaking and locks its rooms. Each room sends a shutdown summary to connected clients, stops accepting gameplay actions, retains the scoreboard during an eight-second drain window, then disconnects. Colyseus subsequently disposes rooms and closes the transport. Match state is not durably persisted: the summary is delivered to connected clients, not written to a database.
 
 See DEPLOYMENT.md for the operational configuration and reverse-proxy example.
+
+## Weapon loadouts and combat authority
+
+The browser armory builds a typed primary/secondary loadout from the five existing weapon classes. Each weapon build has optic, barrel, grip and magazine slots. The shared `shared/loadouts.ts` catalog owns compatibility, strict payload validation and deterministic sidegrade stat calculations; both preview and server combat use the same resolver.
+
+At join, Colyseus validates the submitted loadout through `server/src/loadoutService.ts`, stores the accepted build by session and exposes a read-only loadout summary in player state. Malformed builds fall back to the default assault-rifle/pistol pairing. Equip requests are restricted to the two validated weapon IDs. The server applies attachment-adjusted damage, cadence, spread, range, magazine capacity and reload timing; client-provided stats are never accepted.

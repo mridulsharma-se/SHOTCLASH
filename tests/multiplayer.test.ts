@@ -145,7 +145,7 @@ describe("Colyseus multiplayer rooms", () => {
     let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
 
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Alpha", mode: "ffa", mapId: "industrial" });
+      roomA = await clientA.joinOrCreate("ffa", { name: "Alpha", mode: "ffa", mapId: "industrial", loadout: { primary: { weaponId: "assaultRifle", attachments: {} }, secondary: { weaponId: "sniper", attachments: {} } } });
       roomB = await clientB.joinOrCreate("ffa", { name: "Bravo", mode: "ffa", mapId: "industrial" });
       const stateA = await waitForPlayers(roomA, 2);
       const stateB = await waitForPlayers(roomB, 2);
@@ -248,6 +248,36 @@ describe("Colyseus multiplayer rooms", () => {
     } finally { await room?.leave(); }
   }, 20000);
 
+  it("accepts a validated loadout during the pre-match lobby and locks it after application", async () => {
+    const clientA = new Client(serverUrl);
+    let roomA: any;
+    try {
+      roomA = await clientA.joinOrCreate("ffa", { name: "Lobby Loadout", mode: "ffa", mapId: "industrial" });
+      const state = await waitForPlayers(roomA, 1);
+      roomA.send("setLoadout", {
+        loadout: {
+          primary: { weaponId: "sniper", attachments: { optic: "optic_3x" } },
+          secondary: { weaponId: "pistol", attachments: {} }
+        }
+      });
+      await waitFor(() => state.players.get(roomA.sessionId)?.primaryWeaponId === "sniper");
+      const accepted = state.players.get(roomA.sessionId)?.loadoutJson;
+      expect(state.players.get(roomA.sessionId)?.secondaryWeaponId).toBe("pistol");
+      let rejected = false;
+      roomA.onMessage("loadoutRejected", () => { rejected = true; });
+      roomA.send("setLoadout", {
+        loadout: {
+          primary: { weaponId: "assaultRifle", attachments: {} },
+          secondary: { weaponId: "shotgun", attachments: {} }
+        }
+      });
+      await waitFor(() => rejected);
+      expect(state.players.get(roomA.sessionId)?.loadoutJson).toBe(accepted);
+    } finally {
+      await roomA?.leave();
+    }
+  }, 15000);
+
   it("preserves the same player, match state, input sequence and TDM team across reconnection", async () => {
     const clientA = new Client(serverUrl);
     const clientB = new Client(serverUrl);
@@ -257,7 +287,7 @@ describe("Colyseus multiplayer rooms", () => {
     let roomC: any;
     let resumed: any;
     try {
-      roomA = await clientA.joinOrCreate("tdm", { name: "Reconnect", mode: "tdm", mapId: "industrial" });
+      roomA = await clientA.joinOrCreate("tdm", { name: "Reconnect", mode: "tdm", mapId: "industrial", loadout: { primary: { weaponId: "assaultRifle", attachments: {} }, secondary: { weaponId: "sniper", attachments: {} } } });
       roomB = await clientB.joinOrCreate("tdm", { name: "Observer", mode: "tdm", mapId: "industrial" });
       const stateB = await waitForPlayers(roomB, 2);
       await waitForLive(roomA);
@@ -325,7 +355,7 @@ describe("Colyseus multiplayer rooms", () => {
     let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
     let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
+      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial", loadout: { primary: { weaponId: "assaultRifle", attachments: {} }, secondary: { weaponId: "shotgun", attachments: {} } } });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
       const stateA = await waitForPlayers(roomA, 3);
@@ -494,7 +524,7 @@ describe("Colyseus multiplayer rooms", () => {
     let roomA: Awaited<ReturnType<typeof clientA.joinOrCreate>> | undefined;
     let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Reloading", mode: "ffa", mapId: "industrial" });
+      roomA = await clientA.joinOrCreate("ffa", { name: "Reloading", mode: "ffa", mapId: "industrial", loadout: { primary: { weaponId: "assaultRifle", attachments: {} }, secondary: { weaponId: "shotgun", attachments: {} } } });
       roomB = await clientB.joinOrCreate("ffa", { name: "Target", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 2);
       await waitForLive(roomA);
@@ -523,7 +553,7 @@ describe("Colyseus multiplayer rooms", () => {
     let roomB: Awaited<ReturnType<typeof clientB.joinOrCreate>> | undefined;
     let roomC: Awaited<ReturnType<typeof clientC.joinOrCreate>> | undefined;
     try {
-      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial" });
+      roomA = await clientA.joinOrCreate("ffa", { name: "Shooter", mode: "ffa", mapId: "industrial", loadout: { primary: { weaponId: "assaultRifle", attachments: {} }, secondary: { weaponId: "shotgun", attachments: {} } } });
       roomB = await clientB.joinOrCreate("ffa", { name: "Observer", mode: "ffa", mapId: "industrial" });
       roomC = await clientC.joinOrCreate("ffa", { name: "DistantTarget", mode: "ffa", mapId: "industrial" });
       const state = await waitForPlayers(roomA, 3);
@@ -757,6 +787,7 @@ describe("Colyseus multiplayer rooms", () => {
         mode: "ffa",
         privateRoom: true,
         mapId: "industrial",
+        loadout: { primary: { weaponId: "assaultRifle", attachments: {} }, secondary: { weaponId: "sniper", attachments: {} } },
         settings: { maxPlayers: 4, scoreLimit: 5, matchMinutes: 3 }
       });
       const state = shooterRoom.state as any;
