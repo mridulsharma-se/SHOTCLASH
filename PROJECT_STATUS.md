@@ -29,7 +29,7 @@ Last updated: 2026-12-16
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
 - [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
 - [x] Menu settings for mouse sensitivity, master volume and fullscreen.
-- [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps, with master volume control and HRTF-spatialized remote gunfire.
+- [x] Procedural Web Audio weapon reports, reload clicks, hit confirms and movement footsteps, with master volume control, HRTF-spatialized remote gunfire and remote muzzle flashes.
 - [x] Animated brass shell ejection and short-lived impact spark particles.
 - [x] Authored original Blender Python generators for five weapon GLBs and rigged/animated red/blue soldier GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.

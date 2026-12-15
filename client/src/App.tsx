@@ -230,7 +230,7 @@ export default function App() {
       });
 
       room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
-        if (event.sessionId !== room?.sessionId) engine?.playRemoteShot(event.weaponId, event);
+        if (event.sessionId !== room?.sessionId) engine?.playRemoteShot(event.sessionId, event.weaponId, event);
       });
 
       room.onMessage("reload", (event: { sessionId: string; weaponId: WeaponId }) => {

@@ -66,6 +66,8 @@ interface RemotePlayer {
   leftLeg: THREE.Group;
   rightLeg: THREE.Group;
   walkPhase: number;
+  muzzleFlash: THREE.Mesh;
+  muzzleFlashUntil: number;
 }
 
 function spawnsForPracticeBot(id: number): { x: number; z: number } {
@@ -220,7 +222,12 @@ export class GameEngine {
 
   playHitConfirm(): void { this.audio.playHitConfirm(); }
 
-  playRemoteShot(weaponId: WeaponId, source: { x: number; y: number; z: number }): void {
+  playRemoteShot(sessionId: string, weaponId: WeaponId, source: { x: number; y: number; z: number }): void {
+    const remote = this.remotes.get(sessionId);
+    if (remote) {
+      remote.muzzleFlashUntil = performance.now() + 68;
+      remote.muzzleFlash.visible = true;
+    }
     const listener = this.playerBody.translation();
     this.audio.playSpatialShot(
       weaponId,
@@ -295,6 +302,13 @@ export class GameEngine {
       carriedBarrel.rotation.x = -Math.PI / 2;
       carriedBarrel.position.set(0.015, -0.28, -0.62);
       rightArm.add(carriedBarrel);
+      const muzzleFlash = new THREE.Mesh(
+        new THREE.SphereGeometry(0.095, 10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffb36b, toneMapped: false })
+      );
+      muzzleFlash.position.set(0.015, -0.28, -0.84);
+      muzzleFlash.visible = false;
+      rightArm.add(muzzleFlash);
 
       const leftLeg = new THREE.Group();
       leftLeg.position.set(-0.14, 0.72, 0);
@@ -328,7 +342,9 @@ export class GameEngine {
         rightArm,
         leftLeg,
         rightLeg,
-        walkPhase: 0
+        walkPhase: 0,
+        muzzleFlash,
+        muzzleFlashUntil: 0
       };
       this.remotes.set(sessionId, remote);
     }
@@ -1238,6 +1254,7 @@ export class GameEngine {
 
     for (const remote of this.remotes.values()) {
       const movingRemote = remote.group.position.distanceTo(remote.target) > 0.035;
+      remote.muzzleFlash.visible = performance.now() < remote.muzzleFlashUntil;
       if (movingRemote) remote.walkPhase += delta * 10.5;
       const stride = movingRemote ? Math.sin(remote.walkPhase) * 0.42 : 0;
       remote.leftLeg.rotation.x = THREE.MathUtils.lerp(remote.leftLeg.rotation.x, stride, 1 - Math.exp(-14 * delta));
