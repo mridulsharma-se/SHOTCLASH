@@ -741,7 +741,7 @@ def clear_scene():
     bpy.ops.object.delete(use_global=False)
 
 
-def join_weapon_meshes(root, parts, markers):
+def join_weapon_meshes(root, parts, markers, origin_shift):
     meshes = [obj for obj in parts if obj and obj.type == "MESH"]
     if not meshes:
         raise RuntimeError(f"{root.name}: no weapon geometry was created")
@@ -752,38 +752,76 @@ def join_weapon_meshes(root, parts, markers):
         bpy.context.view_layer.objects.active = obj
         for modifier in list(obj.modifiers):
             bpy.ops.object.modifier_apply(modifier=modifier.name)
+        uv_unwrap_object(obj)
 
-    bpy.ops.object.select_all(action="DESELECT")
+    groups = {"body": [], "magazine": [], "bolt": [], "pump": []}
     for obj in meshes:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    bpy.ops.object.join()
-    geometry = bpy.context.object
-    geometry.name = f"{root.name}_MESH"
-    geometry.parent = root
-    geometry.matrix_parent_inverse = root.matrix_world.inverted()
+        name = obj.name.lower()
+        if "pump fore-end" in name or "pump grip rib" in name:
+            groups["pump"].append(obj)
+        elif "magazine" in name and "tubular magazine" not in name:
+            groups["magazine"].append(obj)
+        elif any(token in name for token in ("bolt", "charging handle", "charging tab", "slide")):
+            groups["bolt"].append(obj)
+        else:
+            groups["body"].append(obj)
+
+    fallback_pivots = {
+        "magazine": Vector((0.0, 0.08, -0.15)) + origin_shift,
+        "bolt": Vector((0.10, 0.04, 0.22)) + origin_shift,
+        "pump": Vector((0.0, 0.62, 0.12)) + origin_shift,
+    }
+    pivots = {}
+    for group_name in ("magazine", "bolt", "pump"):
+        pivot = bpy.data.objects.new(f"SC_PIVOT_{group_name.upper()}", None)
+        pivot.empty_display_type = "CIRCLE"
+        pivot.empty_display_size = 0.075
+        bpy.context.collection.objects.link(pivot)
+        pivot.location = world_center(groups[group_name]) if groups[group_name] else fallback_pivots[group_name]
+        pivot.parent = root
+        pivots[group_name] = pivot
+
+    body = join_mesh_group(groups["body"], f"{root.name}_BODY_MESH")
+    if body is None:
+        raise RuntimeError(f"{root.name}: static body mesh is missing")
+    body.parent = root
+    body.matrix_parent_inverse = root.matrix_world.inverted()
+
+    for group_name in ("magazine", "bolt", "pump"):
+        moving = join_mesh_group(groups[group_name], f"SC_{group_name.upper()}_MESH")
+        if moving is not None:
+            moving.parent = pivots[group_name]
+            moving.matrix_parent_inverse = pivots[group_name].matrix_world.inverted()
+
     for marker in markers:
         marker.parent = root
-    return geometry
+    return body, pivots
 
 
 def build_weapon(weapon_id: str, mats: dict):
     root, parts, markers = BUILDERS[weapon_id](mats)
+    add_branding_and_wear(parts, weapon_id, mats)
     grip_marker = next(marker for marker in markers if marker.name == "SC_GRIP")
     origin_shift = -grip_marker.location.copy()
     for part in parts:
         part.location += origin_shift
     for marker in markers:
         marker.location += origin_shift
-    geometry = join_weapon_meshes(root, parts, markers)
-    return root, geometry, markers
+    geometry, pivots = join_weapon_meshes(root, parts, markers, origin_shift)
+    return root, geometry, markers, pivots
 
 
 def export_weapon(weapon_id: str, output: Path, mats: dict):
     clear_scene()
-    root, geometry, markers = build_weapon(weapon_id, mats)
+    root, geometry, markers, pivots = build_weapon(weapon_id, mats)
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in (root, geometry, *markers):
+    export_objects = [root]
+    pending = list(root.children)
+    while pending:
+        obj = pending.pop()
+        export_objects.append(obj)
+        pending.extend(list(obj.children))
+    for obj in export_objects:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = root
 
@@ -801,6 +839,8 @@ def export_weapon(weapon_id: str, output: Path, mats: dict):
     )
     if not filepath.is_file() or filepath.stat().st_size < 12000:
         raise RuntimeError(f"{weapon_id}: export is missing or unexpectedly small: {filepath}")
+    if filepath.stat().st_size > 1_500_000:
+        raise RuntimeError(f"{weapon_id}: GLB exceeds the 1.5 MB browser asset budget")
     return filepath
 
 
