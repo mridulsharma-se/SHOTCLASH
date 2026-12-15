@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Client } from "@colyseus/sdk";
@@ -67,7 +68,8 @@ try {
     "both processes should discover and join the same shared matchmaking room");
 
   privateHost = await clientOne.create("private", {
-    name: "ClusterHost", mode: "tdm", privateRoom: true, mapId: "cargo",
+    name: "ClusterHost", mode: "tdm", privateRoom: true, inviteProtected: true,
+    hostAccessToken: randomBytes(32).toString("hex"), mapId: "cargo",
     settings: { maxPlayers: 4, scoreLimit: 10, matchMinutes: 3 }
   });
   const privateRoomId = privateHost.roomId;
@@ -79,7 +81,7 @@ try {
   const invite = await lookup.json();
   assert.equal(invite.roomId, privateRoomId);
 
-  privateGuest = await clientTwo.joinById(invite.roomId, { name: "ClusterGuest" });
+  privateGuest = await clientTwo.joinById(invite.roomId, { name: "ClusterGuest", inviteCode });
   assert.equal(privateGuest.roomId, privateRoomId,
     "private-room seat reservation should route to the owning process");
 
