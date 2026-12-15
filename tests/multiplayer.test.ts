@@ -95,6 +95,7 @@ async function moveWithInput(
     sendMovementInput(room, sessionId, { forward, strafe, jump: false, sprint: true, yaw });
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
+  sendMovementInput(room, sessionId, { forward: 0, strafe: 0, jump: false, sprint: false, yaw });
 }
 
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
