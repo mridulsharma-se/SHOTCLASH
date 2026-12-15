@@ -362,13 +362,13 @@ describe("Colyseus multiplayer rooms", () => {
       await movePlayerTo(roomC!, roomC!.sessionId, 26, -26.5, -Math.PI / 2);
       await movePlayerTo(roomC!, roomC!.sessionId, 14.5, -26.5, -Math.PI / 2);
       await waitFor(() => state.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
-      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 1200, 1);
+      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 1200);
       const historicalX = state.players.get(roomC!.sessionId)?.x;
       expect(historicalX).toBeGreaterThan(19.0);
       const shotTimestamp = Date.now();
 
       // Continue along the same lane so the present-time target is outside the historical ray.
-      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 150, 1);
+      await moveWithInput(roomC!, roomC!.sessionId, 0, 0, 150);
       expect(state.players.get(roomC.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
       sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
@@ -598,6 +598,9 @@ describe("Colyseus multiplayer rooms", () => {
         roomId: privateHost.roomId, mode: "tdm", mapId: "cargo",
         maxPlayers: 4, scoreLimit: 10, matchSeconds: 180
       });
+      await expect(
+        clientB.joinById(privateHost.roomId, { name: "RoomIdOnlyIntruder" })
+      ).rejects.toThrow();
       privateGuest = await clientB.joinById(privateHost.roomId, {
         name: "Guest",
         inviteCode: privateStateHost.inviteCode
