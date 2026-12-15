@@ -873,13 +873,14 @@ describe("Colyseus multiplayer rooms", () => {
     const client = new Client(serverUrl);
     let room: Awaited<ReturnType<typeof client.joinOrCreate>> | undefined;
     try {
-      room = await client.joinOrCreate("hardpoint", { name: "Controller", mode: "hardpoint", mapId: "industrial" });
-      await waitFor(() => (room.state as any)?.players?.size === 1);
-      const state = room.state as any;
-      await waitForLive(room);
-      const player = state.players.get(room.sessionId);
+      const hardpointRoom = await client.joinOrCreate("hardpoint", { name: "Controller", mode: "hardpoint", mapId: "industrial" });
+      room = hardpointRoom;
+      await waitFor(() => (hardpointRoom.state as any)?.players?.size === 1);
+      const state = hardpointRoom.state as any;
+      await waitForLive(hardpointRoom);
+      const player = state.players.get(hardpointRoom.sessionId);
       expect(player.team).toBe(0);
-      await movePlayerTo(room, room.sessionId, -24, 0, 0);
+      await movePlayerTo(hardpointRoom, hardpointRoom.sessionId, -24, 0, 0);
       await waitFor(() => state.redScore >= 1, 7000);
       await waitFor(() => JSON.parse(state.modeStateJson).controllingTeam === 0, 2000);
       expect(state.blueScore).toBe(0);
