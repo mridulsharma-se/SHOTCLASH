@@ -124,6 +124,17 @@ describe("ScorestreakService", () => {
     expect(h.service.getDamageMultiplier("alpha", 2500)).toBe(1);
   });
 
+  it("replicates defensive-effect termination when an active player leaves", () => {
+    const h = createHarness();
+    h.addPlayer("alpha", 0);
+    h.awardKills("alpha", 5);
+    expect(h.service.activate("alpha", "emergencySupport", 1000)).toEqual({ ok: true });
+    h.service.removePlayer("alpha");
+    expect(h.broadcasts.some((entry) => entry.message === "scorestreak:effectEnd"
+      && entry.payload.sessionId === "alpha" && entry.payload.ability === "emergencySupport")).toBe(true);
+    expect(h.service.getDamageMultiplier("alpha", 2000)).toBe(1);
+  });
+
   it("does not activate for dead or missing players", () => {
     const h = createHarness();
     h.addPlayer("alpha", 0);
