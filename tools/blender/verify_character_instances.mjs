@@ -8,6 +8,14 @@ import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 const assetDirectory = path.resolve(process.argv[2] ?? "client/public/assets/characters");
 const requiredClips = ["idle", "walk", "run", "death"];
 
+function meshObjects(root) {
+  const meshes = [];
+  root.traverse((object) => {
+    if (object instanceof THREE.Mesh) meshes.push(object);
+  });
+  return meshes;
+}
+
 function skinnedMeshes(root) {
   const meshes = [];
   root.traverse((object) => {
@@ -60,6 +68,14 @@ async function verifyTeam(team) {
   for (const token of requiredClips) {
     assert.ok(gltf.animations.some((clip) => clip.name.toLowerCase().includes(token)), `${filename} missing ${token} clip`);
   }
+
+  const templateMeshes = meshObjects(gltf.scene);
+  const templateSkinnedMeshes = skinnedMeshes(gltf.scene);
+  assert.equal(
+    templateMeshes.length,
+    templateSkinnedMeshes.length,
+    `${filename} contains unskinned mesh objects: ${templateMeshes.filter((mesh) => !(mesh instanceof THREE.SkinnedMesh)).map((mesh) => mesh.name).join(", ")}`
+  );
 
   const first = cloneSkeleton(gltf.scene);
   const second = cloneSkeleton(gltf.scene);

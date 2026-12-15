@@ -53,8 +53,10 @@ def ensure_gltf_io() -> None:
 
 
 def clear_scene() -> None:
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.object.delete(use_global=False)
+    # Remove every object directly, including hidden objects that object.select_all
+    # can leave behind between preview rendering and GLB re-import validation.
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
     for action in list(bpy.data.actions):
         bpy.data.actions.remove(action)
 
@@ -509,13 +511,24 @@ def validate_export(filepath: Path, team: str):
     if len(meshes) < 2:
         raise RuntimeError(filepath.name + ": expected separate body and carried-weapon meshes")
     unskinned_meshes = [
-        mesh.name
+        {
+            "name": mesh.name,
+            "data": mesh.data.name,
+            "parent": mesh.parent.name if mesh.parent else None,
+            "vertex_groups": [group.name for group in mesh.vertex_groups],
+            "modifiers": [
+                modifier.type + ":" + modifier.name
+                + (":" + modifier.object.name if modifier.type == "ARMATURE" and modifier.object else "")
+                for modifier in mesh.modifiers
+            ],
+            "vertices": len(mesh.data.vertices),
+        }
         for mesh in meshes
         if not any(modifier.type == "ARMATURE" for modifier in mesh.modifiers)
     ]
     if unskinned_meshes:
         raise RuntimeError(
-            filepath.name + ": exported meshes are not armature-skinned: " + ", ".join(unskinned_meshes)
+            filepath.name + ": exported meshes are not armature-skinned: " + repr(unskinned_meshes)
         )
 
     rig = armatures[0]
