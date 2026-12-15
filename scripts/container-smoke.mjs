@@ -19,6 +19,10 @@ try {
     name: "DockerHost", mode: "ffa", privateRoom: true, mapId: "industrial",
     settings: { maxPlayers: 4, scoreLimit: 5, matchMinutes: 3 }
   });
+  const inviteDeadline = Date.now() + 5000;
+  while (!/^[A-F0-9]{6}$/.test(hostRoom.state.inviteCode ?? "") && Date.now() < inviteDeadline) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
   const inviteCode = hostRoom.state.inviteCode;
   assert.match(inviteCode, /^[A-F0-9]{6}$/, "private room should create a six-character invite");
   const inviteResponse = await fetch(baseUrl + "/api/invite/" + inviteCode);
@@ -26,7 +30,7 @@ try {
   const invite = await inviteResponse.json();
   assert.equal(invite.roomId, hostRoom.roomId, "invite lookup should resolve the correct room");
 
-  guestRoom = await new Client(baseUrl).joinById(invite.roomId, { name: "DockerGuest" });
+  guestRoom = await new Client(baseUrl).joinById(invite.roomId, { name: "DockerGuest", inviteCode });
   assert.equal(guestRoom.roomId, hostRoom.roomId, "guest should connect through the WebSocket transport");
   console.log("SHOTCLASH container smoke checks passed.");
 } finally {

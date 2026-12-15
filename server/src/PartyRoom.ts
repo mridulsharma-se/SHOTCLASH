@@ -136,14 +136,14 @@ export class PartyRoom extends Room<{ state: PartyState }> {
         if (typeof payload?.sessionId !== "string") throw new PartyServiceError("Choose a party member to remove.");
         const targetSessionId = partyService.kickMember(this.roomId, client.sessionId, payload.sessionId);
         const target = this.connectedClients.get(targetSessionId);
+        // Remove the authoritative roster entry before closing the socket;
+        // the subsequent onLeave callback is intentionally idempotent.
+        partyService.leaveParty(this.roomId, targetSessionId);
+        this.connectedClients.delete(targetSessionId);
+        this.syncState();
         if (target) {
           target.send("party:kicked", { message: "The party leader removed you from the squad." });
           target.leave(4003, "Removed from party by the leader");
-        } else {
-          // A disconnected member has no live Client to close, so remove the
-          // reserved roster entry directly; a late reconnect will then fail auth.
-          partyService.leaveParty(this.roomId, targetSessionId);
-          this.syncState();
         }
       } catch (error) { this.sendError(client, error); }
     });
@@ -170,10 +170,12 @@ export class PartyRoom extends Room<{ state: PartyState }> {
 
   onAuth(_client: Client, options: PartyJoinOptions): boolean {
     const snapshot = partyService.getSnapshot(this.roomId);
-    if (!snapshot) return false;
-    if (snapshot.members.length === 0) return true;
-    return typeof options?.inviteCode === "string"
-      && partyService.canJoinParty(this.roomId, options.inviteCode);
+    const inviteCode = typeof options?.inviteCode === "string" ? options.inviteCode : "";
+    // Colyseus authenticates create requests before onCreate has registered the
+    // party record. Only an invite-code-free first connection may bootstrap it.
+    if (!snapshot) return inviteCode.length === 0;
+    if (inviteCode.length === 0) return snapshot.members.length === 0;
+    return partyService.canJoinParty(this.roomId, inviteCode);
   }
 
   onJoin(client: Client, options: PartyJoinOptions): void {

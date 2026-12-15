@@ -43,6 +43,8 @@ jobs:
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "weapons=true" >> "$GITHUB_OUTPUT"
+            echo "characters=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
@@ -54,6 +56,16 @@ jobs:
           else
             git fetch origin "$GITHUB_BASE_REF"
             changed_files="$(git diff --name-only "origin/$GITHUB_BASE_REF...$GITHUB_SHA")"
+          fi
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/generate_weapon_pack\.py|client/public/assets/weapons/)'; then
+            echo "weapons=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "weapons=false" >> "$GITHUB_OUTPUT"
+          fi
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/generate_character_pack\.py|tools/blender/verify_character_instances\.mjs|tools/blender/README\.md|client/src/game/CharacterAssets\.ts|client/public/assets/characters/)'; then
+            echo "characters=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "characters=false" >> "$GITHUB_OUTPUT"
           fi
           if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/|client/public/assets/(weapons|characters)/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -123,7 +135,7 @@ jobs:
         if: steps.blender_changes.outputs.run == 'true'
         run: python3 -m py_compile tools/blender/generate_weapon_pack.py tools/blender/generate_character_pack.py
       - name: Generate and inspect five weapon GLBs
-        if: steps.blender_changes.outputs.run == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
+        if: steps.blender_changes.outputs.weapons == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
           blender --background --factory-startup \
             --python tools/blender/generate_weapon_pack.py -- \
@@ -150,7 +162,7 @@ jobs:
           print("Validated five non-empty GLBs:", sorted(actual))
           PY
       - name: Generate, re-import and validate red/blue character GLBs
-        if: steps.blender_changes.outputs.run == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
+        if: steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
           blender --background --factory-startup \
             --python tools/blender/generate_character_pack.py -- \
@@ -178,10 +190,10 @@ jobs:
           print("Validated red/blue rigged character GLBs:", sorted(actual))
           PY
       - name: Verify multiple animated player instances and resource lifecycle
-        if: steps.blender_changes.outputs.run == 'true' && (github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
+        if: steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: node tools/blender/verify_character_instances.mjs client/public/assets/characters
       - name: Upload Blender inspection renders
-        if: steps.blender_changes.outputs.run == 'true' && (always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
+        if: always() && steps.blender_changes.outputs.weapons == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         uses: actions/upload-artifact@v4
         with:
           name: shotclash-weapon-previews
@@ -189,7 +201,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload character inspection renders
-        if: steps.blender_changes.outputs.run == 'true' && (always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game')
+        if: always() && steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         uses: actions/upload-artifact@v4
         with:
           name: shotclash-character-previews
@@ -197,6 +209,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Unit and multiplayer tests
+        if: always() && steps.typecheck.outcome == 'success'
         run: npm run test
       - name: Production build
         id: production_build
@@ -245,19 +258,23 @@ jobs:
         if: always()
         run: docker rm -f shotclash-smoke || true
       - name: Commit verified weapon and character assets to the feature branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game' && (steps.blender_changes.outputs.weapons == 'true' || steps.blender_changes.outputs.characters == 'true')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add client/public/assets/weapons/*.glb client/public/assets/weapons/manifest.json \
-                  client/public/assets/characters/shotclash_soldier_red.glb \
-                  client/public/assets/characters/shotclash_soldier_blue.glb \
-                  client/public/assets/characters/manifest.json
+          if [ "${{ steps.blender_changes.outputs.weapons }}" = "true" ]; then
+            git add client/public/assets/weapons/*.glb client/public/assets/weapons/manifest.json
+          fi
+          if [ "${{ steps.blender_changes.outputs.characters }}" = "true" ]; then
+            git add client/public/assets/characters/shotclash_soldier_red.glb \
+                    client/public/assets/characters/shotclash_soldier_blue.glb \
+                    client/public/assets/characters/manifest.json
+          fi
           if git diff --cached --quiet; then
             echo "Weapon and character assets are already up to date."
             exit 0
           fi
-          git commit -m "assets: add verified SHOTCLASH weapon and character packs"
+          git commit -m "assets: add verified SHOTCLASH generated assets"
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}"
             git rebase "origin/${GITHUB_REF_NAME}"

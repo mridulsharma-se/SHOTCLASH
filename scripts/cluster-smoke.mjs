@@ -71,6 +71,10 @@ try {
     settings: { maxPlayers: 4, scoreLimit: 10, matchMinutes: 3 }
   });
   const privateRoomId = privateHost.roomId;
+  const inviteDeadline = Date.now() + 5000;
+  while (!/^[A-F0-9]{6}$/.test(privateHost.state.inviteCode ?? "") && Date.now() < inviteDeadline) {
+    await delay(25);
+  }
   const inviteCode = privateHost.state.inviteCode;
   assert.match(inviteCode, /^[A-F0-9]{6}$/);
 
@@ -79,7 +83,7 @@ try {
   const invite = await lookup.json();
   assert.equal(invite.roomId, privateRoomId);
 
-  privateGuest = await clientTwo.joinById(invite.roomId, { name: "ClusterGuest" });
+  privateGuest = await clientTwo.joinById(invite.roomId, { name: "ClusterGuest", inviteCode });
   assert.equal(privateGuest.roomId, privateRoomId,
     "private-room seat reservation should route to the owning process");
 
