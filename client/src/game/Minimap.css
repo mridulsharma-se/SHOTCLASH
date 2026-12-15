@@ -1,0 +1,215 @@
+.sc-minimap {
+  --sc-minimap-size: 192px;
+  --sc-minimap-opacity: .92;
+  display: block;
+  width: calc(var(--sc-minimap-size) + 18px);
+  color: #e8f0f2;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.sc-minimap-shell {
+  padding: 8px;
+  border: 1px solid rgba(154, 188, 202, .22);
+  border-radius: 13px;
+  background:
+    linear-gradient(145deg, rgba(23, 36, 44, .94), rgba(8, 15, 20, .96));
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(225, 242, 247, .055);
+  backdrop-filter: blur(12px);
+}
+
+.sc-minimap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 25px;
+  margin: 0 1px 7px;
+}
+
+.sc-minimap-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #a8bac2;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  white-space: nowrap;
+}
+
+.sc-minimap-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #69d5a0;
+  box-shadow: 0 0 9px rgba(105, 213, 160, .75);
+}
+
+.sc-minimap-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 23px;
+  padding: 0 7px;
+  border: 1px solid rgba(147, 177, 190, .2);
+  border-radius: 4px;
+  color: #bdcbd0;
+  background: rgba(7, 15, 20, .65);
+  font-size: 7px;
+  font-weight: 850;
+  letter-spacing: .09em;
+  white-space: nowrap;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+
+.sc-minimap-mode:hover,
+.sc-minimap-mode:focus-visible {
+  border-color: rgba(240, 120, 53, .7);
+  color: #ffb17f;
+  background: rgba(240, 120, 53, .1);
+  outline: none;
+}
+
+.sc-minimap-mode-icon {
+  color: #f39a68;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.sc-minimap-stage {
+  position: relative;
+  width: var(--sc-minimap-size);
+  height: var(--sc-minimap-size);
+  overflow: hidden;
+  border: 1px solid rgba(132, 168, 183, .28);
+  border-radius: 11px;
+  background: #0d171d;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, .22);
+}
+
+.sc-minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: var(--sc-minimap-opacity);
+}
+
+.sc-minimap-compass {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(174, 204, 214, .24);
+  border-radius: 50%;
+  background: rgba(7, 15, 20, .72);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  pointer-events: none;
+}
+
+.sc-minimap-compass-n {
+  position: absolute;
+  top: 2px;
+  color: #dce8eb;
+  font-size: 6px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.sc-minimap-compass-needle {
+  display: block;
+  margin-top: 5px;
+  color: #f07835;
+  font-size: 10px;
+  line-height: 1;
+  transform: rotate(var(--sc-minimap-compass-rotation));
+  transform-origin: 50% 45%;
+  filter: drop-shadow(0 0 3px rgba(240, 120, 53, .4));
+}
+
+.sc-minimap-map-code {
+  position: absolute;
+  bottom: 8px;
+  left: 9px;
+  padding: 4px 5px;
+  border: 1px solid rgba(142, 181, 194, .16);
+  border-radius: 3px;
+  color: #a8c0c9;
+  background: rgba(7, 15, 20, .72);
+  font-size: 6px;
+  font-weight: 850;
+  letter-spacing: .14em;
+  pointer-events: none;
+}
+
+.sc-minimap-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 1px 1px;
+}
+
+.sc-minimap-footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #82959e;
+  font-size: 6px;
+  font-weight: 850;
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+
+.sc-minimap-footer i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+}
+
+.sc-minimap-key-player {
+  border-radius: 1px;
+  background: #ff9a5e;
+  transform: rotate(45deg);
+}
+
+.sc-minimap-key-team {
+  border: 1px solid #e5f7ff;
+  border-radius: 50%;
+  background: #66c9f4;
+}
+
+.sc-minimap-key-enemy {
+  border: 1px solid #ffe2dc;
+  background: #f05c55;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 480px) {
+  .sc-minimap-shell {
+    padding: 6px;
+  }
+
+  .sc-minimap-header {
+    min-height: 22px;
+    margin-bottom: 5px;
+  }
+
+  .sc-minimap-footer {
+    padding-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-minimap-mode {
+    transition: none;
+  }
+}
