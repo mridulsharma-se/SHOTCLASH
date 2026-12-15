@@ -91,7 +91,7 @@ async function handleHttpRequest(request: IncomingMessage, response: ServerRespo
     return;
   }
 
-  const partyInviteMatch = request.method === "GET" ? url.pathname.match(/^\/api\/party\/([A-Za-z0-9]{8})$/) : null;
+  const partyInviteMatch = request.method === "GET" ? url.pathname.match(new RegExp("^/api/party/([A-Za-z0-9]{8})$")) : null;
   if (partyInviteMatch) {
     if (!serverInitialized || shuttingDown) {
       sendJson(response, 503, { error: "The game server is not accepting party invites." });
