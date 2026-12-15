@@ -70,6 +70,10 @@ Click the game canvas to capture the mouse. The browser may require a user gestu
 
 Deploy the Vite client as a static frontend and the Colyseus process as a persistent Node.js service. Set VITE_GAME_SERVER_URL to the public HTTP(S) endpoint of the Colyseus server (the SDK upgrades to WebSocket), and PORT on the game server. Do not deploy the authoritative game server as a static Vercel function.
 
+## Asset generation
+
+An original Blender Python weapon-pack generator is included. See `tools/blender/README.md`. Blender must be installed locally to export the GLB files; the current repository does not claim those outputs exist yet.
+
 ## Project documents
 
 - ARCHITECTURE.md — runtime boundaries and multiplayer model

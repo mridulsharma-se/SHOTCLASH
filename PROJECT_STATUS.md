@@ -27,6 +27,7 @@ Last updated: 2026-12-16
 - [x] Distinct procedural first-person silhouettes for the assault rifle, sniper, shotgun, SMG and pistol, with weapon-weighted recoil and reload motion.
 - [x] Aim-down-sights alignment, sniper zoom, and reduced aiming sensitivity.
 - [x] Menu settings for mouse sensitivity and fullscreen.
+- [x] Authored an original Blender Python generator for five weapon GLBs; execution and visual inspection remain pending because Blender is unavailable here.
 
 ## Not yet implemented
 

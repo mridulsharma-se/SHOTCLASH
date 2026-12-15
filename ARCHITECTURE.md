@@ -25,7 +25,7 @@ Three.js renders a low-poly industrial arena and first-person weapon. Rapier sim
 
 ## Asset provenance
 
-Current arena props, practice targets, remote-player stand-ins and first-person weapon silhouettes are procedural Three.js geometry authored in `client/src/game/GameEngine.ts`; no third-party model or texture files are currently bundled. Record every later GLB, texture, font or sound in `ASSET_CREDITS.md` with its author, source, licence and modifications. Blender is not installed in the current development environment, so Blender export scripts may be authored but their outputs must not be treated as generated until run and inspected.
+Current arena props, practice targets, remote-player stand-ins and first-person weapon silhouettes are procedural Three.js geometry authored in `client/src/game/GameEngine.ts`; no third-party model or texture files are currently bundled. Record every later GLB, texture, font or sound in `ASSET_CREDITS.md` with its author, source, licence and modifications. Blender is not installed in the current development environment. An original weapon-pack exporter is authored at `tools/blender/generate_weapon_pack.py`; its GLB outputs remain ungenerated until the script is run and inspected.
 
 ## Future expansion
 

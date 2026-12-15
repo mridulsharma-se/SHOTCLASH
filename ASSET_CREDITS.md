@@ -29,7 +29,7 @@ For every external or generated asset added to the repository, record:
 ## Pipeline status
 
 - Procedural Three.js geometry: currently used in the game.
-- Blender Python export pipeline: not yet executed; Blender is not installed in the current development environment.
+- Blender Python weapon-pack export script: authored at `tools/blender/generate_weapon_pack.py`, not yet executed; Blender is not installed in the current development environment.
 - GLB/glTF production assets: not yet generated or integrated.
 - External assets: none currently used.
 
