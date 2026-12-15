@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "pack": "SHOTCLASH third-person operative characters",
+  "status": "blocked_blender_unavailable",
+  "generator": "tools/blender/generate_character_pack.py",
+  "expected_assets": [
+    "shotclash_soldier_red.glb",
+    "shotclash_soldier_blue.glb"
+  ],
+  "exported_assets": [],
+  "validation": {
+    "glb_exported": false,
+    "reimported": false,
+    "rendered_previews": false,
+    "triangle_counts": null,
+    "animation_clips": null,
+    "embedded_pbr_textures": false
+  },
+  "note": "The authoring environment has no Blender executable and no bpy Python module. No GLB files are claimed or fabricated. Run the generator with Blender 4.2+; it will export both characters, re-import and inspect them, render previews, and replace this status manifest only after both pass validation."
+}
