@@ -140,3 +140,8 @@ The weapon generator writes exactly these public assets:
 - `manifest.json` — attachment metadata, dimensions, triangle counts, embedded material names, and content hashes
 
 All five files are exported and re-imported by Blender before the CI asset commit is allowed.
+
+
+### CI runtime dependency validation
+
+The feature-branch workflow validates the official Blender binary's shared-library dependencies with `ldd` before invoking Blender. This avoids an unbounded package-manager step and fails with the exact missing-library list if the runner image changes.
