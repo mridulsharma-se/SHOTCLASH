@@ -296,7 +296,7 @@ export default function App() {
           <div className="hud-brand"><span className="brand-mark small">SC</span><span>SHOTCLASH</span></div>
           <div className="match-clock"><span className="live-dot" /> {formattedTime} <small>{gameMode === "tdm" ? "TEAM DEATHMATCH" : "FREE FOR ALL"}</small></div>
           <div className="hud-actions">
-            <span className="connection-pill">{activeRoomCode ? "ROOM " + activeRoomCode : connection}</span>
+            {activeRoomCode ? <button className="room-code-button" title="Copy private room ID" onClick={() => { void navigator.clipboard?.writeText(activeRoomCode); }}>ROOM {activeRoomCode} · COPY</button> : <span className="connection-pill">{connection}</span>}
             <button className="icon-button" onClick={leaveArena} title="Leave match">×</button>
           </div>
         </header>

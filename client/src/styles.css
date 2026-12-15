@@ -126,6 +126,7 @@ button { cursor: pointer; }
 .match-clock small { margin-left: 6px; color: #8d9ba2; font-size: 8px; letter-spacing: .13em; }
 .hud-actions { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
 .connection-pill { color: #9db0b9; font-size: 8px; font-weight: 850; letter-spacing: .1em; }
+.room-code-button { max-width: 190px; overflow: hidden; padding: 7px 9px; border: 1px solid rgba(240,120,53,.45); color: #ffb17f; background: rgba(240,120,53,.1); font-size: 7px; font-weight: 900; letter-spacing: .09em; text-overflow: ellipsis; white-space: nowrap; }
 .icon-button { width: 29px; height: 29px; border: 1px solid rgba(225,239,245,.25); color: #f1f5f6; background: rgba(7,13,18,.5); font-size: 20px; line-height: 1; }
 .kill-feed { position: absolute; top: 82px; right: 22px; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; pointer-events: none; }
 .feed-entry { padding: 7px 10px; color: #dbe4e8; border-right: 2px solid var(--orange); background: rgba(6,11,16,.72); font-size: 9px; font-weight: 750; letter-spacing: .03em; }
@@ -200,7 +201,9 @@ button { cursor: pointer; }
   .footer-note { display: none; }
   .hud-top { padding: 12px; }
   .match-clock { font-size: 13px; }
-  .match-clock small, .connection-pill { display: none; }
+  .match-clock small { display: none; }
+  .connection-pill { display: block; font-size: 6px; }
+  .room-code-button { display: block; max-width: 112px; font-size: 6px; }
   .hud-bottom { right: 10px; bottom: 24px; left: 10px; }
   .health-panel { width: 145px; padding: 10px; }
   .weapon-panel { min-width: 120px; padding: 10px; }
