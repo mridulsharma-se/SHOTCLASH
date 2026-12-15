@@ -19,7 +19,7 @@ This is an MVP authority boundary, not a complete anti-cheat system. Production 
 
 ## Networking
 
-Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms joined by six-character invite codes resolved by the game server HTTP endpoint. Private room settings include player cap, score limit and match duration. Rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
+Colyseus 0.18 exposes separate public FFA and TDM room types plus private rooms joined by six-character invite codes resolved by the game server HTTP endpoint. Private room settings include player cap, score limit and match duration. Rooms are capped at eight clients by default. The browser uses the matching @colyseus/sdk client. Player state is synchronized through Schema. Clients interpolate remote player transforms between server updates. On unexpected drops the server reserves the player seat for 25 seconds using Colyseus reconnection support; player state is marked disconnected and restored on reconnect. Permanent leave cleanup runs only after consent or reconnection expiry. The client uses VITE_GAME_SERVER_URL; the server listens on PORT.
 
 ## Rendering and physics
 

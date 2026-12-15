@@ -19,6 +19,7 @@ class PlayerState extends Schema {
   declare kills: number;
   declare deaths: number;
   declare team: number;
+  declare connected: boolean;
 
   constructor() {
     super();
@@ -35,6 +36,7 @@ class PlayerState extends Schema {
     this.kills = 0;
     this.deaths = 0;
     this.team = 0;
+    this.connected = true;
   }
 }
 
@@ -51,7 +53,8 @@ defineTypes(PlayerState, {
   weaponId: "string",
   kills: "number",
   deaths: "number",
-  team: "number"
+  team: "number",
+  connected: "boolean"
 });
 
 class ArenaState extends Schema {
@@ -195,6 +198,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     player.z = spawn.z;
     player.yaw = Math.atan2(spawn.x, spawn.z);
     player.team = team;
+    player.connected = true;
     for (const [weaponId, config] of Object.entries(WEAPONS)) {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
@@ -206,6 +210,23 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
 
   onDispose(): void {
     removePrivateRoom(this.roomId);
+  }
+
+  onDrop(client: Client): void {
+    const player = this.state.players.get(client.sessionId);
+    if (player) {
+      player.connected = false;
+      this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
+    }
+    void this.allowReconnection(client, 25);
+  }
+
+  onReconnect(client: Client): void {
+    const player = this.state.players.get(client.sessionId);
+    if (player) {
+      player.connected = true;
+      this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
+    }
   }
 
   onLeave(client: Client): void {

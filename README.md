@@ -43,6 +43,7 @@ The client runs on port 5173. The Colyseus 0.18 server runs on port 2567. The br
 - Offline Training Range with stationary and moving respawning targets, local score/accuracy tracking and weapon testing
 - Offline Bot Skirmish with three AI opponents, cover seeking, patrol movement, shooting, player damage and respawns
 - Private FFA and TDM rooms: create a room and share its six-character invite code; configure player cap, kill limit and match length
+- Automatic multiplayer reconnection for brief network drops (25-second server seat reservation)
 - Two maps: INDUSTRIAL-01 and CARGO-02
 - Offline Bot Skirmish with three AI opponents
 

@@ -42,7 +42,8 @@ Last updated: 2026-12-16
 - [x] Offline bot-skirmish mode with three AI opponents, patrol/navigation steering, line-of-sight player detection, cover seeking, firing, damage, kills and respawns.
 - [x] Second playable map, CARGO-02, with matching client geometry, local collision and server-side hit/movement blockers.
 - [ ] Rigged/animated production character assets and advanced visual effects.
-- [ ] Reconnect flow, anti-cheat hardening, production hosting and monitoring.
+- [x] Colyseus automatic reconnect window (25 seconds), disconnected-player state, reconnect notifications and client connection status.
+- [ ] Anti-cheat hardening, production hosting and monitoring.
 - [ ] PostgreSQL persistence, profiles and progression.
 
 ## Known limitations

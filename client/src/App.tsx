@@ -16,6 +16,7 @@ type PlayerRow = {
   deaths: number;
   health: number;
   team: number;
+  connected: boolean;
 };
 
 const SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL || "http://localhost:2567";
@@ -140,11 +141,12 @@ export default function App() {
             kills: player.kills,
             deaths: player.deaths,
             health: player.health,
-            team: player.team
+            team: player.team,
+            connected: player.connected !== false
           });
         });
         rows.sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
-        const signature = rows.map((row) => [row.sessionId, row.name, row.kills, row.deaths, row.health, row.team].join(":")).join("|");
+        const signature = rows.map((row) => [row.sessionId, row.name, row.kills, row.deaths, row.health, row.team, row.connected].join(":")).join("|");
         if (signature !== playersSignature.current) {
           playersSignature.current = signature;
           setPlayers(rows);
@@ -161,6 +163,7 @@ export default function App() {
         let previousKills = player.kills;
         let previousDeaths = player.deaths;
         let previousWeaponId = player.weaponId;
+        let previousConnected = player.connected !== false;
         const syncPlayer = (): void => {
           if (!engine) return;
           const snapshot: PlayerSnapshot = {
@@ -189,6 +192,7 @@ export default function App() {
             previousKills = player.kills;
             previousDeaths = player.deaths;
             previousWeaponId = player.weaponId;
+            previousConnected = player.connected !== false;
           } else {
             engine.upsertRemotePlayer(sessionId, snapshot);
           }
@@ -246,8 +250,15 @@ export default function App() {
         setShowScoreboard(true);
       });
 
+      room.onDrop(() => {
+        setConnection("CONNECTION LOST · RECONNECTING");
+      });
+      room.onReconnect(() => {
+        setConnection("RECONNECTED · " + room?.sessionId.slice(0, 6).toUpperCase());
+      });
       room.onLeave(() => {
         setConnection("DISCONNECTED");
+        setError("Connection lost. Your reconnect window has expired.");
       });
 
       setConnection("ONLINE · " + room.sessionId.slice(0, 6).toUpperCase());
@@ -408,7 +419,7 @@ export default function App() {
               {players.map((player) => (
                 <div className={"scoreboard-row " + (player.name === nickname ? "self" : "")} key={player.sessionId}>
                   <span><i className={player.team === 0 ? "team-orange" : "team-blue"} />{player.name}{player.name === nickname ? " (YOU)" : ""}</span>
-                  <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health > 0 ? "ACTIVE" : "DOWN"}</span>
+                  <b>{player.kills}</b><b>{player.deaths}</b><span>{player.health <= 0 ? "DOWN" : player.connected ? "ACTIVE" : "RECONNECTING"}</span>
                 </div>
               ))}
               {matchEnd && <div className="match-result">{matchEnd}</div>}
