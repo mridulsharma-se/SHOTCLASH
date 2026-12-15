@@ -34,7 +34,7 @@ defineTypes(PlayerState, {
 class ArenaState extends Schema {
   players = new MapSchema<PlayerState>();
   phase = "live";
-  remainingSeconds = ARENA.matchSeconds;
+  remainingSeconds: number = ARENA.matchSeconds;
   redScore = 0;
   blueScore = 0;
 }
