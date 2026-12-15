@@ -31,7 +31,7 @@ describe("shared authoritative movement simulation", () => {
   });
 
   it("caps sprint speed and decelerates after input release", () => {
-    const sprint = run(spawn(-24, 20), { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: true, yaw: 0 });
+    const sprint = run(spawn(-24, 15), { sequence: 1, forward: 1, strafe: 0, jump: false, sprint: true, yaw: 0 });
     expect(Math.hypot(sprint.vx, sprint.vz)).toBeCloseTo(MOVEMENT.sprintSpeed, 1);
     const stopped = run(sprint, neutralMovementInput(2, 0), ARENA_BLOCKERS, 60);
     expect(Math.hypot(stopped.vx, stopped.vz)).toBeLessThan(0.02);
