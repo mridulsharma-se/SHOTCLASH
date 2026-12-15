@@ -1377,8 +1377,7 @@ export class GameEngine {
     const playerPosition = this.playerBody.translation();
     const playerX = playerPosition.x;
     const playerZ = playerPosition.z;
-    const playerVelocity = this.playerBody.linvel();
-    const playerMoving = Math.hypot(playerVelocity.x, playerVelocity.z) > 1.05;
+    const playerMoving = Math.hypot(this.movementState.vx, this.movementState.vz) > 1.05;
     const profile = getBotDifficultyProfile(this.botDifficulty);
 
     if (this.practiceHealth <= 0 && this.practicePlayerRespawnAt > 0 && now >= this.practicePlayerRespawnAt) {
@@ -1388,8 +1387,7 @@ export class GameEngine {
       }
       const spawn = chooseSafeSpawn(PRACTICE_PLAYER_SPAWNS, this.arenaBlockers, occupied, 8)
         ?? { x: 0, z: 18 };
-      this.playerBody.setTranslation({ x: spawn.x, y: 0.98, z: spawn.z }, true);
-      this.playerBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      this.setLocalPosition({ x: spawn.x, y: MOVEMENT.groundY, z: spawn.z, yaw: this.yaw });
       this.practiceHealth = 100;
       this.practicePlayerRespawnAt = 0;
       this.emitPracticeStats(false, "respawn");
