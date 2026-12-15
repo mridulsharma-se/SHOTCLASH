@@ -604,4 +604,69 @@ describe("Colyseus multiplayer rooms", () => {
       await tdmB?.leave();
     }
   }, 20000);
+
+  it("validates, replicates and enforces custom private-room rules without changing invite joins", async () => {
+    const clientA = new Client(serverUrl);
+    const clientB = new Client(serverUrl);
+    let host: Awaited<ReturnType<typeof clientA.create>> | undefined;
+    let guest: Awaited<ReturnType<typeof clientB.joinById>> | undefined;
+    try {
+      host = await clientA.create("private", {
+        name: "RulesHost", mode: "ffa", privateRoom: true, mapId: "cargo",
+        rules: {
+          startingHealth: 150, respawnDelayMs: 0, friendlyFire: true, allowedWeapons: ["pistol"],
+          headshotOnly: true, infiniteAmmo: true, lowGravity: true, movementSpeedMultiplier: 1.25,
+          matchDurationSeconds: 480, scoreLimit: 7, maxPlayers: 4, customModifiers: { clientOnlyHack: true }
+        }
+      });
+      const hostState = host.state as any;
+      await waitFor(() => hostState.players.size === 1 && hostState.rules?.allowedWeapons?.length === 1);
+      expect(hostState.rules.startingHealth).toBe(150);
+      expect(hostState.rules.respawnDelayMs).toBe(0);
+      expect(hostState.rules.friendlyFire).toBe(true);
+      expect(Array.from(hostState.rules.allowedWeapons)).toEqual(["pistol"]);
+      expect(hostState.rules.headshotOnly).toBe(true);
+      expect(hostState.rules.infiniteAmmo).toBe(true);
+      expect(hostState.rules.lowGravity).toBe(true);
+      expect(hostState.rules.movementSpeedMultiplier).toBe(1.25);
+      expect(hostState.rules.matchDurationSeconds).toBe(480);
+      expect(hostState.scoreLimit).toBe(7);
+      expect(hostState.maxPlayers).toBe(4);
+      expect(hostState.remainingSeconds).toBe(480);
+      expect(hostState.players.get(host.sessionId)?.health).toBe(150);
+      expect(hostState.players.get(host.sessionId)?.weaponId).toBe("pistol");
+      expect(hostState.rules.customModifiers.size).toBe(0);
+      expect(findPrivateRoom(hostState.inviteCode)).toMatchObject({
+        roomId: host.roomId, mode: "ffa", mapId: "cargo", maxPlayers: 4, scoreLimit: 7, matchSeconds: 480
+      });
+
+      guest = await clientB.joinById(host.roomId, { name: "RulesGuest" });
+      const guestState = guest.state as any;
+      await waitFor(() => hostState.players.size === 2 && guestState.players.size === 2);
+      expect(guestState.rules.startingHealth).toBe(150);
+      expect(guestState.rules.infiniteAmmo).toBe(true);
+      expect(Array.from(guestState.rules.allowedWeapons)).toEqual(["pistol"]);
+      expect(guestState.players.get(guest.sessionId)?.health).toBe(150);
+      expect(guestState.players.get(guest.sessionId)?.weaponId).toBe("pistol");
+
+      host.send("updateRules", { startingHealth: 1, infiniteAmmo: false });
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      expect(hostState.rules.startingHealth).toBe(150);
+      expect(hostState.rules.infiniteAmmo).toBe(true);
+
+      host.send("equip", { weaponId: "sniper" });
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      expect(hostState.players.get(host.sessionId)?.weaponId).toBe("pistol");
+
+      let shotAccepted = false;
+      host.onMessage("shot", () => { shotAccepted = true; });
+      sendShot(host, 0, 0);
+      await waitFor(() => shotAccepted);
+      expect(hostState.players.get(host.sessionId)?.ammo).toBe(12);
+    } finally {
+      await host?.leave();
+      await guest?.leave();
+    }
+  });
+
 });
