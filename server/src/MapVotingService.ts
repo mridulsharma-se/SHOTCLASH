@@ -30,8 +30,10 @@ export class MapVotingService {
   constructor(
     maps: readonly VoteMap[] = DEFAULT_MAPS,
     private readonly random: () => number = Math.random,
-    private readonly recentLimit = 3
+    private readonly recentLimit = 3,
+    recentHistory: string[] = []
   ) {
+    this.recent = recentHistory;
     for (const map of maps) this.registerMap(map);
   }
 
