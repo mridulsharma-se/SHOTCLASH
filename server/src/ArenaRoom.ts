@@ -7,7 +7,7 @@ import { neutralMovementInput, parseMovementInput, simulateMovementStep, type Mo
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawnCandidates, isPlayerPositionBlocked, type ArenaAabb, type ArenaSpawn } from "../../shared/arenaGeometry.js";
 import { findPrivateRoom, registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
-import { MapVotingService } from "./MapVotingService.js";
+import { MapVotingService, serverMapRotationHistory } from "./MapVotingService.js";
 import {
   logEvent, recordInvalidMessage, recordLatency, recordMessage, recordReconnect,
   recordRoomCreated, recordRoomDisposed, recordTick, removePlayer, setPlayerConnected
@@ -226,7 +226,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private lastTickAt = performance.now();
   private nextTelemetryNonce = 0;
   private readonly pendingTelemetryPings = new Map<string, { nonce: number; sentAt: number }>();
-  private readonly mapVoting = new MapVotingService();
+  private readonly mapVoting = new MapVotingService(undefined, Math.random, 3, serverMapRotationHistory);
 
   async onCreate(options: {
     mode?: string;
