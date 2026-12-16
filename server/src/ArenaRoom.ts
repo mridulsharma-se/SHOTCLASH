@@ -7,6 +7,7 @@ import { neutralMovementInput, parseMovementInput, simulateMovementStep, type Mo
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawnCandidates, isPlayerPositionBlocked, type ArenaAabb, type ArenaSpawn } from "../../shared/arenaGeometry.js";
 import { findPrivateRoom, registerPrivateRoom, removePrivateRoom } from "./inviteCodes.js";
+import { MapVotingService } from "./MapVotingService.js";
 import {
   logEvent, recordInvalidMessage, recordLatency, recordMessage, recordReconnect,
   recordRoomCreated, recordRoomDisposed, recordTick, removePlayer, setPlayerConnected
@@ -225,6 +226,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private lastTickAt = performance.now();
   private nextTelemetryNonce = 0;
   private readonly pendingTelemetryPings = new Map<string, { nonce: number; sentAt: number }>();
+  private readonly mapVoting = new MapVotingService();
 
   async onCreate(options: {
     mode?: string;
@@ -426,7 +428,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       player.vx = 0; player.vy = 0; player.vz = 0;
-      this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
+      this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });\n      if (this.state.phase === "finished") this.broadcast("map-vote:update", this.mapVoting.leave(client.sessionId));
     }
     void this.allowReconnection(client, MATCH.reconnectWindowSeconds).catch(() => undefined);
   }
@@ -443,7 +445,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
-      if (this.state.phase === "finished") client.send("matchEnd", this.buildMatchEndPayload());
+      if (this.state.phase === "finished") {\n        client.send("matchEnd", this.buildMatchEndPayload());\n        this.mapVoting.join(client.sessionId);\n        client.send("map-vote:update", this.mapVoting.snapshot());\n      }
     }
   }
 
