@@ -760,6 +760,7 @@ export default function App() {
     };
 
     boot().catch((cause: unknown) => {
+      console.error("[SHOTCLASH] Match boot failed:", cause);
       if(cancelled)return;
       const message=cause instanceof Error?cause.message:"Unable to connect to the game server.";
       engine?.dispose();if(engineRef.current===engine)engineRef.current=null;
