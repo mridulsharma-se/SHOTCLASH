@@ -716,7 +716,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       if (shooter.team === 0) this.state.redScore += 1;
       else this.state.blueScore += 1;
     }
-    this.broadcast("feed", { attacker: shooter.name, victim: target.name, weapon: weaponLabel, kind: "kill" });
+    this.sendVisiblePlayerEvent("feed", { attacker: shooter.name, victim: target.name, weapon: weaponLabel, kind: "kill" }, shooter);
     const now = Date.now();
     const victimClient = this.clients.find((candidate) => candidate.sessionId === target.sessionId);
     const killcam = createKillcamPayload({
