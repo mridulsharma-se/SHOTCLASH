@@ -6,6 +6,7 @@ on:
       - main
       - feat/**
       - integration/**
+      - art/**
   pull_request:
     branches:
       - main
@@ -59,7 +60,7 @@ jobs:
             git fetch origin "$GITHUB_BASE_REF"
             changed_files="$(git diff --name-only "origin/$GITHUB_BASE_REF...$GITHUB_SHA")"
           fi
-          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/generate_weapon_pack\.py|client/public/assets/weapons/)'; then
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/|client/public/assets/weapons/)'; then
             echo "weapons=true" >> "$GITHUB_OUTPUT"
           else
             echo "weapons=false" >> "$GITHUB_OUTPUT"
@@ -106,13 +107,13 @@ jobs:
       - name: Install reproducible dependencies
         run: npm ci --no-audit --no-fund
       - name: Cache Blender 4.2.23 archive
-        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && (github.ref == 'refs/heads/feat/shotclash-complete-game' || github.ref == 'refs/heads/art/weapon-pipeline-foundation')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/blender-4.2.23-linux-x64.tar.xz
           key: blender-4.2.23-linux-x64-${{ runner.os }}
       - name: Install official Blender 4.2.23
-        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && (github.ref == 'refs/heads/feat/shotclash-complete-game' || github.ref == 'refs/heads/art/weapon-pipeline-foundation')
         run: |
           if [ ! -s "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" ]; then
             curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
@@ -128,6 +129,9 @@ jobs:
           fi
           "$RUNNER_TEMP/blender-4.2.23-linux-x64/blender" --background --factory-startup \
             --python-expr 'import bpy; assert bpy.app.version >= (4, 2, 0); print("Blender", bpy.app.version_string)'
+      - name: Validate reusable Blender weapon pipeline
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/art/weapon-pipeline-foundation'
+        run: blender --background --factory-startup --python tools/blender/validate_weapon_pipeline.py -- --output "$RUNNER_TEMP/shotclash-weapon-pipeline-smoke"
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
       - name: Full dependency audit
@@ -137,13 +141,14 @@ jobs:
         run: npm run typecheck
       - name: Validate Blender generator syntax
         if: steps.blender_changes.outputs.run == 'true'
-        run: python3 -m py_compile tools/blender/generate_weapon_pack.py tools/blender/generate_character_pack.py
+        run: python3 -m py_compile tools/blender/*.py
       - name: Generate and inspect five weapon GLBs
         if: steps.blender_changes.outputs.weapons == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
           blender --background --factory-startup \
             --python tools/blender/generate_weapon_pack.py -- \
             --output client/public/assets/weapons \
+            --overwrite \
             --preview-dir "$RUNNER_TEMP/shotclash-weapon-previews"
           python3 - <<'PY'
           import json

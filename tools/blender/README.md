@@ -145,3 +145,36 @@ All five files are exported and re-imported by Blender before the CI asset commi
 ### CI runtime dependency validation
 
 The feature-branch workflow validates the official Blender binary's shared-library dependencies with `ldd` before invoking Blender. This avoids an unbounded package-manager step and fails with the exact missing-library list if the runner image changes.
+
+
+## Reusable weapon production foundation
+
+New weapon generators should import the shared helpers rather than duplicating material, bevel, normal, UV, export or validation code:
+
+```python
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from weapon_materials import build_weapon_materials
+from weapon_pipeline import (
+    add_bevel, add_weighted_normals, ensure_uv_map,
+    validate_weapon_scene, export_and_validate_weapon,
+    render_inspection_views, write_manifest,
+)
+```
+
+Use `build_weapon_materials()` for the graphite alloy, brushed steel, reinforced polymer, dark rubber, optical glass and restrained signal-orange palette. Apply `add_bevel()` and `add_weighted_normals()` to hard-surface meshes. Call `ensure_uv_map()` before validation. Keep every moving assembly as a separate object hierarchy with its own pivot; never join moving parts into one receiver mesh.
+
+The canonical contract and art direction are in `docs/art/weapon-glb-contract.md` and `docs/art/weapon-art-bible.md`. Required hierarchy nodes are `SC_ROOT`, `SC_MUZZLE`, `SC_ADS`, `SC_EJECT`, and `SC_GRIP`; the grip is the zero-local-translation origin. Exported clips are `SC_Idle`, `SC_Fire`, `SC_Reload`, and `SC_Inspect`. Optional component pivots are documented in the contract.
+
+The generator refuses to replace an existing GLB or manifest unless `--overwrite` is explicitly supplied. Back up and review the current asset pack before using that flag. Editable `.blend` sources are saved under `tools/blender/weapons/`. Inspection renders are emitted as four independent views: front, side, top and three-quarter. The deterministic manifest contains SHA-256 hashes and excludes wall-clock timestamps.
+
+Run the isolated Blender smoke test without touching the production weapon pack:
+
+```bash
+blender --background --factory-startup \
+  --python tools/blender/validate_weapon_pipeline.py -- \
+  --output /tmp/shotclash-weapon-pipeline-smoke
+```
+
+It builds a disposable fixture, validates UVs/topology/markers/animations, exports and re-imports a GLB, writes a manifest, saves an editable `.blend`, and renders all four inspection angles.
