@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "manifestPath": "client/public/assets/weapons/manifest.json",
+  "requiredNodes": [
+    "SC_ROOT",
+    "SC_MUZZLE",
+    "SC_ADS",
+    "SC_EJECT",
+    "SC_GRIP"
+  ],
+  "optionalComponents": [
+    "SC_MAGAZINE",
+    "SC_BOLT",
+    "SC_SLIDE",
+    "SC_PUMP",
+    "SC_CHARGING_HANDLE",
+    "SC_STOCK",
+    "SC_TRIGGER",
+    "SC_SAFETY"
+  ],
+  "requiredAnimationClips": [
+    "SC_Idle",
+    "SC_Fire",
+    "SC_Reload",
+    "SC_Inspect"
+  ],
+  "previewFiles": [
+    "front.png",
+    "side.png",
+    "top.png",
+    "three-quarter.png",
+    "hip-fire.png",
+    "ads.png",
+    "reload.png",
+    "inspection.png"
+  ],
+  "statuses": [
+    "PENDING",
+    "STRUCTURALLY PASSED",
+    "VISUAL REVIEW REQUIRED",
+    "APPROVED",
+    "FAILED"
+  ],
+  "budgets": {
+    "maxTriangles": 45000,
+    "maxFileBytes": 8388608,
+    "maxTextureDimension": 4096,
+    "maxTextureMemoryBytes": 16777216,
+    "maxAggregateTextureMemoryBytes": 134217728
+  },
+  "weapons": [
+    {
+      "id": "assaultRifle",
+      "name": "VX-4 CARBINE",
+      "file": "shotclash_assault_rifle.glb"
+    },
+    {
+      "id": "sniper",
+      "name": "LONGSHOT 7",
+      "file": "shotclash_sniper.glb"
+    },
+    {
+      "id": "shotgun",
+      "name": "BREACH-12",
+      "file": "shotclash_shotgun.glb"
+    },
+    {
+      "id": "smg",
+      "name": "VECTOR-9",
+      "file": "shotclash_smg.glb"
+    },
+    {
+      "id": "pistol",
+      "name": "SIDEKICK",
+      "file": "shotclash_pistol.glb"
+    }
+  ],
+  "approvals": {}
+}

@@ -1,0 +1,72 @@
+name: Weapon Visual QA
+on:
+  push:
+    branches:
+      - "art/**"
+    paths:
+      - "client/public/assets/weapons/**"
+      - "shared/weaponViewmodels.ts"
+      - "scripts/weapon-asset-audit.mjs"
+      - "tests/e2e/weapon-visual.spec.ts"
+      - "weapon-visual-qa.config.json"
+      - "playwright.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/weapon-visual-qa.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "client/public/assets/weapons/**"
+      - "shared/weaponViewmodels.ts"
+      - "scripts/weapon-asset-audit.mjs"
+      - "tests/e2e/weapon-visual.spec.ts"
+      - "weapon-visual-qa.config.json"
+      - "playwright.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/weapon-visual-qa.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  weapon-visual-qa:
+    name: Structural, visual and runtime weapon QA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CI: "true"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install reproducible dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run strict production GLB audit
+        run: node scripts/weapon-asset-audit.mjs --strict
+      - name: Capture visual previews and exercise the real runtime loader
+        run: npx playwright test tests/e2e/weapon-visual.spec.ts --reporter=list
+      - name: Reconcile status after visual captures
+        if: always()
+        run: node scripts/weapon-asset-audit.mjs
+      - name: Upload weapon audit, previews, performance and Playwright evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-weapon-visual-qa-\${{ github.run_attempt }}
+          path: |
+            artifacts/weapon-audit/
+            artifacts/weapon-previews/
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 30
