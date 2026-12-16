@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
+import { MatchmakingService } from "./network/MatchmakingService.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 
 type Screen = "menu" | "game";
@@ -438,7 +439,12 @@ export default function App() {
         if (!inviteDetails) throw new Error("Private room details were not found.");
         room = await client.joinById(inviteDetails.roomId, { name: nickname, inviteCode: roomCode.trim().toUpperCase() });
       } else {
-        room = await client.joinOrCreate(gameMode === "tdm" ? "tdm" : "ffa", { name: nickname, mode: gameMode, mapId });
+        // Public matchmaking joins an existing room; private invite and party paths above stay unchanged.
+        const matchmaking = new MatchmakingService(client);
+        room = await matchmaking.quickMatch({
+          mode: gameMode === "tdm" ? "tdm" : "ffa",
+          name: nickname
+        });
       }
       if (cancelled) {
         room.leave();
