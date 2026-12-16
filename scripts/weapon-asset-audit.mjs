@@ -737,6 +737,9 @@ console.log("[weapon-asset-audit] Reports written to " + outputDir);
 console.log(JSON.stringify(summary.statusCounts, null, 2));
 for (const report of reports) {
   console.log(report.status.padEnd(23) + " " + report.id + " — " + report.name);
+  for (const check of report.checks ?? []) {
+    if (check.status === "FAIL") console.error("  FAIL " + check.id + ": " + check.detail);
+  }
 }
 
 const blocking = reports.filter((report) => report.status === "FAILED" || report.status === "PENDING");

@@ -62,7 +62,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shotclash-weapon-visual-qa-\${{ github.run_attempt }}
+          name: shotclash-weapon-visual-qa-${{ github.run_attempt }}
           path: |
             artifacts/weapon-audit/
             artifacts/weapon-previews/

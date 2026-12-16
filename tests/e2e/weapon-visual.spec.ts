@@ -295,7 +295,7 @@ test("renders deterministic GLB studio views and animation previews for every pr
 
     const requiredClips = ["SC_Idle", "SC_Fire", "SC_Reload", "SC_Inspect"];
     for (const clipName of requiredClips) {
-      const clip = setup.clips.find((candidate) => candidate.name === clipName);
+      const clip = setup.clips.find((candidate: { name: string; channels: number; durationSeconds: number }) => candidate.name === clipName);
       expect(clip, weaponId + " clip " + clipName).toBeDefined();
       expect(clip!.channels, weaponId + " " + clipName + " channels").toBeGreaterThan(0);
       expect(clip!.durationSeconds, weaponId + " " + clipName + " duration").toBeGreaterThan(0);
