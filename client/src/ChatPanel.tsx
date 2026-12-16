@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { Room } from "colyseus.js";
-import type { ChatChannel, ChatMessage, ChatReason } from "../../shared/chat";
+import type { Room } from "@colyseus/sdk";
+import type { ChatChannel, ChatMessage, ChatReason } from "../../shared/chat.js";
 import "./chat.css";
 export function ChatPanel({ room, channels, inGame = false }: { room: Room; channels: ChatChannel[]; inGame?: boolean }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
