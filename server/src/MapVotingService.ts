@@ -21,7 +21,7 @@ export class MapVotingService {
   private readonly maps = new Map<string, VoteMap>();
   private readonly votes = new Map<string, string>();
   private readonly eligible = new Set<string>();
-  private readonly recent: string[] = [];
+  private readonly recent: string[];
   private selectedMapId: string | null = null;
   private open = false;
 
