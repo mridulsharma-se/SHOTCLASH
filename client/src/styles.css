@@ -700,6 +700,45 @@ button:disabled { cursor: not-allowed; opacity: .52; transform: none !important;
 @media (max-width: 780px) {
   .launch-card { max-height: none; overflow: visible; }
 }
+
+
+/* Public server browser */
+.server-browser { width: 100%; max-width: 920px; margin: 0 auto; padding: 22px; border: 1px solid rgba(169,194,207,.2); background: linear-gradient(145deg, rgba(24,35,44,.96), rgba(13,20,27,.98)); }
+.server-browser-header, .server-browser-actions, .server-browser-filters, .server-browser-row, .server-browser-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.server-browser-eyebrow { color: #f07835; font-size: 8px; font-weight: 900; letter-spacing: .2em; }
+.server-browser-header h2 { margin: 7px 0 3px; font-size: 25px; font-weight: 950; letter-spacing: -.04em; }
+.server-browser-header p, .server-browser-room span, .server-browser-map span, .server-browser-population span, .server-browser-status span, .server-browser-footer { color: #81919a; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.server-browser-header p { margin: 0; }
+.server-browser-actions button, .server-browser-row button, .server-browser-filters button { min-height: 34px; padding: 0 13px; border: 1px solid rgba(171,194,206,.2); color: #c8d4da; background: rgba(4,9,13,.55); font-size: 8px; font-weight: 900; letter-spacing: .1em; }
+.server-browser-actions button:disabled, .server-browser-row button:disabled { opacity: .45; cursor: wait; }
+.server-browser-actions .server-browser-quick { color: #10171b; border-color: #f07835; background: #f07835; }
+.server-browser-filters { justify-content: flex-start; margin: 18px 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.server-browser-filters button.active { color: #ffb17f; border-color: rgba(240,120,53,.7); background: rgba(240,120,53,.12); }
+.server-browser-list { display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow: auto; }
+.server-browser-row { min-height: 62px; padding: 9px 10px; border: 1px solid rgba(171,194,206,.12); background: rgba(4,9,13,.35); }
+.server-browser-map, .server-browser-room, .server-browser-population, .server-browser-status { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.server-browser-map { min-width: 128px; }
+.server-browser-map strong, .server-browser-room strong, .server-browser-population strong, .server-browser-status strong { color: #e7eef1; font-size: 10px; font-weight: 900; letter-spacing: .06em; }
+.server-browser-room { flex: 1; }
+.server-browser-room span { overflow: hidden; text-overflow: ellipsis; }
+.server-browser-population { min-width: 72px; }
+.server-browser-status { min-width: 94px; }
+.server-browser-status strong { color: #78d5a5; }
+.server-browser-row button { min-width: 64px; color: #ffb17f; border-color: rgba(240,120,53,.55); }
+.server-browser-empty { display: flex; flex-direction: column; gap: 7px; align-items: center; padding: 42px 10px; color: #e7eef1; font-size: 10px; letter-spacing: .12em; }
+.server-browser-empty span, .server-browser-error { color: #9ba8b0; font-size: 10px; letter-spacing: .03em; }
+.server-browser-error { color: #ff9b80; }
+.server-browser-footer { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 680px) {
+  .server-browser { padding: 15px; }
+  .server-browser-header { align-items: flex-start; flex-direction: column; }
+  .server-browser-row { flex-wrap: wrap; }
+  .server-browser-room { min-width: calc(100% - 145px); }
+  .server-browser-map { min-width: 110px; }
+  .server-browser-population, .server-browser-status { flex: 1; }
+  .server-browser-row button { flex: 1; }
+  .server-browser-footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+}
 /* SHOTCLASH TRAINING ACADEMY */
 .menu-header-links { display: flex; align-items: center; gap: 22px; }
 .header-academy-link {

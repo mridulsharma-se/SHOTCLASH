@@ -251,7 +251,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
-    await this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId });
+    await this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: this.state.phase, maxPlayers: this.maxClients });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
     this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
     this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
@@ -375,6 +375,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.ammoByWeapon.set(weaponId, config.magazine);
     }
     this.state.players.set(client.sessionId, player);
+    void this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: this.state.phase, maxPlayers: this.maxClients });
     setPlayerConnected(this.roomId, client.sessionId, true);
     logEvent("player_joined", { mode: this.state.mode, mapId: this.state.mapId, playerCount: this.state.players.size });
     this.lifeGeneration.set(client.sessionId, 0);
@@ -471,6 +472,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });
     }
     this.state.players.delete(client.sessionId);
+    void this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: this.state.phase, maxPlayers: this.maxClients });
     removePlayer(this.roomId, client.sessionId);
     this.pendingTelemetryPings.delete(client.sessionId);
     logEvent("player_left", { playerCount: this.state.players.size });
@@ -672,6 +674,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     };
     if (!allowed[this.state.phase].includes(next)) return false;
     this.state.phase = next;
+    void this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: next, maxPlayers: this.maxClients });
     return true;
   }
 
