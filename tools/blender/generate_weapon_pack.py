@@ -30,8 +30,9 @@ import addon_utils
 from mathutils import Vector
 from weapon_materials import build_weapon_materials
 from weapon_pipeline import (add_bevel, add_weighted_normals, ensure_uv_map,
-                             render_inspection_views, validate_mesh_topology,
-                             validate_uvs, validate_weapon_scene, save_editable_source)
+                             export_glb, reimport_and_validate, render_inspection_views,
+                             validate_mesh_topology, validate_uvs, validate_weapon_scene,
+                             save_editable_source)
 
 
 WEAPONS = {
@@ -752,16 +753,9 @@ def export_weapon(weapon_id: str, output: Path, mats: dict):
         raise RuntimeError(f"Refusing to overwrite existing weapon asset: {filepath}; pass --overwrite")
     source_path = SOURCE_STAGING / f"{WEAPONS[weapon_id]['slug']}.blend"
     save_editable_source(source_path.resolve(), overwrite=True)
-    bpy.ops.export_scene.gltf(
-        filepath=str(filepath),
-        export_format="GLB",
-        use_selection=True,
-        export_apply=True,
-        export_yup=True,
-        export_materials="EXPORT",
-        export_cameras=False,
-        export_lights=False,
-    )
+    # Route through the shared version-tolerant exporter so NLA animation clips
+    # are explicitly embedded under Blender 4.2.23 and 5.3.1.
+    export_glb(root, filepath)
     if not filepath.is_file() or filepath.stat().st_size < 12000:
         raise RuntimeError(f"{weapon_id}: export is missing or unexpectedly small: {filepath}")
     return filepath
@@ -845,13 +839,12 @@ def render_inspection_preview(weapon_id: str, preview_dir: Path):
 
 
 def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
-    clear_scene()
-    bpy.ops.import_scene.gltf(filepath=str(filepath))
-
+    # This helper clears scene objects and stale Actions before import; validation
+    # therefore proves that the exported GLB itself contains the required clips.
+    pipeline_report = reimport_and_validate(filepath)
     root = bpy.data.objects.get("SC_ROOT")
     if root is None:
         raise RuntimeError(f"{weapon_id}: GLB is missing SC_ROOT")
-    pipeline_report = validate_weapon_scene(root)
     if filepath.stat().st_size > 8 * 1024 * 1024:
         raise RuntimeError(f"{weapon_id}: GLB exceeds 8 MiB file-size budget")
 
