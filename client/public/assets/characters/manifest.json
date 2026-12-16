@@ -1,0 +1,155 @@
+{
+  "generator": "tools/blender/generate_character_pack.py",
+  "status": "generated-and-structurally-validated",
+  "blender_version": "5.3.1",
+  "coordinate_system": "Z-up source, glTF Y-up; character faces Blender -Y / Three.js -Z",
+  "units": "metres",
+  "skeleton_signature": [
+    "root",
+    "pelvis",
+    "spine",
+    "neck",
+    "head",
+    "shoulder.L",
+    "upper_arm.L",
+    "lower_arm.L",
+    "hand.L",
+    "shoulder.R",
+    "upper_arm.R",
+    "lower_arm.R",
+    "hand.R",
+    "thigh.L",
+    "shin.L",
+    "foot.L",
+    "thigh.R",
+    "shin.R",
+    "foot.R"
+  ],
+  "animations": {
+    "idle": "SHOTCLASH_Idle",
+    "walk": "SHOTCLASH_Walk",
+    "run": "SHOTCLASH_Run",
+    "death": "SHOTCLASH_Death"
+  },
+  "animation_playback": {
+    "idle": "loop",
+    "walk": "loop",
+    "run": "loop",
+    "death": "one-shot"
+  },
+  "assets": [
+    {
+      "file": "shotclash_soldier_red.glb",
+      "team": "red",
+      "bytes": 797224,
+      "sha256": "ebba726f13554671c6cb5a44c8cbcb5db402ce7684a8af010896343abe214975",
+      "mesh_objects": 2,
+      "vertices": 12528,
+      "materials": [
+        "SC_Armour_Fabric.001",
+        "SC_Boot_Rubber.001",
+        "SC_Brushed_Steel.001",
+        "SC_RED_Armour.001",
+        "SC_RED_TeamMark.001",
+        "SC_Tactical_Polymer.001",
+        "SC_Visor_Glass.001"
+      ],
+      "bones": [
+        "foot.L",
+        "foot.R",
+        "hand.L",
+        "hand.R",
+        "head",
+        "lower_arm.L",
+        "lower_arm.R",
+        "neck",
+        "pelvis",
+        "root",
+        "shin.L",
+        "shin.R",
+        "shoulder.L",
+        "shoulder.R",
+        "spine",
+        "thigh.L",
+        "thigh.R",
+        "upper_arm.L",
+        "upper_arm.R"
+      ],
+      "animations": [
+        "SHOTCLASH_Death",
+        "SHOTCLASH_Idle",
+        "SHOTCLASH_Run",
+        "SHOTCLASH_Walk"
+      ],
+      "height_m": 2.0475,
+      "bounds_m": {
+        "width": 1.02,
+        "depth": 1.5675,
+        "height": 2.0475
+      },
+      "weapon_axis": "Blender -Y / glTF -Z forward",
+      "skin_weight_coverage": 1.0
+    },
+    {
+      "file": "shotclash_soldier_blue.glb",
+      "team": "blue",
+      "bytes": 797284,
+      "sha256": "d40438230133796a4656ee0c28a03c288a2a48569d0eb887ba68f7af0a5bab80",
+      "mesh_objects": 2,
+      "vertices": 12528,
+      "materials": [
+        "SC_Armour_Fabric.003",
+        "SC_BLUE_Armour.001",
+        "SC_BLUE_TeamMark.001",
+        "SC_Boot_Rubber.003",
+        "SC_Brushed_Steel.003",
+        "SC_Tactical_Polymer.003",
+        "SC_Visor_Glass.003"
+      ],
+      "bones": [
+        "foot.L",
+        "foot.R",
+        "hand.L",
+        "hand.R",
+        "head",
+        "lower_arm.L",
+        "lower_arm.R",
+        "neck",
+        "pelvis",
+        "root",
+        "shin.L",
+        "shin.R",
+        "shoulder.L",
+        "shoulder.R",
+        "spine",
+        "thigh.L",
+        "thigh.R",
+        "upper_arm.L",
+        "upper_arm.R"
+      ],
+      "animations": [
+        "SHOTCLASH_Death",
+        "SHOTCLASH_Idle",
+        "SHOTCLASH_Run",
+        "SHOTCLASH_Walk"
+      ],
+      "height_m": 2.0475,
+      "bounds_m": {
+        "width": 1.02,
+        "depth": 1.5675,
+        "height": 2.0475
+      },
+      "weapon_axis": "Blender -Y / glTF -Z forward",
+      "skin_weight_coverage": 1.0
+    }
+  ],
+  "preview_images": [
+    "shotclash_soldier_red_front.png",
+    "shotclash_soldier_red_rear.png",
+    "shotclash_soldier_blue_front.png",
+    "shotclash_soldier_blue_rear.png"
+  ],
+  "visual_review": "PNG previews emitted as a GitHub Actions artifact; visual review is separate from structural validation",
+  "licence": "original procedural SHOTCLASH project geometry and materials",
+  "third_party_assets": []
+}

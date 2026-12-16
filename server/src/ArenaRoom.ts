@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { Room, type Client } from "@colyseus/core";
 import { ArraySchema, MapSchema, Schema, defineTypes } from "@colyseus/schema";
-import { ARENA, MATCH, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type MatchEndReason, type MatchPhase, type WeaponId } from "../../shared/gameConfig.js";
+import { ARENA, ARENA_MAPS, MATCH, MOVEMENT, WEAPONS, clamp, type ArenaMapId, type MatchEndReason, type MatchPhase, type WeaponId } from "../../shared/gameConfig.js";
 import { neutralMovementInput, parseMovementInput, simulateMovementStep, type MovementInput } from "../../shared/movement.js";
 import { directionFromYawPitch, rayAabbIntersection, raySphereIntersection } from "../../shared/combat.js";
 import { getArenaBlockers, getArenaSpawnCandidates, isPlayerPositionBlocked, type ArenaAabb, type ArenaSpawn } from "../../shared/arenaGeometry.js";
@@ -17,6 +17,10 @@ import {
 } from "./telemetry.js";
 
 const SHUTDOWN_DRAIN_MS = 8_000;
+const MAP_VOTE_DURATION_MS = process.env.SHOTCLASH_TEST_MODE === "1" ? 60_000 : 15_000;
+const POST_MATCH_ROOM_LIFETIME_MS = process.env.SHOTCLASH_TEST_MODE === "1"
+  ? Math.max(MATCH.postMatchRoomLifetimeMs, MAP_VOTE_DURATION_MS + 5_000)
+  : MATCH.postMatchRoomLifetimeMs;
 import { allowWithinRollingWindow, createSeededRandom, hashShotSeed, PlayerHistoryBuffer, validateShotTimestamp, type HistoricalPlayerSnapshot } from "./lagCompensation.js";
 import { ReplayRecorder, type ReplaySourcePlayer } from "./replay/ReplayRecorder.js";
 import { REPLAY_SAMPLE_INTERVAL_TICKS } from "../../shared/replay.js";
@@ -269,7 +273,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   private lastTickAt = performance.now();
   private nextTelemetryNonce = 0;
   private readonly pendingTelemetryPings = new Map<string, { nonce: number; sentAt: number }>();
-  private readonly mapVoting = new MapVotingService(undefined, Math.random, 3, serverMapRotationHistory);
+  private readonly mapVoting = new MapVotingService(ARENA_MAPS, Math.random, 3, serverMapRotationHistory);
+  private mapVoteTimer: any = null;
 
   async onCreate(options: {
     mode?: string;
@@ -288,7 +293,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
     this.replayRecorder = new ReplayRecorder(this.state.mapId as ArenaMapId, this.state.mode as "ffa" | "tdm");
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
-    this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
+    this.scoreLimit = clampInteger(settings.scoreLimit, 1, 50, ARENA.scoreLimit);
     this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
     this.state.maxPlayers = this.maxClients;
     this.state.scoreLimit = this.scoreLimit;
@@ -353,8 +358,37 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.onMessage("scorestreak:sync", (client) => {
       this.scorestreaks.sync(client.sessionId);
     });
+    this.onMessage("map-vote:state", (client) => {
+      if (this.state.phase !== "finished") return;
+      const snapshot = this.mapVoting.snapshot();
+      client.send(snapshot.selectedMapId ? "map-vote:result" : "map-vote:update", snapshot);
+    });
+    this.onMessage("map-vote:cast", (client, payload: unknown) => {
+      recordMessage("map-vote:cast");
+      if (this.state.phase !== "finished" || this.shuttingDown) {
+        recordInvalidMessage("map-vote:cast");
+        client.send("map-vote:error", { message: "Map voting is not open." });
+        return;
+      }
+      const mapId = payload && typeof payload === "object" && !Array.isArray(payload)
+        ? (payload as { mapId?: unknown }).mapId
+        : undefined;
+      if (typeof mapId !== "string") {
+        recordInvalidMessage("map-vote:cast");
+        client.send("map-vote:error", { message: "Choose a valid map." });
+        return;
+      }
+      const result = this.mapVoting.castVote(client.sessionId, mapId);
+      if (!result.accepted) {
+        recordInvalidMessage("map-vote:cast");
+        client.send("map-vote:error", { message: result.reason ?? "Your vote was rejected." });
+        return;
+      }
+      this.broadcast("map-vote:update", result.snapshot);
+      this.resolveMapVoteIfComplete();
+    });
 
-    this.clock.setInterval(() => this.simulateMovementTick(), 1000 / MOVEMENT.tickRate);
+    this.setFixedTimestep(() => this.simulateMovementTick(), MOVEMENT.tickRate);
     this.clock.setInterval(() => this.tickMatch(), 100);
     this.clock.setInterval(() => this.scorestreaks.tick(), SCORESTREAK_POINTS.intelUpdateMs);
     this.clock.setInterval(() => this.sendTelemetryPings(), 5000);
@@ -437,6 +471,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   onBeforeShutdown(): void {
+    this.mapVoteTimer?.clear?.();
+    this.mapVoteTimer = null;
     this.scorestreaks.resetMatch();
     const summary = this.createMatchSummary();
     this.captureReplayFrame();
@@ -452,6 +488,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   async onDispose(): Promise<void> {
+    this.mapVoteTimer?.clear?.();
+    this.mapVoteTimer = null;
     this.scorestreaks.dispose();
     recordRoomDisposed(this.roomId);
     this.clock.clear();
@@ -492,7 +530,10 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       player.vx = 0; player.vy = 0; player.vz = 0;
       this.replayRecorder.recordEvent({ tick: this.serverTick, type: "disconnect", playerId: player.sessionId });
       this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
-      if (this.state.phase === "finished") this.broadcast("map-vote:update", this.mapVoting.leave(client.sessionId));
+      if (this.state.phase === "finished" && this.mapVoting.isOpen) {
+        this.broadcast("map-vote:update", this.mapVoting.leave(client.sessionId));
+        this.resolveMapVoteIfComplete();
+      }
     }
     void this.allowReconnection(client, MATCH.reconnectWindowSeconds).catch(() => undefined);
   }
@@ -513,13 +554,20 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.scorestreaks.sync(client.sessionId);
       if (this.state.phase === "finished") {
         client.send("matchEnd", this.buildMatchEndPayload());
-        this.mapVoting.join(client.sessionId);
-        client.send("map-vote:update", this.mapVoting.snapshot());
+        if (this.mapVoting.isOpen) {
+          this.broadcast("map-vote:update", this.mapVoting.join(client.sessionId));
+        } else {
+          client.send("map-vote:result", this.mapVoting.snapshot());
+        }
       }
     }
   }
 
   onLeave(client: Client): void {
+    if (this.state.phase === "finished" && this.mapVoting.isOpen) {
+      this.broadcast("map-vote:update", this.mapVoting.leave(client.sessionId));
+      this.resolveMapVoteIfComplete();
+    }
     this.chat.remove(client.sessionId);
     const player = this.state.players.get(client.sessionId);
     if (player) {
@@ -1187,10 +1235,36 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.captureReplayFrame();
     this.replayRecorder.recordEvent({ tick: this.serverTick, type: "matchEnd", winner });
     this.flushReplayChunk(true, winner);
+    const eligibleVoters = Array.from(this.state.players.values())
+      .filter((player) => player.connected)
+      .map((player) => player.sessionId);
+    this.mapVoting.start(eligibleVoters);
     this.broadcast("matchEnd", this.buildMatchEndPayload());
+    this.broadcast("map-vote:update", this.mapVoting.snapshot());
+    this.mapVoteTimer = this.clock.setTimeout(() => this.resolveMapVote(), MAP_VOTE_DURATION_MS);
+    this.resolveMapVoteIfComplete();
     this.clock.setTimeout(() => {
       if (this.state.phase === "finished") void this.disconnect();
-    }, MATCH.postMatchRoomLifetimeMs);
+    }, POST_MATCH_ROOM_LIFETIME_MS);
+  }
+
+  private resolveMapVoteIfComplete(): void {
+    if (!this.mapVoting.isOpen) return;
+    const snapshot = this.mapVoting.snapshot();
+    if (snapshot.totalVotes >= snapshot.voterCount) this.resolveMapVote();
+  }
+
+  private resolveMapVote(): void {
+    if (!this.mapVoting.isOpen) return;
+    this.mapVoteTimer?.clear?.();
+    this.mapVoteTimer = null;
+    const snapshot = this.mapVoting.resolve();
+    this.broadcast("map-vote:result", snapshot);
+    logEvent("map_vote_resolved", {
+      selectedMapId: snapshot.selectedMapId,
+      totalVotes: snapshot.totalVotes,
+      voterCount: snapshot.voterCount
+    });
   }
 
   private determineTimeoutWinner(

@@ -1,5 +1,10 @@
 export type WeaponId = "assaultRifle" | "sniper" | "shotgun" | "smg" | "pistol";
 export type ArenaMapId = "industrial" | "cargo";
+
+export const ARENA_MAPS = [
+  { id: "industrial", name: "INDUSTRIAL-01", description: "Abandoned depot · close quarters" },
+  { id: "cargo", name: "CARGO-02", description: "Container terminal · open lanes" }
+] as const satisfies readonly { id: ArenaMapId; name: string; description: string }[];
 export type MatchPhase = "waiting" | "starting" | "live" | "finished";
 export type MatchEndReason = "score_limit" | "time_limit";
 

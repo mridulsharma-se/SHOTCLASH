@@ -115,6 +115,11 @@ describe("multiplayer load profile", () => {
       ));
 
       for (const room of rooms) await sendSustainedShots(room, 3);
+      // Shot acknowledgements and schema replication are asynchronous; wait
+      // for the server-authoritative ammo values before asserting the load profile.
+      await waitFor(() => rooms.every((room) =>
+        (room.state.players.get(room.sessionId)?.ammo ?? 30) <= 27
+      ), 20000);
       expect(rooms.every((room) =>
         (room.state.players.get(room.sessionId)?.ammo ?? 30) <= 27
       )).toBe(true);

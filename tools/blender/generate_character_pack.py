@@ -16,6 +16,7 @@ import hashlib
 import json
 import math
 import sys
+import struct
 from pathlib import Path
 
 import bpy
@@ -215,7 +216,18 @@ def add_animation(rig, name, frames, pose_for_frame):
                 frame=frame,
                 group=pose_bone.name,
             )
-    for fcurve in action.fcurves:
+    # Blender 5.0+ uses layered Actions and stores F-Curves in a channel bag.
+    # Blender 4.x exposes the legacy Action.fcurves collection instead.
+    if hasattr(action, "fcurves"):
+        fcurves = action.fcurves
+    else:
+        if not action.layers or not action.layers[0].strips or not action.slots:
+            raise RuntimeError(f"{name}: Blender did not create an animation channel bag")
+        channelbag = action.layers[0].strips[0].channelbag(action.slots[0])
+        if channelbag is None:
+            raise RuntimeError(f"{name}: animation channel bag is missing")
+        fcurves = channelbag.fcurves
+    for fcurve in fcurves:
         for keyframe in fcurve.keyframe_points:
             keyframe.interpolation = "BEZIER"
     rig.animation_data.action = None
@@ -500,15 +512,55 @@ def bounds_for_objects(objects):
     return minimum, maximum
 
 
+def glb_node_names(filepath: Path) -> set[str]:
+    """Read node names from the GLB itself, independent of importer helper objects."""
+    data = filepath.read_bytes()
+    if len(data) < 20 or data[:4] != b"glTF":
+        raise RuntimeError(filepath.name + ": invalid GLB header")
+    offset = 12
+    while offset + 8 <= len(data):
+        chunk_length, chunk_type = struct.unpack_from("<II", data, offset)
+        offset += 8
+        chunk = data[offset:offset + chunk_length]
+        offset += chunk_length
+        if chunk_type == 0x4E4F534A:
+            document = json.loads(chunk.decode("utf-8"))
+            return {node.get("name", "") for node in document.get("nodes", [])}
+    raise RuntimeError(filepath.name + ": GLB JSON chunk is missing")
+
+
 def validate_export(filepath: Path, team: str):
     clear_scene()
     bpy.ops.import_scene.gltf(filepath=str(filepath))
     objects = list(bpy.context.scene.objects)
     armatures = [obj for obj in objects if obj.type == "ARMATURE"]
-    meshes = [obj for obj in objects if obj.type == "MESH"]
+    expected_mesh_names = {
+        "SHOTCLASH_" + team.upper() + "_Soldier_Mesh",
+        "SHOTCLASH_Carried_Weapon_Mesh",
+    }
+    exported_node_names = glb_node_names(filepath)
+    if "Icosphere" in exported_node_names:
+        raise RuntimeError(filepath.name + ": unexpected Icosphere node is present in the exported GLB")
+    exported_mesh_names = expected_mesh_names.intersection(exported_node_names)
+    if exported_mesh_names != expected_mesh_names:
+        missing = sorted(expected_mesh_names - exported_mesh_names)
+        raise RuntimeError(filepath.name + ": exported GLB is missing mesh nodes " + ", ".join(missing))
+    # Blender 5.3's glTF importer creates a detached 42-vertex Icosphere helper
+    # that is not present in the GLB node table. Ignore that importer-only object.
+    imported_meshes = [
+        obj for obj in objects
+        if obj.type == "MESH" and obj.name in expected_mesh_names
+    ]
+    unexpected_imported_meshes = [
+        obj.name for obj in objects
+        if obj.type == "MESH" and obj.name not in expected_mesh_names and obj.name != "Icosphere"
+    ]
+    if unexpected_imported_meshes:
+        raise RuntimeError(filepath.name + ": unexpected imported mesh objects: " + repr(unexpected_imported_meshes))
+    meshes = imported_meshes
     if len(armatures) != 1:
         raise RuntimeError(filepath.name + ": expected exactly one imported armature, got " + str(len(armatures)))
-    if len(meshes) < 2:
+    if len(meshes) != 2:
         raise RuntimeError(filepath.name + ": expected separate body and carried-weapon meshes")
     unskinned_meshes = [
         {
@@ -567,7 +619,10 @@ def validate_export(filepath: Path, team: str):
         if material is not None
     })
     expected_team_material = "SC_" + team.upper() + "_Armour"
-    if expected_team_material not in material_names:
+    # Blender may suffix imported datablock names when the source materials
+    # remain in bpy.data during same-process re-import validation.
+    if not any(name == expected_team_material or name.startswith(expected_team_material + ".")
+               for name in material_names):
         raise RuntimeError(filepath.name + ": missing team-specific armour material")
 
     total_vertices = sum(len(mesh.data.vertices) for mesh in meshes)

@@ -1,11 +1,53 @@
 import { test, expect, type Page } from "@playwright/test";
 
+// Headless Chromium rejects native pointer lock with WrongDocumentError.
+// Simulate the standard DOM event contract for deterministic input tests.
+
+async function installLowGraphics(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("shotclash.graphicsPreset", "LOW");
+      localStorage.setItem("shotclash.renderScale", "0.5");
+      localStorage.setItem("shotclash.shadowQuality", "OFF");
+      localStorage.setItem("shotclash.textureQuality", "LOW");
+      localStorage.setItem("shotclash.effectsQuality", "LOW");
+    } catch {
+      // about:blank has no storage origin; the script runs again on app navigation.
+    }
+  });
+}
+
+async function installPointerLockSimulation(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    let lockedElement: Element | null = null;
+    Object.defineProperty(document, "pointerLockElement", {
+      configurable: true,
+      get: () => lockedElement
+    });
+    Object.defineProperty(document, "exitPointerLock", {
+      configurable: true,
+      value: () => {
+        lockedElement = null;
+        document.dispatchEvent(new Event("pointerlockchange"));
+      }
+    });
+    Object.defineProperty(Element.prototype, "requestPointerLock", {
+      configurable: true,
+      value: function (this: Element) {
+        lockedElement = this;
+        document.dispatchEvent(new Event("pointerlockchange"));
+        return Promise.resolve();
+      }
+    });
+  });
+}
+
 test.describe.configure({ mode: "serial" });
 
 async function deploy(page: Page, nickname: string, mode: "FFA" | "TDM" = "FFA"): Promise<void> {
   await page.goto("/");
   await page.getByLabel("CALLSIGN").fill(nickname);
-  if (mode === "TDM") await page.getByRole("button", { name: /^TDM/ }).click();
+  if (mode === "TDM") await page.getByRole("group", { name: "Choose game mode" }).getByRole("button", { name: /^TDM/ }).click();
   await page.getByRole("button", { name: /DEPLOY NOW/ }).click();
   await expect(page.getByTestId("game-screen")).toBeVisible();
   await expect(page.getByTestId("connection-status")).toContainText("ONLINE", { timeout: 30_000 });
@@ -30,11 +72,17 @@ test("independent browsers share an FFA room, synchronize movement and shots, an
   const pageA = await contextA.newPage();
   const pageB = await contextB.newPage();
   const pageC = await contextC.newPage();
+  await Promise.all([installLowGraphics(pageA), installLowGraphics(pageB), installLowGraphics(pageC)]);
+  await installPointerLockSimulation(pageA);
 
   try {
-    await deploy(pageA, "Alpha");
-    await deploy(pageB, "Bravo");
-    await deploy(pageC, "Charlie");
+    // Public arenas start their countdown on the first join. Join together so
+    // the three clients are present before the server locks the live match.
+    await Promise.all([
+      deploy(pageA, "Alpha"),
+      deploy(pageB, "Bravo"),
+      deploy(pageC, "Charlie")
+    ]);
     await waitForLive(pageA);
     await waitForLive(pageB);
     await waitForLive(pageC);

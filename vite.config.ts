@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  // Game assets are stored under client/public; Vite otherwise serves only /public.
+  publicDir: "client/public",
   plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",

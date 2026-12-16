@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { WEAPONS, type WeaponId } from "../shared/gameConfig.js";
 import { getWeaponAdsPosition, WEAPON_VIEWMODELS } from "../shared/weaponViewmodels.js";
@@ -18,6 +20,35 @@ describe("SHOTCLASH weapon viewmodels", () => {
         .every(Number.isFinite)).toBe(true);
       expect(spec.aimFov).toBeGreaterThanOrEqual(30);
       expect(spec.aimFov).toBeLessThan(76);
+    }
+  });
+
+  it("ships a valid GLB and manifest entry for every configured weapon", () => {
+    const manifestPath = resolve(process.cwd(), "client/public/assets/weapons/manifest.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+      assets: Array<{
+        file: string;
+        triangles: number;
+        nodes: { muzzle: string; ads: string; eject: string; grip: string };
+      }>;
+    };
+
+    for (const id of weaponIds) {
+      const spec = WEAPON_VIEWMODELS[id];
+      const file = spec.assetUrl.split("/").at(-1)!;
+      const assetPath = resolve(process.cwd(), "client/public", spec.assetUrl.replace(/^\/+/, ""));
+      const bytes = readFileSync(assetPath);
+      expect(bytes.subarray(0, 4).toString("ascii")).toBe("glTF");
+
+      const entry = manifest.assets.find((asset) => asset.file === file);
+      expect(entry).toBeDefined();
+      expect(entry!.triangles).toBeGreaterThan(0);
+      expect(entry!.nodes).toEqual({
+        muzzle: "SC_MUZZLE",
+        ads: "SC_ADS",
+        eject: "SC_EJECT",
+        grip: "SC_GRIP"
+      });
     }
   });
 

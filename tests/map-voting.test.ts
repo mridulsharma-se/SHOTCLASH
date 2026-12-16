@@ -10,13 +10,17 @@ describe("MapVotingService", () => {
     expect(voting.snapshot().totalVotes).toBe(1);
   });
 
-  it("allows a player to change their vote without counting twice", () => {
+  it("rejects a second vote from the same participant", () => {
     const voting = new MapVotingService();
     voting.start(["a"]);
-    voting.castVote("a", "industrial");
-    voting.castVote("a", "cargo");
+    expect(voting.castVote("a", "industrial").accepted).toBe(true);
+    const duplicate = voting.castVote("a", "cargo");
+    expect(duplicate.accepted).toBe(false);
+    expect(duplicate.reason).toMatch(/already voted/i);
     expect(voting.snapshot().totalVotes).toBe(1);
-    expect(voting.snapshot().maps.find((map) => map.id === "cargo")?.votes).toBe(1);
+    expect(voting.snapshot().maps.find((map) => map.id === "industrial")?.votes).toBe(1);
+    expect(voting.snapshot().maps.find((map) => map.id === "cargo")?.votes).toBe(0);
+    expect(voting.snapshot().votedSessionIds).toEqual(["a"]);
   });
 
   it("rejects unknown maps, nonparticipants and votes after resolution", () => {
@@ -47,6 +51,16 @@ describe("MapVotingService", () => {
     voting.castVote("a", "industrial");
     voting.castVote("b", "cargo");
     expect(voting.resolve().selectedMapId).toBe("cargo");
+  });
+
+  it("rotates to the next map when nobody votes", () => {
+    const voting = new MapVotingService(undefined, () => 0);
+    voting.start([]);
+    expect(voting.resolve().selectedMapId).toBe("industrial");
+    voting.start([]);
+    expect(voting.resolve().selectedMapId).toBe("cargo");
+    voting.start([]);
+    expect(voting.resolve().selectedMapId).toBe("industrial");
   });
 
   it("supports maps registered after construction", () => {

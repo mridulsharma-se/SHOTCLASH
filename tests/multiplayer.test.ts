@@ -86,13 +86,28 @@ function sendMovementInput(
   room.send("input", { sequence, ...input });
   return sequence;
 }
+async function stopMovement(room: any, sessionId: string, yaw: number): Promise<void> {
+  const sequence = sendMovementInput(room, sessionId, {
+    forward: 0, strafe: 0, jump: false, sprint: false, yaw
+  });
+  await waitFor(() => {
+    const player = room.state?.players?.get(sessionId);
+    return (player?.lastProcessedInput ?? 0) >= sequence
+      && Math.hypot(player?.vx ?? 0, player?.vz ?? 0) < 0.2;
+  }, 3000);
+}
+
 async function moveWithInput(
   room: any, sessionId: string, forward: number, yaw: number, durationMs: number, strafe = 0
 ): Promise<void> {
-  const inputCount = Math.max(1, Math.ceil(durationMs / 50));
+  const inputIntervalMs = 50;
+  const inputCount = Math.max(1, Math.ceil(durationMs / inputIntervalMs));
   for (let index = 0; index < inputCount; index += 1) {
+    const nextInputAt = Date.now() + inputIntervalMs;
     const sequence = sendMovementInput(room, sessionId, { forward, strafe, jump: false, sprint: true, yaw });
     await waitFor(() => (room.state?.players?.get(sessionId)?.lastProcessedInput ?? 0) >= sequence, 1000);
+    const remaining = nextInputAt - Date.now();
+    if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
   }
 }
 async function movePlayerTo(room: any, sessionId: string, x: number, z: number, yaw: number): Promise<void> {
@@ -358,19 +373,29 @@ describe("Colyseus multiplayer rooms", () => {
 
       // Put both players in the unobstructed south lane; the runner then crosses the historical ray.
       await movePlayerTo(roomA, roomA.sessionId, -18, -26.5, -Math.PI / 2);
+      await stopMovement(roomA, roomA.sessionId, -Math.PI / 2);
       await movePlayerTo(roomC!, roomC!.sessionId, 26, -18, -Math.PI / 2);
       await movePlayerTo(roomC!, roomC!.sessionId, 26, -26.5, -Math.PI / 2);
       await movePlayerTo(roomC!, roomC!.sessionId, 14.5, -26.5, -Math.PI / 2);
       await waitFor(() => state.players.get(roomC!.sessionId)?.spawnProtectionUntil <= Date.now());
-      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 1200);
-      const historicalX = state.players.get(roomC!.sessionId)?.x;
+      await stopMovement(roomC!, roomC!.sessionId, -Math.PI / 2);
+      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 1050);
+      const historicalTarget = state.players.get(roomC!.sessionId);
+      const historicalX = historicalTarget?.x;
       expect(historicalX).toBeGreaterThan(19.0);
       const shotTimestamp = Date.now();
+      const shooterAtShot = state.players.get(roomA.sessionId)!;
+      const dx = historicalTarget!.x - shooterAtShot.x;
+      const dy = historicalTarget!.y - shooterAtShot.y;
+      const dz = historicalTarget!.z - shooterAtShot.z;
+      const shotYaw = Math.atan2(-dx, -dz);
+      const shotPitch = Math.atan2(dy, Math.hypot(dx, dz));
 
-      // Continue along the same lane so the present-time target is outside the historical ray.
-      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 150);
+      // Continue moving after the timestamp: the live position leaves the
+      // historical ray, so only a server rewind can register this hit.
+      await moveWithInput(roomC!, roomC!.sessionId, 1, -Math.PI / 2, 100);
       expect(state.players.get(roomC!.sessionId)?.x).toBeGreaterThan(historicalX + 0.8);
-      sendShot(roomA, -Math.PI / 2, 0, shotTimestamp);
+      sendShot(roomA, shotYaw, shotPitch, shotTimestamp);
       await waitFor(() => state.players.get(roomC!.sessionId)?.health < 100);
       expect(state.players.get(roomC!.sessionId)?.health).toBe(66);
     } finally {

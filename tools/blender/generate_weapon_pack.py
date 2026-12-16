@@ -118,7 +118,7 @@ def add_box(name: str, dimensions: tuple[float, float, float],
     if bevel > 0:
         modifier = obj.modifiers.new("CNC edge radii", "BEVEL")
         modifier.width = min(bevel, min(dimensions) * 0.22)
-        modifier.segments = 3
+        modifier.segments = 2
         modifier.limit_method = "ANGLE"
         normal = obj.modifiers.new("Machined weighted normals", "WEIGHTED_NORMAL")
         normal.keep_sharp = True
@@ -126,7 +126,7 @@ def add_box(name: str, dimensions: tuple[float, float, float],
 
 
 def add_cylinder_y(name: str, radius: float, depth: float,
-                   location: tuple[float, float, float], mat, vertices: int = 24):
+                   location: tuple[float, float, float], mat, vertices: int = 20):
     bpy.ops.mesh.primitive_cylinder_add(
         vertices=vertices, radius=radius, depth=depth, location=location,
         rotation=(-math.pi / 2, 0.0, 0.0)
@@ -183,8 +183,8 @@ def add_sphere(name: str, radius: float, location: tuple[float, float, float], m
 def add_torus(name: str, major: float, minor: float,
               location: tuple[float, float, float], mat):
     bpy.ops.mesh.primitive_torus_add(
-        major_radius=major, minor_radius=minor, major_segments=20,
-        minor_segments=8, location=location,
+        major_radius=major, minor_radius=minor, major_segments=16,
+        minor_segments=6, location=location,
         rotation=(0.0, math.pi / 2, 0.0)
     )
     obj = bpy.context.object
@@ -258,18 +258,18 @@ def add_scope(parts: list, name: str, y: float, z: float, mats: dict):
                                 (0.0, y, z), mats["graphite"], 40))
     for side, offset in (("objective", 0.30), ("ocular", -0.30)):
         parts.append(add_cylinder_y(f"{name} / {side} reinforced ring", 0.092, 0.065,
-                                    (0.0, y + offset, z), mats["steel"], 32))
+                                    (0.0, y + offset, z), mats["steel"], 24))
         parts.append(add_cylinder_y(f"{name} / {side} translucent lens", 0.076, 0.012,
-                                    (0.0, y + offset * 1.08, z), mats["glass"], 32))
+                                    (0.0, y + offset * 1.08, z), mats["glass"], 24))
     for index, offset in enumerate((-0.12, 0.12)):
         parts.append(add_cylinder_y(f"{name} / knurled zoom ring {index + 1}", 0.073, 0.026,
-                                    (0.0, y + offset, z), mats["steel"], 32))
+                                    (0.0, y + offset, z), mats["steel"], 24))
     parts.append(add_cylinder_z(f"{name} / elevation turret", 0.055, 0.15,
-                                (0.0, y, z + 0.115), mats["steel"], 28))
+                                (0.0, y, z + 0.115), mats["steel"], 20))
     parts.append(add_cylinder_x(f"{name} / windage turret", 0.05, 0.15,
-                                (0.105, y, z), mats["steel"], 28))
+                                (0.105, y, z), mats["steel"], 20))
     parts.append(add_cylinder_z(f"{name} / turret cap", 0.038, 0.014,
-                                (0.0, y, z + 0.195), mats["orange"], 24))
+                                (0.0, y, z + 0.195), mats["orange"], 20))
     parts.append(add_box(f"{name} / turret witness mark", (0.018, 0.045, 0.012),
                          (0.0, y, z + 0.205), mats["graphite"], 0.002))
 
@@ -279,7 +279,7 @@ def add_muzzle_brake(parts: list, name: str, y: float, z: float,
     parts.append(add_cylinder_y(f"{name} / brake body", radius, 0.13,
                                 (0.0, y, z), mats["graphite"], 28))
     parts.append(add_cylinder_y(f"{name} / crown ring", radius * 1.12, 0.025,
-                                (0.0, y + 0.065, z), mats["steel"], 28))
+                                (0.0, y + 0.065, z), mats["steel"], 20))
     for side in (-1, 1):
         for row in (-1, 1):
             parts.append(add_box(f"{name} / side port", (0.012, 0.045, 0.018),
@@ -461,11 +461,11 @@ def build_sniper(mats: dict):
     parts.append(add_box("LONGSHOT / free-float fore-end", (0.19, 0.73, 0.16),
                          (0.0, 0.70, 0.16), mats["polymer"], 0.026))
     parts.append(add_cylinder_y("LONGSHOT / heavy precision barrel", 0.029, 1.82,
-                                (0.0, 1.12, 0.20), mats["steel"], 32))
+                                (0.0, 1.12, 0.20), mats["steel"], 24))
     for index in range(5):
         parts.append(add_cylinder_y(f"LONGSHOT / barrel fluting band {index + 1}",
                                     0.032, 0.018, (0.0, 0.52 + index * 0.23, 0.20),
-                                    mats["graphite"], 24))
+                                    mats["graphite"], 20))
     add_muzzle_brake(parts, "LONGSHOT / multi-port brake", 2.03, 0.20, mats, 0.052)
     add_precision_stock(parts, "LONGSHOT / adjustable precision chassis", mats)
     add_grip(parts, "LONGSHOT / vertical precision grip", -0.06, -0.13, mats,
@@ -510,9 +510,9 @@ def build_shotgun(mats: dict):
                              (0.135, 0.018, 0.008), (0.0, 0.73 + index * 0.09, 0.321),
                              mats["steel"], 0.002))
     parts.append(add_cylinder_y("BREACH / 12-gauge barrel", 0.046, 1.10,
-                                (0.0, 0.91, 0.20), mats["steel"], 28))
+                                (0.0, 0.91, 0.20), mats["steel"], 20))
     parts.append(add_cylinder_y("BREACH / tubular magazine", 0.036, 0.82,
-                                (0.0, 0.80, 0.055), mats["graphite"], 24))
+                                (0.0, 0.80, 0.055), mats["graphite"], 20))
     parts.append(add_box("BREACH / pump fore-end", (0.22, 0.34, 0.17),
                          (0.0, 0.62, 0.12), mats["polymer"], 0.028))
     for index in range(7):
@@ -563,7 +563,7 @@ def build_smg(mats: dict):
     parts.append(add_cylinder_y("VECTOR / cold-hammer barrel", 0.029, 0.72,
                                 (0.0, 0.65, 0.20), mats["steel"], 24))
     parts.append(add_cylinder_y("VECTOR / compact suppressor", 0.047, 0.22,
-                                (0.0, 1.06, 0.20), mats["graphite"], 24))
+                                (0.0, 1.06, 0.20), mats["graphite"], 20))
     parts.append(add_cylinder_y("VECTOR / suppressor end ring", 0.052, 0.025,
                                 (0.0, 1.18, 0.20), mats["steel"], 24))
     add_magazine(parts, "VECTOR / 30-round straight magazine", 0.08, -0.01, mats, False, 0.13)

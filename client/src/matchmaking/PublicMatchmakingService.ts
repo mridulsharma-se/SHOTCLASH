@@ -165,24 +165,46 @@ export class PublicMatchmakingService {
       // The authoritative joinOrCreate fallback may still work if listing is transiently unavailable.
     }
 
+    const candidateFailures: string[] = [];
     for (const candidate of candidates) {
       try {
         return await this.client.joinById(candidate.roomId, { name: options.name });
-      } catch {
+      } catch (cause) {
+        const detail = cause instanceof Error ? cause.message : String(cause);
+        candidateFailures.push(candidate.roomId + ": " + detail);
         // A room can fill, lock, or disappear after the listing response. Try the next one.
       }
     }
 
+    let joinOrCreateFailure = "";
     try {
       return await this.client.joinOrCreate(options.mode, {
         name: options.name,
         mode: options.mode,
         mapId: options.mapId
       });
-    } catch {
+    } catch (cause) {
+      joinOrCreateFailure = cause instanceof Error ? cause.message : String(cause);
+    }
+
+    // joinOrCreate may race a room becoming full/locked after the listing. A
+    // direct create is a safe final fallback and still publishes a normal public
+    // room with the requested map metadata for subsequent players to discover.
+    try {
+      return await this.client.create(options.mode, {
+        name: options.name,
+        mode: options.mode,
+        mapId: options.mapId
+      });
+    } catch (cause) {
+      const createFailure = cause instanceof Error ? cause.message : String(cause);
+      const candidateSummary = candidateFailures.length > 0
+        ? " Candidate joins: " + candidateFailures.slice(0, 2).join("; ") + "."
+        : "";
       throw new MatchmakingError(
         "ROOM_JOIN_FAILED",
-        "No public match could be joined or created. The server may be full or temporarily unavailable. Please retry."
+        "No public match could be joined or created. joinOrCreate: " + joinOrCreateFailure
+          + ". create: " + createFailure + "." + candidateSummary
       );
     }
   }

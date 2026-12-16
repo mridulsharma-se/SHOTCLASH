@@ -13,7 +13,9 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // Public matchmaking specs intentionally share one Colyseus test server.
+  // Parallel workers can fill the same public room and make unrelated tests flaky.
+  workers: 1,
   timeout: 90_000,
   expect: {
     timeout: 15_000,
@@ -29,7 +31,9 @@ export default defineConfig({
     viewport: { width: 1366, height: 768 },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    // Video encoding is disproportionately expensive with software WebGL.
+    // Screenshots and traces remain available for failed tests.
+    video: "off",
     launchOptions: { args: chromiumArgs }
   },
   projects: [{
@@ -38,12 +42,15 @@ export default defineConfig({
   }],
   webServer: {
     command: "npm run dev",
-    url: "http://127.0.0.1:" + port,
+    // Vite becomes ready before Colyseus. Wait for the authoritative server's
+    // readiness endpoint so the first deployment cannot race room registration.
+    url: "http://127.0.0.1:2567/health/ready",
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
       PORT: "2567",
       VITE_GAME_SERVER_URL: "http://127.0.0.1:2567",
+      VITE_ENABLE_TEST_HOOKS: "true",
       SHOTCLASH_TEST_MODE: "1"
     }
   }

@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 2,
+  "assetPack": "SHOTCLASH first-person weapon viewmodels",
+  "generator": "tools/blender/generate_weapon_pack.py",
+  "blenderVersion": "5.3.1",
+  "generatedAtUtc": "2026-12-16T10:25:51.622751+00:00",
+  "coordinateSystem": {
+    "authoring": "Blender Z-up; weapon muzzle points along +Y",
+    "glb": "glTF Y-up; weapon muzzle points along -Z",
+    "origin": "SC_GRIP marker; intended first-person support-hand pivot",
+    "units": "meters"
+  },
+  "assets": [
+    {
+      "id": "assaultRifle",
+      "name": "VX-4 CARBINE",
+      "file": "shotclash_assault_rifle.glb",
+      "bytes": 816616,
+      "sha256": "8e5856a993015e26a69655b745c9d7089f043b670efdbfb72b232738b135ada8",
+      "nodes": {
+        "muzzle": "SC_MUZZLE",
+        "ads": "SC_ADS",
+        "eject": "SC_EJECT",
+        "grip": "SC_GRIP"
+      },
+      "boundsMeters": {
+        "width": 0.268,
+        "length": 2.27,
+        "height": 0.8745
+      },
+      "markersBlenderZUp": {
+        "muzzle": [
+          0.0,
+          1.605,
+          0.335
+        ],
+        "ads": [
+          0.0,
+          0.125,
+          0.61
+        ],
+        "eject": [
+          0.14,
+          0.125,
+          0.365
+        ],
+        "grip": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "triangles": 12444,
+      "embeddedMaterials": [
+        "SC / Dark brushed steel.001",
+        "SC / Graphite alloy.001",
+        "SC / Optic glass.001",
+        "SC / Reinforced polymer.001",
+        "SC / Signal orange.001"
+      ],
+      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+    },
+    {
+      "id": "sniper",
+      "name": "LONGSHOT 7",
+      "file": "shotclash_sniper.glb",
+      "bytes": 742256,
+      "sha256": "355a03e6a8ffec23465d7dc86a357cacc591408c9062b6af06a51c831e189b47",
+      "nodes": {
+        "muzzle": "SC_MUZZLE",
+        "ads": "SC_ADS",
+        "eject": "SC_EJECT",
+        "grip": "SC_GRIP"
+      },
+      "boundsMeters": {
+        "width": 0.3814,
+        "length": 2.855,
+        "height": 1.1335
+      },
+      "markersBlenderZUp": {
+        "muzzle": [
+          0.0,
+          2.19,
+          0.33
+        ],
+        "ads": [
+          0.0,
+          0.18,
+          0.62
+        ],
+        "eject": [
+          0.15,
+          0.12,
+          0.33
+        ],
+        "grip": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "triangles": 13408,
+      "embeddedMaterials": [
+        "SC / Dark brushed steel.002",
+        "SC / Graphite alloy.002",
+        "SC / Optic glass.002",
+        "SC / Reinforced polymer.002",
+        "SC / Signal orange.002"
+      ],
+      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+    },
+    {
+      "id": "shotgun",
+      "name": "BREACH-12",
+      "file": "shotclash_shotgun.glb",
+      "bytes": 515676,
+      "sha256": "b8372d0ced5a50adf698727ec1234f35d189bd3d0babd1271bcd6463c655b2fa",
+      "nodes": {
+        "muzzle": "SC_MUZZLE",
+        "ads": "SC_ADS",
+        "eject": "SC_EJECT",
+        "grip": "SC_GRIP"
+      },
+      "boundsMeters": {
+        "width": 0.4,
+        "length": 2.31,
+        "height": 0.7411
+      },
+      "markersBlenderZUp": {
+        "muzzle": [
+          0.0,
+          1.655,
+          0.34
+        ],
+        "ads": [
+          0.0,
+          0.155,
+          0.55
+        ],
+        "eject": [
+          0.16,
+          0.155,
+          0.34
+        ],
+        "grip": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "triangles": 8728,
+      "embeddedMaterials": [
+        "SC / Cartridge brass.001",
+        "SC / Dark brushed steel.003",
+        "SC / Graphite alloy.003",
+        "SC / Reinforced polymer.003",
+        "SC / Shell polymer.001",
+        "SC / Signal orange.003"
+      ],
+      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+    },
+    {
+      "id": "smg",
+      "name": "VECTOR-9",
+      "file": "shotclash_smg.glb",
+      "bytes": 558952,
+      "sha256": "22c1a3c252236430e2f097a3c6dfd5e0606fd55387803ea25220fa98466e8711",
+      "nodes": {
+        "muzzle": "SC_MUZZLE",
+        "ads": "SC_ADS",
+        "eject": "SC_EJECT",
+        "grip": "SC_GRIP"
+      },
+      "boundsMeters": {
+        "width": 0.3098,
+        "length": 1.8325,
+        "height": 0.845
+      },
+      "markersBlenderZUp": {
+        "muzzle": [
+          0.0,
+          1.28,
+          0.33
+        ],
+        "ads": [
+          0.0,
+          0.1,
+          0.62
+        ],
+        "eject": [
+          0.13,
+          0.1,
+          0.36
+        ],
+        "grip": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "triangles": 8584,
+      "embeddedMaterials": [
+        "SC / Dark brushed steel.004",
+        "SC / Graphite alloy.004",
+        "SC / Optic glass.003",
+        "SC / Reinforced polymer.004",
+        "SC / Signal orange.004"
+      ],
+      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+    },
+    {
+      "id": "pistol",
+      "name": "SIDEKICK",
+      "file": "shotclash_pistol.glb",
+      "bytes": 541168,
+      "sha256": "09588649a1afef3179f5f06130fde4875af7c0cfc5baba0d25a1bb9e3410081a",
+      "nodes": {
+        "muzzle": "SC_MUZZLE",
+        "ads": "SC_ADS",
+        "eject": "SC_EJECT",
+        "grip": "SC_GRIP"
+      },
+      "boundsMeters": {
+        "width": 0.201,
+        "length": 0.675,
+        "height": 0.745
+      },
+      "markersBlenderZUp": {
+        "muzzle": [
+          0.0,
+          0.55,
+          0.345
+        ],
+        "ads": [
+          0.0,
+          0.12,
+          0.47
+        ],
+        "eject": [
+          0.1,
+          0.18,
+          0.37
+        ],
+        "grip": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "triangles": 7996,
+      "embeddedMaterials": [
+        "SC / Dark brushed steel.005",
+        "SC / Graphite alloy.005",
+        "SC / Reinforced polymer.005",
+        "SC / Signal orange.005"
+      ],
+      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+    }
+  ],
+  "license": "Original procedural SHOTCLASH project geometry; no third-party meshes or textures.",
+  "thirdPartyAssets": []
+}

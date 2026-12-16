@@ -2,6 +2,7 @@ import { SCORESTREAKS, SCORESTREAK_ORDER, SCORESTREAK_POINTS, type ScorestreakId
 import { ChatPanel } from "./ChatPanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
+import { Callbacks } from "@colyseus/schema";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
 import { PublicMatchmakingService, type PublicRoomSummary } from "./matchmaking/PublicMatchmakingService.js";
@@ -81,7 +82,51 @@ type PartyInfo = {
   members: PartyMemberRow[];
 };
 type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };
-type MapVoteState = { maps: Array<{ id: string; name: string; description: string; votes: number }>; totalVotes: number; voterCount: number; selectedMapId: string | null; recentMaps: string[] };
+type MapVoteState = { maps: Array<{ id: string; name: string; description: string; votes: number }>; totalVotes: number; voterCount: number; votedSessionIds: string[]; selectedMapId: string | null; recentMaps: string[] };
+
+function waitForInitialRoomState(
+  room: Room,
+  collection: "players" | "members",
+  signal?: AbortSignal
+): Promise<void> {
+  const hasCollection = (): boolean => Boolean((room.state as any)?.[collection]);
+  if (hasCollection()) return Promise.resolve();
+
+  return new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const cleanup = (): void => {
+      window.clearTimeout(timeout);
+      room.onStateChange.remove(onStateChange);
+      room.onLeave.remove(onLeave);
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const finish = (error?: Error): void => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve();
+    };
+    const onStateChange = (state: any): void => {
+      if (state?.[collection]) finish();
+    };
+    const onLeave = (code: number, reason?: string): void => {
+      finish(new Error(reason || `The room disconnected before its initial ${collection} state arrived (code ${code}).`));
+    };
+    const onAbort = (): void => finish(new Error("Room connection was cancelled."));
+    const timeout = window.setTimeout(
+      () => finish(new Error(`Timed out waiting for the room's initial ${collection} state. Please retry.`)),
+      10_000
+    );
+
+    room.onStateChange(onStateChange);
+    room.onLeave(onLeave);
+    signal?.addEventListener("abort", onAbort, { once: true });
+    // Close the race where the full state arrives as the listeners are attached.
+    if (hasCollection()) finish();
+    if (signal?.aborted) onAbort();
+  });
+}
 
 function readStoredString(key: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
@@ -155,6 +200,7 @@ export default function App() {
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
+  const pendingMapVoteSelectionRef = useRef<ArenaMapId | null>(null);
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [scoreLimit, setScoreLimit] = useState(20);
   const [matchMinutes, setMatchMinutes] = useState(5);
@@ -341,11 +387,15 @@ export default function App() {
     setPartyStatus("CONNECTED");
     refreshPartyInfo(room);
     const refresh = (): void => refreshPartyInfo(room);
-    room.state.onChange(refresh);
-    const members = (room.state as any).members;
-    members?.onAdd?.(refresh);
-    members?.onChange?.(refresh);
-    members?.onRemove?.(refresh);
+    const stateCallbacks: any = Callbacks.get(room as any);
+    const stateUnsubscribers: Array<() => void> = [];
+    const bindMember = (member: any): void => {
+      stateUnsubscribers.push(stateCallbacks.onChange(member, refresh));
+      refresh();
+    };
+    stateUnsubscribers.push(stateCallbacks.onChange(room.state as any, refresh));
+    stateUnsubscribers.push(stateCallbacks.onAdd("members", bindMember));
+    stateUnsubscribers.push(stateCallbacks.onRemove("members", refresh));
     room.onMessage("party:error", (payload: { message?: string }) => {
       setPartyStatus("CONNECTED");
       setError(payload.message || "Party action could not be completed.");
@@ -381,6 +431,8 @@ export default function App() {
     room.onDrop(() => setPartyStatus("RECONNECTING"));
     room.onReconnect(() => setPartyStatus("CONNECTED"));
     room.onLeave((code) => {
+      stateUnsubscribers.forEach((unsubscribe) => unsubscribe());
+      stateUnsubscribers.length = 0;
       if (partyRoomRef.current !== room) return;
       partyRoomRef.current = null;
       partyClientRef.current = null;
@@ -550,7 +602,18 @@ export default function App() {
           : await matchmaking.quickMatch({ mode, name: nickname, mapId });
       }
       if (cancelled) {
-        room.leave();
+        await room.leave();
+        engine.dispose();
+        return;
+      }
+
+      // join/create resolves before Colyseus decodes the initial ROOM_STATE.
+      // Wait until the authoritative collection exists before touching it.
+      if (!(room.state as any)?.players) setConnection("SYNCING ARENA STATE");
+      await waitForInitialRoomState(room, "players", bootController.signal);
+
+      if (cancelled) {
+        await room.leave();
         engine.dispose();
         return;
       }
@@ -558,7 +621,7 @@ export default function App() {
       roomRef.current = room;
       replayRecorderRef.current = new ReplayRecorder();
       let shotSequence = 0;
-      if (import.meta.env.DEV) {
+      if (import.meta.env.DEV || import.meta.env.VITE_ENABLE_TEST_HOOKS === "true") {
         window.__SHOTCLASH_TEST__ = {
           finishMatch: () => room?.send("test:finish"),
           getPhase: () => room?.state.phase,
@@ -636,6 +699,8 @@ export default function App() {
         }
       };
 
+      const stateCallbacks: any = Callbacks.get(room as any);
+      const stateUnsubscribers: Array<() => void> = [];
       const boundPlayers = new Set<string>();
       const bindPlayer = (player: any, sessionId: string): void => {
         if (boundPlayers.has(sessionId)) return;
@@ -690,20 +755,20 @@ export default function App() {
           refreshRows();
         };
         syncPlayer();
-        player.onChange(syncPlayer);
+        stateUnsubscribers.push(stateCallbacks.onChange(player, syncPlayer));
       };
 
-      room.state.players.onAdd(bindPlayer);
-      // The initial state may arrive before the listener is registered.
-      room.state.players.forEach(bindPlayer);
-
-      room.state.players.onRemove((_player: any, sessionId: string) => {
+      // Callbacks.get() immediately visits players already present and also
+      // subscribes to future additions/removals using the schema v5 API.
+      stateUnsubscribers.push(stateCallbacks.onAdd("players", bindPlayer));
+      stateUnsubscribers.push(stateCallbacks.onRemove("players", (_player: any, sessionId: string) => {
         boundPlayers.delete(sessionId);
         engine?.removeRemotePlayer(sessionId);
         refreshRows();
-      });
+      }));
 
-      room.state.onChange(() => {
+      let observedPhase = room.state.phase;
+      stateUnsubscribers.push(stateCallbacks.onChange(room.state as any, () => {
         const nextSeconds = room?.state.remainingSeconds ?? 300;
         const nextRed = room?.state.redScore ?? 0;
         const nextBlue = room?.state.blueScore ?? 0;
@@ -716,30 +781,45 @@ export default function App() {
         setActiveMaxPlayers((current) => current === nextMaxPlayers ? current : nextMaxPlayers);
 
         const phase = room?.state.phase;
-        if (phase === "starting") {
-          engine?.setPaused(true);
-          setIsPaused(false);
-          setConnection("MATCH STARTING");
-        } else if (phase === "live") {
-          engine?.setPaused(false);
-          setIsPaused(false);
-          setConnection("ONLINE · " + room?.sessionId.slice(0, 6).toUpperCase());
-        } else if (phase === "finished") {
-          engine?.setPaused(true);
-          setIsPaused(true);
-          setConnection("MATCH FINISHED");
-          setActiveRoomCode("");
-          const finalRows = Array.from(room?.state.finalScoreboard ?? []) as PlayerRow[];
-          if (finalRows.length > 0) setPlayers(finalRows);
-          if (room?.state.matchSummary) {
-            setMatchEnd(room.state.matchSummary);
-            setShowScoreboard(false);
+        // The root callback also fires for score, clock and other state patches.
+        // Only react to lifecycle transitions so a normal live tick cannot
+        // accidentally resume a player who manually paused the match.
+        if (phase && phase !== observedPhase) {
+          observedPhase = phase;
+          if (phase === "starting") {
+            engine?.setPaused(true);
+            setIsPaused(false);
+            setConnection("MATCH STARTING");
+          } else if (phase === "live") {
+            engine?.setPaused(false);
+            setIsPaused(false);
+            setConnection("ONLINE · " + room?.sessionId.slice(0, 6).toUpperCase());
+          } else if (phase === "finished") {
+            engine?.setPaused(true);
+            setIsPaused(true);
+            setConnection("MATCH FINISHED");
+            setActiveRoomCode("");
+            const finalRows = Array.from(room?.state.finalScoreboard ?? []) as PlayerRow[];
+            if (finalRows.length > 0) setPlayers(finalRows);
+            if (room?.state.matchSummary) {
+              setMatchEnd(room.state.matchSummary);
+              setShowScoreboard(false);
+            }
           }
         }
-      });
+      }));
 
-      room.onMessage("map-vote:update", (snapshot: MapVoteState) => setMapVote(snapshot));
-      room.onMessage("map-vote:result", (snapshot: MapVoteState) => setMapVote(snapshot));
+      const applyMapVoteSnapshot = (snapshot: MapVoteState): void => {
+        setMapVote(snapshot);
+        if (snapshot.selectedMapId === "industrial" || snapshot.selectedMapId === "cargo") {
+          // Apply the server-selected next map only after leaving this room.
+          // mapId is a boot-effect dependency; changing it during the match
+          // would tear down the current engine and Colyseus connection.
+          pendingMapVoteSelectionRef.current = snapshot.selectedMapId;
+        }
+      };
+      room.onMessage("map-vote:update", applyMapVoteSnapshot);
+      room.onMessage("map-vote:result", applyMapVoteSnapshot);
       room.onMessage("map-vote:error", (payload: { message?: string }) => setError(payload.message || "Your map vote was rejected."));
       if (room.state.phase === "finished") room.send("map-vote:state");
 
@@ -895,6 +975,8 @@ export default function App() {
         room?.send("scorestreak:sync");
       });
       room.onLeave((code) => {
+        stateUnsubscribers.forEach((unsubscribe) => unsubscribe());
+        stateUnsubscribers.length = 0;
         if (cancelled || code === 4000 || serverShuttingDown.current || room?.state.phase === "finished") return;
         setConnection("DISCONNECTED");
         setError("Connection lost. Your reconnect window has expired.");
@@ -930,7 +1012,7 @@ export default function App() {
       if(cancelled)return;
       const message=cause instanceof Error?cause.message:"Unable to connect to the game server.";
       engine?.dispose();if(engineRef.current===engine)engineRef.current=null;
-      const roomFull=/full|capacity|maximum clients/i.test(message);
+      const roomFull=/room (?:is )?full|capacity|maximum clients/i.test(message);
       const invalidInvite = /invite code|invite not found|room has closed|room closed/i.test(message);
       const localMode = gameMode === "practice" || gameMode === "bots";
       setError(roomFull
@@ -960,7 +1042,7 @@ export default function App() {
       engine?.dispose();
       if (engineRef.current === engine) engineRef.current = null;
       roomRef.current = null;
-      if (import.meta.env.DEV) delete window.__SHOTCLASH_TEST__;
+      if (import.meta.env.DEV || import.meta.env.VITE_ENABLE_TEST_HOOKS === "true") delete window.__SHOTCLASH_TEST__;
     };
   }, [screen, gameSessionKey, nickname, gameMode, privateAction, publicRoomId, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
@@ -1119,6 +1201,7 @@ export default function App() {
       const client = new Client(SERVER_URL);
       const mode: PartyMode = gameMode === "tdm" ? "tdm" : "ffa";
       const room = await client.create("party", { name: cleanName, mode, mapId });
+      await waitForInitialRoomState(room, "members");
       attachPartyRoom(room, client);
       setGameMode(mode);
       setPartyJoinCode("");
@@ -1156,6 +1239,7 @@ export default function App() {
       }
       const client = new Client(SERVER_URL);
       const room = await client.joinById(payload.roomId, { name: cleanName, inviteCode: code });
+      await waitForInitialRoomState(room, "members");
       attachPartyRoom(room, client);
       setGameMode(payload.mode === "tdm" ? "tdm" : "ffa");
       setMapId(payload.mapId === "cargo" ? "cargo" : "industrial");
@@ -1229,6 +1313,10 @@ export default function App() {
     setIsLaunching(false);
     launchLock.current = false;
     setShowSettings(false);
+    if (!returnToAcademy && pendingMapVoteSelectionRef.current) {
+      setMapId(pendingMapVoteSelectionRef.current);
+      pendingMapVoteSelectionRef.current = null;
+    }
     if (returnToAcademy) {
       activeLessonIdRef.current = null;
       academySessionRef.current = null;
@@ -1522,12 +1610,12 @@ export default function App() {
                 <div className="map-vote-heading"><span>NEXT BATTLEFIELD</span><small>{mapVote?.selectedMapId ? "VOTE COMPLETE" : "VOTE FOR THE NEXT MAP"}</small></div>
                 <div className="map-vote-options">
                   {(mapVote?.maps ?? []).map((map) => (
-                    <button key={map.id} className={"map-vote-option" + (mapVote?.selectedMapId === map.id ? " winner" : "")} onClick={() => roomRef.current?.send("map-vote:cast", { mapId: map.id })} disabled={!mapVote || Boolean(mapVote.selectedMapId)}>
+                    <button key={map.id} data-map-id={map.id} aria-pressed={mapVote?.selectedMapId === map.id} className={"map-vote-option" + (mapVote?.selectedMapId === map.id ? " winner" : "")} onClick={() => roomRef.current?.send("map-vote:cast", { mapId: map.id })} disabled={!mapVote || Boolean(mapVote.selectedMapId) || Boolean(roomRef.current && mapVote.votedSessionIds.includes(roomRef.current.sessionId))}>
                       <span><b>{map.name}</b><small>{map.description}</small></span><strong>{map.votes} VOTE{map.votes === 1 ? "" : "S"}</strong>
                     </button>
                   ))}
                 </div>
-                <small className="map-vote-foot">{mapVote ? mapVote.totalVotes + " / " + mapVote.voterCount + " PLAYERS VOTED" : "LOADING MAP OPTIONS…"} · TIES ARE RANDOMIZED</small>
+                <small className="map-vote-foot">{mapVote?.selectedMapId ? "SELECTED: " + (mapVote.maps.find((map) => map.id === mapVote.selectedMapId)?.name ?? mapVote.selectedMapId) : mapVote && roomRef.current && mapVote.votedSessionIds.includes(roomRef.current.sessionId) ? "YOUR VOTE IS LOCKED" : mapVote ? mapVote.totalVotes + " / " + mapVote.voterCount + " PLAYERS VOTED" : "LOADING MAP OPTIONS…"} · TIES ARE RANDOMIZED</small>
               </section>
               {recordingReady && <button className="overlay-secondary" onClick={() => void watchLatestReplay()}>WATCH MATCH REPLAY ↗</button>}
               {replayError && <p className="replay-error">{replayError}</p>}

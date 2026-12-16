@@ -1065,7 +1065,20 @@ button.header-link:hover { color:#ffad7a; }
   .academy-complete-metrics { gap: 4px; }
   .academy-complete-metrics b { font-size: 11px; }
 }
-\n.map-vote-panel { margin: 14px 0 16px; padding: 13px; border: 1px solid rgba(240,120,53,.28); background: rgba(4,9,13,.55); text-align: left; }\n.map-vote-heading { display:flex; justify-content:space-between; gap:10px; margin-bottom:9px; color:#f2a06d; font-size:8px; font-weight:900; letter-spacing:.14em; }\n.map-vote-heading small,.map-vote-foot { color:#82919a; font-size:7px; letter-spacing:.1em; }\n.map-vote-options { display:grid; gap:6px; }\n.map-vote-option { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:10px; border:1px solid rgba(171,194,206,.16); color:#e8eef0; background:rgba(15,24,31,.8); text-align:left; }\n.map-vote-option:disabled { cursor:default; opacity:.78; }\n.map-vote-option.winner { border-color:rgba(107,211,155,.75); background:rgba(107,211,155,.09); }\n.map-vote-option span { display:flex; flex-direction:column; gap:4px; }\n.map-vote-option b { font-size:9px; letter-spacing:.08em; }\n.map-vote-option small { color:#82919a; font-size:7px; }\n.map-vote-option strong { color:#ffb17f; font-size:8px; white-space:nowrap; }\n.map-vote-foot { display:block; margin-top:9px; }\n
+
+.map-vote-panel { margin: 14px 0 16px; padding: 13px; border: 1px solid rgba(240,120,53,.28); background: rgba(4,9,13,.55); text-align: left; }
+.map-vote-heading { display:flex; justify-content:space-between; gap:10px; margin-bottom:9px; color:#f2a06d; font-size:8px; font-weight:900; letter-spacing:.14em; }
+.map-vote-heading small,.map-vote-foot { color:#82919a; font-size:7px; letter-spacing:.1em; }
+.map-vote-options { display:grid; gap:6px; }
+.map-vote-option { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:10px; border:1px solid rgba(171,194,206,.16); color:#e8eef0; background:rgba(15,24,31,.8); text-align:left; }
+.map-vote-option:disabled { cursor:default; opacity:.78; }
+.map-vote-option.winner { border-color:rgba(107,211,155,.75); background:rgba(107,211,155,.09); }
+.map-vote-option span { display:flex; flex-direction:column; gap:4px; }
+.map-vote-option b { font-size:9px; letter-spacing:.08em; }
+.map-vote-option small { color:#82919a; font-size:7px; }
+.map-vote-option strong { color:#ffb17f; font-size:8px; white-space:nowrap; }
+.map-vote-foot { display:block; margin-top:9px; }
+
 /* Public matchmaking / live server browser */
 .public-browser {
   width: min(1260px, 100%);
