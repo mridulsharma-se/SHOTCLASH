@@ -1568,6 +1568,7 @@ export default function App() {
         <button className="header-link replay-library-trigger" onClick={() => setShowReplayLibrary(true)}>REPLAYS</button>
         <div className="menu-header-links">
           <button className="header-academy-link" onClick={() => setScreen("academy")}>TRAINING ACADEMY ↗</button>
+          <a className="header-link" href="/weapon-balance">WEAPON LAB ↗</a>
           <a className="header-link" href="https://github.com/mridulsharma-se/SHOTCLASH" target="_blank" rel="noreferrer">GITHUB ↗</a>
         </div>
       </header>
