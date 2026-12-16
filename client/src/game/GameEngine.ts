@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GameAudio } from "./GameAudio.js";
+import type { TrainingTelemetryEvent } from "../training/academyTypes.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { MOVEMENT, WEAPONS, type ArenaMapId, type WeaponId } from "../../../shared/gameConfig.js";
 import { neutralMovementInput, simulateMovementStep, type MovementInput, type PlayerMovementState } from "../../../shared/movement.js";
@@ -71,7 +72,7 @@ export interface TrainingStats {
 interface PracticeTarget {
   group: THREE.Group; hitMesh: THREE.Mesh; baseX: number;
   amplitude: number; speed: number; phase: number;
-  active: boolean; respawnAt: number;
+  active: boolean; respawnAt: number; activatedAt: number;
 }
 
 interface PracticeBot {
@@ -330,7 +331,11 @@ export class GameEngine {
   private practiceScore = 0;
   private practiceHits = 0;
   private practiceShots = 0;
+  private lastPracticeTelemetryShotAt = 0;
   private onPracticeUpdate?: (stats: TrainingStats) => void;
+  private onTrainingTelemetry?: (event: TrainingTelemetryEvent) => void;
+  private practiceCoverActive = false;
+  private practiceCoverStartedAt = 0;
   private weaponRecoil = 0;
   private cameraRecoil = 0;
   private reloadAnimationStart = 0;
@@ -414,6 +419,10 @@ export class GameEngine {
     this.onDamageDirection = handler;
   }
 
+  setTrainingTelemetryHandler(handler?: (event: TrainingTelemetryEvent) => void): void {
+    this.onTrainingTelemetry = handler;
+  }
+
   setPaused(paused: boolean): void {
     if (this.disposed) return;
     if (!paused) {
@@ -484,6 +493,9 @@ export class GameEngine {
     this.practiceScore = 0;
     this.practiceHits = 0;
     this.practiceShots = 0;
+    this.lastPracticeTelemetryShotAt = 0;
+    this.practiceCoverActive = false;
+    this.practiceCoverStartedAt = 0;
     this.practiceHealth = 100;
     this.practiceBotKills = 0;
     this.practiceDeaths = 0;
@@ -524,6 +536,7 @@ export class GameEngine {
         target.active = true;
         target.group.visible = true;
         target.respawnAt = 0;
+        target.activatedAt = now;
         target.group.position.x = getTrainingTargetX(target, now);
       }
     }
@@ -1192,7 +1205,8 @@ export class GameEngine {
         speed: layout.speed,
         phase: layout.phase,
         active: true,
-        respawnAt: 0
+        respawnAt: 0,
+        activatedAt: performance.now()
       });
     });
   }
@@ -1238,9 +1252,14 @@ export class GameEngine {
       if (!target.active && now >= target.respawnAt) {
         target.active = true;
         target.group.visible = true;
+        target.activatedAt = now;
       }
       if (target.active) target.group.position.x = getTrainingTargetX(target, now);
     }
+  }
+
+  private emitTrainingTelemetry(event: TrainingTelemetryEvent): void {
+    if (this.trainingMode) this.onTrainingTelemetry?.(event);
   }
 
   private emitPracticeStats(lastShotHit = false, event: PracticeEvent | null = null): void {
@@ -1534,6 +1553,28 @@ export class GameEngine {
     const playerZ = playerPosition.z;
     const playerMoving = Math.hypot(this.movementState.vx, this.movementState.vz) > 1.05;
     const profile = getBotDifficultyProfile(this.botDifficulty);
+    const usingCover = this.practiceBots.some((bot) => {
+      if (!bot.alive) return false;
+      const botPosition = bot.group.position;
+      const distance = Math.hypot(botPosition.x - playerX, botPosition.z - playerZ);
+      if (distance > profile.maxSightRange || this.botHasLineOfSight(botPosition, playerPosition)) return false;
+      return this.arenaBlockers.some((blocker) => {
+        if (blocker.max.y < 1.35) return false;
+        const nearestX = Math.max(blocker.min.x, Math.min(playerX, blocker.max.x));
+        const nearestZ = Math.max(blocker.min.z, Math.min(playerZ, blocker.max.z));
+        return Math.hypot(playerX - nearestX, playerZ - nearestZ) < 2.25;
+      });
+    });
+    if (usingCover !== this.practiceCoverActive) {
+      this.practiceCoverActive = usingCover;
+      if (usingCover) {
+        this.practiceCoverStartedAt = now;
+        this.emitTrainingTelemetry({ type: "cover-enter", at: now });
+      } else {
+        this.emitTrainingTelemetry({ type: "cover-exit", durationMs: Math.max(0, now - this.practiceCoverStartedAt) });
+        this.practiceCoverStartedAt = 0;
+      }
+    }
 
     if (this.practiceHealth <= 0 && this.practicePlayerRespawnAt > 0 && isRespawnReady(now, this.practicePlayerRespawnAt)) {
       const occupied: BotPoint[] = [];
@@ -1776,6 +1817,7 @@ export class GameEngine {
               this.practicePlayerRespawnAt = now + 1750;
             }
             this.emitPracticeStats(false, "damage");
+            this.emitTrainingTelemetry({ type: "damage", health: this.practiceHealth });
           }
 
           if (bot.burstShotsRemaining <= 0) {
@@ -1792,7 +1834,10 @@ export class GameEngine {
     if (this.practiceReloading || this.practiceAmmo <= 0) return;
     this.practiceAmmo -= 1; this.practiceShots += 1;
     const now = performance.now();
+    const shotIntervalMs = this.lastPracticeTelemetryShotAt === 0 ? null : Math.max(0, now - this.lastPracticeTelemetryShotAt);
+    this.lastPracticeTelemetryShotAt = now;
     const hitTargets = new Set<number>();
+    const targetReactionTimes = new Map<number, number>();
     const botDamage = new Map<number, number>();
     const activeTargets: THREE.Object3D[] = this.practiceTargets.filter((target) => target.active).map((target) => target.hitMesh);
     if (this.botMode) for (const bot of this.practiceBots) if (bot.alive) activeTargets.push(...bot.hitMeshes);
@@ -1822,7 +1867,13 @@ export class GameEngine {
       this.spawnImpact(hit.point, this.botMode ? 0xffa45c : 0x62c8ee);
       const targetIndex = hit.object.userData.practiceTargetIndex;
       const botIndex = hit.object.userData.practiceBotId;
-      if (typeof targetIndex === "number") hitTargets.add(targetIndex);
+      if (typeof targetIndex === "number") {
+        const target = this.practiceTargets[targetIndex];
+        if (target?.active) {
+          hitTargets.add(targetIndex);
+          targetReactionTimes.set(targetIndex, Math.max(0, now - target.activatedAt));
+        }
+      }
       if (typeof botIndex === "number") botDamage.set(botIndex, (botDamage.get(botIndex) ?? 0) + weapon.damage);
     }
     for (const targetIndex of hitTargets) {
@@ -1851,27 +1902,45 @@ export class GameEngine {
     }
     const didHit = hitTargets.size > 0 || botDamage.size > 0;
     if (didHit) this.practiceHits += 1;
+    const movingTargetHit = Array.from(hitTargets).some((targetIndex) => (this.practiceTargets[targetIndex]?.amplitude ?? 0) > 0);
+    const reactionValues = Array.from(targetReactionTimes.values());
+    const reactionMs = reactionValues.length > 0 ? Math.min(...reactionValues) : null;
     this.emitPracticeStats(didHit, didKill ? "kill" : didHit ? "hit" : null);
+    this.emitTrainingTelemetry({
+      type: "shot", hit: didHit, movingTargetHit, reactionMs, shotIntervalMs,
+      botHit: botDamage.size > 0, weaponId: this.weaponId
+    });
+    if (didKill) this.emitTrainingTelemetry({ type: "bot-kill", totalKills: this.practiceBotKills });
   }
 
   private reloadPracticeWeapon(): void {
     const weapon = WEAPONS[this.weaponId];
     if (this.practiceReloading || this.practiceAmmo >= weapon.magazine) return;
+    const ammoBefore = this.practiceAmmo;
+    const reloadStartedAt = performance.now();
+    const reloadingWeaponId = this.weaponId;
     this.practiceReloading = true; this.playReloadAnimation(weapon.reloadMs); this.emitPracticeStats();
+    this.emitTrainingTelemetry({ type: "reload-start", weaponId: reloadingWeaponId, ammoBefore, magazine: weapon.magazine });
     if (this.practiceReloadTimer !== null) window.clearTimeout(this.practiceReloadTimer);
     this.practiceReloadTimer = window.setTimeout(() => {
       this.practiceAmmo = weapon.magazine;
       this.practiceAmmoByWeapon.set(this.weaponId, this.practiceAmmo);
       this.practiceReloading = false; this.practiceReloadTimer = null; this.emitPracticeStats();
+      this.emitTrainingTelemetry({
+        type: "reload-complete", weaponId: reloadingWeaponId, ammoBefore, magazine: weapon.magazine,
+        durationMs: performance.now() - reloadStartedAt, reloadMs: weapon.reloadMs
+      });
     }, weapon.reloadMs);
   }
 
   private equipPracticeWeapon(weaponId: WeaponId): void {
     if (this.weaponId === weaponId || this.practiceReloading) return;
+    const previousWeaponId = this.weaponId;
     this.practiceAmmoByWeapon.set(this.weaponId, this.practiceAmmo);
     this.buildWeapon(weaponId);
     this.practiceAmmo = this.practiceAmmoByWeapon.get(weaponId) ?? WEAPONS[weaponId].magazine;
     this.emitPracticeStats();
+    this.emitTrainingTelemetry({ type: "weapon-switch", previousWeaponId, weaponId });
   }
 
   private buildPhysics(): void {
@@ -2199,9 +2268,12 @@ export class GameEngine {
   private handleMouseMove = (event: MouseEvent): void => {
     if (this.paused || this.contextLost || !this.focused || document.pointerLockElement !== this.canvas) return;
     const aimScale = this.aiming ? 0.72 : 1;
-    this.yaw -= event.movementX * this.sensitivity * aimScale;
-    this.pitch -= event.movementY * this.sensitivity * aimScale;
+    const yawDelta = -event.movementX * this.sensitivity * aimScale;
+    const pitchDelta = -event.movementY * this.sensitivity * aimScale;
+    this.yaw += yawDelta;
+    this.pitch += pitchDelta;
     this.pitch = THREE.MathUtils.clamp(this.pitch, -1.38, 1.38);
+    this.emitTrainingTelemetry({ type: "aim", yawDelta, pitchDelta, aiming: this.aiming });
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
@@ -2259,9 +2331,19 @@ export class GameEngine {
       if (this.inputHistory.length > MOVEMENT.maxInputHistory) this.inputHistory.shift();
       this.handlers.onInput?.(input);
     }
+    const previousX = this.movementState.x;
+    const previousZ = this.movementState.z;
+    const jumpWasDown = this.movementState.jumpWasDown;
     this.movementState = simulateMovementStep(
       this.movementState, input, this.arenaBlockers, delta
     );
+    this.emitTrainingTelemetry({
+      type: "movement", deltaMs: delta * 1000,
+      distanceDelta: Math.hypot(this.movementState.x - previousX, this.movementState.z - previousZ),
+      sprinting: input.sprint && (input.forward !== 0 || input.strafe !== 0),
+      jumpPressed: input.jump && !jumpWasDown && this.movementState.vy > 0,
+      aiming: this.aiming
+    });
     this.playerBody.setTranslation({
       x: this.movementState.x, y: this.movementState.y, z: this.movementState.z
     }, true);
@@ -2558,6 +2640,7 @@ export class GameEngine {
     this.audio.dispose();
     this.onPauseChange = undefined;
     this.onDamageDirection = undefined;
+    this.onTrainingTelemetry = undefined;
     this.runtimeStatusHandler = null;
     this.gamepadStatusHandler = null;
     this.world?.free();
