@@ -53,7 +53,8 @@ type PartyInfo = {
   mapId: ArenaMapId;
   members: PartyMemberRow[];
 };
-type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };\ntype MapVoteState = { maps: Array<{ id: string; name: string; description: string; votes: number }>; totalVotes: number; voterCount: number; selectedMapId: string | null; recentMaps: string[] };
+type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };
+type MapVoteState = { maps: Array<{ id: string; name: string; description: string; votes: number }>; totalVotes: number; voterCount: number; selectedMapId: string | null; recentMaps: string[] };
 
 function readStoredString(key: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
@@ -107,7 +108,8 @@ export default function App() {
   const [showScoreboard, setShowScoreboard] = useState(false);
   const [hitMarker, setHitMarker] = useState(false);
   const [matchSeconds, setMatchSeconds] = useState(300);
-  const [matchEnd, setMatchEnd] = useState("");\n  const [mapVote, setMapVote] = useState<MapVoteState | null>(null);
+  const [matchEnd, setMatchEnd] = useState("");
+  const [mapVote, setMapVote] = useState<MapVoteState | null>(null);
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
@@ -627,7 +629,12 @@ export default function App() {
         }
       });
 
-      room.onMessage("map-vote:update", (snapshot: MapVoteState) => setMapVote(snapshot));\n      room.onMessage("map-vote:result", (snapshot: MapVoteState) => setMapVote(snapshot));\n      room.onMessage("map-vote:error", (payload: { message?: string }) => setError(payload.message || "Your map vote was rejected."));\n      if (room.state.phase === "finished") room.send("map-vote:state");\n\n      room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
+      room.onMessage("map-vote:update", (snapshot: MapVoteState) => setMapVote(snapshot));
+      room.onMessage("map-vote:result", (snapshot: MapVoteState) => setMapVote(snapshot));
+      room.onMessage("map-vote:error", (payload: { message?: string }) => setError(payload.message || "Your map vote was rejected."));
+      if (room.state.phase === "finished") room.send("map-vote:state");
+
+      room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
         if (event.sessionId !== room?.sessionId) {
           setRemoteShots((current) => current + 1);
           engine?.playRemoteShot(event.sessionId, event.weaponId, event);
