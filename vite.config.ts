@@ -11,6 +11,8 @@ export default defineConfig({
   },
   build: {
     target: "es2022",
-    sourcemap: true
+    // Production source maps expose the original client source and add several
+    // megabytes to the deployable image. Opt in only for an intentional debug build.
+    sourcemap: process.env.VITE_BUILD_SOURCEMAP === "true"
   }
 });
