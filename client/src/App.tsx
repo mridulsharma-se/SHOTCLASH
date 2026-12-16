@@ -1762,7 +1762,7 @@ export default function App() {
         disabled={serverStatus !== "online" || isLaunching}
         onQuickMatch={(mode) => beginMatch("public", mode)}
         onJoinRoom={(room) => {
-          if (room.mode === "ffa" || room.mode === "tdm") beginMatch("public", room.mode, room);
+          if (room.mode === "ffa" || room.mode === "tdm") beginMatch("public", room.mode === "tdm" ? "tdm" : "ffa", room);
           else setError("This mode is not supported by the current client.");
         }}
       />
