@@ -1,0 +1,11 @@
+.sc-chat{font:12px system-ui,sans-serif;color:#eee;pointer-events:auto;max-width:100%;z-index:40}
+.sc-chat-game{position:absolute;left:12px;bottom:clamp(100px,22vh,190px);width:min(340px,calc(100vw - 24px))}
+.sc-chat-body{background:#14181fee;border:1px solid #46505c;padding:8px;border-radius:6px}
+.sc-chat button,.sc-chat select{font:inherit;color:#eee;background:#252b34;border:1px solid #515b68;border-radius:3px;padding:6px;cursor:pointer}
+.sc-chat button[aria-pressed=true]{border-color:#ff8b42;color:#ffb17c}
+.sc-chat-tabs,.sc-chat form{display:flex;gap:4px}
+.sc-chat-log{height:clamp(75px,18vh,160px);overflow:auto;overflow-wrap:anywhere;margin:6px 0}
+.sc-chat-log>div{padding:3px 0}
+.sc-chat time{color:#aab5c4}.sc-chat-actions{display:inline-flex;gap:3px;margin-left:5px}
+.sc-chat input{min-width:0;flex:1;background:#101319;color:white;border:1px solid #515b68;padding:8px;font:inherit}
+@media(pointer:coarse){.sc-chat button,.sc-chat input,.sc-chat select{min-height:40px;font-size:16px}.sc-chat-game{bottom:100px}}

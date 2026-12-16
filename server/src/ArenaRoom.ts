@@ -1,3 +1,4 @@
+import { ChatService } from "./ChatService.js";
 import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { Room, type Client } from "@colyseus/core";
@@ -199,6 +200,13 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   state = new ArenaState();
   maxClients: number = ARENA.maxPlayers;
   maxMessagesPerSecond = 120;
+  protected chatPartyId(_sessionId: string): string | undefined { return undefined; }
+  private readonly chat = new ChatService({
+    peers: () => Array.from(this.state.players.values(), p => ({ sessionId: p.sessionId, name: p.name, connected: p.connected, team: p.team, alive: p.health > 0, partyId: this.chatPartyId(p.sessionId) })),
+    clients: () => this.clients,
+    channels: () => this.state.mode === "tdm" ? ["global", "team", "party"] : ["global", "party"],
+    restrictDead: () => this.state.phase === "live"
+  });
   private readonly spreadSecret = randomBytes(16).toString("hex");
   private readonly lastShotAt = new Map<string, number>();
   private readonly lastShotSequence = new Map<string, number>();
@@ -262,6 +270,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         matchSeconds: this.matchSeconds
       });
     }
+    this.onMessage("chat:send", (client, payload: unknown) => this.chat.send(client, payload));
+    this.onMessage("chat:report", (client, payload: unknown) => this.chat.report(client, payload));
     this.onMessage("input", (client, payload: MovementInputPayload) => {
       recordMessage("input");
       this.handleInput(client, payload);
@@ -455,6 +465,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   }
 
   onLeave(client: Client): void {
+    this.chat.remove(client.sessionId);
     const player = this.state.players.get(client.sessionId);
     if (player) {
       this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });

@@ -1,3 +1,4 @@
+import { ChatService } from "./ChatService.js";
 import { Room, type Client } from "@colyseus/core";
 import { MapSchema, Schema, defineTypes } from "@colyseus/schema";
 import type { ArenaMapId } from "../../shared/gameConfig.js";
@@ -100,6 +101,12 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   state = new PartyState();
   maxClients = MAX_PARTY_MEMBERS;
   maxMessagesPerSecond = 30;
+  private readonly chat = new ChatService({
+    peers: () => Array.from(this.state.members.values(), p => ({ sessionId: p.sessionId, name: p.name, connected: p.connected, partyId: this.roomId })),
+    clients: () => this.connectedClients.values(),
+    channels: () => this.state.phase === "inMatch" ? [] : ["party"],
+    restrictDead: () => false
+  });
   private readonly connectedClients = new Map<string, Client>();
 
   async onCreate(options: PartyCreateOptions): Promise<void> {
@@ -122,6 +129,8 @@ export class PartyRoom extends Room<{ state: PartyState }> {
       }
     });
 
+    this.onMessage("chat:send", (client, payload: unknown) => this.chat.send(client, payload));
+    this.onMessage("chat:report", (client, payload: unknown) => this.chat.report(client, payload));
     this.onMessage("party:ready", (client, payload: ReadyPayload) => {
       recordMessage("party:ready");
       try {
@@ -249,6 +258,7 @@ export class PartyRoom extends Room<{ state: PartyState }> {
   }
 
   onLeave(client: Client): void {
+    this.chat.remove(client.sessionId);
     removePlayer(this.roomId, client.sessionId);
     logEvent("party_member_left", { memberCount: this.state.members.size });
     this.connectedClients.delete(client.sessionId);
