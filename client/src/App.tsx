@@ -1761,7 +1761,7 @@ export default function App() {
         selectedMode={gameMode === "tdm" ? "tdm" : "ffa"}
         selectedMapId={mapId}
         disabled={serverStatus !== "online" || isLaunching}
-        onQuickMatch={(mode) => beginMatch("public", mode)}
+        onQuickMatch={(mode) => beginMatch("public", mode === "tdm" ? "tdm" : "ffa")}
         onJoinRoom={(room) => {
           if (room.mode === "ffa" || room.mode === "tdm") beginMatch("public", room.mode === "tdm" ? "tdm" : "ffa", room);
           else setError("This mode is not supported by the current client.");
