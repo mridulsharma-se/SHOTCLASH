@@ -282,7 +282,6 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.state.mode = options?.mode === "tdm" ? "tdm" : "ffa";
     this.state.mapId = options?.mapId === "cargo" ? "cargo" : "industrial";
     this.blockers = getArenaBlockers(this.state.mapId as "industrial" | "cargo");
-    await this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: this.state.phase, maxPlayers: this.maxClients });
     this.maxClients = clampInteger(settings.maxPlayers, 2, ARENA.maxPlayers, ARENA.maxPlayers);
     this.scoreLimit = clampInteger(settings.scoreLimit, 5, 50, ARENA.scoreLimit);
     this.matchSeconds = clampInteger(settings.matchMinutes, 3, 15, 5) * 60;
@@ -301,6 +300,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         matchSeconds: this.matchSeconds
       });
     }
+    await this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: this.state.phase, status: this.state.phase, maxPlayers: this.maxClients, isPublic: !this.privateRoom });
     this.onMessage("chat:send", (client, payload: unknown) => this.chat.send(client, payload));
     this.onMessage("chat:report", (client, payload: unknown) => this.chat.report(client, payload));
     this.onMessage("input", (client, payload: MovementInputPayload) => {
@@ -414,7 +414,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
     this.state.players.set(client.sessionId, player);
     this.scorestreaks.registerPlayer(client.sessionId);
-    void this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: this.state.phase, maxPlayers: this.maxClients });
+    void this.setMetadata({ ...this.metadata, phase: this.state.phase, status: this.state.phase, maxPlayers: this.maxClients }).catch(() => undefined);
     setPlayerConnected(this.roomId, client.sessionId, true);
     logEvent("player_joined", { mode: this.state.mode, mapId: this.state.mapId, playerCount: this.state.players.size });
     this.lifeGeneration.set(client.sessionId, 0);
@@ -515,7 +515,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     }
     this.scorestreaks.removePlayer(client.sessionId);
     this.state.players.delete(client.sessionId);
-    void this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: this.state.phase, maxPlayers: this.maxClients });
+    void this.setMetadata({ ...this.metadata, phase: this.state.phase, status: this.state.phase, maxPlayers: this.maxClients }).catch(() => undefined);
     removePlayer(this.roomId, client.sessionId);
     this.pendingTelemetryPings.delete(client.sessionId);
     logEvent("player_left", { playerCount: this.state.players.size });
@@ -717,7 +717,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     };
     if (!allowed[this.state.phase].includes(next)) return false;
     this.state.phase = next;
-    void this.setMetadata({ mode: this.state.mode, mapId: this.state.mapId, phase: next, maxPlayers: this.maxClients });
+    void this.setMetadata({ ...this.metadata, phase: next, status: next }).catch(() => undefined);
     return true;
   }
 

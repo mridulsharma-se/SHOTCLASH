@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
 import type { BotDifficulty } from "./game/BotAI.js";
-import { MatchmakingService } from "./network/MatchmakingService.js";
+import { PublicMatchmakingService, type PublicRoomSummary } from "./matchmaking/PublicMatchmakingService.js";
+import { PublicServerBrowser } from "./matchmaking/PublicServerBrowser.js";
 import { WEAPONS, type ArenaMapId, type WeaponId } from "../../shared/gameConfig.js";
 import { TrainingAcademy, TrainingLessonHUD } from "./components/TrainingAcademy.js";
 import {
@@ -138,6 +139,7 @@ export default function App() {
   const [scoreLimit, setScoreLimit] = useState(20);
   const [matchMinutes, setMatchMinutes] = useState(5);
   const [privateAction, setPrivateAction] = useState<"public" | "create" | "join" | "party">("public");
+  const [publicRoomId, setPublicRoomId] = useState("");
   const [roomCode, setRoomCode] = useState("");
   const [partyInfo, setPartyInfo] = useState<PartyInfo | null>(null);
   const [partyJoinCode, setPartyJoinCode] = useState("");
@@ -514,12 +516,11 @@ export default function App() {
         if (!inviteDetails) throw new Error("Private room details were not found.");
         room = await client.joinById(inviteDetails.roomId, { name: nickname, inviteCode: roomCode.trim().toUpperCase() });
       } else {
-        // Public matchmaking joins an existing room; private invite and party paths above stay unchanged.
-        const matchmaking = new MatchmakingService(client);
-        room = await matchmaking.quickMatch({
-          mode: gameMode === "tdm" ? "tdm" : "ffa",
-          name: nickname
-        });
+        const matchmaking = new PublicMatchmakingService(client, SERVER_URL);
+        const mode = gameMode === "tdm" ? "tdm" : "ffa";
+        room = publicRoomId
+          ? await matchmaking.joinListedRoom(publicRoomId, nickname, mode, mapId)
+          : await matchmaking.quickMatch({ mode, name: nickname, mapId });
       }
       if (cancelled) {
         room.leave();
@@ -925,7 +926,7 @@ export default function App() {
       roomRef.current = null;
       if (import.meta.env.DEV) delete window.__SHOTCLASH_TEST__;
     };
-  }, [screen, gameSessionKey, nickname, gameMode, privateAction, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
+  }, [screen, gameSessionKey, nickname, gameMode, privateAction, publicRoomId, roomCode, mapId, maxPlayers, scoreLimit, matchMinutes, botDifficulty]);
 
   useEffect(() => {
     engineRef.current?.setSensitivity(mouseSensitivity);
@@ -1004,7 +1005,7 @@ export default function App() {
     setShowScoreboard(false);
   };
 
-  const beginMatch = (action: "public" | "create" | "join" | "party", mode: "ffa" | "tdm" | "practice" | "bots"): void => {
+  const beginMatch = (action: "public" | "create" | "join" | "party", mode: "ffa" | "tdm" | "practice" | "bots", selectedRoom?: PublicRoomSummary): void => {
     if (launchLock.current) return;
     const cleanName = nickname.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!cleanName) {
@@ -1023,6 +1024,8 @@ export default function App() {
     setGameMode(mode);
     setActiveMode(mode);
     setPrivateAction(action);
+    setPublicRoomId(action === "public" ? selectedRoom?.roomId ?? "" : "");
+    if (selectedRoom) setMapId(selectedRoom.mapId);
     setGameSessionKey((current) => current + 1);
     setScreen("game");
   };
@@ -1655,6 +1658,18 @@ export default function App() {
           {runtimeStatus?.kind==="error"&&<div className="runtime-status error" role="alert">{runtimeStatus.message}</div>}
         </div>
       </section>
+
+      <PublicServerBrowser
+        serverUrl={SERVER_URL}
+        selectedMode={gameMode === "tdm" ? "tdm" : "ffa"}
+        selectedMapId={mapId}
+        disabled={serverStatus !== "online" || isLaunching}
+        onQuickMatch={(mode) => beginMatch("public", mode)}
+        onJoinRoom={(room) => {
+          if (room.mode === "ffa" || room.mode === "tdm") beginMatch("public", room.mode, room);
+          else setError("This mode is not supported by the current client.");
+        }}
+      />
 
       <section className="map-strip">
         <div className={"map-preview " + (mapId === "cargo" ? "cargo-preview" : "industrial-preview")} aria-hidden="true">

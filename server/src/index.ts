@@ -173,6 +173,27 @@ const gameServer = new Server({
       })().catch(next);
     });
 
+    app.get("/api/public-rooms", (_request, response, next) => {
+      void (async () => {
+        if (!serverInitialized || shuttingDown) {
+          response.status(503).json({ error: "Public matchmaking is not available." });
+          return;
+        }
+        const rooms = await matchMaker.query({ locked: false, private: false }, { clients: -1 });
+        const listings = rooms.filter((room) => {
+          const meta = room.metadata as { isPublic?: boolean; status?: string } | undefined;
+          return (room.name === "ffa" || room.name === "tdm") && room.private !== true
+            && room.unlisted !== true && room.locked !== true && meta?.isPublic === true
+            && meta.status !== "finished" && room.clients < (room.maxClients ?? 8);
+        }).map((room) => ({
+          roomId: room.roomId, name: room.name, clients: room.clients, maxClients: room.maxClients,
+          locked: room.locked, private: room.private, unlisted: room.unlisted, metadata: room.metadata
+        }));
+        response.setHeader("Cache-Control", "no-store");
+        response.json(listings);
+      })().catch(next);
+    });
+
     app.get("/api/invite/:code", (request, response, next) => {
       void (async () => {
         if (!serverInitialized || shuttingDown) {
