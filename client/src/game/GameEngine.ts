@@ -9,6 +9,7 @@ import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.
 import { rayAabbIntersection } from "../../../shared/combat.js";
 import { getWeaponAdsPosition, WEAPON_VIEWMODELS } from "../../../shared/weaponViewmodels.js";
 import { loadWeaponModel, preloadWeaponAssets } from "./WeaponAssetLoader.js";
+import { WeaponAnimationController } from "./WeaponAnimationController.js";
 import {
   TRAINING_RANGE_CAMERA_HEIGHT,
   TRAINING_RANGE_PITCH,
@@ -249,6 +250,7 @@ export class GameEngine {
   private weaponHandsRoot: THREE.Group | null = null;
   private weaponEffectsRoot: THREE.Group | null = null;
   private weaponAdsMarker: [number, number, number] | null = null;
+  private weaponAnimationController: WeaponAnimationController | null = null;
   private weaponLoadGeneration = 0;
   private sniperZoomFov = 38;
   private muzzleFlash!: THREE.Mesh;
@@ -603,7 +605,15 @@ export class GameEngine {
     this.audio.playReload(this.weaponId);
     this.reloadAnimationStart = performance.now();
     this.reloadAnimationDuration = Math.max(350, durationMs);
-    this.reloadAnimationActive = true;
+    // Prefer the authored GLTF animation. Keep the legacy procedural swing as
+    // a fallback for weapons whose current GLB does not yet contain SC_Reload.
+    this.reloadAnimationActive = !(this.weaponAnimationController?.playReload() ?? false);
+  }
+
+  /** Play the optional first-person inspection animation when the active GLB provides it. */
+  playInspectAnimation(): boolean {
+    if (this.disposed) return false;
+    return this.weaponAnimationController?.playInspect() ?? false;
   }
 
   playHitConfirm(): void { this.audio.playHitConfirm(); }
@@ -628,6 +638,7 @@ export class GameEngine {
     if (remote) { remote.muzzleFlashUntil = now + 68; remote.muzzleFlash.visible = true; }
     if (sessionId === perspectiveId && viewMode === "first") {
       this.setWeaponVisual(weaponId);
+      this.weaponAnimationController?.playFire();
       this.shootFlashUntil = now + 68;
       this.muzzleFlash.visible = true;
       this.muzzleLight.intensity = WEAPON_VIEWMODELS[weaponId].muzzleLightIntensity;
@@ -2031,6 +2042,9 @@ export class GameEngine {
   }
 
   private clearWeaponViewmodel(): void {
+    this.weaponAnimationController?.dispose();
+    this.weaponAnimationController = null;
+    this.reloadAnimationActive = false;
     if (this.weaponGroup) this.camera.remove(this.weaponGroup);
     if (this.weaponFallbackRoot) disposeObject3DResources(this.weaponFallbackRoot);
     if (this.weaponHandsRoot) disposeObject3DResources(this.weaponHandsRoot);
@@ -2174,7 +2188,7 @@ export class GameEngine {
     this.camera.add(this.weaponGroup);
     this.scene.add(this.camera);
 
-    void loadWeaponModel(weaponId).then((model) => {
+    void loadWeaponModel(weaponId).then(({ root: model, animations }) => {
       if (this.disposed || generation !== this.weaponLoadGeneration || weaponId !== this.weaponId) return;
 
       const muzzleAnchor = model.getObjectByName("SC_MUZZLE");
@@ -2204,6 +2218,8 @@ export class GameEngine {
       this.muzzleFlash.position.copy(muzzleLocal.multiplyScalar(spec.scale));
       this.muzzleLight.position.copy(this.muzzleFlash.position);
       this.weaponGroup.add(model);
+      this.weaponAnimationController = new WeaponAnimationController(model, animations, weaponId);
+      this.weaponAnimationController.playIdle();
 
       if (this.weaponFallbackRoot) {
         this.weaponGroup.remove(this.weaponFallbackRoot);
@@ -2293,6 +2309,7 @@ export class GameEngine {
     if (now - this.lastLocalShotAt < weapon.fireIntervalMs) return;
     if (this.trainingMode && (this.practiceReloading || this.practiceAmmo <= 0)) return;
     this.lastLocalShotAt = now;
+    this.weaponAnimationController?.playFire();
     this.audio.playShot(this.weaponId);
     this.spawnShellCasing(now);
     if (this.trainingMode) this.handlePracticeShot();
@@ -2591,6 +2608,7 @@ export class GameEngine {
     this.weaponGroup.rotation.x = this.weaponRecoil * 0.72 - reloadSwing * 0.58;
     this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
     this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));
+    this.weaponAnimationController?.update(delta);
 
     const activeWeapon = WEAPONS[this.weaponId];
     if (this.firing && activeWeapon.automatic && now - this.lastLocalShotAt >= activeWeapon.fireIntervalMs) {
