@@ -428,7 +428,8 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       player.vx = 0; player.vy = 0; player.vz = 0;
-      this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });\n      if (this.state.phase === "finished") this.broadcast("map-vote:update", this.mapVoting.leave(client.sessionId));
+      this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
+      if (this.state.phase === "finished") this.broadcast("map-vote:update", this.mapVoting.leave(client.sessionId));
     }
     void this.allowReconnection(client, MATCH.reconnectWindowSeconds).catch(() => undefined);
   }
@@ -445,7 +446,11 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
       this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
-      if (this.state.phase === "finished") {\n        client.send("matchEnd", this.buildMatchEndPayload());\n        this.mapVoting.join(client.sessionId);\n        client.send("map-vote:update", this.mapVoting.snapshot());\n      }
+      if (this.state.phase === "finished") {
+        client.send("matchEnd", this.buildMatchEndPayload());
+        this.mapVoting.join(client.sessionId);
+        client.send("map-vote:update", this.mapVoting.snapshot());
+      }
     }
   }
 
