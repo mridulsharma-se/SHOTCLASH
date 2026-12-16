@@ -1,0 +1,147 @@
+# SHOTCLASH Blender asset pipeline
+
+The weapon and character packs are built from original procedural Blender geometry and project-authored PBR materials. No third-party meshes, textures or paid asset packs are used.
+
+## Requirements
+
+- Blender **4.2 or newer**.
+- The bundled glTF 2.0 exporter/importer (`io_scene_gltf2`), enabled automatically by the generator.
+- Run commands from the repository root.
+
+## Generate, re-import, validate and render the weapon pack
+
+```bash
+blender --background --factory-startup \
+  --python tools/blender/generate_weapon_pack.py -- \
+  --output client/public/assets/weapons \
+  --preview-dir /tmp/shotclash-weapon-previews
+```
+
+The generator produces:
+
+- `shotclash_assault_rifle.glb` — VX-4 CARBINE.
+- `shotclash_sniper.glb` — LONGSHOT 7.
+- `shotclash_shotgun.glb` — BREACH-12.
+- `shotclash_smg.glb` — VECTOR-9.
+- `shotclash_pistol.glb` — SIDEKICK.
+- `manifest.json` — Blender version, file hashes, mesh bounds, triangle counts, embedded material names and attachment-node metadata.
+
+The script does more than export. It imports every GLB into a clean Blender scene and verifies:
+
+1. The `SC_MUZZLE`, `SC_ADS`, `SC_EJECT` and `SC_GRIP` nodes exist.
+2. The grip marker is the model origin, the muzzle is on the forward axis and the ADS marker is above the grip.
+3. Each model has plausible metre-scale bounds, embedded PBR materials and a bounded triangle count.
+4. Each imported model can be rendered to a studio-lit PNG preview. These renders are inspection outputs, not game assets.
+
+The script exits with an error rather than writing a successful manifest if a model fails validation.
+
+## Coordinate and attachment contract
+
+- Models are authored in Blender Z-up coordinates with the muzzle toward **+Y**.
+- The glTF exporter converts the models to glTF Y-up coordinates; Three.js receives the muzzle toward **-Z**.
+- `SC_GRIP` is the root/pivot origin, in metres.
+- `SC_MUZZLE` is the first-person muzzle-flash attachment point.
+- `SC_ADS` is the sight alignment point used to calculate the per-weapon ADS transform.
+- `SC_EJECT` is the shell-ejection reference point for future weapon-specific casing placement.
+
+Do not rotate or re-center a GLB in the client. Fix orientation, scale or pivot in the Blender source and regenerate the pack.
+
+## Runtime integration
+
+`client/src/game/WeaponAssetLoader.ts` loads and caches GLTF scenes asynchronously. It returns lightweight scene clones while sharing cached geometry and materials. `GameEngine` displays the existing procedural viewmodel immediately, then replaces it when the matching GLB and attachment markers load successfully. A missing or invalid GLB leaves the procedural fallback in place.
+
+Weapon-specific scale, hip placement, ADS target, recoil, muzzle flash and aim FOV are defined in `shared/weaponViewmodels.ts`. LONGSHOT 7 supports adjustable visual zoom while aiming with the mouse wheel.
+
+## CI generation and verification
+
+The feature-branch CI workflow installs the official Blender 4.2.23 Linux build, generates the five GLBs, re-imports and renders them, uploads the PNG previews as the `shotclash-weapon-previews` artifact, runs the TypeScript checks, tests and production build, then commits the validated GLBs and manifest to `feat/shotclash-complete-game`.
+
+The workflow's asset commit is restricted to that feature branch. It does not push generated files to `main`.
+
+## Character pack
+
+Generate the red and blue animated soldier GLBs:
+
+```bash
+blender --background --factory-startup \
+  --python tools/blender/generate_character_pack.py -- \
+  --output client/public/assets/characters \
+  --preview-dir /tmp/shotclash-character-previews
+```
+
+Expected outputs:
+
+- `shotclash_soldier_red.glb`
+- `shotclash_soldier_blue.glb`
+- `manifest.json`
+
+Both variants use the same original 19-bone skeleton signature: root, pelvis, spine, neck, head, paired shoulder/upper-arm/lower-arm/hand bones, and paired thigh/shin/foot bones. The model includes helmet/visor, chest and shoulder armour, gloves, utility belt/pouches, backpack, knee protection, boots and a separate skinned carried-weapon mesh. Team-specific PBR materials are embedded in each GLB.
+
+Four named animation clips are exported:
+
+| Clip | Runtime playback |
+|---|---|
+| `SHOTCLASH_Idle` | Loop |
+| `SHOTCLASH_Walk` | Loop |
+| `SHOTCLASH_Run` | Loop |
+| `SHOTCLASH_Death` | One-shot |
+
+The source character faces Blender -Y; glTF Y-up conversion produces Three.js -Z forward. The armature origin is at the feet and the model is authored at metre scale. After export, the generator re-imports each GLB and fails unless the expected armature, bone names, armature modifiers, skin-weight coverage, team material, separate body/weapon meshes, four animation clips, character height and weapon-forward alignment are present. The manifest records file size, SHA-256, vertex/material counts and model bounds.
+
+Front and rear studio-lit PNG previews are rendered per team so the helmet/visor silhouette and backpack/utility rig can both be inspected. These renders are inspection outputs, not game assets.
+
+Run the actual-GLB multi-instance smoke test after generation:
+
+```bash
+node tools/blender/verify_character_instances.mjs client/public/assets/characters
+```
+
+It parses both GLBs with Three.js, creates two independent skinned instances per team, verifies separate skeleton/bone objects and AnimationMixers, advances idle and walk clips simultaneously, and checks that per-instance disposal does not release shared geometry before template disposal.
+
+## Runtime integration
+
+`client/src/game/CharacterAssets.ts` caches one GLTF template per team. Remote players and offline AI bots receive safe `SkeletonUtils.clone()` instances with independent `AnimationMixer` instances and actions; immutable template geometries/materials are shared. Network snapshot interpolation remains independent from animation playback. Locomotion speed selects idle, walk or run, and offline bot eliminations play the one-shot death clip. Missing or failed GLBs leave the procedural soldier fallback visible.
+
+On player disconnect or engine disposal, the instance mixer is stopped and uncached and its private skeletons are disposed. Shared template geometries, materials, textures and skeletons are disposed once after all instances have been detached.
+
+## CI generation and verification
+
+The feature-branch CI workflow provisions the official Blender 4.2.23 Linux build, runs both weapon and character generators, re-imports and structurally validates their outputs, runs the multi-instance character smoke test, uploads separate PNG preview artifacts and commits validated GLBs plus manifests to `feat/shotclash-complete-game`. Generated assets are not pushed to `main`. On headless Ubuntu runners, the preview renderer also requires the EGL runtime (`libegl1` and `libegl-mesa0`), which the workflow installs before launching Blender.
+
+Structural validation is not a substitute for visual review. Inspect both character preview images before accepting an asset update.
+
+
+### First-person alignment and optic visibility
+
+Every exported weapon uses the grip as its model origin and includes named `SC_GRIP`, `SC_ADS`, `SC_MUZZLE`, and `SC_EJECT` attachment nodes. The muzzle points down the GLB forward axis used by the Three.js viewmodel. Reflex and scope lenses use embedded translucent materials so the in-game reticle remains visible while aiming.
+
+The inspection render pass re-imports each exported GLB into a clean Blender scene, validates the grip, ADS and muzzle markers, checks material and triangle budgets, then renders a separate three-quarter preview for manual review.
+
+
+The feature-branch CI asset filter watches this directory, so changes to either generator, the instance smoke test, or this guide rerun the Blender export and validation pipeline for all five weapons and both team characters.
+
+### CI generation and review
+
+The feature-branch workflow provisions Blender 4.2.23 LTS from the official Blender mirror when files under `tools/blender/` or the generated weapon/character asset directories change. It re-imports the exported GLBs, validates attachment nodes and geometry budgets, and uploads individual inspection renders so the models can be reviewed before the workflow commits them.
+
+
+**Coordinate convention:** `SC_GRIP` is the model origin; `SC_ADS` sits on the optical sightline; `SC_MUZZLE` is authored along positive Blender Y and becomes negative Three.js Z after glTF axis conversion. The runtime validates that direction after re-import.
+
+
+### Weapon output contract
+
+The weapon generator writes exactly these public assets:
+
+- `shotclash_assault_rifle.glb` — VX-4 CARBINE
+- `shotclash_sniper.glb` — LONGSHOT 7
+- `shotclash_shotgun.glb` — BREACH-12
+- `shotclash_smg.glb` — VECTOR-9
+- `shotclash_pistol.glb` — SIDEKICK
+- `manifest.json` — attachment metadata, dimensions, triangle counts, embedded material names, and content hashes
+
+All five files are exported and re-imported by Blender before the CI asset commit is allowed.
+
+
+### CI runtime dependency validation
+
+The feature-branch workflow validates the official Blender binary's shared-library dependencies with `ldd` before invoking Blender. This avoids an unbounded package-manager step and fails with the exact missing-library list if the runner image changes.

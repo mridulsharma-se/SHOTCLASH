@@ -1,0 +1,373 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/**
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Detect Blender asset changes
+        id: blender_changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "weapons=true" >> "$GITHUB_OUTPUT"
+            echo "characters=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            base="${{ github.event.before }}"
+            if [ "$base" = "0000000000000000000000000000000000000000" ]; then
+              base="$(git rev-parse HEAD^)"
+            fi
+            changed_files="$(git diff --name-only "$base" "$GITHUB_SHA")"
+          else
+            git fetch origin "$GITHUB_BASE_REF"
+            changed_files="$(git diff --name-only "origin/$GITHUB_BASE_REF...$GITHUB_SHA")"
+          fi
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/generate_weapon_pack\.py|client/public/assets/weapons/)'; then
+            echo "weapons=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "weapons=false" >> "$GITHUB_OUTPUT"
+          fi
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/generate_character_pack\.py|tools/blender/verify_character_instances\.mjs|tools/blender/README\.md|client/src/game/CharacterAssets\.ts|client/public/assets/characters/)'; then
+            echo "characters=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "characters=false" >> "$GITHUB_OUTPUT"
+          fi
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/|client/public/assets/(weapons|characters)/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Synchronize npm lockfile
+        id: lockfile
+        run: |
+          if [ -f package-lock.json ]; then
+            cp package-lock.json "$RUNNER_TEMP/package-lock.before"
+          fi
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          if [ ! -f "$RUNNER_TEMP/package-lock.before" ] || ! cmp -s package-lock.json "$RUNNER_TEMP/package-lock.before"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit synchronized npm lockfile on the development branch
+        if: steps.lockfile.outputs.changed == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "build: sync npm lockfile [skip ci]"
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Branch advanced during lockfile push (attempt ${attempt}/3); retrying."
+          done
+          echo "Unable to push the synchronized lockfile after three rebases."
+          exit 1
+      - name: Install reproducible dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Cache Blender 4.2.23 archive
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-4.2.23-linux-x64.tar.xz
+          key: blender-4.2.23-linux-x64-${{ runner.os }}
+      - name: Install official Blender 4.2.23
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        run: |
+          if [ ! -s "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" ]; then
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+              https://mirror.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz \
+              --output "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz"
+          fi
+          tar -xJf "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.23-linux-x64" >> "$GITHUB_PATH"
+          ldd "$RUNNER_TEMP/blender-4.2.23-linux-x64/blender" | tee "$RUNNER_TEMP/blender-ldd.txt"
+          if grep -q "not found" "$RUNNER_TEMP/blender-ldd.txt"; then
+            echo "::error::Blender has missing shared libraries on this runner."
+            exit 1
+          fi
+          "$RUNNER_TEMP/blender-4.2.23-linux-x64/blender" --background --factory-startup \
+            --python-expr 'import bpy; assert bpy.app.version >= (4, 2, 0); print("Blender", bpy.app.version_string)'
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Full dependency audit
+        run: npm audit --audit-level=high
+      - name: Typecheck
+        id: typecheck
+        run: npm run typecheck
+      - name: Validate Blender generator syntax
+        if: steps.blender_changes.outputs.run == 'true'
+        run: python3 -m py_compile tools/blender/generate_weapon_pack.py tools/blender/generate_character_pack.py
+      - name: Generate and inspect five weapon GLBs
+        if: steps.blender_changes.outputs.weapons == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        run: |
+          blender --background --factory-startup \
+            --python tools/blender/generate_weapon_pack.py -- \
+            --output client/public/assets/weapons \
+            --preview-dir "$RUNNER_TEMP/shotclash-weapon-previews"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("client/public/assets/weapons")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          expected = {
+              "shotclash_assault_rifle.glb",
+              "shotclash_sniper.glb",
+              "shotclash_shotgun.glb",
+              "shotclash_smg.glb",
+              "shotclash_pistol.glb",
+          }
+          actual = {asset["file"] for asset in manifest["assets"]}
+          assert manifest["generatorVersion"] == 2, manifest
+          assert len(manifest["assets"]) == 5, manifest
+          assert actual == expected, (actual, expected)
+          assert all((root / name).is_file() and (root / name).stat().st_size > 12000 for name in expected)
+          assert all(asset["triangles"] <= 18000 for asset in manifest["assets"])
+          print("Validated five non-empty GLBs:", sorted(actual))
+          PY
+      - name: Upload generated weapon GLBs
+        if: steps.blender_changes.outputs.weapons == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-weapon-glb-assets
+          path: |
+            client/public/assets/weapons/*.glb
+            client/public/assets/weapons/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Generate, re-import and validate red/blue character GLBs
+        if: steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        run: |
+          blender --background --factory-startup \
+            --python tools/blender/generate_character_pack.py -- \
+            --output client/public/assets/characters \
+            --preview-dir "$RUNNER_TEMP/shotclash-character-previews"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("client/public/assets/characters")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          expected = {"shotclash_soldier_red.glb", "shotclash_soldier_blue.glb"}
+          actual = {asset["file"] for asset in manifest["assets"]}
+          required_clips = {"shotclash_idle", "shotclash_walk", "shotclash_run", "shotclash_death"}
+          assert actual == expected, (actual, expected)
+          assert len(manifest["skeleton_signature"]) == 19
+          for asset in manifest["assets"]:
+              file_path = root / asset["file"]
+              assert file_path.is_file() and file_path.stat().st_size > 12000, asset
+              animations = [name.lower() for name in asset["animations"]]
+              assert all(any(clip in name for name in animations) for clip in required_clips), asset
+              assert asset["mesh_objects"] >= 2, asset
+              assert asset["skin_weight_coverage"] >= 0.98, asset
+              assert 1.72 <= asset["height_m"] <= 2.2, asset
+          print("Validated red/blue rigged character GLBs:", sorted(actual))
+          PY
+      - name: Verify multiple animated player instances and resource lifecycle
+        if: always() && steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        run: node tools/blender/verify_character_instances.mjs client/public/assets/characters
+      - name: Upload Blender inspection renders
+        if: always() && steps.blender_changes.outputs.weapons == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-weapon-previews
+          path: ${{ runner.temp }}/shotclash-weapon-previews/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload character inspection renders
+        if: always() && steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-character-previews
+          path: ${{ runner.temp }}/shotclash-character-previews/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload generated character GLBs for diagnostics
+        if: always() && steps.blender_changes.outputs.characters == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-character-glb-diagnostics
+          path: |
+            client/public/assets/characters/*.glb
+            client/public/assets/characters/manifest.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Unit and multiplayer tests
+        if: always() && steps.typecheck.outcome == 'success'
+        timeout-minutes: 5
+        run: npm run test
+      - name: Install Chromium for browser tests
+        if: always() && steps.typecheck.outcome == 'success'
+        run: npx playwright install --with-deps chromium
+      - name: Download previous visual regression baselines
+        id: visual_baselines
+        if: always() && steps.typecheck.outcome == 'success'
+        continue-on-error: true
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: ci.yml
+          branch: ${{ github.head_ref || github.ref_name }}
+          name: shotclash-visual-baselines
+          path: tests/e2e/__screenshots__
+          if_no_artifact_found: warn
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Select visual baseline mode
+        id: visual_mode
+        if: always() && steps.typecheck.outcome == 'success'
+        run: |
+          mkdir -p tests/e2e/__screenshots__
+          if find tests/e2e/__screenshots__ -type f -name '*.png' -print -quit | grep -q .; then
+            echo "mode=compare" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=record" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Browser E2E and visual regression
+        if: always() && steps.typecheck.outcome == 'success'
+        env:
+          SHOTCLASH_VISUAL_BASELINE_MODE: ${{ steps.visual_mode.outputs.mode }}
+        run: npm run test:e2e
+      - name: Upload Playwright report and failure traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-playwright-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload visual regression baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-visual-baselines
+          path: tests/e2e/__screenshots__/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Production build
+        id: production_build
+        if: always() && steps.typecheck.outcome == 'success'
+        run: npm run build
+      - name: Redis multi-process matchmaking, private invites and reconnect
+        if: always() && steps.production_build.outcome == 'success'
+        env:
+          REDIS_URL: redis://127.0.0.1:6379
+        run: npm run smoke:cluster
+      - name: Build production Docker image
+        id: docker_build
+        if: always() && steps.production_build.outcome == 'success'
+        run: docker build --tag shotclash-ci .
+      - name: Container health, static delivery, WebSocket, private invite, shutdown and restart smoke tests
+        if: always() && steps.docker_build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker rm -f shotclash-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          wait_for_ready() {
+            for attempt in $(seq 1 40); do
+              if curl --fail --silent http://127.0.0.1:2567/health/ready >/dev/null; then return 0; fi
+              sleep 1
+            done
+            docker logs shotclash-smoke
+            return 1
+          }
+          wait_for_healthy() {
+            for attempt in $(seq 1 45); do
+              health="$(docker inspect --format='{{.State.Health.Status}}' shotclash-smoke 2>/dev/null || true)"
+              if [[ "$health" == "healthy" ]]; then return 0; fi
+              sleep 1
+            done
+            docker logs shotclash-smoke
+            echo "Container health status: $health"
+            return 1
+          }
+          docker run -d --name shotclash-smoke -p 2567:2567 shotclash-ci
+          wait_for_ready
+          wait_for_healthy
+          curl --fail --silent http://127.0.0.1:2567/health/live | grep -q '"live":true'
+          curl --fail --silent http://127.0.0.1:2567/health/ready | grep -q '"ready":true'
+          curl --fail --silent http://127.0.0.1:2567/ | grep -q 'id="root"'
+          npm run smoke:container
+          docker stop --time 20 shotclash-smoke
+          test "$(docker inspect --format='{{.State.ExitCode}}' shotclash-smoke)" = "0"
+          docker logs shotclash-smoke | grep -q "SHOTCLASH shutdown complete"
+          docker start shotclash-smoke
+          wait_for_ready
+          wait_for_healthy
+          curl --fail --silent http://127.0.0.1:2567/ | grep -q 'id="root"'
+          npm run smoke:container
+          docker stop --time 20 shotclash-smoke
+      - name: Clean up Docker smoke test
+        if: always()
+        run: docker rm -f shotclash-smoke || true
+      - name: Commit verified weapon and character assets to the feature branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game' && (steps.blender_changes.outputs.weapons == 'true' || steps.blender_changes.outputs.characters == 'true')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ steps.blender_changes.outputs.weapons }}" = "true" ]; then
+            git add client/public/assets/weapons/*.glb client/public/assets/weapons/manifest.json
+          fi
+          if [ "${{ steps.blender_changes.outputs.characters }}" = "true" ]; then
+            git add client/public/assets/characters/shotclash_soldier_red.glb \
+                    client/public/assets/characters/shotclash_soldier_blue.glb \
+                    client/public/assets/characters/manifest.json
+          fi
+          if git diff --cached --quiet; then
+            echo "Weapon and character assets are already up to date."
+            exit 0
+          fi
+          git commit -m "assets: add verified SHOTCLASH generated assets"
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Branch advanced during asset push (attempt ${attempt}/3); retrying."
+          done
+          echo "Unable to push verified weapon assets after three rebases."
+          exit 1
