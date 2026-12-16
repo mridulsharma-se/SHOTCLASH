@@ -12,7 +12,9 @@ export interface MapVoteSnapshot {
   recentMaps: string[];
 }
 
-export const serverMapRotationHistory: string[] = [];\n\nconst DEFAULT_MAPS: VoteMap[] = [
+export const serverMapRotationHistory: string[] = [];
+
+const DEFAULT_MAPS: VoteMap[] = [
   { id: "industrial", name: "INDUSTRIAL-01", description: "Abandoned depot · close quarters" },
   { id: "cargo", name: "CARGO-02", description: "Container terminal · open lanes" }
 ];
