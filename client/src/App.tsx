@@ -1,3 +1,4 @@
+import { ChatPanel } from "./ChatPanel";
 import { useEffect, useRef, useState } from "react";
 import { Client, type Room } from "@colyseus/sdk";
 import { GameEngine, type GraphicsQuality, type GraphicsSettings, type PlayerSnapshot, type RuntimeStatus, type ShadowQuality, type TrainingStats } from "./game/GameEngine.js";
@@ -1078,6 +1079,7 @@ export default function App() {
           </div>
         )}
 
+        {roomRef.current && <ChatPanel key={roomRef.current.roomId} room={roomRef.current} channels={activeMode === "tdm" ? (privateAction === "party" ? ["global","team","party"] : ["global","team"]) : (privateAction === "party" ? ["global","party"] : ["global"])} inGame />}
         <div className="kill-feed">
           {feed.map((entry) => (
             <div className={"feed-entry " + entry.kind} key={entry.id}>{entry.text}</div>
@@ -1370,6 +1372,7 @@ export default function App() {
                   </div>
                 )}
                 {partyInfo.phase === "inMatch" && <div className="party-in-match">SQUAD DEPLOYED · STAY TOGETHER</div>}
+                {partyRoomRef.current && partyInfo.phase !== "inMatch" && <ChatPanel key={partyRoomRef.current.roomId} room={partyRoomRef.current} channels={["party"]} />}
                 <button className="party-leave-button" onClick={leaveParty}>LEAVE PARTY</button>
               </>
             )}

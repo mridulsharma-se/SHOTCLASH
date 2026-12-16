@@ -10,6 +10,7 @@ export class PartyMatchRoom extends ArenaRoom {
   private readonly sessionPartyIds = new Map<string, string>();
   private readonly partyMembers = new Map<string, Set<string>>();
 
+  protected override chatPartyId(sessionId: string): string | undefined { return this.sessionPartyIds.get(sessionId); }
   async onCreate(options: {
     mode?: string;
     privateRoom?: boolean;
@@ -37,7 +38,8 @@ export class PartyMatchRoom extends ArenaRoom {
       return;
     }
     super.onJoin(client, options);
-    if (this.state.mode !== "tdm" || !options.partyId) return;
+    if (!this.state.players.has(client.sessionId)) return;
+    if (this.state.mode !== "tdm") { this.sessionPartyIds.set(client.sessionId, options.partyId); return; }
 
     let team = this.partyTeams.get(options.partyId);
     if (team === undefined) {
