@@ -50,10 +50,12 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
       - name: Install Chromium
+        id: install_chromium
         run: npx playwright install --with-deps chromium
       - name: Run strict production GLB audit
         run: node scripts/weapon-asset-audit.mjs --strict
       - name: Capture visual previews and exercise the real runtime loader
+        if: always() && steps.typecheck.outcome == 'success' && steps.install_chromium.outcome == 'success'
         run: npx playwright test tests/e2e/weapon-visual.spec.ts --reporter=list
       - name: Reconcile status after visual captures
         if: always()

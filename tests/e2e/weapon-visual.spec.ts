@@ -80,12 +80,11 @@ async function sampleFrameTimes(page: Page): Promise<{
   };
 }
 
-test.describe.configure({ mode: "serial" });
-
 test("renders deterministic GLB studio views and animation previews for every production weapon", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/");
   const previewMetrics: Record<string, unknown> = {};
+  const validationFailures: string[] = [];
 
   for (const weaponId of weaponIds) {
     const spec = WEAPON_VIEWMODELS[weaponId];
@@ -277,28 +276,37 @@ test("renders deterministic GLB studio views and animation previews for every pr
       adsTarget: [...spec.adsTarget]
     });
 
-    expect(setup.missingMaterialMeshes, weaponId + " missing material assignments").toEqual([]);
+    if (setup.missingMaterialMeshes.length > 0) {
+      validationFailures.push(weaponId + ": meshes missing material assignments: " + setup.missingMaterialMeshes.join(", "));
+    }
     for (const markerName of ["SC_ROOT", "SC_MUZZLE", "SC_ADS", "SC_EJECT", "SC_GRIP"]) {
-      expect(setup.markerPositions[markerName], weaponId + " marker " + markerName).not.toBeNull();
+      if (!setup.markerPositions[markerName]) validationFailures.push(weaponId + ": missing marker " + markerName);
     }
 
-    const adsMarker = setup.markerPositions.SC_ADS as number[];
-    const adsOffset = getWeaponAdsPosition(weaponId, adsMarker as [number, number, number]);
-    const alignedAds = [
-      adsOffset[0] + adsMarker[0] * spec.scale,
-      adsOffset[1] + adsMarker[1] * spec.scale,
-      adsOffset[2] + adsMarker[2] * spec.scale
-    ];
-    expect(alignedAds[0]).toBeCloseTo(spec.adsTarget[0], 6);
-    expect(alignedAds[1]).toBeCloseTo(spec.adsTarget[1], 6);
-    expect(alignedAds[2]).toBeCloseTo(spec.adsTarget[2], 6);
+    const adsMarker = setup.markerPositions.SC_ADS;
+    if (adsMarker) {
+      const adsOffset = getWeaponAdsPosition(weaponId, adsMarker as [number, number, number]);
+      const alignedAds = [
+        adsOffset[0] + adsMarker[0] * spec.scale,
+        adsOffset[1] + adsMarker[1] * spec.scale,
+        adsOffset[2] + adsMarker[2] * spec.scale
+      ];
+      if (alignedAds.some((value, axis) => Math.abs(value - spec.adsTarget[axis]) > 1e-6)) {
+        validationFailures.push(weaponId + ": ADS marker does not resolve to the configured sight target");
+      }
+    }
 
     const requiredClips = ["SC_Idle", "SC_Fire", "SC_Reload", "SC_Inspect"];
+    const validClipNames = new Set<string>();
     for (const clipName of requiredClips) {
       const clip = setup.clips.find((candidate: { name: string; channels: number; durationSeconds: number }) => candidate.name === clipName);
-      expect(clip, weaponId + " clip " + clipName).toBeDefined();
-      expect(clip!.channels, weaponId + " " + clipName + " channels").toBeGreaterThan(0);
-      expect(clip!.durationSeconds, weaponId + " " + clipName + " duration").toBeGreaterThan(0);
+      if (!clip) {
+        validationFailures.push(weaponId + ": missing animation clip " + clipName);
+      } else if (clip.channels <= 0 || clip.durationSeconds <= 0) {
+        validationFailures.push(weaponId + ": animation clip " + clipName + " has no keyframed duration");
+      } else {
+        validClipNames.add(clipName);
+      }
     }
 
     const studioMetrics: Record<string, unknown> = {};
@@ -313,25 +321,29 @@ test("renders deterministic GLB studio views and animation previews for every pr
       studioMetrics[view] = metrics;
     }
 
-    const reloadMetrics = await page.evaluate(() => {
-      return (window as any).__WEAPON_VISUAL_QA__.renderClip("SC_Reload");
-    });
-    await page.locator("#weapon-qa-stage canvas").screenshot({
-      path: join(folder, "reload-clip.png"),
-      animations: "disabled"
-    });
+    const reloadMetrics = validClipNames.has("SC_Reload")
+      ? await page.evaluate(() => (window as any).__WEAPON_VISUAL_QA__.renderClip("SC_Reload"))
+      : null;
+    if (reloadMetrics) {
+      await page.locator("#weapon-qa-stage canvas").screenshot({
+        path: join(folder, "reload-clip.png"),
+        animations: "disabled"
+      });
+    }
 
-    const inspectionMetrics = await page.evaluate(() => {
-      return (window as any).__WEAPON_VISUAL_QA__.renderClip("SC_Inspect");
-    });
-    await page.locator("#weapon-qa-stage canvas").screenshot({
-      path: join(folder, "inspection.png"),
-      animations: "disabled"
-    });
+    const inspectionMetrics = validClipNames.has("SC_Inspect")
+      ? await page.evaluate(() => (window as any).__WEAPON_VISUAL_QA__.renderClip("SC_Inspect"))
+      : null;
+    if (inspectionMetrics) {
+      await page.locator("#weapon-qa-stage canvas").screenshot({
+        path: join(folder, "inspection.png"),
+        animations: "disabled"
+      });
+    }
 
-    const fireMetrics = await page.evaluate(() => {
-      return (window as any).__WEAPON_VISUAL_QA__.renderClip("SC_Fire");
-    });
+    const fireMetrics = validClipNames.has("SC_Fire")
+      ? await page.evaluate(() => (window as any).__WEAPON_VISUAL_QA__.renderClip("SC_Fire"))
+      : null;
     await page.evaluate(() => (window as any).__WEAPON_VISUAL_QA__.dispose());
 
     previewMetrics[weaponId] = {
@@ -345,7 +357,8 @@ test("renders deterministic GLB studio views and animation previews for every pr
       reloadClipRender: reloadMetrics,
       inspectClipRender: inspectionMetrics,
       fireClipRender: fireMetrics,
-      clips: setup.clips
+      clips: setup.clips,
+      validationFailures: validationFailures.filter((failure) => failure.startsWith(weaponId + ":"))
     };
   }
 
@@ -355,6 +368,7 @@ test("renders deterministic GLB studio views and animation previews for every pr
     renderer: "Three.js WebGLRenderer; deterministic studio lights; 1280x720; software WebGL in CI",
     weapons: previewMetrics
   }, null, 2) + "\n");
+  expect(validationFailures, "Production GLB contract failures: " + validationFailures.join("; ")).toEqual([]);
 });
 
 test("uses the real game loader for hip-fire, ADS, reload and weapon switching", async ({ page }) => {
