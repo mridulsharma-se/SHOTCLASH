@@ -223,7 +223,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     this.jumpWasDown.set(client.sessionId, false);
     this.capturePlayerHistory(Date.now());
     client.send("joined", { sessionId: client.sessionId });
-    this.broadcast("feed", { text: player.name + " entered the arena", kind: "join" });
+    this.sendVisiblePlayerEvent("feed", { text: player.name + " entered the arena", kind: "join" }, player);
   }
 
   onBeforeShutdown(): void {
@@ -266,7 +266,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.lastInputAt.set(client.sessionId, 0);
       this.jumpWasDown.set(client.sessionId, false);
       player.jumpHeld = false;
-      this.broadcast("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" });
+      this.sendVisiblePlayerEvent("feed", { text: player.name + " connection interrupted · reconnecting", kind: "leave" }, player);
       this.refreshAllSpectatorRosters();
     }
     void this.allowReconnection(client, 25).catch(() => undefined);
@@ -281,7 +281,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
       this.viewsBySession.set(client.sessionId, playerView);
       this.activeInputs.set(client.sessionId, neutralMovementInput(player.lastProcessedInput, player.yaw));
       this.lastInputAt.set(client.sessionId, 0);
-      this.broadcast("feed", { text: player.name + " reconnected", kind: "join" });
+      this.sendVisiblePlayerEvent("feed", { text: player.name + " reconnected", kind: "join" }, player);
       this.syncPlayerVisibility();
       this.refreshAllSpectatorRosters(true);
     }
@@ -290,7 +290,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
   onLeave(client: Client): void {
     const player = this.state.players.get(client.sessionId);
     if (player) {
-      this.broadcast("feed", { text: player.name + " left the arena", kind: "leave" });
+      this.sendVisiblePlayerEvent("feed", { text: player.name + " left the arena", kind: "leave" }, player);
     }
     if (player) {
       for (const view of this.viewsBySession.values()) {
@@ -760,7 +760,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         this.clients.find((candidate) => candidate.sessionId === targetSessionId)?.send("spectator:end", {});
       }
       this.refreshAllSpectatorRosters();
-      this.broadcast("respawn", { sessionId: current.sessionId });
+      this.sendVisiblePlayerEvent("respawn", { sessionId: current.sessionId }, current);
     }, 4500);
   }
 
