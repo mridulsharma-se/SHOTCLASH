@@ -53,7 +53,7 @@ type PartyInfo = {
   mapId: ArenaMapId;
   members: PartyMemberRow[];
 };
-type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };
+type PartyMatchMeta = { mode: PartyMode; mapId: ArenaMapId };\ntype MapVoteState = { maps: Array<{ id: string; name: string; description: string; votes: number }>; totalVotes: number; voterCount: number; selectedMapId: string | null; recentMaps: string[] };
 
 function readStoredString(key: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
@@ -107,7 +107,7 @@ export default function App() {
   const [showScoreboard, setShowScoreboard] = useState(false);
   const [hitMarker, setHitMarker] = useState(false);
   const [matchSeconds, setMatchSeconds] = useState(300);
-  const [matchEnd, setMatchEnd] = useState("");
+  const [matchEnd, setMatchEnd] = useState("");\n  const [mapVote, setMapVote] = useState<MapVoteState | null>(null);
   const [gameMode, setGameMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [activeMode, setActiveMode] = useState<"ffa" | "tdm" | "practice" | "bots">("ffa");
   const [mapId, setMapId] = useState<ArenaMapId>(() => readStoredString("shotclash.map", "industrial") === "cargo" ? "cargo" : "industrial");
@@ -627,7 +627,7 @@ export default function App() {
         }
       });
 
-      room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
+      room.onMessage("map-vote:update", (snapshot: MapVoteState) => setMapVote(snapshot));\n      room.onMessage("map-vote:result", (snapshot: MapVoteState) => setMapVote(snapshot));\n      room.onMessage("map-vote:error", (payload: { message?: string }) => setError(payload.message || "Your map vote was rejected."));\n      if (room.state.phase === "finished") room.send("map-vote:state");\n\n      room.onMessage("shot", (event: { sessionId: string; weaponId: WeaponId; x: number; y: number; z: number }) => {
         if (event.sessionId !== room?.sessionId) {
           setRemoteShots((current) => current + 1);
           engine?.playRemoteShot(event.sessionId, event.weaponId, event);
@@ -1178,6 +1178,17 @@ export default function App() {
                   </div>
                 ))}
               </div>
+              <section className="map-vote-panel" aria-label="Vote for the next map">
+                <div className="map-vote-heading"><span>NEXT BATTLEFIELD</span><small>{mapVote?.selectedMapId ? "VOTE COMPLETE" : "VOTE FOR THE NEXT MAP"}</small></div>
+                <div className="map-vote-options">
+                  {(mapVote?.maps ?? []).map((map) => (
+                    <button key={map.id} className={"map-vote-option" + (mapVote?.selectedMapId === map.id ? " winner" : "")} onClick={() => roomRef.current?.send("map-vote:cast", { mapId: map.id })} disabled={!mapVote || Boolean(mapVote.selectedMapId)}>
+                      <span><b>{map.name}</b><small>{map.description}</small></span><strong>{map.votes} VOTE{map.votes === 1 ? "" : "S"}</strong>
+                    </button>
+                  ))}
+                </div>
+                <small className="map-vote-foot">{mapVote ? mapVote.totalVotes + " / " + mapVote.voterCount + " PLAYERS VOTED" : "LOADING MAP OPTIONS…"} · TIES ARE RANDOMIZED</small>
+              </section>
               <button className="overlay-primary" onClick={leaveArena}>RETURN TO MENU <b>→</b></button>
             </section>
           </div>
