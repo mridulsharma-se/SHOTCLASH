@@ -12,7 +12,7 @@ Single-process mode is the default. When REDIS_URL is configured, the server use
 
        cp .env.example .env
 
-2. For same-origin local hosting, leave VITE_GAME_SERVER_URL as http://localhost:2567 (or empty to use the page origin). Docker Compose sets NODE_ENV=production inside the container.
+2. For same-origin local hosting, leave VITE_GAME_SERVER_URL as http://localhost:2567 (or empty to use the page origin).
 
 3. Build and start the service.
 
@@ -57,6 +57,7 @@ Publish container port 2567 behind a TLS-terminating reverse proxy. The service 
 - Same origin: serve the Vite frontend and Colyseus server through the same HTTPS hostname. Leave VITE_GAME_SERVER_URL empty; same-origin browser requests and WebSocket upgrades are accepted.
 - Separate frontend: set VITE_GAME_SERVER_URL to the public HTTPS game-server origin at build time, for example https://game.example.com. Set CORS_ORIGINS to the exact frontend origin, for example https://play.example.com.
 - VITE_GAME_SERVER_URL is compiled into the browser bundle. Changing it requires rebuilding the frontend/image.
+- VITE_BUILD_SOURCEMAP defaults to false, so production browser assets do not ship source maps. Set it to true only for a deliberate debug build.
 - CORS_ORIGINS is a comma-separated list of exact origins (scheme + hostname + optional port), without paths or trailing slashes. Production browser requests from other origins are rejected. Same-host requests are allowed. Requests without an Origin header remain available for health probes and non-browser clients.
 
 ## HTTPS, WSS, and reverse proxy
@@ -81,6 +82,7 @@ The application does not manage certificates itself. TLS termination and certifi
 | Variable | Where | Purpose |
 | --- | --- | --- |
 | VITE_GAME_SERVER_URL | Build time | Public HTTP(S) game-server origin used by the browser. Leave empty for same-origin. Use https:// in production so the SDK connects over WSS. |
+| VITE_BUILD_SOURCEMAP | Build time | Optional browser source maps. Defaults to false; enable only for intentional debug builds. |
 | NODE_ENV | Runtime | Set to production for deployed containers. |
 | HOST | Runtime | Bind address; use 0.0.0.0 inside a container. |
 | PORT | Runtime | Internal HTTP/WebSocket port; default 2567. |
