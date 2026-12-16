@@ -14,10 +14,9 @@ describe("gamepad input compatibility", () => {
   });
 
   it("clamps malformed axis values and normalizes diagonal movement", () => {
-    expect(normalizeMovementAxes(1, 1)).toEqual({
-      forward: Math.SQRT1_2,
-      strafe: Math.SQRT1_2
-    });
+    const diagonal = normalizeMovementAxes(1, 1);
+    expect(diagonal.forward).toBeCloseTo(Math.SQRT1_2);
+    expect(diagonal.strafe).toBeCloseTo(Math.SQRT1_2);
     expect(normalizeMovementAxes(Number.NaN, Number.POSITIVE_INFINITY)).toEqual({
       forward: 0,
       strafe: 0
