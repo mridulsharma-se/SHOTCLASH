@@ -62,6 +62,8 @@ The audit parses the actual GLB v2 header, declared length, JSON/BIN chunks and 
 - Position bounds, node transform finiteness, invalid scales/quaternions, duplicate names and invalid node references.
 - Actual file size and SHA-256 compared with the existing manifest; manifest byte and triangle counts are cross-checked.
 
+A structurally readable old export that lacks the new hierarchy or named clips is classified `LEGACY`, with every missing contract feature listed in `legacyWarnings`. Its QA status remains `FAILED` until it meets the required contract; legacy classification is not a pass. A corrupt or unparseable GLB is classified `INVALID`.
+
 Default budgets follow `docs/art/weapon-glb-contract.md`: 45,000 triangles, 8 MiB per GLB, 4,096 px maximum texture dimension, 16 MiB estimated memory per image and 128 MiB aggregate estimated texture memory.
 
 ## Visual captures
@@ -93,7 +95,7 @@ An ejection marker is checked structurally and in the studio GLTF scene. The cur
 
 - `artifacts/weapon-audit/preview-performance.json`: per-weapon GLTF load duration, resource transfer sizes, mesh/material counts, Three.js draw calls, rendered triangles and renderer geometry/texture counts.
 - `artifacts/weapon-audit/runtime-performance.json`: per-weapon browser resource timing, transfer bytes, key-to-active-weapon switching overhead, 75-frame p50/p95 frame time, average FPS and p95 delta against VX-4.
-- `artifacts/weapon-audit/<weaponId>.json`: structural checks, hashes, dimensions, bounds, optional components, clips, budgets and preview coverage.
+- `artifacts/weapon-audit/<weaponId>.json`: structural checks, hashes, dimensions, bounds, optional components, clips, budgets, preview coverage and `PIPELINE_COMPLIANT` / `LEGACY` / `INVALID` / `NONCOMPLIANT` classification.
 - `artifacts/weapon-audit/summary.json` and `summary.md`: aggregate status and per-weapon summary.
 
 Texture memory is an estimate of uncompressed RGBA8 texture storage with mipmaps, not a driver-specific GPU allocation measurement. `renderer.info` reports calls, rendered triangles and resource counts for the static preview renderer. Runtime frame timing includes the whole game scene and browser/software-WebGL overhead; compare measurements on the same runner and graphics configuration. Switching overhead measures input-to-selected-weapon state, while fetch/parse timing is reported separately.

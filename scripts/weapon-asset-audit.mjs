@@ -537,12 +537,34 @@ function auditAsset(spec, manifestEntry, filePath, config) {
     "manifest triangles=" + manifestTriangleCount + "; actual triangles=" + triangleCount);
 
   const failed = checks.some((check) => check.status === "FAIL");
+  const legacyWarnings = [];
+  if (rootIndex === undefined) legacyWarnings.push("SC_ROOT is absent");
+  for (const markerName of config.requiredNodes.filter((name) => name !== "SC_ROOT")) {
+    const markerIndex = nodeByName.get(markerName);
+    if (markerIndex === undefined) legacyWarnings.push(markerName + " is absent");
+    else if (parents.get(markerIndex) !== rootIndex) legacyWarnings.push(markerName + " is outside the required SC_ROOT hierarchy");
+  }
+  for (const clipName of config.requiredAnimationClips) {
+    if (!animationNames.has(clipName)) legacyWarnings.push("animation " + clipName + " is absent");
+  }
+  const binaryIntegrityPassed = checks
+    .filter((check) => check.id === "glb-integrity" || check.id === "embedded-buffer")
+    .every((check) => check.status === "PASS");
+  const classification = !binaryIntegrityPassed
+    ? "INVALID"
+    : legacyWarnings.length > 0
+      ? "LEGACY"
+      : failed
+        ? "NONCOMPLIANT"
+        : "PIPELINE_COMPLIANT";
   return {
     id: spec.id,
     name: spec.name,
     file: spec.file,
     path: spec.path,
     publicUrl: spec.publicUrl,
+    classification,
+    legacyWarnings,
     status: failed ? "FAILED" : "STRUCTURALLY PASSED",
     structuralPassed: !failed,
     generatedAtUtc,
@@ -614,6 +636,7 @@ function writeReports(reports) {
       name: report.name,
       file: report.file,
       status: report.status,
+      classification: report.classification ?? (report.status === "PENDING" ? "MISSING" : null),
       fileSizeBytes: report.fileSizeBytes ?? null,
       triangleCount: report.metrics?.triangleCount ?? null,
       textureMemoryMiB: report.metrics?.textureMemoryMiB ?? null,
@@ -628,11 +651,11 @@ function writeReports(reports) {
     "",
     "Generated: " + generatedAtUtc,
     "",
-    "| Weapon | Status | GLB size | Triangles | Texture memory | Preview coverage |",
-    "|---|---|---:|---:|---:|---:|"
+    "| Weapon | Status | Classification | GLB size | Triangles | Texture memory | Preview coverage |",
+    "|---|---|---|---:|---:|---:|---:|"
   ];
   for (const report of reports) {
-    lines.push("| " + report.name + " | " + report.status + " | "
+    lines.push("| " + report.name + " | " + report.status + " | " + (report.classification ?? (report.status === "PENDING" ? "MISSING" : "—")) + " | "
       + (report.fileSizeBytes === undefined ? "—" : (report.fileSizeBytes / 1024 / 1024).toFixed(2) + " MiB")
       + " | " + (report.metrics?.triangleCount ?? "—")
       + " | " + (report.metrics?.textureMemoryMiB === undefined ? "—" : report.metrics.textureMemoryMiB + " MiB")
@@ -674,6 +697,7 @@ for (const spec of config.weapons) {
       file: spec.file,
       path: filePath,
       status: "PENDING",
+      classification: "MISSING",
       structuralPassed: false,
       generatedAtUtc,
       checks: [{ id: "asset-present", status: "PENDING", detail: "Expected production GLB is missing; no placeholder is substituted." }]
@@ -685,6 +709,7 @@ for (const spec of config.weapons) {
       file: spec.file,
       path: filePath,
       status: "FAILED",
+      classification: "MANIFEST_MISMATCH",
       structuralPassed: false,
       generatedAtUtc,
       checks: [{ id: "manifest-entry", status: "FAIL", detail: "GLB exists but no matching production manifest entry exists." }]
@@ -699,6 +724,7 @@ for (const spec of config.weapons) {
         file: spec.file,
         path: filePath,
         status: "FAILED",
+        classification: "INVALID",
         structuralPassed: false,
         generatedAtUtc,
         checks: [{ id: "audit-exception", status: "FAIL", detail: error instanceof Error ? error.message : String(error) }]
