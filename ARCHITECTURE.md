@@ -71,6 +71,20 @@ Recon Pulse sends exact, short-lived enemy coordinates only to the activating pl
 
 Current arena props, map dressing, seeded floor/wall relief textures, brushed-metal surfaces and practice targets are original project assets authored in `client/src/game/GameEngine.ts` and `client/src/game/IndustrialDressing.ts`. The five first-person weapon GLBs are original Blender assets loaded through `WeaponAssetLoader`. Remote players and offline bots use original red/blue rigged soldier GLBs through `CharacterAssets`, with a procedural fallback when a model is missing or fails to load. The character templates are cloned with `SkeletonUtils.clone()` and each instance owns its mixer/actions; model geometry/materials are shared until engine disposal. A GLTF smoke test checks independent skeletons/mixers across simultaneous player clones and verifies shared resources are not released until template disposal. Record every later GLB, texture, font, or sound in `ASSET_CREDITS.md` with its author, source, licence, and modifications. The Blender generators live at `tools/blender/generate_weapon_pack.py` and `tools/blender/generate_character_pack.py`; feature-branch CI re-imports and validates generated weapon and character GLBs before committing them.
 
+
+## Match replay
+
+Live FFA/TDM rooms record an authoritative replay stream through server/src/replay/ReplayRecorder.ts. ArenaRoom captures quantized player snapshots every six 60 Hz simulation ticks (10 samples/second) and flushes compact chunks to connected clients once per second. Combat events are timestamped on the same server tick: shots, reload/equip, damage, kills, deaths, respawns, joins/leaves, reconnects, and match completion. Snapshot frames also retain team scores and the match clock.
+
+The versioned shared format stores positions in centimetres and angles in milliradians, plus velocity, health, ammunition, weapon, team and connection/alive flags. It deliberately excludes meshes, materials, particles, audio buffers, and rendered frames. The client rebases recordings to the first chunk it receives, which makes a late joiner's local recording self-contained from their join point. IndexedDB stores each received chunk independently so ongoing matches do not rewrite the entire recording. The replay library validates imports, supports JSON export/import, and bounds recordings to 15 minutes and 32 players.
+
+client/src/game/ReplayPlayer.ts reconstructs positions and angles deterministically between snapshots, applies server-tick combat events during forward playback, and supports seek, pause, rewind, and 0.25×–4× speed. The Three.js adapter only applies reconstructed state to the existing arena scene; it does not serialize rendering data. First- and third-person perspectives share the same replay clock. Offline Training Range and Bot Skirmish do not use the Colyseus room recorder and are not included in this multiplayer replay stream.
+
+
+## Replay validation
+
+Run `npm test -- tests/replay.test.ts` for focused replay format, quantization, interpolation, seeking, timeline, and import-validation coverage. `npm run build` runs the repository typecheck and production server/client builds.
+
 ## Future expansion
 
 - Server-side aim plausibility checks, latency/clock telemetry, and production anti-cheat monitoring.
