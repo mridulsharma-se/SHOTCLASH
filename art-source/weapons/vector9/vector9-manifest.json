@@ -1,0 +1,3407 @@
+{
+  "asset": "SHOTCLASH VECTOR-9 SMG",
+  "authoredValidation": {
+    "animationDetails": [
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          34.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          36.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.26684999465942383,
+        1.3050000071525574,
+        0.8054999709129333
+      ],
+      "maximum": [
+        0.14174999296665192,
+        0.973800003528595,
+        0.5471999645233154
+      ],
+      "minimum": [
+        -0.1251000016927719,
+        -0.3312000036239624,
+        -0.2583000063896179
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 13,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 7,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_CHARGING_HANDLE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "materialCount": 9,
+    "materials": [
+      "SC VECTOR-9 / Anodized aluminium",
+      "SC VECTOR-9 / Dark brushed steel",
+      "SC VECTOR-9 / Dark rubber",
+      "SC VECTOR-9 / Graphite alloy",
+      "SC VECTOR-9 / Optic glass",
+      "SC VECTOR-9 / Reinforced polymer",
+      "SC VECTOR-9 / Signal orange",
+      "SC VECTOR-9 / Weapon markings",
+      "SC VECTOR-9 / amber reflex reticle"
+    ],
+    "meshObjects": 53,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 magazine identity",
+      "VECTOR-9 receiver identity",
+      "VECTOR-9 selector legend"
+    ],
+    "normals": [
+      {
+        "normals": 236,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 262,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 26,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 6,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 38,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 43,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 1370,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 226,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 80,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 362,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 20,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 917,
+        "object": "VECTOR-9 receiver identity"
+      },
+      {
+        "normals": 265,
+        "object": "VECTOR-9 selector legend"
+      },
+      {
+        "normals": 358,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 142,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 16,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 104,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 18,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 132,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 6,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 10,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 554,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 168,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 210,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 240,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 352,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 164,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 60,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 188,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 552,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 10,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 210,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 160,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 34,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 447,
+        "object": "VECTOR-9 magazine identity"
+      },
+      {
+        "normals": 36,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 6,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 70,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 60,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 10,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 38,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 22,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 10,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 308,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 90,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 288,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 132,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 38,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass"
+      },
+      {
+        "normals": 38,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.10799999535083771,
+        0.46799996495246887
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.9629999995231628,
+        0.2789999842643738
+      ]
+    },
+    "textures": {
+      "textureBytes": 327680,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "VECTOR-9 / molded polymer micrograin",
+          "payloadBytes": 72649,
+          "width": 256
+        },
+        {
+          "estimatedMemoryBytes": 65536,
+          "height": 128,
+          "name": "VECTOR-9 / pebbled grip rubber",
+          "payloadBytes": 18266,
+          "width": 128
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 528,
+        "faces": 236,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "vertices": 320
+      },
+      {
+        "edges": 584,
+        "faces": 262,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "vertices": 352
+      },
+      {
+        "edges": 56,
+        "faces": 26,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 32
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 8
+      },
+      {
+        "edges": 90,
+        "faces": 38,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 60
+      },
+      {
+        "edges": 99,
+        "faces": 43,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "vertices": 66
+      },
+      {
+        "edges": 3292,
+        "faces": 1370,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 2020
+      },
+      {
+        "edges": 528,
+        "faces": 226,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 320
+      },
+      {
+        "edges": 192,
+        "faces": 80,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "vertices": 128
+      },
+      {
+        "edges": 880,
+        "faces": 362,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "vertices": 576
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "vertices": 32
+      },
+      {
+        "edges": 1847,
+        "faces": 917,
+        "object": "VECTOR-9 receiver identity",
+        "vertices": 943
+      },
+      {
+        "edges": 537,
+        "faces": 265,
+        "object": "VECTOR-9 selector legend",
+        "vertices": 279
+      },
+      {
+        "edges": 888,
+        "faces": 358,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 552
+      },
+      {
+        "edges": 324,
+        "faces": 142,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 188
+      },
+      {
+        "edges": 36,
+        "faces": 16,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "vertices": 24
+      },
+      {
+        "edges": 244,
+        "faces": 104,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "vertices": 156
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 44
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "vertices": 32
+      },
+      {
+        "edges": 320,
+        "faces": 132,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 192
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "vertices": 8
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 16
+      },
+      {
+        "edges": 1368,
+        "faces": 554,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 912
+      },
+      {
+        "edges": 402,
+        "faces": 168,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 268
+      },
+      {
+        "edges": 504,
+        "faces": 210,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "vertices": 336
+      },
+      {
+        "edges": 576,
+        "faces": 240,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "vertices": 384
+      },
+      {
+        "edges": 984,
+        "faces": 352,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 656
+      },
+      {
+        "edges": 400,
+        "faces": 164,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 240
+      },
+      {
+        "edges": 144,
+        "faces": 60,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 440,
+        "faces": 188,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "vertices": 256
+      },
+      {
+        "edges": 1320,
+        "faces": 552,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 800
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 16
+      },
+      {
+        "edges": 504,
+        "faces": 210,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "vertices": 336
+      },
+      {
+        "edges": 384,
+        "faces": 160,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "vertices": 256
+      },
+      {
+        "edges": 72,
+        "faces": 34,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 40
+      },
+      {
+        "edges": 900,
+        "faces": 447,
+        "object": "VECTOR-9 magazine identity",
+        "vertices": 459
+      },
+      {
+        "edges": 96,
+        "faces": 36,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 64
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 8
+      },
+      {
+        "edges": 168,
+        "faces": 70,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "vertices": 112
+      },
+      {
+        "edges": 144,
+        "faces": 60,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 96
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 84,
+        "faces": 38,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 60,
+        "faces": 22,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 40
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "vertices": 16
+      },
+      {
+        "edges": 624,
+        "faces": 308,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 320
+      },
+      {
+        "edges": 228,
+        "faces": 90,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 144
+      },
+      {
+        "edges": 576,
+        "faces": 288,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "vertices": 288
+      },
+      {
+        "edges": 304,
+        "faces": 132,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "vertices": 192
+      },
+      {
+        "edges": 108,
+        "faces": 38,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "vertices": 72
+      },
+      {
+        "edges": 96,
+        "faces": 38,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "vertices": 64
+      }
+    ],
+    "triangles": 22533,
+    "uvs": [
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1056
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1168
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 112
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 198
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 6584
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1056
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1760
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "VECTOR-9 receiver identity",
+        "uvLayers": 1,
+        "uvLoops": 2751
+      },
+      {
+        "object": "VECTOR-9 selector legend",
+        "uvLayers": 1,
+        "uvLoops": 795
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1776
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 648
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 72
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 488
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 640
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2736
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 804
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1008
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1968
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 800
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 880
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2640
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1008
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 768
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "VECTOR-9 magazine identity",
+        "uvLayers": 1,
+        "uvLoops": 1341
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 120
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1248
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 456
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 608
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 216
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "uvLayers": 1,
+        "uvLoops": 192
+      }
+    ]
+  },
+  "authoringRootScale": 0.9,
+  "blenderVersion": "5.3.1",
+  "cleanReimportValidation": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 11,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 10,
+        "frameRange": [
+          1.0,
+          34.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 11,
+        "frameRange": [
+          1.0,
+          36.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.26684999465942383,
+        1.3050000071525574,
+        0.8054999709129333
+      ],
+      "maximum": [
+        0.14174999296665192,
+        0.973800003528595,
+        0.5471999645233154
+      ],
+      "minimum": [
+        -0.1251000016927719,
+        -0.3312000036239624,
+        -0.2583000063896179
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 13,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 7,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_CHARGING_HANDLE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 1587296,
+      "bytes": 1644704,
+      "file": "shotclash_smg.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_CHARGING_HANDLE",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_OPTIC",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SAFETY",
+        "SC_STOCK",
+        "SC_TRIGGER",
+        "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 magazine identity",
+        "VECTOR-9 receiver identity",
+        "VECTOR-9 selector legend"
+      ],
+      "nodeCount": 68,
+      "sha256": "7e10f0d30dbe68555d94696c57e4567f45755b4968115afc7a978758957ecffe"
+    },
+    "materialCount": 9,
+    "materials": [
+      "SC VECTOR-9 / Anodized aluminium.001",
+      "SC VECTOR-9 / Dark brushed steel.001",
+      "SC VECTOR-9 / Dark rubber.001",
+      "SC VECTOR-9 / Graphite alloy.001",
+      "SC VECTOR-9 / Optic glass.001",
+      "SC VECTOR-9 / Reinforced polymer.001",
+      "SC VECTOR-9 / Signal orange.001",
+      "SC VECTOR-9 / Weapon markings.001",
+      "SC VECTOR-9 / amber reflex reticle.001"
+    ],
+    "meshObjects": 53,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 magazine identity",
+      "VECTOR-9 receiver identity",
+      "VECTOR-9 selector legend"
+    ],
+    "normals": [
+      {
+        "normals": 1264,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 472,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 168,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 504,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 120,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 12,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 196,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 168,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 1628,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 468,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 588,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 672,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 1096,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 108,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 204,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 1536,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 588,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 448,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 447,
+        "object": "VECTOR-9 magazine identity"
+      },
+      {
+        "normals": 116,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle"
+      },
+      {
+        "normals": 632,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 276,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 576,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 344,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 140,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass"
+      },
+      {
+        "normals": 3844,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 604,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 224,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 1036,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 56,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 108,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 744,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 856,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 584,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 644,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 60,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 917,
+        "object": "VECTOR-9 receiver identity"
+      },
+      {
+        "normals": 265,
+        "object": "VECTOR-9 selector legend"
+      },
+      {
+        "normals": 76,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 1060,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 364,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 40,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 280,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 60,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 92,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.10799999535083771,
+        0.46799996495246887
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.9629999995231628,
+        0.2789999842643738
+      ]
+    },
+    "reimported": true,
+    "textures": {
+      "textureBytes": 327680,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "VECTOR-9 / molded polymer micrograin.001",
+          "payloadBytes": 73350,
+          "width": 256
+        },
+        {
+          "estimatedMemoryBytes": 65536,
+          "height": 128,
+          "name": "VECTOR-9 / pebbled grip rubber.001",
+          "payloadBytes": 18106,
+          "width": 128
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 2880,
+        "faces": 1264,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 1968
+      },
+      {
+        "edges": 1108,
+        "faces": 472,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 800
+      },
+      {
+        "edges": 396,
+        "faces": 168,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "vertices": 288
+      },
+      {
+        "edges": 1196,
+        "faces": 504,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "vertices": 880
+      },
+      {
+        "edges": 276,
+        "faces": 120,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 24
+      },
+      {
+        "edges": 462,
+        "faces": 196,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "vertices": 336
+      },
+      {
+        "edges": 396,
+        "faces": 168,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 288
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 3810,
+        "faces": 1628,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 2736
+      },
+      {
+        "edges": 1104,
+        "faces": 468,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 804
+      },
+      {
+        "edges": 1386,
+        "faces": 588,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "vertices": 1008
+      },
+      {
+        "edges": 1584,
+        "faces": 672,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1152
+      },
+      {
+        "edges": 2682,
+        "faces": 1096,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 2075
+      },
+      {
+        "edges": 270,
+        "faces": 108,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "vertices": 209
+      },
+      {
+        "edges": 505,
+        "faces": 204,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 391
+      },
+      {
+        "edges": 3624,
+        "faces": 1536,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 2640
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 1386,
+        "faces": 588,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "vertices": 1008
+      },
+      {
+        "edges": 1056,
+        "faces": 448,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "vertices": 768
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 900,
+        "faces": 447,
+        "object": "VECTOR-9 magazine identity",
+        "vertices": 459
+      },
+      {
+        "edges": 270,
+        "faces": 116,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "vertices": 192
+      },
+      {
+        "edges": 1428,
+        "faces": 632,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 960
+      },
+      {
+        "edges": 642,
+        "faces": 276,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 456
+      },
+      {
+        "edges": 1296,
+        "faces": 576,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "vertices": 864
+      },
+      {
+        "edges": 804,
+        "faces": 344,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "vertices": 576
+      },
+      {
+        "edges": 318,
+        "faces": 140,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "vertices": 216
+      },
+      {
+        "edges": 9058,
+        "faces": 3844,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 6584
+      },
+      {
+        "edges": 1434,
+        "faces": 604,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 1056
+      },
+      {
+        "edges": 528,
+        "faces": 224,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 2434,
+        "faces": 1036,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1760
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "vertices": 96
+      },
+      {
+        "edges": 270,
+        "faces": 108,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 209
+      },
+      {
+        "edges": 1846,
+        "faces": 744,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 1417
+      },
+      {
+        "edges": 2122,
+        "faces": 856,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1622
+      },
+      {
+        "edges": 1404,
+        "faces": 584,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "vertices": 1056
+      },
+      {
+        "edges": 1550,
+        "faces": 644,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1168
+      },
+      {
+        "edges": 146,
+        "faces": 60,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 112
+      },
+      {
+        "edges": 1847,
+        "faces": 917,
+        "object": "VECTOR-9 receiver identity",
+        "vertices": 943
+      },
+      {
+        "edges": 537,
+        "faces": 265,
+        "object": "VECTOR-9 selector legend",
+        "vertices": 279
+      },
+      {
+        "edges": 174,
+        "faces": 76,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 120
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "vertices": 48
+      },
+      {
+        "edges": 2478,
+        "faces": 1060,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 1776
+      },
+      {
+        "edges": 870,
+        "faces": 364,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 648
+      },
+      {
+        "edges": 96,
+        "faces": 40,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "vertices": 72
+      },
+      {
+        "edges": 664,
+        "faces": 280,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "vertices": 488
+      },
+      {
+        "edges": 180,
+        "faces": 76,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 132
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "vertices": 96
+      },
+      {
+        "edges": 222,
+        "faces": 92,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 168
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 25005,
+    "uvs": [
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3792
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1416
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 504
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1512
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 360
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 588
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 504
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4884
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1404
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1764
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2016
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3288
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 324
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 612
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4608
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1764
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1344
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VECTOR-9 magazine identity",
+        "uvLayers": 1,
+        "uvLoops": 1341
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "uvLayers": 1,
+        "uvLoops": 348
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1896
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 828
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1728
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1032
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 11532
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1812
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 672
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 3108
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 324
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2232
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2568
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1752
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1932
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "VECTOR-9 receiver identity",
+        "uvLayers": 1,
+        "uvLoops": 2751
+      },
+      {
+        "object": "VECTOR-9 selector legend",
+        "uvLayers": 1,
+        "uvLoops": 795
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3180
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1092
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 120
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 840
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "coordinateSystem": {
+    "authoring": "Blender Z-up, metres, muzzle +Y",
+    "glb": "glTF Y-up, muzzle -Z",
+    "origin": "SC_GRIP at SC_ROOT local origin"
+  },
+  "designNotes": [
+    "Original compact monolithic clamshell receiver with swept rear shoulder and side ejection port.",
+    "Short vented forward shroud, compact barrel and restrained multi-stage muzzle sleeve.",
+    "Curved detachable magazine, side-folding skeletal stock and micro reflex sight.",
+    "Independent magazine, bolt, charging handle, trigger and safety pivots.",
+    "Shared SHOTCLASH PBR palette with packed polymer and rubber roughness maps."
+  ],
+  "file": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 11,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 10,
+        "frameRange": [
+          1.0,
+          34.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 11,
+        "frameRange": [
+          1.0,
+          36.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.26684999465942383,
+        1.3050000071525574,
+        0.8054999709129333
+      ],
+      "maximum": [
+        0.14174999296665192,
+        0.973800003528595,
+        0.5471999645233154
+      ],
+      "minimum": [
+        -0.1251000016927719,
+        -0.3312000036239624,
+        -0.2583000063896179
+      ]
+    },
+    "bytes": 1644704,
+    "components": [
+      {
+        "meshDescendants": 13,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 7,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_CHARGING_HANDLE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "file": "shotclash_smg.glb",
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 1587296,
+      "bytes": 1644704,
+      "file": "shotclash_smg.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_CHARGING_HANDLE",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_OPTIC",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SAFETY",
+        "SC_STOCK",
+        "SC_TRIGGER",
+        "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "VECTOR-9 magazine identity",
+        "VECTOR-9 receiver identity",
+        "VECTOR-9 selector legend"
+      ],
+      "nodeCount": 68,
+      "sha256": "7e10f0d30dbe68555d94696c57e4567f45755b4968115afc7a978758957ecffe"
+    },
+    "materialCount": 9,
+    "materials": [
+      "SC VECTOR-9 / Anodized aluminium.001",
+      "SC VECTOR-9 / Dark brushed steel.001",
+      "SC VECTOR-9 / Dark rubber.001",
+      "SC VECTOR-9 / Graphite alloy.001",
+      "SC VECTOR-9 / Optic glass.001",
+      "SC VECTOR-9 / Reinforced polymer.001",
+      "SC VECTOR-9 / Signal orange.001",
+      "SC VECTOR-9 / Weapon markings.001",
+      "SC VECTOR-9 / amber reflex reticle.001"
+    ],
+    "meshObjects": 53,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 magazine identity",
+      "VECTOR-9 receiver identity",
+      "VECTOR-9 selector legend"
+    ],
+    "normals": [
+      {
+        "normals": 1264,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 472,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 168,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 504,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 120,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 12,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 196,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 168,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 1628,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 468,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 588,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 672,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 1096,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 108,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 204,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 1536,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 588,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 448,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 447,
+        "object": "VECTOR-9 magazine identity"
+      },
+      {
+        "normals": 116,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle"
+      },
+      {
+        "normals": 632,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 276,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 576,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 344,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 140,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass"
+      },
+      {
+        "normals": 3844,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 604,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 224,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 1036,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 56,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 108,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 744,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 856,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 584,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 644,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 60,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 917,
+        "object": "VECTOR-9 receiver identity"
+      },
+      {
+        "normals": 265,
+        "object": "VECTOR-9 selector legend"
+      },
+      {
+        "normals": 76,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 1060,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium"
+      },
+      {
+        "normals": 364,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 40,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber"
+      },
+      {
+        "normals": 280,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer"
+      },
+      {
+        "normals": 60,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange"
+      },
+      {
+        "normals": 92,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.10799999535083771,
+        0.46799996495246887
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.9629999995231628,
+        0.2789999842643738
+      ]
+    },
+    "reimported": true,
+    "sha256": "7e10f0d30dbe68555d94696c57e4567f45755b4968115afc7a978758957ecffe",
+    "textures": {
+      "textureBytes": 327680,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "VECTOR-9 / molded polymer micrograin.001",
+          "payloadBytes": 73350,
+          "width": 256
+        },
+        {
+          "estimatedMemoryBytes": 65536,
+          "height": 128,
+          "name": "VECTOR-9 / pebbled grip rubber.001",
+          "payloadBytes": 18106,
+          "width": 128
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 2880,
+        "faces": 1264,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 1968
+      },
+      {
+        "edges": 1108,
+        "faces": 472,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 800
+      },
+      {
+        "edges": 396,
+        "faces": 168,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "vertices": 288
+      },
+      {
+        "edges": 1196,
+        "faces": 504,
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "vertices": 880
+      },
+      {
+        "edges": 276,
+        "faces": 120,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 24
+      },
+      {
+        "edges": 462,
+        "faces": 196,
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "vertices": 336
+      },
+      {
+        "edges": 396,
+        "faces": 168,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 288
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 3810,
+        "faces": 1628,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 2736
+      },
+      {
+        "edges": 1104,
+        "faces": 468,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 804
+      },
+      {
+        "edges": 1386,
+        "faces": 588,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "vertices": 1008
+      },
+      {
+        "edges": 1584,
+        "faces": 672,
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1152
+      },
+      {
+        "edges": 2682,
+        "faces": 1096,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 2075
+      },
+      {
+        "edges": 270,
+        "faces": 108,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "vertices": 209
+      },
+      {
+        "edges": 505,
+        "faces": 204,
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 391
+      },
+      {
+        "edges": 3624,
+        "faces": 1536,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 2640
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 1386,
+        "faces": 588,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "vertices": 1008
+      },
+      {
+        "edges": 1056,
+        "faces": 448,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "vertices": 768
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 900,
+        "faces": 447,
+        "object": "VECTOR-9 magazine identity",
+        "vertices": 459
+      },
+      {
+        "edges": 270,
+        "faces": 116,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "vertices": 192
+      },
+      {
+        "edges": 1428,
+        "faces": 632,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 960
+      },
+      {
+        "edges": 642,
+        "faces": 276,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 456
+      },
+      {
+        "edges": 1296,
+        "faces": 576,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "vertices": 864
+      },
+      {
+        "edges": 804,
+        "faces": 344,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "vertices": 576
+      },
+      {
+        "edges": 318,
+        "faces": 140,
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "vertices": 216
+      },
+      {
+        "edges": 9058,
+        "faces": 3844,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 6584
+      },
+      {
+        "edges": 1434,
+        "faces": 604,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 1056
+      },
+      {
+        "edges": 528,
+        "faces": 224,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 2434,
+        "faces": 1036,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1760
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "vertices": 96
+      },
+      {
+        "edges": 270,
+        "faces": 108,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 209
+      },
+      {
+        "edges": 1846,
+        "faces": 744,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 1417
+      },
+      {
+        "edges": 2122,
+        "faces": 856,
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1622
+      },
+      {
+        "edges": 1404,
+        "faces": 584,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "vertices": 1056
+      },
+      {
+        "edges": 1550,
+        "faces": 644,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "vertices": 1168
+      },
+      {
+        "edges": 146,
+        "faces": 60,
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 112
+      },
+      {
+        "edges": 1847,
+        "faces": 917,
+        "object": "VECTOR-9 receiver identity",
+        "vertices": 943
+      },
+      {
+        "edges": 537,
+        "faces": 265,
+        "object": "VECTOR-9 selector legend",
+        "vertices": 279
+      },
+      {
+        "edges": 174,
+        "faces": 76,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 120
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "vertices": 48
+      },
+      {
+        "edges": 2478,
+        "faces": 1060,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "vertices": 1776
+      },
+      {
+        "edges": 870,
+        "faces": 364,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 648
+      },
+      {
+        "edges": 96,
+        "faces": 40,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "vertices": 72
+      },
+      {
+        "edges": 664,
+        "faces": 280,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "vertices": 488
+      },
+      {
+        "edges": 180,
+        "faces": 76,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "vertices": 132
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "vertices": 96
+      },
+      {
+        "edges": 222,
+        "faces": 92,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "vertices": 168
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 25005,
+    "uvs": [
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3792
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1416
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 504
+      },
+      {
+        "object": "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1512
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 360
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 588
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 504
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4884
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1404
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1764
+      },
+      {
+        "object": "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2016
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3288
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 324
+      },
+      {
+        "object": "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 612
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4608
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1764
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1344
+      },
+      {
+        "object": "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VECTOR-9 magazine identity",
+        "uvLayers": 1,
+        "uvLoops": 1341
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+        "uvLayers": 1,
+        "uvLoops": 348
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1896
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 828
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1728
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1032
+      },
+      {
+        "object": "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 11532
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1812
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 672
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 3108
+      },
+      {
+        "object": "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 324
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2232
+      },
+      {
+        "object": "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2568
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1752
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1932
+      },
+      {
+        "object": "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "VECTOR-9 receiver identity",
+        "uvLayers": 1,
+        "uvLoops": 2751
+      },
+      {
+        "object": "VECTOR-9 selector legend",
+        "uvLayers": 1,
+        "uvLoops": 795
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3180
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1092
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 120
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 840
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "generator": "tools/blender/weapons/generate_vector9.py",
+  "glbIntegrity": {
+    "animationNames": [
+      "SC_Fire",
+      "SC_Idle",
+      "SC_Inspect",
+      "SC_Reload"
+    ],
+    "binaryChunkBytes": 1587296,
+    "bytes": 1644704,
+    "file": "shotclash_smg.glb",
+    "gltfVersion": "2.0",
+    "namedNodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / ambidextrous safety selector / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact barrel and muzzle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / compact side-folding stock / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / curved detachable magazine / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / curved trigger / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / forward shroud details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / independent bolt carrier / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / Optic glass",
+      "VECTOR-9 / micro reflex optic / SC VECTOR-9 / amber reflex reticle",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / monolithic receiver details / SC VECTOR-9 / Signal orange",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Anodized aluminium",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / receiver bodywork / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / side charging handle / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Dark rubber",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / swept pistol grip / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Dark brushed steel",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Graphite alloy",
+      "VECTOR-9 / vented shroud shell / SC VECTOR-9 / Reinforced polymer",
+      "VECTOR-9 magazine identity",
+      "VECTOR-9 receiver identity",
+      "VECTOR-9 selector legend"
+    ],
+    "nodeCount": 68,
+    "sha256": "7e10f0d30dbe68555d94696c57e4567f45755b4968115afc7a978758957ecffe"
+  },
+  "mergedAnimationTracks": {
+    "SC_Fire": {
+      "channels": 3,
+      "sourceTracks": 3
+    },
+    "SC_Idle": {
+      "channels": 2,
+      "sourceTracks": 1
+    },
+    "SC_Inspect": {
+      "channels": 3,
+      "sourceTracks": 3
+    },
+    "SC_Reload": {
+      "channels": 3,
+      "sourceTracks": 2
+    }
+  },
+  "previewFiles": {
+    "first-person": "art-source/weapons/vector9/previews/shotclash_vector9_first-person.png",
+    "front": "art-source/weapons/vector9/previews/shotclash_vector9_front.png",
+    "material-closeup": "art-source/weapons/vector9/previews/shotclash_vector9_material-closeup.png",
+    "side": "art-source/weapons/vector9/previews/shotclash_vector9_side.png",
+    "three-quarter": "art-source/weapons/vector9/previews/shotclash_vector9_three-quarter.png",
+    "top": "art-source/weapons/vector9/previews/shotclash_vector9_top.png"
+  },
+  "reviewWarnings": [],
+  "schemaVersion": 1
+}
