@@ -12,11 +12,24 @@
 
 ## Client integration
 
+A reusable React browser is provided at `client/src/components/ServerBrowser.tsx`. Render it from the menu and pass the existing matchmaking service plus the same room-attachment callback used by the game boot flow:
+
+```tsx
+<ServerBrowser
+  matchmaking={matchmaking}
+  playerName={nickname}
+  onJoined={(room) => attachRoomAndStartGame(room)}
+/>
+```
+
+The existing DEPLOY NOW path in `App.tsx` now uses `quickMatch()` rather than `joinOrCreate()`. The existing private create, private invite join, and party reservation branches remain unchanged.
+
 Create one service alongside the existing Colyseus client instance:
 
 \`\`\`ts
 import { Client } from "@colyseus/sdk";
 import { MatchmakingService } from "./network/MatchmakingService.js";
+import { ServerBrowser } from "./components/ServerBrowser.js";
 
 const client = new Client(SERVER_URL);
 const matchmaking = new MatchmakingService(client);
