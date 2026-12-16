@@ -173,8 +173,158 @@ Run the isolated Blender smoke test without touching the production weapon pack:
 
 ```bash
 blender --background --factory-startup \
-  --python tools/blender/validate_weapon_pipeline.py -- \
+  --python tools/blender/tests/weapon_pipeline_smoke.py -- \
   --output /tmp/shotclash-weapon-pipeline-smoke
 ```
 
 It builds a disposable fixture, validates UVs/topology/markers/animations, exports and re-imports a GLB, writes a manifest, saves an editable `.blend`, and renders all four inspection angles.
+
+
+## Shared weapon toolkit (Blender 4.2.23 LTS and 5.3.1)
+
+The weapon toolkit is split into four importable modules. weapon_pipeline.py
+remains the backwards-compatible facade used by the original five-weapon
+generator; implementations are kept in focused validation and rendering
+modules to avoid circular imports.
+
+| Module | Responsibility |
+|---|---|
+| tools/blender/weapon_pipeline.py | Backwards-compatible exports, bevel/normal helpers, UV generation, GLB export, source saving and deterministic manifests |
+| tools/blender/weapon_materials.py | Shared PBR presets and texture assignment helpers |
+| tools/blender/weapon_validation.py | GLB parsing, hierarchy/marker/animation checks, topology, UVs, normals, materials, textures, bounds, budgets, re-import, legacy diagnostics and SHA-256 |
+| tools/blender/weapon_render.py | Neutral studio scene, consistent lighting/cameras, four inspection views, material close-up and first-person preview |
+
+Supported and CI-tested Blender versions are **4.2.23 LTS** and **5.3.1**.
+The scripts use Blender's bundled glTF 2.0 importer/exporter. Run Blender in
+background mode from the repository root; do not use system Python to import
+modules that require bpy.
+
+### Import shared modules
+
+~~~python
+import sys
+from pathlib import Path
+
+BLENDER_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BLENDER_DIR))
+
+from weapon_pipeline import (
+    add_bevel, add_weighted_normals, ensure_uv_map,
+    export_glb, reimport_and_validate, save_editable_source,
+    write_manifest, validate_weapon_scene,
+)
+from weapon_materials import build_weapon_materials, make_pbr_material, attach_pbr_texture
+from weapon_validation import (
+    validate_glb_integrity, validate_attachment_nodes,
+    validate_component_hierarchy, validate_animation_clips,
+    diagnose_legacy_glb, write_validation_report,
+)
+from weapon_render import render_inspection_views, render_all_previews
+~~~
+
+### Authoring workflow
+
+1. Start from an empty scene and create a top-level Empty named **SC_ROOT**.
+2. Create required marker Empties **SC_MUZZLE**, **SC_ADS**, **SC_EJECT**
+   and **SC_GRIP** as direct children of SC_ROOT. Keep the local translation
+   of SC_GRIP at zero. Place the muzzle in Blender +Y and ADS on the sightline.
+3. Create static meshes as separate objects parented to the root. Create each
+   moving subassembly as a named Empty pivot (for example SC_MAGAZINE or
+   SC_BOLT) with its mesh children parented beneath that pivot. Never join
+   animated geometry into the receiver mesh.
+4. Use build_weapon_materials(); assign a shared material to every mesh.
+   Use attach_pbr_texture(material, image, channel) for external image maps.
+5. Apply add_bevel() and add_weighted_normals() to suitable hard-surface
+   meshes, then call ensure_uv_map() before validation.
+6. Create real keyframed Blender Actions named SC_Idle, SC_Fire, SC_Reload
+   and SC_Inspect. Put each action in an NLA track/strip with the exact same
+   clip name. Animate the relevant component pivots, not a joined weapon mesh.
+7. Call validate_weapon_scene(root), save the editable .blend, export with
+   export_glb(root, path), then call reimport_and_validate(path). The re-import
+   helper clears scene objects and stale Actions before loading the GLB, so an
+   old in-memory Action cannot make a broken export pass.
+8. Write the returned report and SHA-256 into a manifest. Use
+   render_inspection_views() for the four contract angles or render_all_previews()
+   for those views plus material and first-person studies.
+
+### Copyable example generator
+
+tools/blender/examples/weapon_template.py is a complete minimal starter. It
+creates markers, separate magazine/bolt pivots, shared PBR materials, UVs,
+real animation Actions, a GLB, a clean re-import report, an editable source,
+a deterministic manifest and six preview images.
+
+~~~bash
+blender --background --factory-startup \
+  --python tools/blender/examples/weapon_template.py -- \
+  --output /tmp/shotclash-template-weapon
+~~~
+
+Use it as a reference for new weapon generators; replace only its fixture
+geometry and animation choreography. Do not copy/paste the shared validators,
+material constructors or studio renderer into individual generators.
+
+### Foundation smoke test
+
+The isolated smoke test imports all four modules inside Blender, builds a
+separate-component fixture, assigns shared materials and packed base-color/normal
+PBR maps, creates actual animation channels, exports and clean-scene re-imports
+the GLB, validates the contract and texture budgets, renders six preview views,
+verifies its SHA-256 manifest, and proves a deliberately legacy single-mesh GLB
+is diagnosed as legacy rather than silently approved. It writes only
+to the requested temporary output directory.
+
+~~~bash
+blender --background --factory-startup \
+  --python tools/blender/tests/weapon_pipeline_smoke.py -- \
+  --output /tmp/shotclash-weapon-pipeline-smoke
+~~~
+
+Expected outputs include weapon_pipeline_fixture.glb,
+weapon_pipeline_fixture.blend, manifest.json, validation-report.json and
+the previews/ directory.
+
+### Legacy asset handling
+
+Existing production GLBs are not auto-migrated or overwritten. Use
+diagnose_legacy_glb(path) to receive a structured classification and warnings
+for missing SC_ROOT, markers, separate component pivots, animations, or
+advisory triangle targets. A valid legacy GLB is reported as **legacy**, not
+as fully compliant. Corrupt GLBs are reported as **invalid**. The diagnostic
+is read-only with respect to the source file. Texture budgets are scoped to
+images referenced by the weapon's assigned material nodes, so orphan Blender
+image datablocks retained from earlier imports cannot inflate a later asset's
+budget report.
+
+The default hard triangle ceiling is 45,000, allowing future detailed hero
+rifles. Class guidance (rifle 30–45k, SMG 25–40k, shotgun 25–40k, pistol
+18–28k) is advisory only. A lower count is a review note, never a reason to
+add meaningless geometry. The original pack generator retains its own
+18,000-triangle ceiling for compatibility with the current shipped assets.
+The default GLB budget remains 8 MiB; texture dimensions are capped at 4,096 px,
+with per-image and aggregate memory budgets.
+
+### CI validation
+
+The weapon-pipeline-compatibility GitHub Actions job runs the same smoke
+test under both official Blender versions (4.2.23 and 5.3.1). It prints the
+actual Blender version, imports the four modules, runs export/re-import and
+all preview renders, then uploads each version's report and preview images.
+The job runs on weapon-toolkit branches and pull requests. The general CI job
+continues to run TypeScript checks, tests and the production build.
+
+Do not use the legacy production generator to validate this foundation: it
+writes the five production assets. The isolated smoke test and template
+generator are safe for development and CI.
+
+
+### Existing generator compatibility fix
+
+The legacy generate_weapon_pack.py generator received one narrowly scoped
+compatibility change: its export path now calls the shared export_glb() helper,
+which explicitly enables animation and NLA export on both supported Blender
+versions. Its validation path now calls reimport_and_validate(), which clears
+stale in-memory Actions before checking the exported GLB. Geometry builders,
+material assignments, production output paths, per-weapon budgets and existing
+asset overwrite protections are unchanged. The generator remains importable
+and continues to use the original facade helpers.
