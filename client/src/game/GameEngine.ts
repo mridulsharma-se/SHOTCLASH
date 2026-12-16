@@ -417,12 +417,18 @@ export class GameEngine {
   setPaused(paused: boolean): void {
     if (this.disposed) return;
     if (!paused) {
-      if (this.paused) { this.paused = false; this.resetFrameTiming(); this.onPauseChange?.(false); }
+      if (this.paused && this.focused && !this.contextLost && !document.hidden) {
+        this.paused = false;
+        this.resetFrameTiming();
+        this.onPauseChange?.(false);
+      }
       return;
     }
-    if (this.paused) return;
+    const pauseChanged = !this.paused;
     this.paused = true;
-    this.onPauseChange?.(true);
+    if (pauseChanged) this.onPauseChange?.(true);
+    // Run cleanup even when already paused: blur, visibility and pointer-lock
+    // events can arrive in different orders across browsers.
     this.keys.clear();
     this.mouseFiring = this.mouseAiming = false;
     this.gamepadFiring = this.gamepadAiming = this.gamepadJump = false;
@@ -2295,13 +2301,19 @@ export class GameEngine {
   private handleWebGLContextRestored = (): void => {
     if (this.disposed || !this.contextLost) return;
     try {
-      try { this.renderer?.dispose(); } catch { /* Lost contexts may reject disposal. */ }
-      this.renderer = undefined as unknown as THREE.WebGLRenderer; this.contextLost = false;
-      this.setupRenderer(); this.resetFrameTiming();
+      // Three.js owns the WebGLRenderer's context-restoration lifecycle. Keep
+      // that renderer (and its scene resources) instead of constructing a
+      // second renderer against the same canvas/context.
+      if (!this.renderer) throw new Error("The original WebGL renderer is unavailable.");
+      this.contextLost = false;
+      this.renderer.resetState();
+      this.applyGraphicsSettings();
+      this.resetFrameTiming();
       this.reportRuntimeStatus({ kind: "info", message: "Graphics restored. Your match is preserved; press Resume to continue." });
       this.startAnimationLoop();
     } catch (error) {
       this.contextLost = true;
+      this.stopAnimationLoop();
       this.reportRuntimeStatus({ kind: "error", message: "Graphics recovery failed. Reload SHOTCLASH to try again. " + (error instanceof Error ? error.message : "") });
     }
   };
