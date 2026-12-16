@@ -291,7 +291,10 @@ diagnose_legacy_glb(path) to receive a structured classification and warnings
 for missing SC_ROOT, markers, separate component pivots, animations, or
 advisory triangle targets. A valid legacy GLB is reported as **legacy**, not
 as fully compliant. Corrupt GLBs are reported as **invalid**. The diagnostic
-is read-only with respect to the source file.
+is read-only with respect to the source file. Texture budgets are scoped to
+images referenced by the weapon's assigned material nodes, so orphan Blender
+image datablocks retained from earlier imports cannot inflate a later asset's
+budget report.
 
 The default hard triangle ceiling is 45,000, allowing future detailed hero
 rifles. Class guidance (rifle 30–45k, SMG 25–40k, shotgun 25–40k, pistol

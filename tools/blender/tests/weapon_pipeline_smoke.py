@@ -172,6 +172,11 @@ def main():
     glb_path = output / "weapon_pipeline_fixture.glb"
     export_glb(root, glb_path)
     imported = reimport_and_validate(glb_path)
+    if imported["textures"]["textureCount"] != texture_report["textureCount"]:
+        raise RuntimeError(
+            "Clean re-import texture validation counted stale/unreferenced Blender images: "
+            f"authored={texture_report['textureCount']} imported={imported['textures']['textureCount']}"
+        )
 
     previews = render_all_previews(output / "previews", "weapon_pipeline_fixture",
                                    target=(0.0, 0.35, 0.20), scale=2.0, resolution=(800, 533))

@@ -200,11 +200,31 @@ def validate_materials(mesh_objects=None, require_principled: bool = True) -> di
     return {"materialCount": len(material_names), "materials": sorted(material_names)}
 
 
-def validate_texture_budgets(budgets: dict | None = None) -> dict:
+def validate_texture_budgets(budgets: dict | None = None, mesh_objects=None) -> dict:
+    """Validate images used by this weapon, not orphan images left by prior imports.
+
+    ``mesh_objects=None`` retains the historical all-scene behavior for callers
+    that use this helper directly. ``validate_weapon_scene`` passes its mesh set
+    so repeated clean-scene imports cannot double-count stale Blender image data.
+    """
     limits = _limits(budgets)
+    if mesh_objects is None:
+        images_to_check = list(bpy.data.images)
+    else:
+        referenced_images = {}
+        for obj in mesh_objects:
+            for slot in obj.material_slots:
+                material = slot.material
+                if material is None or not material.use_nodes or material.node_tree is None:
+                    continue
+                for node in material.node_tree.nodes:
+                    image = getattr(node, "image", None)
+                    if image is not None:
+                        referenced_images[image.as_pointer()] = image
+        images_to_check = list(referenced_images.values())
     images = []
     total_bytes = 0
-    for image in bpy.data.images:
+    for image in images_to_check:
         if image.source not in {"FILE", "GENERATED", "TILED"}:
             continue
         width, height = (int(image.size[0]), int(image.size[1]))
@@ -442,7 +462,9 @@ def validate_weapon_scene(root, budgets: dict | None = None,
     uvs = [validate_uvs(obj) for obj in meshes]
     normals = [validate_normals(obj) for obj in meshes]
     materials = validate_materials(meshes)
-    textures = validate_texture_budgets(limits)
+    # Scope image budgets to textures referenced by this weapon's mesh materials.
+    # Blender retains orphan image datablocks after object deletion/re-import.
+    textures = validate_texture_budgets(limits, mesh_objects=meshes)
     triangles = sum(max(0, len(poly.vertices) - 2) for obj in meshes for poly in obj.data.polygons)
     if triangles < 1 or triangles > limits["triangles"]:
         raise RuntimeError(f"Triangle budget exceeded: {triangles}/{limits['triangles']}")

@@ -56,6 +56,8 @@ describe("SHOTCLASH Blender weapon pipeline contract", () => {
       expect(validation).toContain(`def ${fn}`);
     }
     expect(validation).toContain("clear_scene_for_import");
+    expect(validation).toContain("mesh_objects=meshes");
+    expect(validation).toContain("orphan images left by prior imports");
     expect(validation).toContain("legacy");
     expect(validation).toContain("pipeline-compliant");
     expect(validation).toContain("invalid");
