@@ -1,0 +1,2815 @@
+{
+  "asset": "SHOTCLASH SIDEKICK PISTOL",
+  "authoredValidation": {
+    "animationDetails": [
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          7.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          30.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.05939999967813492,
+        0.2607574462890625,
+        0.19462500512599945
+      ],
+      "maximum": [
+        0.02969999983906746,
+        0.1712000072002411,
+        0.09600000083446503
+      ],
+      "minimum": [
+        -0.02969999983906746,
+        -0.08955743908882141,
+        -0.09862500429153442
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 8,
+        "name": "SC_SLIDE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      }
+    ],
+    "materialCount": 8,
+    "materials": [
+      "SC SIDEKICK / Anodized aluminium",
+      "SC SIDEKICK / Coated metal",
+      "SC SIDEKICK / Dark brushed steel",
+      "SC SIDEKICK / Dark rubber",
+      "SC SIDEKICK / Graphite alloy",
+      "SC SIDEKICK / Reinforced polymer",
+      "SC SIDEKICK / Signal orange",
+      "SC SIDEKICK / Weapon markings"
+    ],
+    "meshObjects": 43,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_EJECT",
+      "SC_FRAME",
+      "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+      "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+      "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+      "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+      "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+      "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+      "SC_GRIP",
+      "SC_GRIP_SHELL",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_SLIDE",
+      "SC_TRIGGER",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+      "SIDEKICK / frame mark",
+      "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+      "SIDEKICK / slide engraving",
+      "SIDEKICK / slide serial"
+    ],
+    "normals": [
+      {
+        "normals": 326,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 40,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 104,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 70,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 10,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 12,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 520,
+        "object": "SIDEKICK / frame mark"
+      },
+      {
+        "normals": 10,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 132,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 388,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 54,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 10,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 70,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 28,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 228,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 154,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 56,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 6,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 302,
+        "object": "SIDEKICK / slide engraving"
+      },
+      {
+        "normals": 316,
+        "object": "SIDEKICK / slide serial"
+      },
+      {
+        "normals": 100,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 10,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 230,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 30,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 186,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 20,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 82,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 70,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 30,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 34,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 10,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 42,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 6,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 10,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 20,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 50,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 20,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 12,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 18,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 20,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 12,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 20,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 6,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.02800000086426735,
+        0.0949999988079071
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.17440000176429749,
+        0.06750000268220901
+      ]
+    },
+    "textures": {
+      "textureBytes": 2097152,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "SIDEKICK / molded polymer micrograin",
+          "payloadBytes": 271533,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "SIDEKICK / stippled rubber roughness",
+          "payloadBytes": 253844,
+          "width": 512
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 750,
+        "faces": 326,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "vertices": 448
+      },
+      {
+        "edges": 96,
+        "faces": 40,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "vertices": 64
+      },
+      {
+        "edges": 240,
+        "faces": 104,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "vertices": 160
+      },
+      {
+        "edges": 156,
+        "faces": 70,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "vertices": 104
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 12,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "vertices": 16
+      },
+      {
+        "edges": 1050,
+        "faces": 520,
+        "object": "SIDEKICK / frame mark",
+        "vertices": 540
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "vertices": 16
+      },
+      {
+        "edges": 288,
+        "faces": 132,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "vertices": 176
+      },
+      {
+        "edges": 864,
+        "faces": 388,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "vertices": 576
+      },
+      {
+        "edges": 120,
+        "faces": 54,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "vertices": 72
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "vertices": 16
+      },
+      {
+        "edges": 156,
+        "faces": 70,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "vertices": 100
+      },
+      {
+        "edges": 60,
+        "faces": 28,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "vertices": 40
+      },
+      {
+        "edges": 504,
+        "faces": 228,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "vertices": 336
+      },
+      {
+        "edges": 312,
+        "faces": 154,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "vertices": 208
+      },
+      {
+        "edges": 120,
+        "faces": 56,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "vertices": 72
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "vertices": 8
+      },
+      {
+        "edges": 611,
+        "faces": 302,
+        "object": "SIDEKICK / slide engraving",
+        "vertices": 316
+      },
+      {
+        "edges": 636,
+        "faces": 316,
+        "object": "SIDEKICK / slide serial",
+        "vertices": 324
+      },
+      {
+        "edges": 240,
+        "faces": 100,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "vertices": 144
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "vertices": 16
+      },
+      {
+        "edges": 552,
+        "faces": 230,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "vertices": 336
+      },
+      {
+        "edges": 84,
+        "faces": 30,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "vertices": 56
+      },
+      {
+        "edges": 396,
+        "faces": 186,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "vertices": 212
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "vertices": 32
+      },
+      {
+        "edges": 168,
+        "faces": 82,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "vertices": 112
+      },
+      {
+        "edges": 168,
+        "faces": 70,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "vertices": 112
+      },
+      {
+        "edges": 72,
+        "faces": 30,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 72,
+        "faces": 34,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "vertices": 40
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "vertices": 16
+      },
+      {
+        "edges": 90,
+        "faces": 42,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "vertices": 50
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "vertices": 8
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "vertices": 32
+      },
+      {
+        "edges": 112,
+        "faces": 50,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "vertices": 64
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "vertices": 32
+      },
+      {
+        "edges": 24,
+        "faces": 12,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "vertices": 16
+      },
+      {
+        "edges": 36,
+        "faces": 18,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "vertices": 24
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "vertices": 32
+      },
+      {
+        "edges": 24,
+        "faces": 12,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "vertices": 16
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "vertices": 32
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "vertices": 8
+      }
+    ],
+    "triangles": 7962,
+    "uvs": [
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1500
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 480
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 312
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / frame mark",
+        "uvLayers": 1,
+        "uvLoops": 1560
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 576
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1728
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 312
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 120
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1008
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 624
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "SIDEKICK / slide engraving",
+        "uvLayers": 1,
+        "uvLoops": 906
+      },
+      {
+        "object": "SIDEKICK / slide serial",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 480
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1104
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 792
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 224
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 72
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 24
+      }
+    ]
+  },
+  "blenderVersion": "5.3.1",
+  "cleanReimportValidation": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          7.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 10,
+        "frameRange": [
+          1.0,
+          30.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 11,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.05939999967813492,
+        0.2607574462890625,
+        0.19462500512599945
+      ],
+      "maximum": [
+        0.02969999983906746,
+        0.1712000072002411,
+        0.09600000083446503
+      ],
+      "minimum": [
+        -0.02969999983906746,
+        -0.08955743908882141,
+        -0.09862500429153442
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 8,
+        "name": "SC_SLIDE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      }
+    ],
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 2158620,
+      "bytes": 2206924,
+      "file": "shotclash_pistol.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_EJECT",
+        "SC_FRAME",
+        "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "SC_GRIP",
+        "SC_GRIP_SHELL",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SAFETY",
+        "SC_SIGHTS",
+        "SC_SLIDE",
+        "SC_TRIGGER",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "SIDEKICK / frame mark",
+        "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "SIDEKICK / slide engraving",
+        "SIDEKICK / slide serial"
+      ],
+      "nodeCount": 57,
+      "sha256": "9f9b2f1ca7dfac61d3026ed4f75157671c52b74c6a640c1b59cf89fcdecde376"
+    },
+    "materialCount": 8,
+    "materials": [
+      "SC SIDEKICK / Anodized aluminium.001",
+      "SC SIDEKICK / Coated metal.001",
+      "SC SIDEKICK / Dark brushed steel.001",
+      "SC SIDEKICK / Dark rubber.001",
+      "SC SIDEKICK / Graphite alloy.001",
+      "SC SIDEKICK / Reinforced polymer.001",
+      "SC SIDEKICK / Signal orange.001",
+      "SC SIDEKICK / Weapon markings.001"
+    ],
+    "meshObjects": 43,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_EJECT",
+      "SC_FRAME",
+      "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+      "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+      "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+      "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+      "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+      "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+      "SC_GRIP",
+      "SC_GRIP_SHELL",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_SLIDE",
+      "SC_TRIGGER",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+      "SIDEKICK / frame mark",
+      "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+      "SIDEKICK / slide engraving",
+      "SIDEKICK / slide serial"
+    ],
+    "normals": [
+      {
+        "normals": 664,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 1732,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 332,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 1156,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 1976,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 7864,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 804,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 1516,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 1540,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 660,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 364,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 848,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 112,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 272,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 172,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 24,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 520,
+        "object": "SIDEKICK / frame mark"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 252,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 216,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 324,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 216,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 108,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 172,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 64,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 552,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 316,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 128,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 12,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 302,
+        "object": "SIDEKICK / slide engraving"
+      },
+      {
+        "normals": 316,
+        "object": "SIDEKICK / slide serial"
+      },
+      {
+        "normals": 96,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 12,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 28,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.02800000086426735,
+        0.0949999988079071
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.17440000176429749,
+        0.06750000268220901
+      ]
+    },
+    "reimported": true,
+    "textures": {
+      "textureBytes": 2097152,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "SIDEKICK / molded polymer micrograin.001",
+          "payloadBytes": 272063,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "SIDEKICK / stippled rubber roughness.001",
+          "payloadBytes": 256944,
+          "width": 512
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1601,
+        "faces": 664,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "vertices": 1154
+      },
+      {
+        "edges": 546,
+        "faces": 220,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "vertices": 409
+      },
+      {
+        "edges": 4159,
+        "faces": 1732,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "vertices": 2970
+      },
+      {
+        "edges": 803,
+        "faces": 332,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "vertices": 573
+      },
+      {
+        "edges": 2773,
+        "faces": 1156,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "vertices": 1962
+      },
+      {
+        "edges": 541,
+        "faces": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "vertices": 387
+      },
+      {
+        "edges": 4862,
+        "faces": 1976,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "vertices": 3561
+      },
+      {
+        "edges": 19140,
+        "faces": 7864,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "vertices": 12790
+      },
+      {
+        "edges": 1992,
+        "faces": 804,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "vertices": 1530
+      },
+      {
+        "edges": 534,
+        "faces": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "vertices": 368
+      },
+      {
+        "edges": 1082,
+        "faces": 440,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "vertices": 749
+      },
+      {
+        "edges": 3779,
+        "faces": 1516,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "vertices": 2697
+      },
+      {
+        "edges": 3795,
+        "faces": 1540,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "vertices": 2707
+      },
+      {
+        "edges": 1619,
+        "faces": 660,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "vertices": 1124
+      },
+      {
+        "edges": 906,
+        "faces": 364,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "vertices": 699
+      },
+      {
+        "edges": 545,
+        "faces": 220,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "vertices": 409
+      },
+      {
+        "edges": 2022,
+        "faces": 848,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "vertices": 1500
+      },
+      {
+        "edges": 264,
+        "faces": 112,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "vertices": 192
+      },
+      {
+        "edges": 648,
+        "faces": 272,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "vertices": 480
+      },
+      {
+        "edges": 414,
+        "faces": 172,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "vertices": 312
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "vertices": 48
+      },
+      {
+        "edges": 60,
+        "faces": 24,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "vertices": 48
+      },
+      {
+        "edges": 1050,
+        "faces": 520,
+        "object": "SIDEKICK / frame mark",
+        "vertices": 540
+      },
+      {
+        "edges": 1087,
+        "faces": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "vertices": 802
+      },
+      {
+        "edges": 618,
+        "faces": 252,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "vertices": 472
+      },
+      {
+        "edges": 1078,
+        "faces": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "vertices": 748
+      },
+      {
+        "edges": 536,
+        "faces": 216,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "vertices": 382
+      },
+      {
+        "edges": 810,
+        "faces": 324,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "vertices": 586
+      },
+      {
+        "edges": 1091,
+        "faces": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "vertices": 793
+      },
+      {
+        "edges": 540,
+        "faces": 216,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "vertices": 391
+      },
+      {
+        "edges": 1086,
+        "faces": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "vertices": 780
+      },
+      {
+        "edges": 269,
+        "faces": 108,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "vertices": 193
+      },
+      {
+        "edges": 414,
+        "faces": 172,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "vertices": 312
+      },
+      {
+        "edges": 156,
+        "faces": 64,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "vertices": 120
+      },
+      {
+        "edges": 1332,
+        "faces": 552,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "vertices": 1008
+      },
+      {
+        "edges": 786,
+        "faces": 316,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "vertices": 624
+      },
+      {
+        "edges": 311,
+        "faces": 128,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "vertices": 238
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "vertices": 24
+      },
+      {
+        "edges": 611,
+        "faces": 302,
+        "object": "SIDEKICK / slide engraving",
+        "vertices": 316
+      },
+      {
+        "edges": 636,
+        "faces": 316,
+        "object": "SIDEKICK / slide serial",
+        "vertices": 324
+      },
+      {
+        "edges": 234,
+        "faces": 96,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "vertices": 180
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "vertices": 24
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 26778,
+    "uvs": [
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1992
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 5196
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 996
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 3468
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 5928
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 23592
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 2412
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 4548
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 4620
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1980
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 1092
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2544
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 816
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 516
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 72
+      },
+      {
+        "object": "SIDEKICK / frame mark",
+        "uvLayers": 1,
+        "uvLoops": 1560
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 756
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 648
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 972
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 648
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 324
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 516
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1656
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "SIDEKICK / slide engraving",
+        "uvLayers": 1,
+        "uvLoops": 906
+      },
+      {
+        "object": "SIDEKICK / slide serial",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "coordinateSystem": {
+    "authoring": "Blender Z-up, metres, muzzle +Y",
+    "glb": "glTF Y-up, muzzle -Z",
+    "origin": "SC_GRIP at SC_ROOT local origin",
+    "rootScale": [
+      0.9,
+      0.8,
+      0.5
+    ]
+  },
+  "designNotes": [
+    "Original fictional compact tactical sidearm with a faceted, tapered slide and stepped frame.",
+    "Separate frame, grip shell, slide, barrel, magazine, trigger, ambidextrous safety and iron sights.",
+    "Independent slide and magazine pivots with actual rearward/extraction animation channels.",
+    "Machined slide serrations, recessed ejection-port detailing, textured grip panels and restrained SHOTCLASH markings.",
+    "Shared SHOTCLASH PBR palette with packed polymer and rubber roughness maps."
+  ],
+  "file": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          7.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 10,
+        "frameRange": [
+          1.0,
+          30.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 11,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.05939999967813492,
+        0.2607574462890625,
+        0.19462500512599945
+      ],
+      "maximum": [
+        0.02969999983906746,
+        0.1712000072002411,
+        0.09600000083446503
+      ],
+      "minimum": [
+        -0.02969999983906746,
+        -0.08955743908882141,
+        -0.09862500429153442
+      ]
+    },
+    "bytes": 2206924,
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 8,
+        "name": "SC_SLIDE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      }
+    ],
+    "file": "shotclash_pistol.glb",
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 2158620,
+      "bytes": 2206924,
+      "file": "shotclash_pistol.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_EJECT",
+        "SC_FRAME",
+        "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "SC_GRIP",
+        "SC_GRIP_SHELL",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SAFETY",
+        "SC_SIGHTS",
+        "SC_SLIDE",
+        "SC_TRIGGER",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "SIDEKICK / frame mark",
+        "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "SIDEKICK / slide engraving",
+        "SIDEKICK / slide serial"
+      ],
+      "nodeCount": 57,
+      "sha256": "9f9b2f1ca7dfac61d3026ed4f75157671c52b74c6a640c1b59cf89fcdecde376"
+    },
+    "materialCount": 8,
+    "materials": [
+      "SC SIDEKICK / Anodized aluminium.001",
+      "SC SIDEKICK / Coated metal.001",
+      "SC SIDEKICK / Dark brushed steel.001",
+      "SC SIDEKICK / Dark rubber.001",
+      "SC SIDEKICK / Graphite alloy.001",
+      "SC SIDEKICK / Reinforced polymer.001",
+      "SC SIDEKICK / Signal orange.001",
+      "SC SIDEKICK / Weapon markings.001"
+    ],
+    "meshObjects": 43,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_EJECT",
+      "SC_FRAME",
+      "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+      "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+      "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+      "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+      "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+      "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+      "SC_GRIP",
+      "SC_GRIP_SHELL",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_SLIDE",
+      "SC_TRIGGER",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+      "SIDEKICK / frame mark",
+      "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+      "SIDEKICK / slide engraving",
+      "SIDEKICK / slide serial"
+    ],
+    "normals": [
+      {
+        "normals": 664,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 1732,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 332,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 1156,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 1976,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 7864,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 804,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 1516,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 1540,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 660,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 364,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 220,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 848,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 112,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 272,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 172,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer"
+      },
+      {
+        "normals": 24,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 520,
+        "object": "SIDEKICK / frame mark"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 252,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 216,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 324,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 216,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 108,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 172,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium"
+      },
+      {
+        "normals": 64,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal"
+      },
+      {
+        "normals": 552,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 316,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 128,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy"
+      },
+      {
+        "normals": 12,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange"
+      },
+      {
+        "normals": 302,
+        "object": "SIDEKICK / slide engraving"
+      },
+      {
+        "normals": 316,
+        "object": "SIDEKICK / slide serial"
+      },
+      {
+        "normals": 96,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel"
+      },
+      {
+        "normals": 12,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber"
+      },
+      {
+        "normals": 28,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.02800000086426735,
+        0.0949999988079071
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.17440000176429749,
+        0.06750000268220901
+      ]
+    },
+    "reimported": true,
+    "sha256": "9f9b2f1ca7dfac61d3026ed4f75157671c52b74c6a640c1b59cf89fcdecde376",
+    "textures": {
+      "textureBytes": 2097152,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "SIDEKICK / molded polymer micrograin.001",
+          "payloadBytes": 272063,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "SIDEKICK / stippled rubber roughness.001",
+          "payloadBytes": 256944,
+          "width": 512
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1601,
+        "faces": 664,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "vertices": 1154
+      },
+      {
+        "edges": 546,
+        "faces": 220,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "vertices": 409
+      },
+      {
+        "edges": 4159,
+        "faces": 1732,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "vertices": 2970
+      },
+      {
+        "edges": 803,
+        "faces": 332,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "vertices": 573
+      },
+      {
+        "edges": 2773,
+        "faces": 1156,
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "vertices": 1962
+      },
+      {
+        "edges": 541,
+        "faces": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "vertices": 387
+      },
+      {
+        "edges": 4862,
+        "faces": 1976,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "vertices": 3561
+      },
+      {
+        "edges": 19140,
+        "faces": 7864,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "vertices": 12790
+      },
+      {
+        "edges": 1992,
+        "faces": 804,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "vertices": 1530
+      },
+      {
+        "edges": 534,
+        "faces": 220,
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "vertices": 368
+      },
+      {
+        "edges": 1082,
+        "faces": 440,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "vertices": 749
+      },
+      {
+        "edges": 3779,
+        "faces": 1516,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "vertices": 2697
+      },
+      {
+        "edges": 3795,
+        "faces": 1540,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "vertices": 2707
+      },
+      {
+        "edges": 1619,
+        "faces": 660,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "vertices": 1124
+      },
+      {
+        "edges": 906,
+        "faces": 364,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "vertices": 699
+      },
+      {
+        "edges": 545,
+        "faces": 220,
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "vertices": 409
+      },
+      {
+        "edges": 2022,
+        "faces": 848,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "vertices": 1500
+      },
+      {
+        "edges": 264,
+        "faces": 112,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "vertices": 192
+      },
+      {
+        "edges": 648,
+        "faces": 272,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "vertices": 480
+      },
+      {
+        "edges": 414,
+        "faces": 172,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "vertices": 312
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "vertices": 48
+      },
+      {
+        "edges": 60,
+        "faces": 24,
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "vertices": 48
+      },
+      {
+        "edges": 1050,
+        "faces": 520,
+        "object": "SIDEKICK / frame mark",
+        "vertices": 540
+      },
+      {
+        "edges": 1087,
+        "faces": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "vertices": 802
+      },
+      {
+        "edges": 618,
+        "faces": 252,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "vertices": 472
+      },
+      {
+        "edges": 1078,
+        "faces": 440,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "vertices": 748
+      },
+      {
+        "edges": 536,
+        "faces": 216,
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "vertices": 382
+      },
+      {
+        "edges": 810,
+        "faces": 324,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "vertices": 586
+      },
+      {
+        "edges": 1091,
+        "faces": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "vertices": 793
+      },
+      {
+        "edges": 540,
+        "faces": 216,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "vertices": 391
+      },
+      {
+        "edges": 1086,
+        "faces": 440,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "vertices": 780
+      },
+      {
+        "edges": 269,
+        "faces": 108,
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "vertices": 193
+      },
+      {
+        "edges": 414,
+        "faces": 172,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "vertices": 312
+      },
+      {
+        "edges": 156,
+        "faces": 64,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "vertices": 120
+      },
+      {
+        "edges": 1332,
+        "faces": 552,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "vertices": 1008
+      },
+      {
+        "edges": 786,
+        "faces": 316,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "vertices": 624
+      },
+      {
+        "edges": 311,
+        "faces": 128,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "vertices": 238
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "vertices": 24
+      },
+      {
+        "edges": 611,
+        "faces": 302,
+        "object": "SIDEKICK / slide engraving",
+        "vertices": 316
+      },
+      {
+        "edges": 636,
+        "faces": 316,
+        "object": "SIDEKICK / slide serial",
+        "vertices": 324
+      },
+      {
+        "edges": 234,
+        "faces": 96,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "vertices": 180
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "vertices": 24
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 26778,
+    "uvs": [
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1992
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 5196
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 996
+      },
+      {
+        "object": "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 3468
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 5928
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 23592
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 2412
+      },
+      {
+        "object": "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 4548
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 4620
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1980
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 1092
+      },
+      {
+        "object": "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2544
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 816
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 516
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 72
+      },
+      {
+        "object": "SIDEKICK / frame mark",
+        "uvLayers": 1,
+        "uvLoops": 1560
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 756
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 648
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 972
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 648
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 324
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 516
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1656
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "SIDEKICK / slide engraving",
+        "uvLayers": 1,
+        "uvLoops": 906
+      },
+      {
+        "object": "SIDEKICK / slide serial",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "generator": "tools/blender/weapons/generate_sidekick.py",
+  "glbIntegrity": {
+    "animationNames": [
+      "SC_Fire",
+      "SC_Idle",
+      "SC_Inspect",
+      "SC_Reload"
+    ],
+    "binaryChunkBytes": 2158620,
+    "bytes": 2206924,
+    "file": "shotclash_pistol.glb",
+    "gltfVersion": "2.0",
+    "namedNodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_EJECT",
+      "SC_FRAME",
+      "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+      "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+      "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+      "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+      "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+      "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+      "SC_GRIP",
+      "SC_GRIP_SHELL",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_SLIDE",
+      "SC_TRIGGER",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ambidextrous safety / SC SIDEKICK / Signal orange",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Coated metal",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / barrel assembly / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / curved trigger / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / detachable magazine / SC SIDEKICK / Signal orange",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Reinforced polymer",
+      "SIDEKICK / ergonomic grip / SC SIDEKICK / Signal orange",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Coated metal",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / faceted slide / SC SIDEKICK / Signal orange",
+      "SIDEKICK / frame mark",
+      "SIDEKICK / iron sights / SC SIDEKICK / Anodized aluminium",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark brushed steel",
+      "SIDEKICK / iron sights / SC SIDEKICK / Dark rubber",
+      "SIDEKICK / iron sights / SC SIDEKICK / Graphite alloy",
+      "SIDEKICK / iron sights / SC SIDEKICK / Signal orange",
+      "SIDEKICK / slide engraving",
+      "SIDEKICK / slide serial"
+    ],
+    "nodeCount": 57,
+    "sha256": "9f9b2f1ca7dfac61d3026ed4f75157671c52b74c6a640c1b59cf89fcdecde376"
+  },
+  "previewFiles": {
+    "ads": "art-source/weapons/sidekick/previews/shotclash_sidekick_ads.png",
+    "first-person": "art-source/weapons/sidekick/previews/shotclash_sidekick_first-person.png",
+    "front": "art-source/weapons/sidekick/previews/shotclash_sidekick_front.png",
+    "material-closeup": "art-source/weapons/sidekick/previews/shotclash_sidekick_material-closeup.png",
+    "side": "art-source/weapons/sidekick/previews/shotclash_sidekick_side.png",
+    "three-quarter": "art-source/weapons/sidekick/previews/shotclash_sidekick_three-quarter.png",
+    "top": "art-source/weapons/sidekick/previews/shotclash_sidekick_top.png"
+  },
+  "reviewWarnings": [],
+  "schemaVersion": 1
+}
