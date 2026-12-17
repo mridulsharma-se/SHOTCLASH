@@ -6,6 +6,8 @@ on:
       - main
       - feat/**
       - integration/**
+      - art/**
+      - fix/**
   pull_request:
     branches:
       - main
@@ -59,7 +61,7 @@ jobs:
             git fetch origin "$GITHUB_BASE_REF"
             changed_files="$(git diff --name-only "origin/$GITHUB_BASE_REF...$GITHUB_SHA")"
           fi
-          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/generate_weapon_pack\.py|client/public/assets/weapons/)'; then
+          if printf '%s\n' "$changed_files" | grep -Eq '^(tools/blender/|client/public/assets/weapons/)'; then
             echo "weapons=true" >> "$GITHUB_OUTPUT"
           else
             echo "weapons=false" >> "$GITHUB_OUTPUT"
@@ -106,13 +108,13 @@ jobs:
       - name: Install reproducible dependencies
         run: npm ci --no-audit --no-fund
       - name: Cache Blender 4.2.23 archive
-        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && (github.ref == 'refs/heads/feat/shotclash-complete-game' || github.ref == 'refs/heads/art/weapon-pipeline-foundation')
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/blender-4.2.23-linux-x64.tar.xz
           key: blender-4.2.23-linux-x64-${{ runner.os }}
       - name: Install official Blender 4.2.23
-        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && (github.ref == 'refs/heads/feat/shotclash-complete-game' || github.ref == 'refs/heads/art/weapon-pipeline-foundation')
         run: |
           if [ ! -s "$RUNNER_TEMP/blender-4.2.23-linux-x64.tar.xz" ]; then
             curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
@@ -128,6 +130,9 @@ jobs:
           fi
           "$RUNNER_TEMP/blender-4.2.23-linux-x64/blender" --background --factory-startup \
             --python-expr 'import bpy; assert bpy.app.version >= (4, 2, 0); print("Blender", bpy.app.version_string)'
+      - name: Validate reusable Blender weapon pipeline
+        if: steps.blender_changes.outputs.run == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/art/weapon-pipeline-foundation'
+        run: blender --background --factory-startup --python tools/blender/validate_weapon_pipeline.py -- --output "$RUNNER_TEMP/shotclash-weapon-pipeline-smoke"
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
       - name: Full dependency audit
@@ -137,13 +142,14 @@ jobs:
         run: npm run typecheck
       - name: Validate Blender generator syntax
         if: steps.blender_changes.outputs.run == 'true'
-        run: python3 -m py_compile tools/blender/generate_weapon_pack.py tools/blender/generate_character_pack.py
+        run: python3 -m py_compile tools/blender/*.py
       - name: Generate and inspect five weapon GLBs
         if: steps.blender_changes.outputs.weapons == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/feat/shotclash-complete-game'
         run: |
           blender --background --factory-startup \
             --python tools/blender/generate_weapon_pack.py -- \
             --output client/public/assets/weapons \
+            --overwrite \
             --preview-dir "$RUNNER_TEMP/shotclash-weapon-previews"
           python3 - <<'PY'
           import json
@@ -372,3 +378,73 @@ jobs:
           done
           echo "Unable to push verified weapon assets after three rebases."
           exit 1
+
+
+  weapon-pipeline-compatibility:
+    name: Blender ${{ matrix.version }} weapon pipeline
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/art/') || startsWith(github.ref, 'refs/heads/fix/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "4.2.23"
+            release_dir: "Blender4.2"
+            archive: "blender-4.2.23-linux-x64.tar.xz"
+          - version: "5.3.1"
+            release_dir: "Blender5.3"
+            archive: "blender-5.3.1-linux-x64.tar.xz"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install headless EEVEE runtime
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0
+      - name: Cache Blender archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/${{ matrix.archive }}
+          key: blender-${{ matrix.version }}-linux-x64-${{ runner.os }}
+      - name: Install official Blender ${{ matrix.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/${{ matrix.archive }}"
+          if [ ! -s "$archive" ]; then
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://mirror.blender.org/release/${{ matrix.release_dir }}/${{ matrix.archive }}" \
+              --output "$archive"
+          fi
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          blender_dir="$RUNNER_TEMP/blender-${{ matrix.version }}-linux-x64"
+          echo "$blender_dir" >> "$GITHUB_PATH"
+          echo "BLENDER_BIN=$blender_dir/blender" >> "$GITHUB_ENV"
+          ldd "$blender_dir/blender" | tee "$RUNNER_TEMP/blender-ldd.txt"
+          if grep -q "not found" "$RUNNER_TEMP/blender-ldd.txt"; then
+            echo "::error::Blender ${{ matrix.version }} has missing shared libraries."
+            exit 1
+          fi
+          "$blender_dir/blender" --version
+          "$blender_dir/blender" --background --factory-startup --python-expr \
+            "import bpy; expected='${{ matrix.version }}'; print('Validated Blender', bpy.app.version_string); assert bpy.app.version_string.startswith(expected), (bpy.app.version_string, expected)"
+      - name: Import all shared weapon modules
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --background --factory-startup --python-expr \
+            'import sys; sys.path.insert(0, "tools/blender"); import weapon_pipeline, weapon_materials, weapon_validation, weapon_render, generate_weapon_pack; print("[SHOTCLASH] four shared modules imported under Blender", __import__("bpy").app.version_string)'
+      - name: Run weapon pipeline export, re-import, validation and render smoke test
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --background --factory-startup \
+            --python tools/blender/tests/weapon_pipeline_smoke.py -- \
+            --output "$RUNNER_TEMP/shotclash-weapon-smoke-${{ matrix.version }}"
+      - name: Upload smoke report and preview renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shotclash-weapon-pipeline-${{ matrix.version }}
+          path: ${{ runner.temp }}/shotclash-weapon-smoke-${{ matrix.version }}/
+          if-no-files-found: warn
+          retention-days: 14

@@ -17,13 +17,22 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import bpy
 import addon_utils
 from mathutils import Vector
+from weapon_materials import build_weapon_materials
+from weapon_pipeline import (add_bevel, add_weighted_normals, ensure_uv_map,
+                             export_glb, reimport_and_validate, render_inspection_views,
+                             validate_mesh_topology, validate_uvs, validate_weapon_scene,
+                             save_editable_source)
 
 
 WEAPONS = {
@@ -70,39 +79,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate SHOTCLASH weapon GLBs.")
     parser.add_argument("--output", default="client/public/assets/weapons")
     parser.add_argument("--preview-dir", default=None)
+    parser.add_argument("--overwrite", action="store_true",
+                        help="replace generated GLBs and manifest after explicit review")
     return parser.parse_args(argv)
 
 
-def make_material(name: str, color: tuple[float, float, float, float],
-                  metallic: float, roughness: float, emission: float = 0.0,
-                  alpha: float = 1.0, transmission: float = 0.0):
-    material = bpy.data.materials.new(name)
-    material.diffuse_color = color
-    material.use_nodes = True
-    shader = material.node_tree.nodes.get("Principled BSDF")
-    shader.inputs["Base Color"].default_value = color
-    shader.inputs["Metallic"].default_value = metallic
-    shader.inputs["Roughness"].default_value = roughness
-    shader.inputs["Alpha"].default_value = alpha
-    transmission_socket = shader.inputs.get("Transmission Weight") or shader.inputs.get("Transmission")
-    if transmission_socket is not None:
-        transmission_socket.default_value = transmission
-    if emission > 0:
-        shader.inputs["Emission Color"].default_value = color
-        shader.inputs["Emission Strength"].default_value = emission
-    return material
-
-
 def make_materials():
-    return {
-        "graphite": make_material("SC / Graphite alloy", (0.022, 0.032, 0.040, 1), 0.62, 0.36),
-        "steel": make_material("SC / Dark brushed steel", (0.14, 0.18, 0.20, 1), 0.72, 0.32),
-        "polymer": make_material("SC / Reinforced polymer", (0.028, 0.038, 0.044, 1), 0.04, 0.78),
-        "orange": make_material("SC / Signal orange", (0.78, 0.17, 0.04, 1), 0.28, 0.46, 0.02),
-        "glass": make_material("SC / Optic glass", (0.035, 0.22, 0.27, 0.18), 0.05, 0.10, 0.02, alpha=0.18, transmission=0.82),
-        "brass": make_material("SC / Cartridge brass", (0.48, 0.28, 0.08, 1), 0.68, 0.32),
-        "shell": make_material("SC / Shell polymer", (0.34, 0.035, 0.02, 1), 0.05, 0.62),
-    }
+    return build_weapon_materials("SC")
 
 
 def add_box(name: str, dimensions: tuple[float, float, float],
@@ -116,12 +99,8 @@ def add_box(name: str, dimensions: tuple[float, float, float],
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     obj.data.materials.append(mat)
     if bevel > 0:
-        modifier = obj.modifiers.new("CNC edge radii", "BEVEL")
-        modifier.width = min(bevel, min(dimensions) * 0.22)
-        modifier.segments = 2
-        modifier.limit_method = "ANGLE"
-        normal = obj.modifiers.new("Machined weighted normals", "WEIGHTED_NORMAL")
-        normal.keep_sharp = True
+        add_bevel(obj, min(bevel, min(dimensions) * 0.22), 2, "CNC edge radii")
+        add_weighted_normals(obj, "Machined weighted normals")
     return obj
 
 
@@ -136,10 +115,8 @@ def add_cylinder_y(name: str, radius: float, depth: float,
     obj.data.materials.append(mat)
     for polygon in obj.data.polygons:
         polygon.use_smooth = len(polygon.vertices) == 4
-    bevel = obj.modifiers.new("Turned edge radii", "BEVEL")
-    bevel.width = min(0.004, radius * 0.16)
-    bevel.segments = 2
-    obj.modifiers.new("Turned weighted normals", "WEIGHTED_NORMAL")
+    add_bevel(obj, min(0.004, radius * 0.16), 2, "Turned edge radii")
+    add_weighted_normals(obj, "Turned weighted normals")
     return obj
 
 
@@ -682,29 +659,61 @@ def clear_scene():
 
 
 def join_weapon_meshes(root, parts, markers):
+    """Legacy name retained; meshes intentionally remain separate for animation."""
     meshes = [obj for obj in parts if obj and obj.type == "MESH"]
     if not meshes:
         raise RuntimeError(f"{root.name}: no weapon geometry was created")
-
     for obj in meshes:
-        bpy.ops.object.select_all(action="DESELECT")
-        obj.select_set(True)
-        bpy.context.view_layer.objects.active = obj
         for modifier in list(obj.modifiers):
-            bpy.ops.object.modifier_apply(modifier=modifier.name)
-
-    bpy.ops.object.select_all(action="DESELECT")
-    for obj in meshes:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    bpy.ops.object.join()
-    geometry = bpy.context.object
-    geometry.name = f"{root.name}_MESH"
-    geometry.parent = root
-    geometry.matrix_parent_inverse = root.matrix_world.inverted()
+            bpy.context.view_layer.objects.active = obj
+            try:
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
+            except RuntimeError:
+                # Keep unsupported modifiers non-destructive in the source file.
+                pass
+        ensure_uv_map(obj)
+        validate_mesh_topology(obj)
+        validate_uvs(obj)
+        world_matrix = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_world = world_matrix
     for marker in markers:
         marker.parent = root
-    return geometry
+    # Optional animated subassemblies are stable named pivots. Weapon-specific
+    # generators can parent their own meshes beneath these without changing the contract.
+    for name in ("SC_MAGAZINE", "SC_BOLT", "SC_SLIDE", "SC_PUMP",
+                 "SC_CHARGING_HANDLE", "SC_STOCK", "SC_TRIGGER", "SC_SAFETY"):
+        if bpy.data.objects.get(name) is None:
+            node = bpy.data.objects.new(name, None)
+            bpy.context.collection.objects.link(node)
+            node.parent = root
+    return meshes
+
+
+def create_weapon_animation_clips(root):
+    """Create four independently addressable, lightweight viewmodel animation actions."""
+    root.animation_data_create()
+    clips = {
+        "SC_Idle": ((1, 0.0), (24, 0.002), (48, 0.0)),
+        "SC_Fire": ((1, 0.0), (3, -0.018), (7, 0.0)),
+        "SC_Reload": ((1, 0.0), (12, 0.025), (24, -0.012), (36, 0.0)),
+        "SC_Inspect": ((1, 0.0), (18, 0.08), (36, 0.0)),
+    }
+    for name, keys in clips.items():
+        action = bpy.data.actions.new(name)
+        root.animation_data.action = action
+        for frame, amount in keys:
+            root.location.z = amount
+            root.rotation_euler.y = amount * 0.35
+            root.keyframe_insert(data_path="location", frame=frame, group="SC_ROOT")
+            root.keyframe_insert(data_path="rotation_euler", frame=frame, group="SC_ROOT")
+        track = root.animation_data.nla_tracks.new()
+        track.name = name
+        strip = track.strips.new(name, int(keys[0][0]), action)
+        strip.name = name
+        root.animation_data.action = None
+    root.location = (0.0, 0.0, 0.0)
+    root.rotation_euler = (0.0, 0.0, 0.0)
 
 
 def build_weapon(weapon_id: str, mats: dict):
@@ -715,30 +724,38 @@ def build_weapon(weapon_id: str, mats: dict):
         part.location += origin_shift
     for marker in markers:
         marker.location += origin_shift
+    root.name = "SC_ROOT"
     geometry = join_weapon_meshes(root, parts, markers)
+    create_weapon_animation_clips(root)
     return root, geometry, markers
+
+
+SOURCE_STAGING = Path("tools/blender/.weapon-source-staging")
 
 
 def export_weapon(weapon_id: str, output: Path, mats: dict):
     clear_scene()
     root, geometry, markers = build_weapon(weapon_id, mats)
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in (root, geometry, *markers):
+    selected = [root]
+    frontier = list(root.children)
+    while frontier:
+        child = frontier.pop()
+        selected.append(child)
+        frontier.extend(child.children)
+    for obj in selected:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = root
 
     filename = f"shotclash_{WEAPONS[weapon_id]['slug']}.glb"
     filepath = output / filename
-    bpy.ops.export_scene.gltf(
-        filepath=str(filepath),
-        export_format="GLB",
-        use_selection=True,
-        export_apply=True,
-        export_yup=True,
-        export_materials="EXPORT",
-        export_cameras=False,
-        export_lights=False,
-    )
+    if filepath.exists():
+        raise RuntimeError(f"Refusing to overwrite existing weapon asset: {filepath}; pass --overwrite")
+    source_path = SOURCE_STAGING / f"{WEAPONS[weapon_id]['slug']}.blend"
+    save_editable_source(source_path.resolve(), overwrite=True)
+    # Route through the shared version-tolerant exporter so NLA animation clips
+    # are explicitly embedded under Blender 4.2.23 and 5.3.1.
+    export_glb(root, filepath)
     if not filepath.is_file() or filepath.stat().st_size < 12000:
         raise RuntimeError(f"{weapon_id}: export is missing or unexpectedly small: {filepath}")
     return filepath
@@ -822,8 +839,14 @@ def render_inspection_preview(weapon_id: str, preview_dir: Path):
 
 
 def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
-    clear_scene()
-    bpy.ops.import_scene.gltf(filepath=str(filepath))
+    # This helper clears scene objects and stale Actions before import; validation
+    # therefore proves that the exported GLB itself contains the required clips.
+    pipeline_report = reimport_and_validate(filepath)
+    root = bpy.data.objects.get("SC_ROOT")
+    if root is None:
+        raise RuntimeError(f"{weapon_id}: GLB is missing SC_ROOT")
+    if filepath.stat().st_size > 8 * 1024 * 1024:
+        raise RuntimeError(f"{weapon_id}: GLB exceeds 8 MiB file-size budget")
 
     muzzle = bpy.data.objects.get("SC_MUZZLE")
     ads = bpy.data.objects.get("SC_ADS")
@@ -861,7 +884,9 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         raise RuntimeError(f"{weapon_id}: embedded optic material is missing")
 
     if preview_dir:
-        render_inspection_preview(weapon_id, preview_dir)
+        render_inspection_views(preview_dir, WEAPONS[weapon_id]["slug"],
+                                target=WEAPONS[weapon_id]["camera_target"],
+                                scale=WEAPONS[weapon_id]["preview_scale"])
 
     return {
         "id": weapon_id,
@@ -869,7 +894,8 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
         "file": filepath.name,
         "bytes": filepath.stat().st_size,
         "sha256": hashlib.sha256(filepath.read_bytes()).hexdigest(),
-        "nodes": {"muzzle": "SC_MUZZLE", "ads": "SC_ADS", "eject": "SC_EJECT", "grip": "SC_GRIP"},
+        "nodes": {"root": "SC_ROOT", "muzzle": "SC_MUZZLE", "ads": "SC_ADS", "eject": "SC_EJECT", "grip": "SC_GRIP"},
+        "hierarchyNodes": pipeline_report["nodes"],
         "boundsMeters": {
             "width": round(width, 4),
             "length": round(length, 4),
@@ -882,8 +908,10 @@ def validate_export(weapon_id: str, filepath: Path, preview_dir: Path | None):
             "grip": [round(float(v), 4) for v in grip.matrix_world.translation],
         },
         "triangles": triangles,
+        "meshObjects": pipeline_report["meshObjects"],
+        "animations": pipeline_report["animations"],
         "embeddedMaterials": materials,
-        "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed",
+        "inspection": "clean-scene GLB re-import passed; UVs, topology, axes, markers, clips, materials and budgets validated",
     }
 
 
@@ -898,19 +926,31 @@ def main():
     preview_dir = Path(args.preview_dir).expanduser().resolve() if args.preview_dir else None
     if preview_dir:
         preview_dir.mkdir(parents=True, exist_ok=True)
-    for settings in WEAPONS.values():
-        previous_asset = output / f"shotclash_{settings['slug']}.glb"
-        if previous_asset.exists():
-            previous_asset.unlink()
-    previous_manifest = output / "manifest.json"
-    if previous_manifest.exists():
-        previous_manifest.unlink()
+    existing_outputs = [output / f"shotclash_{settings['slug']}.glb" for settings in WEAPONS.values()]
+    existing_outputs = [path for path in existing_outputs if path.exists()]
+    existing_manifest = output / "manifest.json"
+    source_dir = Path("tools/blender/weapons").resolve()
+    existing_sources = [source_dir / f"{settings['slug']}.blend" for settings in WEAPONS.values() if (source_dir / f"{settings['slug']}.blend").exists()]
+    if (existing_outputs or existing_manifest.exists() or existing_sources) and not args.overwrite:
+        raise RuntimeError("Existing weapon outputs or editable sources detected. Nothing was changed. Pass --overwrite only after review and backup.")
+
+    # Build and validate the complete pack away from production paths. Existing assets
+    # are replaced only after every GLB and the manifest have passed re-import checks.
+    staging_output = output.parent / f".{output.name}.weapon-staging"
+    if staging_output.exists():
+        shutil.rmtree(staging_output)
+    staging_output.mkdir(parents=True)
+    global SOURCE_STAGING
+    SOURCE_STAGING = Path("tools/blender/.weapon-source-staging").resolve()
+    if SOURCE_STAGING.exists():
+        shutil.rmtree(SOURCE_STAGING)
+    SOURCE_STAGING.mkdir(parents=True)
 
     bpy.context.scene.unit_settings.system = "METRIC"
     mats = make_materials()
     reports = []
     for weapon_id in ("assaultRifle", "sniper", "shotgun", "smg", "pistol"):
-        filepath = export_weapon(weapon_id, output, mats)
+        filepath = export_weapon(weapon_id, staging_output, mats)
         report = validate_export(weapon_id, filepath, preview_dir)
         reports.append(report)
         print(f"[SHOTCLASH] verified {report['name']}: {report['triangles']} triangles, "
@@ -933,8 +973,17 @@ def main():
         "license": "Original procedural SHOTCLASH project geometry; no third-party meshes or textures.",
         "thirdPartyAssets": [],
     }
-    manifest_path = output / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path = staging_output / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # Atomic per-file promotion after the complete staged pack has passed validation.
+    for staged in sorted(staging_output.iterdir()):
+        os.replace(str(staged), str(output / staged.name))
+    source_dir.mkdir(parents=True, exist_ok=True)
+    for staged in sorted(SOURCE_STAGING.glob("*.blend")):
+        os.replace(str(staged), str(source_dir / staged.name))
+    shutil.rmtree(staging_output, ignore_errors=True)
+    shutil.rmtree(SOURCE_STAGING, ignore_errors=True)
     print(f"[SHOTCLASH] generated and inspected five weapon GLBs in {output}")
 
 
