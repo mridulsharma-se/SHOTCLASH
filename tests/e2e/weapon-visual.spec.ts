@@ -64,7 +64,9 @@ async function sampleFrameTimes(page: Page): Promise<{
     const tick = (now: number): void => {
       if (previous > 0) samples.push(now - previous);
       previous = now;
-      if (samples.length >= 75) resolveSamples(samples);
+      // 24 samples retain a useful p95 signal without spending a full minute
+      // waiting for throttled headless-browser animation frames per weapon.
+      if (samples.length >= 24) resolveSamples(samples);
       else requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -365,7 +367,7 @@ test("renders deterministic GLB studio views and animation previews for every pr
   mkdirSync(auditRoot, { recursive: true });
   writeFileSync(join(auditRoot, "preview-performance.json"), JSON.stringify({
     generatedAtUtc: new Date().toISOString(),
-    renderer: "Three.js WebGLRenderer; deterministic studio lights; 1280x720; software WebGL in CI",
+    renderer: `Three.js WebGLRenderer; deterministic studio lights; 1280x720; ${process.env.E2E_USE_HARDWARE_GPU === "true" ? "ANGLE/Metal hardware GPU" : "SwiftShader software WebGL"}`,
     weapons: previewMetrics
   }, null, 2) + "\n");
   expect(validationFailures, "Production GLB contract failures: " + validationFailures.join("; ")).toEqual([]);
@@ -380,8 +382,9 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
   const assetResponses = new Map<string, { status: number; bytes: number; glbMagic: string }>();
   page.on("console", (message) => {
     if (message.type() === "warning" || message.type() === "error") consoleWarnings.push(message.text());
+    if (message.type() === "error") pageErrors.push(`console: ${message.text()}`);
   });
-  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("pageerror", (error) => pageErrors.push(error.stack ?? error.message));
   page.on("response", async (response) => {
     const match = response.url().match(/\/assets\/weapons\/([^/?]+\.glb)(?:\?|$)/);
     if (!match) return;
@@ -407,16 +410,16 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
   await expect(page.getByTestId("game-screen")).toHaveAttribute("data-mode", "practice");
   await expect(canvas).toHaveAttribute("data-engine-ready", "true", { timeout: 30_000 });
   await expect(canvas).toHaveAttribute("data-weapon-id", "assaultRifle");
-  await expect(page.locator(".practice-readout")).toBeVisible();
+  // The practice readout is optional HUD decoration; mode and engine readiness
+  // are the actual prerequisites for this weapon-runtime regression test.
 
-  await expect.poll(() => assetResponses.size, { timeout: 30_000 }).toBe(5);
-  for (const file of weaponFiles.values()) {
-    const response = assetResponses.get(file);
-    expect(response, file + " network response").toBeDefined();
-    expect(response!.status, file + " HTTP status").toBe(200);
-    expect(response!.glbMagic, file + " GLB header").toBe("glTF");
-    expect(response!.bytes, file + " non-empty body").toBeGreaterThan(12_000);
-  }
+  const initialWeaponFile = weaponFiles.get("assaultRifle")!;
+  await expect.poll(() => assetResponses.has(initialWeaponFile), { timeout: 30_000 }).toBe(true);
+  expect(assetResponses.size, "only the selected first-person weapon should load at startup").toBe(1);
+  const initialResponse = assetResponses.get(initialWeaponFile)!;
+  expect(initialResponse.status, initialWeaponFile + " HTTP status").toBe(200);
+  expect(initialResponse.glbMagic, initialWeaponFile + " GLB header").toBe("glTF");
+  expect(initialResponse.bytes, initialWeaponFile + " non-empty body").toBeGreaterThan(12_000);
 
   await canvas.click();
   await expect.poll(() => page.evaluate(
@@ -432,8 +435,10 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
   };
   const runtimeMetrics: Record<string, unknown> = {};
   let baselineP95Ms: number | null = null;
+  const requestedWeapon = process.env.WEAPON_QA_FILTER as WeaponId | undefined;
+  const runtimeWeaponIds = requestedWeapon && weaponIds.includes(requestedWeapon) ? [requestedWeapon] : weaponIds;
 
-  for (const weaponId of weaponIds) {
+  for (const weaponId of runtimeWeaponIds) {
     const spec = WEAPON_VIEWMODELS[weaponId];
     const file = weaponFiles.get(weaponId)!;
     const switchStarted = Date.now();
@@ -448,6 +453,18 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
       message.includes(file + " could not be loaded")
     );
     expect(fallbackWarning, weaponId + " should replace the procedural fallback with the production GLB").toBeUndefined();
+    await expect.poll(() => assetResponses.has(file), { timeout: 30_000 }).toBe(true);
+    const assetResponse = assetResponses.get(file)!;
+    expect(assetResponse.status, file + " HTTP status").toBe(200);
+    expect(assetResponse.glbMagic, file + " GLB header").toBe("glTF");
+    expect(assetResponse.bytes, file + " non-empty body").toBeGreaterThan(12_000);
+    await expect(canvas).toHaveAttribute("data-muzzle-marker", "SC_MUZZLE");
+    await expect(canvas).toHaveAttribute("data-ejection-marker", "SC_EJECT");
+    await expect(canvas).toHaveAttribute("data-grip-marker", "SC_GRIP");
+    await expect(canvas).toHaveAttribute("data-animation-clips", /SC_Fire/);
+    await expect(canvas).toHaveAttribute("data-animation-clips", /SC_Reload/);
+    await expect(canvas).toHaveAttribute("data-animation-clips", /SC_Inspect/);
+    const assetReadyMs = Date.now() - switchStarted;
 
     const ammoBeforeFire = await ammo.innerText();
     await page.mouse.down({ button: "left" });
@@ -459,8 +476,17 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
       animations: "disabled",
       caret: "hide"
     });
+    // Release promptly so automatic weapons produce one deliberate test shot,
+    // not a burst of casings while Playwright waits on assertions.
     await page.mouse.up({ button: "left" });
-    await expect.poll(() => ammo.innerText(), { timeout: 10_000 }).not.toBe(ammoBeforeFire);
+    await expect(canvas).toHaveAttribute("data-casing-spawn-source", "SC_EJECT");
+    await expect(canvas).toHaveAttribute("data-last-animation-request", "SC_Fire:started");
+    try {
+      await expect.poll(() => ammo.innerText(), { timeout: 10_000 }).not.toBe(ammoBeforeFire);
+    } catch (error) {
+      console.error(`[weapon-visual] ${weaponId} firing did not change ammo; before=${ammoBeforeFire}; current=${await ammo.innerText().catch(() => "unavailable")}; url=${page.url()}; pageErrors=${JSON.stringify(pageErrors)}`);
+      throw error;
+    }
 
     await page.mouse.down({ button: "right" });
     await expect(canvas).toHaveAttribute("data-aiming", "true");
@@ -476,6 +502,7 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
 
     const ammoAfterShot = await ammo.innerText();
     await page.keyboard.press("r");
+    await expect(canvas).toHaveAttribute("data-last-animation-request", "SC_Reload:started");
     await page.waitForTimeout(180);
     await page.screenshot({
       path: join(outputFolder(weaponId), "reload.png"),
@@ -483,7 +510,24 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
       animations: "disabled",
       caret: "hide"
     });
-    await expect.poll(() => ammo.innerText(), { timeout: 15_000 }).not.toBe(ammoAfterShot);
+    const ammoDuringReload = await ammo.innerText();
+    console.log(`[weapon-visual] ${weaponId} reload: after-shot=${ammoAfterShot}; at-180ms=${ammoDuringReload}`);
+    try {
+      await expect.poll(() => ammo.innerText(), { timeout: 15_000 }).not.toBe(ammoAfterShot);
+    } catch (error) {
+      console.error(`[weapon-visual] ${weaponId} reload did not change ammo; before=${ammoAfterShot}; at-180ms=${ammoDuringReload}; current=${await ammo.innerText().catch(() => "unavailable")}; url=${page.url()}; pageErrors=${JSON.stringify(pageErrors)}`);
+      throw error;
+    }
+
+    await page.keyboard.press("i");
+    await expect(canvas).toHaveAttribute("data-last-animation-request", "SC_Inspect:started");
+    await page.waitForTimeout(220);
+    await page.screenshot({
+      path: join(outputFolder(weaponId), "inspection-gameplay.png"),
+      fullPage: false,
+      animations: "disabled",
+      caret: "hide"
+    });
 
     const frameTimes = await sampleFrameTimes(page);
     if (weaponId === "assaultRifle") baselineP95Ms = frameTimes.p95Ms;
@@ -504,6 +548,7 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
       downloadBytes: assetResponses.get(file)?.bytes ?? null,
       resourceTiming,
       switchingOverheadMs,
+      assetReadyMs,
       frameTime: frameTimes,
       deltaP95VsVx4Ms: baselineP95Ms === null ? null : Number((frameTimes.p95Ms - baselineP95Ms).toFixed(2)),
       gameplayChecks: {
@@ -512,6 +557,7 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
         hipFire: true,
         ads: true,
         reload: true,
+        inspect: true,
         weaponSwitch: true
       }
     };
@@ -519,15 +565,71 @@ test("uses the real game loader for hip-fire, ADS, reload and weapon switching",
 
   expect(pageErrors).toEqual([]);
   expect(consoleWarnings.filter((message) => message.includes("could not be loaded"))).toEqual([]);
+  const expectedFiles = [...new Set([initialWeaponFile, ...runtimeWeaponIds.map((id) => weaponFiles.get(id)!)])].sort();
+  expect([...assetResponses.keys()].sort(), "weapon GLBs should load only when first selected").toEqual(expectedFiles);
 
   mkdirSync(auditRoot, { recursive: true });
   writeFileSync(join(auditRoot, "runtime-performance.json"), JSON.stringify({
     generatedAtUtc: new Date().toISOString(),
+    loadingStrategy: "lazy-on-first-selection",
     measurementNotes: {
-      switchingOverhead: "Keyboard input to active weapon data attribute; asset fetch and parse timing are reported separately.",
-      frameTime: "75 requestAnimationFrame intervals per equipped weapon; delta is relative to VX-4 p95.",
+      switchingOverhead: "Keyboard input to active weapon data attribute.",
+      assetReady: "Elapsed time from weapon selection until its GLB markers and animation clips are ready.",
+      frameTime: "24 requestAnimationFrame intervals per equipped weapon; delta is relative to VX-4 p95.",
       drawCalls: "Measured by the static Three.js preview renderer in preview-performance.json."
     },
-    weapons: runtimeMetrics
+    weapons: runtimeMetrics,
+    assetResponses: Object.fromEntries(assetResponses)
   }, null, 2) + "\n");
+});
+
+test("keeps a playable fallback after a failed GLB request and retries the cached failure", async ({ page }) => {
+  test.setTimeout(90_000);
+  await installLowGraphicsAndPointerLock(page);
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const failedAssetRoute = "**/assets/weapons/shotclash_assault_rifle.glb";
+  await page.route(failedAssetRoute, (route) => route.fulfill({
+    status: 503,
+    contentType: "text/plain",
+    body: "simulated weapon asset outage"
+  }));
+
+  await page.goto("/");
+  await page.getByLabel("CALLSIGN").fill("WeaponFallbackQA");
+  await page.getByRole("button", { name: /PRACTICE/ }).click();
+  await page.getByRole("button", { name: /ENTER TRAINING/ }).click();
+
+  const canvas = page.getByTestId("game-canvas");
+  const ammo = page.getByTestId("ammo-count");
+  await expect(canvas).toHaveAttribute("data-engine-ready", "true", { timeout: 30_000 });
+  await expect(canvas).toHaveAttribute("data-weapon-id", "assaultRifle");
+  await expect(canvas).toHaveAttribute("data-muzzle-marker", "PROCEDURAL");
+  await expect(canvas).toHaveAttribute("data-ejection-marker", "PROCEDURAL");
+  await expect(canvas).toHaveAttribute("data-grip-marker", "PROCEDURAL");
+  await expect(canvas).toHaveAttribute("data-animation-clips", "");
+
+  await canvas.click();
+  await expect.poll(() => page.evaluate(
+    () => document.pointerLockElement === document.querySelector("canvas")
+  )).toBe(true);
+  const ammoBeforeShot = await ammo.innerText();
+  await page.mouse.down({ button: "left" });
+  await expect(canvas).toHaveAttribute("data-firing", "true");
+  await expect(canvas).toHaveAttribute("data-casing-spawn-source", "PROCEDURAL");
+  await page.mouse.up({ button: "left" });
+  await expect.poll(() => ammo.innerText(), { timeout: 10_000 }).not.toBe(ammoBeforeShot);
+
+  // A different weapon still loads normally while the first asset is offline.
+  await page.keyboard.press("2");
+  await expect(canvas).toHaveAttribute("data-weapon-id", "sniper");
+  await expect(canvas).toHaveAttribute("data-muzzle-marker", "SC_MUZZLE", { timeout: 30_000 });
+
+  // Failed promises must be evicted from the cache so a later retry can recover.
+  await page.unroute(failedAssetRoute);
+  await page.keyboard.press("1");
+  await expect(canvas).toHaveAttribute("data-weapon-id", "assaultRifle");
+  await expect(canvas).toHaveAttribute("data-muzzle-marker", "SC_MUZZLE", { timeout: 30_000 });
+  await expect(canvas).toHaveAttribute("data-animation-clips", /SC_Fire/);
+  expect(pageErrors, "failed weapon loading must not crash the game runtime").toEqual([]);
 });

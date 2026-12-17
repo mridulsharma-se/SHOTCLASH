@@ -1533,7 +1533,7 @@ export default function App() {
           <section className="weapon-panel" data-testid="weapon-panel">
             <div className="weapon-name">{WEAPONS[weaponId].label}</div>
             <div className="ammo-count" data-testid="ammo-count">{ammo.toString().padStart(2, "0")}<small>/ {WEAPONS[weaponId].magazine}</small></div>
-            <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD</div>
+            <div className="ammo-caption">1–5 SWITCH WEAPON · R RELOAD · I INSPECT</div>
           </section>
         </div>
 

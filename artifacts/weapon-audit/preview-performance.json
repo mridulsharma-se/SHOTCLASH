@@ -1,0 +1,381 @@
+{
+  "generatedAtUtc": "2026-12-17T05:11:54.446Z",
+  "renderer": "Three.js WebGLRenderer; deterministic studio lights; 1280x720; software WebGL in CI",
+  "weapons": {
+    "assaultRifle": {
+      "assetUrl": "/assets/weapons/shotclash_assault_rifle.glb",
+      "loadMs": 312.5,
+      "transferSize": 1930040,
+      "encodedBodySize": 1929740,
+      "meshCount": 44,
+      "materialCount": 44,
+      "drawCallsByView": {
+        "front": {
+          "drawCalls": 89,
+          "renderedTriangles": 51114,
+          "geometries": 44,
+          "textures": 3
+        },
+        "side": {
+          "drawCalls": 89,
+          "renderedTriangles": 51114,
+          "geometries": 44,
+          "textures": 3
+        },
+        "top": {
+          "drawCalls": 89,
+          "renderedTriangles": 51114,
+          "geometries": 44,
+          "textures": 3
+        },
+        "three-quarter": {
+          "drawCalls": 89,
+          "renderedTriangles": 51114,
+          "geometries": 44,
+          "textures": 3
+        }
+      },
+      "reloadClipRender": {
+        "drawCalls": 89,
+        "renderedTriangles": 51114,
+        "geometries": 44,
+        "textures": 3
+      },
+      "inspectClipRender": {
+        "drawCalls": 89,
+        "renderedTriangles": 51114,
+        "geometries": 44,
+        "textures": 3
+      },
+      "fireClipRender": {
+        "drawCalls": 89,
+        "renderedTriangles": 51114,
+        "geometries": 44,
+        "textures": 3
+      },
+      "clips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 2
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 1,
+          "durationSeconds": 0.3333333432674408
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 1,
+          "durationSeconds": 1.5
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 2,
+          "durationSeconds": 1.4166666269302368
+        }
+      ],
+      "validationFailures": []
+    },
+    "sniper": {
+      "assetUrl": "/assets/weapons/shotclash_sniper.glb",
+      "loadMs": 263.8,
+      "transferSize": 2916192,
+      "encodedBodySize": 2915892,
+      "meshCount": 73,
+      "materialCount": 73,
+      "drawCallsByView": {
+        "front": {
+          "drawCalls": 147,
+          "renderedTriangles": 76102,
+          "geometries": 73,
+          "textures": 4
+        },
+        "side": {
+          "drawCalls": 147,
+          "renderedTriangles": 76102,
+          "geometries": 73,
+          "textures": 4
+        },
+        "top": {
+          "drawCalls": 147,
+          "renderedTriangles": 76102,
+          "geometries": 73,
+          "textures": 4
+        },
+        "three-quarter": {
+          "drawCalls": 147,
+          "renderedTriangles": 76102,
+          "geometries": 73,
+          "textures": 4
+        }
+      },
+      "reloadClipRender": {
+        "drawCalls": 147,
+        "renderedTriangles": 76102,
+        "geometries": 73,
+        "textures": 4
+      },
+      "inspectClipRender": {
+        "drawCalls": 147,
+        "renderedTriangles": 76102,
+        "geometries": 73,
+        "textures": 4
+      },
+      "fireClipRender": {
+        "drawCalls": 147,
+        "renderedTriangles": 76102,
+        "geometries": 73,
+        "textures": 4
+      },
+      "clips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 2
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 4,
+          "durationSeconds": 0.375
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 5,
+          "durationSeconds": 1.9166666269302368
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 6,
+          "durationSeconds": 1.75
+        }
+      ],
+      "validationFailures": []
+    },
+    "shotgun": {
+      "assetUrl": "/assets/weapons/shotclash_shotgun.glb",
+      "loadMs": 100,
+      "transferSize": 2419912,
+      "encodedBodySize": 2419612,
+      "meshCount": 79,
+      "materialCount": 79,
+      "drawCallsByView": {
+        "front": {
+          "drawCalls": 79,
+          "renderedTriangles": 32864,
+          "geometries": 79,
+          "textures": 2
+        },
+        "side": {
+          "drawCalls": 79,
+          "renderedTriangles": 32864,
+          "geometries": 79,
+          "textures": 2
+        },
+        "top": {
+          "drawCalls": 79,
+          "renderedTriangles": 32864,
+          "geometries": 79,
+          "textures": 2
+        },
+        "three-quarter": {
+          "drawCalls": 79,
+          "renderedTriangles": 32864,
+          "geometries": 79,
+          "textures": 2
+        }
+      },
+      "reloadClipRender": {
+        "drawCalls": 79,
+        "renderedTriangles": 32864,
+        "geometries": 79,
+        "textures": 2
+      },
+      "inspectClipRender": {
+        "drawCalls": 79,
+        "renderedTriangles": 32864,
+        "geometries": 79,
+        "textures": 2
+      },
+      "fireClipRender": {
+        "drawCalls": 79,
+        "renderedTriangles": 32864,
+        "geometries": 79,
+        "textures": 2
+      },
+      "clips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 2
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 2,
+          "durationSeconds": 1.8333333730697632
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 1,
+          "durationSeconds": 0.3333333432674408
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 1,
+          "durationSeconds": 1.25
+        }
+      ],
+      "validationFailures": []
+    },
+    "smg": {
+      "assetUrl": "/assets/weapons/shotclash_smg.glb",
+      "loadMs": 102.1,
+      "transferSize": 1645004,
+      "encodedBodySize": 1644704,
+      "meshCount": 53,
+      "materialCount": 53,
+      "drawCallsByView": {
+        "front": {
+          "drawCalls": 107,
+          "renderedTriangles": 50150,
+          "geometries": 53,
+          "textures": 3
+        },
+        "side": {
+          "drawCalls": 107,
+          "renderedTriangles": 50150,
+          "geometries": 53,
+          "textures": 3
+        },
+        "top": {
+          "drawCalls": 107,
+          "renderedTriangles": 50150,
+          "geometries": 53,
+          "textures": 3
+        },
+        "three-quarter": {
+          "drawCalls": 107,
+          "renderedTriangles": 50150,
+          "geometries": 53,
+          "textures": 3
+        }
+      },
+      "reloadClipRender": {
+        "drawCalls": 103,
+        "renderedTriangles": 49200,
+        "geometries": 53,
+        "textures": 3
+      },
+      "inspectClipRender": {
+        "drawCalls": 105,
+        "renderedTriangles": 50094,
+        "geometries": 53,
+        "textures": 3
+      },
+      "fireClipRender": {
+        "drawCalls": 105,
+        "renderedTriangles": 50094,
+        "geometries": 53,
+        "textures": 3
+      },
+      "clips": [
+        {
+          "name": "SC_Fire",
+          "channels": 3,
+          "durationSeconds": 0.3333333432674408
+        },
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 2
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 3,
+          "durationSeconds": 1.4166666269302368
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 3,
+          "durationSeconds": 1.5
+        }
+      ],
+      "validationFailures": []
+    },
+    "pistol": {
+      "assetUrl": "/assets/weapons/shotclash_pistol.glb",
+      "loadMs": 97,
+      "transferSize": 2207224,
+      "encodedBodySize": 2206924,
+      "meshCount": 43,
+      "materialCount": 43,
+      "drawCallsByView": {
+        "front": {
+          "drawCalls": 43,
+          "renderedTriangles": 26778,
+          "geometries": 43,
+          "textures": 2
+        },
+        "side": {
+          "drawCalls": 43,
+          "renderedTriangles": 26778,
+          "geometries": 43,
+          "textures": 2
+        },
+        "top": {
+          "drawCalls": 43,
+          "renderedTriangles": 26778,
+          "geometries": 43,
+          "textures": 2
+        },
+        "three-quarter": {
+          "drawCalls": 43,
+          "renderedTriangles": 26778,
+          "geometries": 43,
+          "textures": 2
+        }
+      },
+      "reloadClipRender": {
+        "drawCalls": 37,
+        "renderedTriangles": 23478,
+        "geometries": 43,
+        "textures": 2
+      },
+      "inspectClipRender": {
+        "drawCalls": 40,
+        "renderedTriangles": 26118,
+        "geometries": 43,
+        "textures": 2
+      },
+      "fireClipRender": {
+        "drawCalls": 40,
+        "renderedTriangles": 26118,
+        "geometries": 43,
+        "textures": 2
+      },
+      "clips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 2
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 2,
+          "durationSeconds": 0.2916666567325592
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 3,
+          "durationSeconds": 1.25
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 3,
+          "durationSeconds": 2
+        }
+      ],
+      "validationFailures": []
+    }
+  }
+}

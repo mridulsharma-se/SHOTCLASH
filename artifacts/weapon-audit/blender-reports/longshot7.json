@@ -1,0 +1,4699 @@
+{
+  "adsAlignment": {
+    "alignment": "SC_ADS is centred on the scope's +Y optical axis at the ocular centre",
+    "axis": [
+      0.0,
+      0.9999999403953552,
+      0.0
+    ],
+    "marker": [
+      0.0,
+      -0.2079000174999237,
+      0.344400018453598
+    ],
+    "offsetFromOpticPivot": [
+      0.0,
+      -0.22680002450942993,
+      0.0
+    ],
+    "opticPivot": [
+      0.0,
+      0.01889999955892563,
+      0.344400018453598
+    ]
+  },
+  "animationDetails": [
+    {
+      "channels": 2,
+      "name": "SC_Idle",
+      "samplers": 2,
+      "targets": [
+        "SC_ROOT"
+      ]
+    },
+    {
+      "channels": 4,
+      "name": "SC_Fire",
+      "samplers": 4,
+      "targets": [
+        "SC_BOLT",
+        "SC_BOLT_HANDLE",
+        "SC_ROOT"
+      ]
+    },
+    {
+      "channels": 5,
+      "name": "SC_Reload",
+      "samplers": 5,
+      "targets": [
+        "SC_BOLT",
+        "SC_BOLT_HANDLE",
+        "SC_MAGAZINE"
+      ]
+    },
+    {
+      "channels": 6,
+      "name": "SC_Inspect",
+      "samplers": 6,
+      "targets": [
+        "SC_BOLT",
+        "SC_BOLT_HANDLE",
+        "SC_ROOT",
+        "SC_SCOPE_ZOOM"
+      ]
+    }
+  ],
+  "asset": "SHOTCLASH LONGSHOT 7 precision sniper rifle",
+  "authoredValidation": {
+    "animationDetails": [
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          9.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          46.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          42.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.21498829871416092,
+        1.4250599443912506,
+        0.5283599719405174
+      ],
+      "maximum": [
+        0.1381799876689911,
+        1.007159948348999,
+        0.40445998311042786
+      ],
+      "minimum": [
+        -0.07680831104516983,
+        -0.4178999960422516,
+        -0.12389998883008957
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "materialCount": 9,
+    "materials": [
+      "SC LONGSHOT 7 / Anodized aluminium",
+      "SC LONGSHOT 7 / Dark brushed steel",
+      "SC LONGSHOT 7 / Dark rubber",
+      "SC LONGSHOT 7 / Graphite alloy",
+      "SC LONGSHOT 7 / Optic glass",
+      "SC LONGSHOT 7 / Reinforced polymer",
+      "SC LONGSHOT 7 / Signal orange",
+      "SC LONGSHOT 7 / Weapon markings",
+      "SC LONGSHOT 7 / etched amber reticle"
+    ],
+    "meshObjects": 73,
+    "nodes": [
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+      "LONGSHOT 7 / action legend",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / optic model mark",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / receiver serial",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BIPOD",
+      "SC_BIPOD_LEFT",
+      "SC_BIPOD_RIGHT",
+      "SC_BOLT",
+      "SC_BOLT_HANDLE",
+      "SC_CHEEK_REST",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_ASSEMBLY",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_OPTIC",
+      "SC_RAIL_SYSTEM",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SCOPE_MOUNTS",
+      "SC_SCOPE_ZOOM",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "normals": [
+      {
+        "normals": 528,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 50,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 242,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 20,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange"
+      },
+      {
+        "normals": 662,
+        "object": "LONGSHOT 7 / receiver serial"
+      },
+      {
+        "normals": 700,
+        "object": "LONGSHOT 7 / action legend"
+      },
+      {
+        "normals": 100,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 186,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 178,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 140,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 26,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 44,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 20,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 96,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 20,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 8,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 20,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 298,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 34,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 10,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 82,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 1154,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 360,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 36,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 10,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 250,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 370,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 288,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 200,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 450,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 818,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 50,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 272,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 182,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 226,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 50,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange"
+      },
+      {
+        "normals": 1328,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 876,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 370,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 124,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass"
+      },
+      {
+        "normals": 166,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle"
+      },
+      {
+        "normals": 360,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 192,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 192,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 553,
+        "object": "LONGSHOT 7 / optic model mark"
+      },
+      {
+        "normals": 188,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 468,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 82,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 98,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 10,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 38,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 18,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 18,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 74,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 38,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 18,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 18,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 74,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 20,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 150,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 90,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 40,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 34,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 194,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 30,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 34,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 50,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 34,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 130,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        -0.2079000025987625,
+        0.34439998865127563
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        1.0184999704360962,
+        0.18689998984336853
+      ]
+    },
+    "textures": {
+      "textureBytes": 2359296,
+      "textureCount": 3,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "LONGSHOT 7 / cheek and grip rubber grain",
+          "payloadBytes": 64634,
+          "width": 256
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "LONGSHOT 7 / directional brushed steel",
+          "payloadBytes": 271757,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "LONGSHOT 7 / molded chassis micrograin",
+          "payloadBytes": 271860,
+          "width": 512
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1262,
+        "faces": 528,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 788
+      },
+      {
+        "edges": 120,
+        "faces": 50,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 80
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 16
+      },
+      {
+        "edges": 578,
+        "faces": 242,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 372
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "vertices": 32
+      },
+      {
+        "edges": 1334,
+        "faces": 662,
+        "object": "LONGSHOT 7 / receiver serial",
+        "vertices": 682
+      },
+      {
+        "edges": 1408,
+        "faces": 700,
+        "object": "LONGSHOT 7 / action legend",
+        "vertices": 716
+      },
+      {
+        "edges": 246,
+        "faces": 100,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 156
+      },
+      {
+        "edges": 432,
+        "faces": 186,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 256
+      },
+      {
+        "edges": 444,
+        "faces": 178,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 296
+      },
+      {
+        "edges": 336,
+        "faces": 140,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 208
+      },
+      {
+        "edges": 60,
+        "faces": 26,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 40
+      },
+      {
+        "edges": 120,
+        "faces": 44,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 80
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 32
+      },
+      {
+        "edges": 228,
+        "faces": 96,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 152
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 32
+      },
+      {
+        "edges": 18,
+        "faces": 8,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 12
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 32
+      },
+      {
+        "edges": 664,
+        "faces": 298,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 400
+      },
+      {
+        "edges": 72,
+        "faces": 34,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 40
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 216,
+        "faces": 82,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 144
+      },
+      {
+        "edges": 2776,
+        "faces": 1154,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1824
+      },
+      {
+        "edges": 864,
+        "faces": 360,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 576
+      },
+      {
+        "edges": 84,
+        "faces": 36,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 56
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 16
+      },
+      {
+        "edges": 600,
+        "faces": 250,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 400
+      },
+      {
+        "edges": 888,
+        "faces": 370,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 592
+      },
+      {
+        "edges": 690,
+        "faces": 288,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 460
+      },
+      {
+        "edges": 576,
+        "faces": 200,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 384
+      },
+      {
+        "edges": 960,
+        "faces": 450,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 512
+      },
+      {
+        "edges": 1712,
+        "faces": 818,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 912
+      },
+      {
+        "edges": 144,
+        "faces": 50,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 96
+      },
+      {
+        "edges": 576,
+        "faces": 272,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 320
+      },
+      {
+        "edges": 456,
+        "faces": 182,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 304
+      },
+      {
+        "edges": 504,
+        "faces": 226,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 280
+      },
+      {
+        "edges": 144,
+        "faces": 50,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "vertices": 96
+      },
+      {
+        "edges": 2724,
+        "faces": 1328,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1400
+      },
+      {
+        "edges": 1944,
+        "faces": 876,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1136
+      },
+      {
+        "edges": 836,
+        "faces": 370,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 472
+      },
+      {
+        "edges": 360,
+        "faces": 124,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "vertices": 240
+      },
+      {
+        "edges": 352,
+        "faces": 166,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "vertices": 192
+      },
+      {
+        "edges": 864,
+        "faces": 360,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 576
+      },
+      {
+        "edges": 384,
+        "faces": 192,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 192
+      },
+      {
+        "edges": 384,
+        "faces": 192,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 192
+      },
+      {
+        "edges": 1116,
+        "faces": 553,
+        "object": "LONGSHOT 7 / optic model mark",
+        "vertices": 573
+      },
+      {
+        "edges": 448,
+        "faces": 188,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 272
+      },
+      {
+        "edges": 944,
+        "faces": 468,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 480
+      },
+      {
+        "edges": 192,
+        "faces": 82,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 128
+      },
+      {
+        "edges": 224,
+        "faces": 98,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 128
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 102,
+        "faces": 38,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 68
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 32
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 32
+      },
+      {
+        "edges": 176,
+        "faces": 74,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 112
+      },
+      {
+        "edges": 102,
+        "faces": 38,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 68
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 32
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 32
+      },
+      {
+        "edges": 176,
+        "faces": 74,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 112
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 32
+      },
+      {
+        "edges": 360,
+        "faces": 150,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 240
+      },
+      {
+        "edges": 216,
+        "faces": 90,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 144
+      },
+      {
+        "edges": 96,
+        "faces": 40,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 64
+      },
+      {
+        "edges": 72,
+        "faces": 34,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 40
+      },
+      {
+        "edges": 168,
+        "faces": 60,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 112
+      },
+      {
+        "edges": 432,
+        "faces": 194,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 240
+      },
+      {
+        "edges": 72,
+        "faces": 30,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 96,
+        "faces": 34,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 64
+      },
+      {
+        "edges": 112,
+        "faces": 50,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 64
+      },
+      {
+        "edges": 96,
+        "faces": 34,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 64
+      },
+      {
+        "edges": 288,
+        "faces": 130,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 160
+      }
+    ],
+    "triangles": 34119,
+    "uvs": [
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2524
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1156
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / receiver serial",
+        "uvLayers": 1,
+        "uvLoops": 1986
+      },
+      {
+        "object": "LONGSHOT 7 / action legend",
+        "uvLayers": 1,
+        "uvLoops": 2100
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 492
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 864
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 888
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 672
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 120
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 456
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1328
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 432
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 5552
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1728
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1200
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1776
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1380
+      },
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 3424
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 912
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1008
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 5448
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3888
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1672
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 720
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "uvLayers": 1,
+        "uvLoops": 704
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1728
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 768
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 768
+      },
+      {
+        "object": "LONGSHOT 7 / optic model mark",
+        "uvLayers": 1,
+        "uvLoops": 1659
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 896
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1888
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 448
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 204
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 352
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 204
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 352
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 720
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 432
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 864
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 224
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 576
+      }
+    ]
+  },
+  "authoringRootScale": 0.42,
+  "blenderVersion": "5.3.1",
+  "cleanReimportValidation": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 14,
+        "frameRange": [
+          1.0,
+          9.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 17,
+        "frameRange": [
+          1.0,
+          46.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 21,
+        "frameRange": [
+          1.0,
+          42.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.2149883210659027,
+        1.4250599443912506,
+        0.5283600017428398
+      ],
+      "maximum": [
+        0.13818000257015228,
+        1.007159948348999,
+        0.40446001291275024
+      ],
+      "minimum": [
+        -0.07680831849575043,
+        -0.4178999960422516,
+        -0.12389998883008957
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 2836948,
+      "bytes": 2915892,
+      "file": "longshot7.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "LONGSHOT 7 / action legend",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "LONGSHOT 7 / optic model mark",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / receiver serial",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BIPOD",
+        "SC_BIPOD_LEFT",
+        "SC_BIPOD_RIGHT",
+        "SC_BOLT",
+        "SC_BOLT_HANDLE",
+        "SC_CHEEK_REST",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_GRIP_ASSEMBLY",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_MUZZLE_ASSEMBLY",
+        "SC_OPTIC",
+        "SC_RAIL_SYSTEM",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SCOPE_MOUNTS",
+        "SC_SCOPE_ZOOM",
+        "SC_STOCK",
+        "SC_TRIGGER"
+      ],
+      "nodeCount": 96,
+      "sha256": "dc8190c35d2d224b362070620fe22f651c43c86804079da02da42f4bc9858777"
+    },
+    "materialCount": 9,
+    "materials": [
+      "SC LONGSHOT 7 / Anodized aluminium.001",
+      "SC LONGSHOT 7 / Dark brushed steel.001",
+      "SC LONGSHOT 7 / Dark rubber.001",
+      "SC LONGSHOT 7 / Graphite alloy.001",
+      "SC LONGSHOT 7 / Optic glass.001",
+      "SC LONGSHOT 7 / Reinforced polymer.001",
+      "SC LONGSHOT 7 / Signal orange.001",
+      "SC LONGSHOT 7 / Weapon markings.001",
+      "SC LONGSHOT 7 / etched amber reticle.001"
+    ],
+    "meshObjects": 73,
+    "nodes": [
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+      "LONGSHOT 7 / action legend",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / optic model mark",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / receiver serial",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BIPOD",
+      "SC_BIPOD_LEFT",
+      "SC_BIPOD_RIGHT",
+      "SC_BOLT",
+      "SC_BOLT_HANDLE",
+      "SC_CHEEK_REST",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_ASSEMBLY",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_OPTIC",
+      "SC_RAIL_SYSTEM",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SCOPE_MOUNTS",
+      "SC_SCOPE_ZOOM",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "normals": [
+      {
+        "normals": 752,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 1020,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 1788,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 252,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 128,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 204,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 128,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 204,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 216,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 476,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 84,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 316,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 312,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 872,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 68,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 56,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 732,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 268,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 3244,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 1008,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 96,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 56,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 420,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 252,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 112,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 608,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 548,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 556,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange"
+      },
+      {
+        "normals": 2792,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 2136,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 372,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle"
+      },
+      {
+        "normals": 932,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 472,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass"
+      },
+      {
+        "normals": 553,
+        "object": "LONGSHOT 7 / optic model mark"
+      },
+      {
+        "normals": 700,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 1036,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 804,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 700,
+        "object": "LONGSHOT 7 / action legend"
+      },
+      {
+        "normals": 1468,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 140,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 672,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 56,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange"
+      },
+      {
+        "normals": 662,
+        "object": "LONGSHOT 7 / receiver serial"
+      },
+      {
+        "normals": 520,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 952,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 220,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 1008,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 652,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 1060,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 1524,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 936,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 228,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        -0.2079000174999237,
+        0.344400018453598
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        1.0185000896453857,
+        0.18690000474452972
+      ]
+    },
+    "reimported": true,
+    "textures": {
+      "textureBytes": 2359296,
+      "textureCount": 3,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "LONGSHOT 7 / cheek and grip rubber grain.001",
+          "payloadBytes": 64359,
+          "width": 256
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "LONGSHOT 7 / directional brushed steel.001",
+          "payloadBytes": 269772,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "LONGSHOT 7 / molded chassis micrograin.001",
+          "payloadBytes": 272171,
+          "width": 512
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1704,
+        "faces": 752,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1152
+      },
+      {
+        "edges": 2490,
+        "faces": 1020,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1920
+      },
+      {
+        "edges": 3754,
+        "faces": 1788,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 2144
+      },
+      {
+        "edges": 602,
+        "faces": 252,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 448
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 294,
+        "faces": 128,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 204
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 96
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 482,
+        "faces": 204,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 352
+      },
+      {
+        "edges": 294,
+        "faces": 128,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 204
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 96
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 482,
+        "faces": 204,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 352
+      },
+      {
+        "edges": 492,
+        "faces": 216,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 336
+      },
+      {
+        "edges": 1146,
+        "faces": 476,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 864
+      },
+      {
+        "edges": 198,
+        "faces": 84,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 144
+      },
+      {
+        "edges": 282,
+        "faces": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 298,
+        "faces": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 224
+      },
+      {
+        "edges": 282,
+        "faces": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 192
+      },
+      {
+        "edges": 762,
+        "faces": 316,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 576
+      },
+      {
+        "edges": 741,
+        "faces": 312,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 515
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 383
+      },
+      {
+        "edges": 2212,
+        "faces": 872,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 1761
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 377
+      },
+      {
+        "edges": 174,
+        "faces": 68,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 1762,
+        "faces": 732,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1328
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 618,
+        "faces": 268,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 432
+      },
+      {
+        "edges": 7642,
+        "faces": 3244,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 5552
+      },
+      {
+        "edges": 2376,
+        "faces": 1008,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 1728
+      },
+      {
+        "edges": 228,
+        "faces": 96,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 168
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 48
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 96
+      },
+      {
+        "edges": 990,
+        "faces": 420,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 720
+      },
+      {
+        "edges": 594,
+        "faces": 252,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 432
+      },
+      {
+        "edges": 264,
+        "faces": 112,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 192
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 426,
+        "faces": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 288
+      },
+      {
+        "edges": 1392,
+        "faces": 608,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 960
+      },
+      {
+        "edges": 1278,
+        "faces": 548,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 912
+      },
+      {
+        "edges": 1338,
+        "faces": 556,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1008
+      },
+      {
+        "edges": 426,
+        "faces": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "vertices": 288
+      },
+      {
+        "edges": 6288,
+        "faces": 2792,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 4200
+      },
+      {
+        "edges": 4908,
+        "faces": 2136,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 3408
+      },
+      {
+        "edges": 846,
+        "faces": 372,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "vertices": 576
+      },
+      {
+        "edges": 2106,
+        "faces": 932,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1416
+      },
+      {
+        "edges": 1068,
+        "faces": 472,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "vertices": 720
+      },
+      {
+        "edges": 1116,
+        "faces": 553,
+        "object": "LONGSHOT 7 / optic model mark",
+        "vertices": 573
+      },
+      {
+        "edges": 1650,
+        "faces": 700,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1200
+      },
+      {
+        "edges": 2442,
+        "faces": 1036,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1776
+      },
+      {
+        "edges": 1896,
+        "faces": 804,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1380
+      },
+      {
+        "edges": 1408,
+        "faces": 700,
+        "object": "LONGSHOT 7 / action legend",
+        "vertices": 716
+      },
+      {
+        "edges": 3464,
+        "faces": 1468,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 2524
+      },
+      {
+        "edges": 330,
+        "faces": 140,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 240
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 48
+      },
+      {
+        "edges": 1586,
+        "faces": 672,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1156
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "vertices": 96
+      },
+      {
+        "edges": 1334,
+        "faces": 662,
+        "object": "LONGSHOT 7 / receiver serial",
+        "vertices": 682
+      },
+      {
+        "edges": 1228,
+        "faces": 520,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 896
+      },
+      {
+        "edges": 2148,
+        "faces": 952,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1440
+      },
+      {
+        "edges": 522,
+        "faces": 220,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 384
+      },
+      {
+        "edges": 2376,
+        "faces": 1008,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1728
+      },
+      {
+        "edges": 864,
+        "faces": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 576
+      },
+      {
+        "edges": 864,
+        "faces": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 576
+      },
+      {
+        "edges": 1602,
+        "faces": 652,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1237
+      },
+      {
+        "edges": 2606,
+        "faces": 1060,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 2023
+      },
+      {
+        "edges": 3822,
+        "faces": 1524,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 3039
+      },
+      {
+        "edges": 2316,
+        "faces": 936,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1809
+      },
+      {
+        "edges": 582,
+        "faces": 228,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 469
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 37815,
+    "uvs": [
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2256
+      },
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3060
+      },
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 5364
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 756
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 612
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 612
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 648
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1428
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 252
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 936
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 2616
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 204
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2196
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 804
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 9732
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 3024
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1260
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 756
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 564
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1824
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1644
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1668
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 564
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 8376
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 6408
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "uvLayers": 1,
+        "uvLoops": 1116
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2796
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 1416
+      },
+      {
+        "object": "LONGSHOT 7 / optic model mark",
+        "uvLayers": 1,
+        "uvLoops": 1659
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2100
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3108
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2412
+      },
+      {
+        "object": "LONGSHOT 7 / action legend",
+        "uvLayers": 1,
+        "uvLoops": 2100
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4404
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2016
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "LONGSHOT 7 / receiver serial",
+        "uvLayers": 1,
+        "uvLoops": 1986
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1560
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2856
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3024
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1956
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3180
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 4572
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2808
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 684
+      },
+      {
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "componentHierarchy": [
+    {
+      "meshDescendants": 7,
+      "name": "SC_RECEIVER"
+    },
+    {
+      "meshDescendants": 3,
+      "name": "SC_BARREL"
+    },
+    {
+      "meshDescendants": 5,
+      "name": "SC_STOCK"
+    },
+    {
+      "meshDescendants": 5,
+      "name": "SC_CHEEK_REST"
+    },
+    {
+      "meshDescendants": 6,
+      "name": "SC_OPTIC"
+    },
+    {
+      "meshDescendants": 3,
+      "name": "SC_SCOPE_MOUNTS"
+    },
+    {
+      "meshDescendants": 11,
+      "name": "SC_BIPOD"
+    },
+    {
+      "meshDescendants": 3,
+      "name": "SC_BOLT"
+    },
+    {
+      "meshDescendants": 4,
+      "name": "SC_BOLT_HANDLE"
+    },
+    {
+      "meshDescendants": 5,
+      "name": "SC_MAGAZINE"
+    },
+    {
+      "meshDescendants": 2,
+      "name": "SC_TRIGGER"
+    },
+    {
+      "meshDescendants": 3,
+      "name": "SC_GRIP_ASSEMBLY"
+    },
+    {
+      "meshDescendants": 5,
+      "name": "SC_MUZZLE_ASSEMBLY"
+    },
+    {
+      "meshDescendants": 3,
+      "name": "SC_RAIL_SYSTEM"
+    },
+    {
+      "meshDescendants": 5,
+      "name": "SC_HANDGUARD"
+    },
+    {
+      "meshDescendants": 3,
+      "name": "SC_SCOPE_ZOOM"
+    }
+  ],
+  "coordinateSystem": {
+    "authoring": "Blender Z-up, metres, muzzle +Y",
+    "glb": "glTF Y-up, muzzle -Z",
+    "origin": "SC_GRIP at SC_ROOT local origin"
+  },
+  "designNotes": [
+    "Original precision chassis and adjustable rear stock; not a stretched VX-4.",
+    "Heavy fluted precision barrel with a multi-port muzzle brake.",
+    "Long-range 5-25x50 optical scope, separate ring mounts and a 20 MOA rail.",
+    "Independent bolt body, bolt handle and detachable magazine pivots.",
+    "Adjustable cheek rest, ergonomic grip, detachable bipod and separate trigger.",
+    "Shared SHOTCLASH PBR palette with packed polymer, rubber and brushed-steel roughness maps."
+  ],
+  "file": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 14,
+        "frameRange": [
+          1.0,
+          9.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 17,
+        "frameRange": [
+          1.0,
+          46.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 21,
+        "frameRange": [
+          1.0,
+          42.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.2149883210659027,
+        1.4250599443912506,
+        0.5283600017428398
+      ],
+      "maximum": [
+        0.13818000257015228,
+        1.007159948348999,
+        0.40446001291275024
+      ],
+      "minimum": [
+        -0.07680831849575043,
+        -0.4178999960422516,
+        -0.12389998883008957
+      ]
+    },
+    "bytes": 2915892,
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "file": "longshot7.glb",
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 2836948,
+      "bytes": 2915892,
+      "file": "longshot7.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "LONGSHOT 7 / action legend",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "LONGSHOT 7 / optic model mark",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / receiver serial",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BIPOD",
+        "SC_BIPOD_LEFT",
+        "SC_BIPOD_RIGHT",
+        "SC_BOLT",
+        "SC_BOLT_HANDLE",
+        "SC_CHEEK_REST",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_GRIP_ASSEMBLY",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_MUZZLE_ASSEMBLY",
+        "SC_OPTIC",
+        "SC_RAIL_SYSTEM",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SCOPE_MOUNTS",
+        "SC_SCOPE_ZOOM",
+        "SC_STOCK",
+        "SC_TRIGGER"
+      ],
+      "nodeCount": 96,
+      "sha256": "dc8190c35d2d224b362070620fe22f651c43c86804079da02da42f4bc9858777"
+    },
+    "materialCount": 9,
+    "materials": [
+      "SC LONGSHOT 7 / Anodized aluminium.001",
+      "SC LONGSHOT 7 / Dark brushed steel.001",
+      "SC LONGSHOT 7 / Dark rubber.001",
+      "SC LONGSHOT 7 / Graphite alloy.001",
+      "SC LONGSHOT 7 / Optic glass.001",
+      "SC LONGSHOT 7 / Reinforced polymer.001",
+      "SC LONGSHOT 7 / Signal orange.001",
+      "SC LONGSHOT 7 / Weapon markings.001",
+      "SC LONGSHOT 7 / etched amber reticle.001"
+    ],
+    "meshObjects": 73,
+    "nodes": [
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+      "LONGSHOT 7 / action legend",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / optic model mark",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / receiver serial",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BIPOD",
+      "SC_BIPOD_LEFT",
+      "SC_BIPOD_RIGHT",
+      "SC_BOLT",
+      "SC_BOLT_HANDLE",
+      "SC_CHEEK_REST",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_ASSEMBLY",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_OPTIC",
+      "SC_RAIL_SYSTEM",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SCOPE_MOUNTS",
+      "SC_SCOPE_ZOOM",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "normals": [
+      {
+        "normals": 752,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 1020,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 1788,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 252,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 128,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 204,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 128,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 204,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 216,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 476,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 84,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 316,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 312,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 872,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 68,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 56,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 732,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 268,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 3244,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 1008,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 96,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 56,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 420,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 252,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 112,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 608,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 548,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 556,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange"
+      },
+      {
+        "normals": 2792,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 2136,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 372,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle"
+      },
+      {
+        "normals": 932,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 472,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass"
+      },
+      {
+        "normals": 553,
+        "object": "LONGSHOT 7 / optic model mark"
+      },
+      {
+        "normals": 700,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 1036,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 804,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 700,
+        "object": "LONGSHOT 7 / action legend"
+      },
+      {
+        "normals": 1468,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 140,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 672,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 56,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange"
+      },
+      {
+        "normals": 662,
+        "object": "LONGSHOT 7 / receiver serial"
+      },
+      {
+        "normals": 520,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 952,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 220,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 1008,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 652,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium"
+      },
+      {
+        "normals": 1060,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 1524,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber"
+      },
+      {
+        "normals": 936,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy"
+      },
+      {
+        "normals": 228,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        -0.2079000174999237,
+        0.344400018453598
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        1.0185000896453857,
+        0.18690000474452972
+      ]
+    },
+    "reimported": true,
+    "sha256": "dc8190c35d2d224b362070620fe22f651c43c86804079da02da42f4bc9858777",
+    "textures": {
+      "textureBytes": 2359296,
+      "textureCount": 3,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "LONGSHOT 7 / cheek and grip rubber grain.001",
+          "payloadBytes": 64359,
+          "width": 256
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "LONGSHOT 7 / directional brushed steel.001",
+          "payloadBytes": 269772,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "LONGSHOT 7 / molded chassis micrograin.001",
+          "payloadBytes": 272171,
+          "width": 512
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1704,
+        "faces": 752,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1152
+      },
+      {
+        "edges": 2490,
+        "faces": 1020,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1920
+      },
+      {
+        "edges": 3754,
+        "faces": 1788,
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 2144
+      },
+      {
+        "edges": 602,
+        "faces": 252,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 448
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 294,
+        "faces": 128,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 204
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 96
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 482,
+        "faces": 204,
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 352
+      },
+      {
+        "edges": 294,
+        "faces": 128,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 204
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 96
+      },
+      {
+        "edges": 138,
+        "faces": 60,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 482,
+        "faces": 204,
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 352
+      },
+      {
+        "edges": 492,
+        "faces": 216,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 336
+      },
+      {
+        "edges": 1146,
+        "faces": 476,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 864
+      },
+      {
+        "edges": 198,
+        "faces": 84,
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 144
+      },
+      {
+        "edges": 282,
+        "faces": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 298,
+        "faces": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 224
+      },
+      {
+        "edges": 282,
+        "faces": 124,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 192
+      },
+      {
+        "edges": 762,
+        "faces": 316,
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 576
+      },
+      {
+        "edges": 741,
+        "faces": 312,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 515
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 383
+      },
+      {
+        "edges": 2212,
+        "faces": 872,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 1761
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 377
+      },
+      {
+        "edges": 174,
+        "faces": 68,
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 1762,
+        "faces": 732,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1328
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 618,
+        "faces": 268,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 432
+      },
+      {
+        "edges": 7642,
+        "faces": 3244,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 5552
+      },
+      {
+        "edges": 2376,
+        "faces": 1008,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 1728
+      },
+      {
+        "edges": 228,
+        "faces": 96,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 168
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 48
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 96
+      },
+      {
+        "edges": 990,
+        "faces": 420,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 720
+      },
+      {
+        "edges": 594,
+        "faces": 252,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 432
+      },
+      {
+        "edges": 264,
+        "faces": 112,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 192
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 426,
+        "faces": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 288
+      },
+      {
+        "edges": 1392,
+        "faces": 608,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 960
+      },
+      {
+        "edges": 1278,
+        "faces": 548,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 912
+      },
+      {
+        "edges": 1338,
+        "faces": 556,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1008
+      },
+      {
+        "edges": 426,
+        "faces": 188,
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "vertices": 288
+      },
+      {
+        "edges": 6288,
+        "faces": 2792,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 4200
+      },
+      {
+        "edges": 4908,
+        "faces": 2136,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 3408
+      },
+      {
+        "edges": 846,
+        "faces": 372,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "vertices": 576
+      },
+      {
+        "edges": 2106,
+        "faces": 932,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1416
+      },
+      {
+        "edges": 1068,
+        "faces": 472,
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "vertices": 720
+      },
+      {
+        "edges": 1116,
+        "faces": 553,
+        "object": "LONGSHOT 7 / optic model mark",
+        "vertices": 573
+      },
+      {
+        "edges": 1650,
+        "faces": 700,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1200
+      },
+      {
+        "edges": 2442,
+        "faces": 1036,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1776
+      },
+      {
+        "edges": 1896,
+        "faces": 804,
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1380
+      },
+      {
+        "edges": 1408,
+        "faces": 700,
+        "object": "LONGSHOT 7 / action legend",
+        "vertices": 716
+      },
+      {
+        "edges": 3464,
+        "faces": 1468,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 2524
+      },
+      {
+        "edges": 330,
+        "faces": 140,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 240
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 48
+      },
+      {
+        "edges": 1586,
+        "faces": 672,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1156
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "vertices": 96
+      },
+      {
+        "edges": 1334,
+        "faces": 662,
+        "object": "LONGSHOT 7 / receiver serial",
+        "vertices": 682
+      },
+      {
+        "edges": 1228,
+        "faces": 520,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 896
+      },
+      {
+        "edges": 2148,
+        "faces": 952,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 1440
+      },
+      {
+        "edges": 522,
+        "faces": 220,
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 384
+      },
+      {
+        "edges": 2376,
+        "faces": 1008,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1728
+      },
+      {
+        "edges": 864,
+        "faces": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 576
+      },
+      {
+        "edges": 864,
+        "faces": 384,
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 576
+      },
+      {
+        "edges": 1602,
+        "faces": 652,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "vertices": 1237
+      },
+      {
+        "edges": 2606,
+        "faces": 1060,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 2023
+      },
+      {
+        "edges": 3822,
+        "faces": 1524,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "vertices": 3039
+      },
+      {
+        "edges": 2316,
+        "faces": 936,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 1809
+      },
+      {
+        "edges": 582,
+        "faces": 228,
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "vertices": 469
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 37815,
+    "uvs": [
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2256
+      },
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3060
+      },
+      {
+        "object": "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 5364
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 756
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 612
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 612
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 648
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1428
+      },
+      {
+        "object": "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 252
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 936
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 2616
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 204
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2196
+      },
+      {
+        "object": "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 804
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 9732
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 3024
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1260
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 756
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 564
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1824
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1644
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1668
+      },
+      {
+        "object": "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 564
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 8376
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 6408
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+        "uvLayers": 1,
+        "uvLoops": 1116
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2796
+      },
+      {
+        "object": "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 1416
+      },
+      {
+        "object": "LONGSHOT 7 / optic model mark",
+        "uvLayers": 1,
+        "uvLoops": 1659
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2100
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3108
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2412
+      },
+      {
+        "object": "LONGSHOT 7 / action legend",
+        "uvLayers": 1,
+        "uvLoops": 2100
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4404
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2016
+      },
+      {
+        "object": "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "LONGSHOT 7 / receiver serial",
+        "uvLayers": 1,
+        "uvLoops": 1986
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1560
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2856
+      },
+      {
+        "object": "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3024
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1152
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1956
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3180
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 4572
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2808
+      },
+      {
+        "object": "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 684
+      },
+      {
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "generator": "tools/blender/weapons/generate_longshot7.py",
+  "glbIntegrity": {
+    "animationNames": [
+      "SC_Fire",
+      "SC_Idle",
+      "SC_Inspect",
+      "SC_Reload"
+    ],
+    "binaryChunkBytes": 2836948,
+    "bytes": 2915892,
+    "file": "longshot7.glb",
+    "gltfVersion": "2.0",
+    "namedNodes": [
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+      "LONGSHOT 7 / action legend",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / optic model mark",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / receiver serial",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BIPOD",
+      "SC_BIPOD_LEFT",
+      "SC_BIPOD_RIGHT",
+      "SC_BOLT",
+      "SC_BOLT_HANDLE",
+      "SC_CHEEK_REST",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_ASSEMBLY",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_OPTIC",
+      "SC_RAIL_SYSTEM",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SCOPE_MOUNTS",
+      "SC_SCOPE_ZOOM",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "nodeCount": 96,
+    "sha256": "dc8190c35d2d224b362070620fe22f651c43c86804079da02da42f4bc9858777"
+  },
+  "glbIntegrityBeforePromotion": {
+    "animationNames": [
+      "SC_Fire",
+      "SC_Idle",
+      "SC_Inspect",
+      "SC_Reload"
+    ],
+    "binaryChunkBytes": 2836948,
+    "bytes": 2915892,
+    "file": "longshot7.glb",
+    "gltfVersion": "2.0",
+    "namedNodes": [
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA rail system / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 20 MOA scope mounting assembly / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / Optic glass",
+      "LONGSHOT 7 / 5-25x50 optical scope / SC LONGSHOT 7 / etched amber reticle",
+      "LONGSHOT 7 / action legend",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable chassis stock / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / adjustable cheek rest / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / detachable 10-round magazine / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / detachable precision bipod / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / ergonomic pistol grip / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / free-float precision fore-end / SC LONGSHOT 7 / Reinforced polymer",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / heavy fluted precision barrel / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / independent bolt handle / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / multi-port precision muzzle brake / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / optic model mark",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / precision action receiver / SC LONGSHOT 7 / Signal orange",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / precision trigger / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / receiver serial",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_left telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Dark rubber",
+      "LONGSHOT 7 / sc_bipod_right telescoping leg / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / three-lug bolt body / SC LONGSHOT 7 / Graphite alloy",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Anodized aluminium",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark brushed steel",
+      "LONGSHOT 7 / variable magnification ring / SC LONGSHOT 7 / Dark rubber",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BIPOD",
+      "SC_BIPOD_LEFT",
+      "SC_BIPOD_RIGHT",
+      "SC_BOLT",
+      "SC_BOLT_HANDLE",
+      "SC_CHEEK_REST",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_ASSEMBLY",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_OPTIC",
+      "SC_RAIL_SYSTEM",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SCOPE_MOUNTS",
+      "SC_SCOPE_ZOOM",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "nodeCount": 96,
+    "sha256": "dc8190c35d2d224b362070620fe22f651c43c86804079da02da42f4bc9858777"
+  },
+  "mergedAnimationChannels": {
+    "SC_Fire": 4,
+    "SC_Idle": 2,
+    "SC_Inspect": 6,
+    "SC_Reload": 5
+  },
+  "previewFiles": {
+    "ads": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_ads.png",
+    "first-person": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_first-person.png",
+    "front": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_front.png",
+    "inspection": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_inspection.png",
+    "scope-closeup": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_scope-closeup.png",
+    "side": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_side.png",
+    "three-quarter": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_three-quarter.png",
+    "top": "/private/tmp/shotclash-final-generator-validation/previews/longshot7/shotclash_longshot7_top.png"
+  },
+  "reviewWarnings": [],
+  "schemaVersion": 1
+}

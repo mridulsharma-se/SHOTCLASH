@@ -42,7 +42,7 @@ function makeWeaponFixture(
       new THREE.VectorKeyframeTrack("SC_MAGAZINE.position", [0, 0.4], [0, 0, 0, 0, -0.08, 0])
     ]),
     new THREE.AnimationClip("SC_Inspect", 0.3, [
-      new THREE.VectorKeyframeTrack(inspectComponent + ".rotation", [0, 0.3], [0, 0, 0, 0, 0.18, 0])
+      new THREE.QuaternionKeyframeTrack(inspectComponent + ".quaternion", [0, 0.3], [0, 0, 0, 1, 0, Math.sin(0.09), 0, Math.cos(0.09)])
     ])
   ];
 
@@ -121,16 +121,19 @@ describe("WeaponAnimationController", () => {
     controller.playIdle({ fadeDuration: 0 });
 
     const idle = controller.getAction("SC_Idle")!;
-    const fire = controller.getAction("SC_Fire")!;
-    expect(controller.playFire({ fadeDuration: 0.2 })).toBe(true);
+    // Use the longer inspect clip so the one-shot does not finish before the
+    // 200 ms cross-fade can be observed and the controller returns to idle.
+    const inspect = controller.getAction("SC_Inspect")!;
+    expect(controller.playInspect({ fadeDuration: 0.2 })).toBe(true);
     expect(idle.isRunning()).toBe(true);
-    expect(fire.isRunning()).toBe(true);
+    expect(inspect.isRunning()).toBe(true);
 
     controller.update(0.1);
     expect(idle.getEffectiveWeight()).toBeLessThan(1);
-    expect(fire.getEffectiveWeight()).toBeGreaterThan(0);
+    expect(inspect.getEffectiveWeight()).toBeGreaterThan(0);
     controller.update(0.1);
     expect(idle.isRunning()).toBe(false);
+    expect(inspect.isRunning()).toBe(true);
 
     controller.dispose();
   });

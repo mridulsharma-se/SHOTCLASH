@@ -1076,7 +1076,7 @@ def main():
             "mergedAnimationTracks": merged_animation_tracks,
             "reviewWarnings": review_warnings,
             "previewFiles": {
-                key: str((previews / path.name).relative_to(ROOT))
+                key: str((previews / path.name).relative_to(ROOT)) if (previews / path.name).is_relative_to(ROOT) else str(previews / path.name)
                 for key, path in preview_results.items()
             },
             "designNotes": [

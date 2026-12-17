@@ -171,7 +171,9 @@ export class WeaponAnimationController {
     action.setLoop(shouldLoop ? THREE.LoopRepeat : THREE.LoopOnce, shouldLoop ? Infinity : 1);
     action.clampWhenFinished = options.clampWhenFinished ?? !shouldLoop;
     action.setEffectiveTimeScale(speed);
-    action.setEffectiveWeight(!sameAction && fadeDuration > 0 ? 0 : 1);
+    // fadeIn() multiplies the action's base weight by its fade envelope.
+    // Keep the base weight at one; setting it to zero makes the fade ineffective.
+    action.setEffectiveWeight(1);
     action.play();
     if (!sameAction && fadeDuration > 0) action.fadeIn(fadeDuration);
 

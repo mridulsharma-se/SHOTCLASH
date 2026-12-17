@@ -21,7 +21,8 @@
     "smoke:container": "node scripts/container-smoke.mjs",
     "smoke:cluster": "node scripts/cluster-smoke.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:update": "SHOTCLASH_VISUAL_BASELINE_MODE=record playwright test"
+    "test:e2e:update": "SHOTCLASH_VISUAL_BASELINE_MODE=record playwright test",
+    "weapon:manifest": "node scripts/build-weapon-manifest.mjs"
   },
   "dependencies": {
     "@colyseus/core": "^0.18.30",

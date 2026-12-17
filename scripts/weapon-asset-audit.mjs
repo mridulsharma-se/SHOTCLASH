@@ -280,6 +280,16 @@ function auditAsset(spec, manifestEntry, filePath, config) {
 
   const rootIndex = nodeByName.get("SC_ROOT");
   addCheck(checks, "required-root", rootIndex !== undefined, rootIndex === undefined ? "SC_ROOT is missing" : "SC_ROOT found at node " + rootIndex);
+  const sceneRoots = gltf.scenes?.[gltf.scene ?? 0]?.nodes ?? [];
+  addCheck(checks, "root-active-scene", rootIndex !== undefined && sceneRoots.includes(rootIndex),
+    rootIndex === undefined ? "SC_ROOT cannot be checked without a root node" : "SC_ROOT is an active scene root");
+  const reachableNodes = new Set();
+  const visitNode = (index) => {
+    if (reachableNodes.has(index)) return;
+    reachableNodes.add(index);
+    for (const child of nodes[index]?.children ?? []) visitNode(child);
+  };
+  for (const sceneRoot of sceneRoots) visitNode(sceneRoot);
   for (const markerName of config.requiredNodes.filter((name) => name !== "SC_ROOT")) {
     const markerIndex = nodeByName.get(markerName);
     const exists = markerIndex !== undefined;
@@ -308,6 +318,13 @@ function auditAsset(spec, manifestEntry, filePath, config) {
     const grip = nodeTranslation(nodes[gripIndex]);
     addCheck(checks, "ads-axis", ads[1] > grip[1] + 0.1,
       "SC_ADS glTF Y=" + ads[1] + "; SC_GRIP Y=" + grip[1] + "; sightline must be above grip");
+  }
+  const ejectIndex = nodeByName.get("SC_EJECT");
+  if (ejectIndex !== undefined && gripIndex !== undefined) {
+    const eject = nodeTranslation(nodes[ejectIndex]);
+    const grip = nodeTranslation(nodes[gripIndex]);
+    addCheck(checks, "eject-axis", eject[0] > grip[0] && eject[1] > grip[1] && eject[2] < grip[2],
+      "SC_EJECT must be above/right of SC_GRIP and on local -Z; actual=" + JSON.stringify(eject));
   }
 
   const optionalComponents = config.optionalComponents.map((name) => ({
@@ -521,6 +538,7 @@ function auditAsset(spec, manifestEntry, filePath, config) {
     const targetRefsValid = clip.channels.every((channel) =>
       Number.isInteger(channel.target?.node)
       && Boolean(nodes[channel.target.node])
+      && reachableNodes.has(channel.target.node)
       && ["translation", "rotation", "scale", "weights"].includes(channel.target?.path)
     );
     const valid = channelCount > 0 && duration > 0 && samplerValid && channelRefsValid && targetRefsValid;

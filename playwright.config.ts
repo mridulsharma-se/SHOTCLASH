@@ -1,8 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.E2E_PORT ?? 5173);
+const serverPort = Number(process.env.E2E_SERVER_PORT ?? 2567);
+const useHardwareGpu = process.env.E2E_USE_HARDWARE_GPU === "true";
 const chromiumArgs = [
-  "--use-gl=swiftshader",
+  ...(useHardwareGpu ? ["--use-gl=angle", "--use-angle=metal"] : ["--use-gl=swiftshader"]),
   "--enable-webgl",
   "--ignore-gpu-blocklist",
   "--disable-dev-shm-usage"
@@ -44,12 +46,14 @@ export default defineConfig({
     command: "npm run dev",
     // Vite becomes ready before Colyseus. Wait for the authoritative server's
     // readiness endpoint so the first deployment cannot race room registration.
-    url: "http://127.0.0.1:2567/health/ready",
+    url: `http://127.0.0.1:${serverPort}/health/ready`,
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
-      PORT: "2567",
-      VITE_GAME_SERVER_URL: "http://127.0.0.1:2567",
+      E2E_PORT: String(port),
+      E2E_DISABLE_HMR: "true",
+      PORT: String(serverPort),
+      VITE_GAME_SERVER_URL: `http://127.0.0.1:${serverPort}`,
       VITE_ENABLE_TEST_HOOKS: "true",
       SHOTCLASH_TEST_MODE: "1"
     }

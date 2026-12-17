@@ -8,8 +8,29 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",
-    port: 5173,
-    strictPort: true
+    port: Number(process.env.E2E_PORT ?? 5173),
+    strictPort: true,
+    // Disable HMR during browser QA so parallel asset/report generation cannot
+    // navigate away from a live test page mid-capture.
+    hmr: process.env.E2E_DISABLE_HMR === "true" ? false : undefined,
+    // QA screenshots/reports are generated inside the repository while the
+    // browser tests run. They are artifacts, not app modules; watching them
+    // causes Vite to reload the game in the middle of a Playwright capture.
+    watch: {
+      ignored: [
+        "**/artifacts/**",
+        "**/test-results/**",
+        "**/test-results-*/**",
+        "**/playwright-report/**",
+        "**/dist-server/**",
+        "**/art-source/**",
+        "**/tools/blender/**",
+        "**/docs/**",
+        "**/client/public/assets/weapons/**",
+        "**/*.blend",
+        "**/*.glb"
+      ]
+    }
   },
   build: {
     target: "es2022",

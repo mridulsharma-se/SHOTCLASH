@@ -8,7 +8,7 @@ import { applyGamepadDeadZone, normalizeMovementAxes, readGamepadTrigger } from 
 import { getArenaBlockers, type ArenaAabb } from "../../../shared/arenaGeometry.js";
 import { rayAabbIntersection } from "../../../shared/combat.js";
 import { getWeaponAdsPosition, WEAPON_VIEWMODELS } from "../../../shared/weaponViewmodels.js";
-import { loadWeaponModel, preloadWeaponAssets } from "./WeaponAssetLoader.js";
+import { loadWeaponModel } from "./WeaponAssetLoader.js";
 import { WeaponAnimationController } from "./WeaponAnimationController.js";
 import {
   TRAINING_RANGE_CAMERA_HEIGHT,
@@ -250,6 +250,11 @@ export class GameEngine {
   private weaponHandsRoot: THREE.Group | null = null;
   private weaponEffectsRoot: THREE.Group | null = null;
   private weaponAdsMarker: [number, number, number] | null = null;
+  private weaponMuzzleMarker: THREE.Object3D | null = null;
+  private weaponEjectMarker: THREE.Object3D | null = null;
+  private readonly scratchMuzzleWorldPosition = new THREE.Vector3();
+  private readonly scratchMuzzleLocalPosition = new THREE.Vector3();
+  private readonly scratchEjectWorldPosition = new THREE.Vector3();
   private weaponAnimationController: WeaponAnimationController | null = null;
   private weaponLoadGeneration = 0;
   private sniperZoomFov = 38;
@@ -279,6 +284,8 @@ export class GameEngine {
   private gamepadStatusHandler: ((connected: boolean, id?: string) => void) | null = null;
   private readonly characterAssets = new CharacterAssets();
   private readonly shellCasings: ShellCasing[] = [];
+  private readonly shellCasingGeometries = new Map<WeaponId, THREE.CylinderGeometry>();
+  private shellCasingMaterial: THREE.MeshStandardMaterial | null = null;
   private readonly impactEffects: ImpactEffect[] = [];
   private yaw = 0;
   private pitch = 0;
@@ -364,7 +371,8 @@ export class GameEngine {
       this.buildArena();
       this.buildPhysics();
       this.buildWeapon();
-      preloadWeaponAssets();
+      // WeaponAssetLoader fetches only the active weapon. Other GLBs load on
+      // first selection and remain cached for subsequent switches.
       void this.characterAssets.preload().then(() => this.applyGraphicsSettings()).catch(() => undefined);
       this.bindEvents();
       this.setupRenderer();
@@ -607,13 +615,17 @@ export class GameEngine {
     this.reloadAnimationDuration = Math.max(350, durationMs);
     // Prefer the authored GLTF animation. Keep the legacy procedural swing as
     // a fallback for weapons whose current GLB does not yet contain SC_Reload.
-    this.reloadAnimationActive = !(this.weaponAnimationController?.playReload() ?? false);
+    const started = this.weaponAnimationController?.playReload() ?? false;
+    this.canvas.dataset.lastAnimationRequest = `SC_Reload:${started ? "started" : "unavailable"}`;
+    this.reloadAnimationActive = !started;
   }
 
   /** Play the optional first-person inspection animation when the active GLB provides it. */
   playInspectAnimation(): boolean {
     if (this.disposed) return false;
-    return this.weaponAnimationController?.playInspect() ?? false;
+    const started = this.weaponAnimationController?.playInspect() ?? false;
+    this.canvas.dataset.lastAnimationRequest = `SC_Inspect:${started ? "started" : "unavailable"}`;
+    return started;
   }
 
   playHitConfirm(): void { this.audio.playHitConfirm(); }
@@ -1088,21 +1100,34 @@ export class GameEngine {
   }
 
   private spawnShellCasing(now: number): void {
+    const usesAssetMarker = Boolean(this.weaponModelRoot && this.weaponEjectMarker);
+    this.canvas.dataset.casingSpawnSource = usesAssetMarker ? "SC_EJECT" : "PROCEDURAL";
     if (this.graphicsSettings.effectsQuality === "LOW") return;
-    const shellMaterial = new THREE.MeshStandardMaterial({ color: 0xd7a34e, metalness: 0.82, roughness: 0.26 });
+
     const dimensions: Record<WeaponId, { radius: number; length: number }> = {
-      assaultRifle: { radius: 0.018, length: 0.095 },
-      sniper: { radius: 0.022, length: 0.14 },
-      shotgun: { radius: 0.03, length: 0.11 },
-      smg: { radius: 0.015, length: 0.075 },
-      pistol: { radius: 0.016, length: 0.08 }
+      assaultRifle: { radius: 0.01, length: 0.055 },
+      sniper: { radius: 0.012, length: 0.08 },
+      shotgun: { radius: 0.016, length: 0.065 },
+      smg: { radius: 0.008, length: 0.045 },
+      pistol: { radius: 0.008, length: 0.045 }
     };
-    const size = dimensions[this.weaponId];
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(size.radius, size.radius, size.length, 10), shellMaterial);
-    this.camera.updateMatrixWorld();
-    const localPosition = new THREE.Vector3(0.22, -0.15, -0.62);
-    this.camera.localToWorld(localPosition);
-    mesh.position.copy(localPosition);
+    let geometry = this.shellCasingGeometries.get(this.weaponId);
+    if (!geometry) {
+      const size = dimensions[this.weaponId];
+      geometry = new THREE.CylinderGeometry(size.radius, size.radius, size.length, 10);
+      this.shellCasingGeometries.set(this.weaponId, geometry);
+    }
+    this.shellCasingMaterial ??= new THREE.MeshStandardMaterial({ color: 0xd7a34e, metalness: 0.82, roughness: 0.26 });
+    const mesh = new THREE.Mesh(geometry, this.shellCasingMaterial);
+    this.camera.updateMatrixWorld(true);
+    if (this.weaponGroup && this.weaponModelRoot && this.weaponEjectMarker) {
+      this.weaponGroup.updateWorldMatrix(true, false);
+      this.weaponEjectMarker.getWorldPosition(this.scratchEjectWorldPosition);
+    } else {
+      this.scratchEjectWorldPosition.set(0.22, -0.15, -0.62);
+      this.camera.localToWorld(this.scratchEjectWorldPosition);
+    }
+    mesh.position.copy(this.scratchEjectWorldPosition);
     mesh.rotation.set(Math.random() * 2, Math.random() * 2, Math.random() * 2);
     mesh.castShadow = true;
     this.scene.add(mesh);
@@ -1150,8 +1175,6 @@ export class GameEngine {
       }
       if (now >= casing.expiresAt) {
         this.scene.remove(casing.mesh);
-        casing.mesh.geometry.dispose();
-        (casing.mesh.material as THREE.Material).dispose();
         this.shellCasings.splice(index, 1);
       }
     }
@@ -2056,6 +2079,13 @@ export class GameEngine {
     this.weaponHandsRoot = null;
     this.weaponEffectsRoot = null;
     this.weaponAdsMarker = null;
+    this.weaponMuzzleMarker = null;
+    this.weaponEjectMarker = null;
+    this.canvas.dataset.muzzleMarker = "PROCEDURAL";
+    this.canvas.dataset.ejectionMarker = "PROCEDURAL";
+    this.canvas.dataset.gripMarker = "PROCEDURAL";
+    this.canvas.dataset.animationClips = "";
+    this.canvas.dataset.lastAnimationRequest = "none";
   }
 
   private createProceduralWeapon(weaponId: WeaponId): THREE.Group {
@@ -2163,6 +2193,10 @@ export class GameEngine {
     this.weaponId = weaponId;
     this.canvas.dataset.weaponId = weaponId;
     const spec = WEAPON_VIEWMODELS[weaponId];
+    this.canvas.dataset.muzzleMarker = "PROCEDURAL";
+    this.canvas.dataset.ejectionMarker = "PROCEDURAL";
+    this.canvas.dataset.gripMarker = "PROCEDURAL";
+    this.canvas.dataset.casingSpawnSource = "PROCEDURAL";
 
     this.weaponGroup = new THREE.Group();
     this.weaponFallbackRoot = this.createProceduralWeapon(weaponId);
@@ -2191,18 +2225,44 @@ export class GameEngine {
     void loadWeaponModel(weaponId).then(({ root: model, animations }) => {
       if (this.disposed || generation !== this.weaponLoadGeneration || weaponId !== this.weaponId) return;
 
+      const weaponRoot = model.getObjectByName("SC_ROOT");
       const muzzleAnchor = model.getObjectByName("SC_MUZZLE");
       const adsAnchor = model.getObjectByName("SC_ADS");
-      if (!muzzleAnchor || !adsAnchor) {
-        throw new Error("GLB is missing SC_MUZZLE or SC_ADS attachment nodes");
+      const ejectAnchor = model.getObjectByName("SC_EJECT");
+      const gripAnchor = model.getObjectByName("SC_GRIP");
+      if (!weaponRoot || !muzzleAnchor || !adsAnchor || !ejectAnchor || !gripAnchor) {
+        throw new Error("GLB is missing SC_ROOT or one of SC_MUZZLE, SC_ADS, SC_EJECT and SC_GRIP attachment nodes");
+      }
+      if ([muzzleAnchor, adsAnchor, ejectAnchor, gripAnchor].some((anchor) => anchor.parent !== weaponRoot)) {
+        throw new Error("GLB attachment nodes must be direct children of SC_ROOT");
       }
 
       model.updateMatrixWorld(true);
-      const muzzleLocal = model.worldToLocal(muzzleAnchor.getWorldPosition(new THREE.Vector3()));
-      const adsLocal = model.worldToLocal(adsAnchor.getWorldPosition(new THREE.Vector3()));
-      if (muzzleLocal.z >= -0.1 || adsLocal.y <= 0.1) {
-        throw new Error("GLB attachment axes are not aligned for the first-person camera");
+      const muzzleWorld = muzzleAnchor.getWorldPosition(new THREE.Vector3());
+      const adsWorld = adsAnchor.getWorldPosition(new THREE.Vector3());
+      const ejectWorld = ejectAnchor.getWorldPosition(new THREE.Vector3());
+      const gripWorld = gripAnchor.getWorldPosition(new THREE.Vector3());
+      // Validate the authoring contract in SC_ROOT-local space so intentional
+      // per-weapon root scales (notably the compact Sidekick pistol) cannot
+      // push correctly placed markers below arbitrary world-space cutoffs.
+      const muzzleRootLocal = weaponRoot.worldToLocal(muzzleWorld.clone());
+      const adsRootLocal = weaponRoot.worldToLocal(adsWorld.clone());
+      const ejectRootLocal = weaponRoot.worldToLocal(ejectWorld.clone());
+      const gripRootLocal = weaponRoot.worldToLocal(gripWorld.clone());
+      if (gripRootLocal.length() > 0.05) {
+        throw new Error("GLB SC_GRIP marker must define the weapon's first-person origin");
       }
+      if (muzzleRootLocal.z >= -0.1 || adsRootLocal.y <= 0.1) {
+        throw new Error("GLB muzzle/ADS attachment axes are not aligned for the first-person camera");
+      }
+      if (ejectRootLocal.x <= 0 || ejectRootLocal.y <= 0 || ejectRootLocal.z >= 0) {
+        throw new Error("GLB SC_EJECT marker must sit on the right side of the receiver in front-facing weapon space");
+      }
+
+      // Runtime attachment offsets remain model-local so SC_ROOT scale is
+      // applied exactly once. Shell casings use the same exported eject pivot.
+      const muzzleLocal = model.worldToLocal(muzzleWorld.clone());
+      const adsLocal = model.worldToLocal(adsWorld.clone());
 
       model.scale.setScalar(spec.scale);
       model.traverse((object) => {
@@ -2215,10 +2275,18 @@ export class GameEngine {
 
       this.weaponModelRoot = model;
       this.weaponAdsMarker = [adsLocal.x, adsLocal.y, adsLocal.z];
+      this.weaponMuzzleMarker = muzzleAnchor;
+      this.weaponEjectMarker = ejectAnchor;
+      this.canvas.dataset.muzzleMarker = "SC_MUZZLE";
+      this.canvas.dataset.ejectionMarker = "SC_EJECT";
+      this.canvas.dataset.gripMarker = "SC_GRIP";
       this.muzzleFlash.position.copy(muzzleLocal.multiplyScalar(spec.scale));
       this.muzzleLight.position.copy(this.muzzleFlash.position);
       this.weaponGroup.add(model);
       this.weaponAnimationController = new WeaponAnimationController(model, animations, weaponId);
+      this.canvas.dataset.animationClips = (["SC_Idle", "SC_Fire", "SC_Reload", "SC_Inspect"] as const)
+        .filter((name) => this.weaponAnimationController?.hasClip(name))
+        .join(",");
       this.weaponAnimationController.playIdle();
 
       if (this.weaponFallbackRoot) {
@@ -2309,7 +2377,8 @@ export class GameEngine {
     if (now - this.lastLocalShotAt < weapon.fireIntervalMs) return;
     if (this.trainingMode && (this.practiceReloading || this.practiceAmmo <= 0)) return;
     this.lastLocalShotAt = now;
-    this.weaponAnimationController?.playFire();
+    const fireAnimationStarted = this.weaponAnimationController?.playFire() ?? false;
+    this.canvas.dataset.lastAnimationRequest = `SC_Fire:${fireAnimationStarted ? "started" : "unavailable"}`;
     this.audio.playShot(this.weaponId);
     this.spawnShellCasing(now);
     if (this.trainingMode) this.handlePracticeShot();
@@ -2363,6 +2432,11 @@ export class GameEngine {
     this.audio.resumeFromUserGesture();
     this.keys.add(event.code);
     if (event.code === "Space") event.preventDefault();
+    if (event.code === "KeyI" && !event.repeat) {
+      event.preventDefault();
+      this.playInspectAnimation();
+      return;
+    }
     if (event.code === "KeyR" && !event.repeat) { if (this.trainingMode) this.reloadPracticeWeapon(); else this.handlers.onReload?.(); }
     const weaponKeys: Record<string, WeaponId> = {
       Digit1: "assaultRifle",
@@ -2562,6 +2636,7 @@ export class GameEngine {
       return;
     }
     const delta = Math.min(this.clock.getDelta(), 0.05);
+    this.weaponAnimationController?.update(delta);
     this.updateGamepadInput(delta);
     this.accumulator += delta;
     while (this.accumulator >= MOVEMENT.fixedDeltaSeconds) {
@@ -2606,9 +2681,17 @@ export class GameEngine {
     this.weaponGroup.position.y = targetPosition[1] + bob - reloadSwing * 0.16;
     this.weaponGroup.position.z = targetPosition[2] + this.weaponRecoil * 0.75 + reloadSwing * 0.1;
     this.weaponGroup.rotation.x = this.weaponRecoil * 0.72 - reloadSwing * 0.58;
+    if (this.weaponMuzzleMarker) {
+      this.weaponGroup.updateWorldMatrix(true, false);
+      this.weaponMuzzleMarker.getWorldPosition(this.scratchMuzzleWorldPosition);
+      this.scratchMuzzleLocalPosition.copy(this.scratchMuzzleWorldPosition);
+      this.weaponGroup.worldToLocal(this.scratchMuzzleLocalPosition);
+      this.muzzleFlash.position.copy(this.scratchMuzzleLocalPosition);
+      this.muzzleLight.position.copy(this.scratchMuzzleLocalPosition);
+    }
     this.weaponRecoil = THREE.MathUtils.lerp(this.weaponRecoil, 0, 1 - Math.exp(-15 * delta));
     this.cameraRecoil = THREE.MathUtils.lerp(this.cameraRecoil, 0, 1 - Math.exp(-8 * delta));
-    this.weaponAnimationController?.update(delta);
+    this.canvas.dataset.weaponAnimation = this.weaponAnimationController?.currentAnimation ?? "PROCEDURAL";
 
     const activeWeapon = WEAPONS[this.weaponId];
     if (this.firing && activeWeapon.automatic && now - this.lastLocalShotAt >= activeWeapon.fireIntervalMs) {
@@ -2684,12 +2767,12 @@ export class GameEngine {
 
     const disposedResources = createObjectResourceDisposal();
     for (const id of Array.from(this.remotes.keys())) this.removeRemotePlayer(id, disposedResources);
-    for (const casing of this.shellCasings) {
-      this.scene.remove(casing.mesh);
-      casing.mesh.geometry.dispose();
-      (casing.mesh.material as THREE.Material).dispose();
-    }
+    for (const casing of this.shellCasings) this.scene.remove(casing.mesh);
     this.shellCasings.length = 0;
+    for (const geometry of this.shellCasingGeometries.values()) geometry.dispose();
+    this.shellCasingGeometries.clear();
+    this.shellCasingMaterial?.dispose();
+    this.shellCasingMaterial = null;
     for (const effect of this.impactEffects) {
       for (const particle of effect.particles) {
         this.scene.remove(particle.mesh);

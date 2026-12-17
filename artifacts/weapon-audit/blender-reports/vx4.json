@@ -1,0 +1,2911 @@
+{
+  "asset": "SHOTCLASH VX-4 CARBINE",
+  "authoredValidation": {
+    "animationDetails": [
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          34.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          36.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.13544999808073044,
+        0.9588599503040314,
+        0.41033998131752014
+      ],
+      "maximum": [
+        0.0816899985074997,
+        0.6501599550247192,
+        0.2687999904155731
+      ],
+      "minimum": [
+        -0.05375999957323074,
+        -0.30869999527931213,
+        -0.14153999090194702
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 10,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_CHARGING_HANDLE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "materialCount": 9,
+    "materials": [
+      "SC VX-4 / Anodized aluminium",
+      "SC VX-4 / Dark brushed steel",
+      "SC VX-4 / Dark rubber",
+      "SC VX-4 / Graphite alloy",
+      "SC VX-4 / Optic glass",
+      "SC VX-4 / Reinforced polymer",
+      "SC VX-4 / Signal orange",
+      "SC VX-4 / Weapon markings",
+      "SC VX-4 / amber etched reticle"
+    ],
+    "meshObjects": 44,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+      "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+      "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+      "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+      "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+      "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+      "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+      "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+      "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+      "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+      "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+      "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+      "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+      "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+      "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+      "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+      "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+      "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+      "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+      "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+      "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+      "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+      "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+      "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+      "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+      "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+      "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+      "VX-4 / receiver / SC VX-4 / Dark rubber",
+      "VX-4 / receiver / SC VX-4 / Graphite alloy",
+      "VX-4 / receiver / SC VX-4 / Signal orange",
+      "VX-4 fire control legend",
+      "VX-4 receiver serial",
+      "VX-4 stock mark"
+    ],
+    "normals": [
+      {
+        "normals": 20,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 226,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 26,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 434,
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 80,
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 189,
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange"
+      },
+      {
+        "normals": 507,
+        "object": "VX-4 receiver serial"
+      },
+      {
+        "normals": 296,
+        "object": "VX-4 fire control legend"
+      },
+      {
+        "normals": 314,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 288,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 110,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 94,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 356,
+        "object": "VX-4 stock mark"
+      },
+      {
+        "normals": 82,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 1332,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 280,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 266,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 10,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 146,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 232,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 94,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 206,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 20,
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 130,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 70,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 40,
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 34,
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 36,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 6,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 50,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 60,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 10,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 50,
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 370,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 106,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 320,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 152,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 42,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass"
+      },
+      {
+        "normals": 38,
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.0714000016450882,
+        0.22470000386238098
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.6572999954223633,
+        0.12600000202655792
+      ]
+    },
+    "textures": {
+      "textureBytes": 1310720,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "VX-4 / molded polymer micrograin roughness",
+          "payloadBytes": 271636,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "VX-4 / pebbled rubber roughness",
+          "payloadBytes": 64558,
+          "width": 256
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "vertices": 32
+      },
+      {
+        "edges": 504,
+        "faces": 226,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "vertices": 304
+      },
+      {
+        "edges": 56,
+        "faces": 26,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "vertices": 32
+      },
+      {
+        "edges": 1014,
+        "faces": 434,
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "vertices": 608
+      },
+      {
+        "edges": 192,
+        "faces": 80,
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "vertices": 128
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "vertices": 16
+      },
+      {
+        "edges": 451,
+        "faces": 189,
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "vertices": 290
+      },
+      {
+        "edges": 72,
+        "faces": 28,
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange",
+        "vertices": 48
+      },
+      {
+        "edges": 1025,
+        "faces": 507,
+        "object": "VX-4 receiver serial",
+        "vertices": 529
+      },
+      {
+        "edges": 600,
+        "faces": 296,
+        "object": "VX-4 fire control legend",
+        "vertices": 312
+      },
+      {
+        "edges": 844,
+        "faces": 314,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "vertices": 552
+      },
+      {
+        "edges": 684,
+        "faces": 288,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "vertices": 412
+      },
+      {
+        "edges": 282,
+        "faces": 110,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "vertices": 188
+      },
+      {
+        "edges": 212,
+        "faces": 94,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "vertices": 128
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "vertices": 44
+      },
+      {
+        "edges": 716,
+        "faces": 356,
+        "object": "VX-4 stock mark",
+        "vertices": 364
+      },
+      {
+        "edges": 216,
+        "faces": 82,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "vertices": 144
+      },
+      {
+        "edges": 3200,
+        "faces": 1332,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "vertices": 2112
+      },
+      {
+        "edges": 672,
+        "faces": 280,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "vertices": 448
+      },
+      {
+        "edges": 636,
+        "faces": 266,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "vertices": 424
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "vertices": 16
+      },
+      {
+        "edges": 408,
+        "faces": 146,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "vertices": 272
+      },
+      {
+        "edges": 546,
+        "faces": 232,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "vertices": 324
+      },
+      {
+        "edges": 240,
+        "faces": 94,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "vertices": 160
+      },
+      {
+        "edges": 482,
+        "faces": 206,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "vertices": 284
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "vertices": 32
+      },
+      {
+        "edges": 312,
+        "faces": 130,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "vertices": 208
+      },
+      {
+        "edges": 168,
+        "faces": 70,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "vertices": 112
+      },
+      {
+        "edges": 96,
+        "faces": 40,
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "vertices": 64
+      },
+      {
+        "edges": 72,
+        "faces": 34,
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "vertices": 40
+      },
+      {
+        "edges": 96,
+        "faces": 36,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "vertices": 64
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "vertices": 8
+      },
+      {
+        "edges": 120,
+        "faces": 50,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "vertices": 80
+      },
+      {
+        "edges": 144,
+        "faces": 60,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "vertices": 96
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 108,
+        "faces": 50,
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "vertices": 60
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 772,
+        "faces": 370,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "vertices": 408
+      },
+      {
+        "edges": 260,
+        "faces": 106,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "vertices": 164
+      },
+      {
+        "edges": 640,
+        "faces": 320,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "vertices": 320
+      },
+      {
+        "edges": 352,
+        "faces": 152,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "vertices": 224
+      },
+      {
+        "edges": 120,
+        "faces": 42,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "vertices": 80
+      },
+      {
+        "edges": 96,
+        "faces": 38,
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "vertices": 64
+      }
+    ],
+    "triangles": 17783,
+    "uvs": [
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1008
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 112
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2028
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 384
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 902
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "VX-4 receiver serial",
+        "uvLayers": 1,
+        "uvLoops": 1521
+      },
+      {
+        "object": "VX-4 fire control legend",
+        "uvLayers": 1,
+        "uvLoops": 888
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1688
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1368
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 564
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 424
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "VX-4 stock mark",
+        "uvLayers": 1,
+        "uvLoops": 1068
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 432
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 6400
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1344
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1272
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 816
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1092
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 480
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 964
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 624
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 192
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 216
+      },
+      {
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1544
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 520
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1280
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 704
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "uvLayers": 1,
+        "uvLoops": 192
+      }
+    ]
+  },
+  "authoringRootScale": 0.42,
+  "blenderVersion": "5.3.1",
+  "cleanReimportValidation": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          34.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          36.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.13544999808073044,
+        0.9588599503040314,
+        0.41034001111984253
+      ],
+      "maximum": [
+        0.0816899985074997,
+        0.6501599550247192,
+        0.2688000202178955
+      ],
+      "minimum": [
+        -0.05375999957323074,
+        -0.30869999527931213,
+        -0.14153999090194702
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 10,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_CHARGING_HANDLE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 1883360,
+      "bytes": 1929740,
+      "file": "vx4.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_CHARGING_HANDLE",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_OPTIC",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_STOCK",
+        "SC_TRIGGER",
+        "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "VX-4 / receiver / SC VX-4 / Signal orange",
+        "VX-4 fire control legend",
+        "VX-4 receiver serial",
+        "VX-4 stock mark"
+      ],
+      "nodeCount": 58,
+      "sha256": "88e53ed21860d07fc10fc54f8604a5a4960bf5bfca2df6f88cc10b7f2f122a3c"
+    },
+    "materialCount": 9,
+    "materials": [
+      "SC VX-4 / Anodized aluminium.001",
+      "SC VX-4 / Dark brushed steel.001",
+      "SC VX-4 / Dark rubber.001",
+      "SC VX-4 / Graphite alloy.001",
+      "SC VX-4 / Optic glass.001",
+      "SC VX-4 / Reinforced polymer.001",
+      "SC VX-4 / Signal orange.001",
+      "SC VX-4 / Weapon markings.001",
+      "SC VX-4 / amber etched reticle.001"
+    ],
+    "meshObjects": 44,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+      "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+      "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+      "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+      "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+      "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+      "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+      "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+      "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+      "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+      "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+      "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+      "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+      "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+      "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+      "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+      "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+      "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+      "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+      "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+      "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+      "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+      "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+      "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+      "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+      "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+      "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+      "VX-4 / receiver / SC VX-4 / Dark rubber",
+      "VX-4 / receiver / SC VX-4 / Graphite alloy",
+      "VX-4 / receiver / SC VX-4 / Signal orange",
+      "VX-4 fire control legend",
+      "VX-4 receiver serial",
+      "VX-4 stock mark"
+    ],
+    "normals": [
+      {
+        "normals": 524,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 628,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 292,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 552,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 120,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 12,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 140,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 168,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 268,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 3736,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 784,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 740,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 56,
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 364,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 196,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 112,
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 116,
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle"
+      },
+      {
+        "normals": 804,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 308,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 640,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 400,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 156,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass"
+      },
+      {
+        "normals": 56,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 556,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 60,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 4080,
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 1760,
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 220,
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 3188,
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 472,
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange"
+      },
+      {
+        "normals": 296,
+        "object": "VX-4 fire control legend"
+      },
+      {
+        "normals": 507,
+        "object": "VX-4 receiver serial"
+      },
+      {
+        "normals": 1060,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 792,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 344,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 236,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 356,
+        "object": "VX-4 stock mark"
+      },
+      {
+        "normals": 116,
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.0714000016450882,
+        0.22470003366470337
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.6573000550270081,
+        0.12600001692771912
+      ]
+    },
+    "reimported": true,
+    "textures": {
+      "textureBytes": 1310720,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "VX-4 / molded polymer micrograin roughness.001",
+          "payloadBytes": 272304,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "VX-4 / pebbled rubber roughness.001",
+          "payloadBytes": 64491,
+          "width": 256
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1194,
+        "faces": 524,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "vertices": 816
+      },
+      {
+        "edges": 1488,
+        "faces": 628,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "vertices": 1092
+      },
+      {
+        "edges": 678,
+        "faces": 292,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "vertices": 480
+      },
+      {
+        "edges": 1310,
+        "faces": 552,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "vertices": 964
+      },
+      {
+        "edges": 276,
+        "faces": 120,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "vertices": 24
+      },
+      {
+        "edges": 330,
+        "faces": 140,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "vertices": 240
+      },
+      {
+        "edges": 396,
+        "faces": 168,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "vertices": 288
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 618,
+        "faces": 268,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "vertices": 432
+      },
+      {
+        "edges": 8804,
+        "faces": 3736,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "vertices": 6400
+      },
+      {
+        "edges": 1848,
+        "faces": 784,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "vertices": 1344
+      },
+      {
+        "edges": 1746,
+        "faces": 740,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "vertices": 1272
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "vertices": 48
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "vertices": 96
+      },
+      {
+        "edges": 858,
+        "faces": 364,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "vertices": 624
+      },
+      {
+        "edges": 462,
+        "faces": 196,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "vertices": 336
+      },
+      {
+        "edges": 264,
+        "faces": 112,
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "vertices": 192
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 270,
+        "faces": 116,
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "vertices": 192
+      },
+      {
+        "edges": 1818,
+        "faces": 804,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "vertices": 1224
+      },
+      {
+        "edges": 722,
+        "faces": 308,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "vertices": 520
+      },
+      {
+        "edges": 1440,
+        "faces": 640,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "vertices": 960
+      },
+      {
+        "edges": 936,
+        "faces": 400,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "vertices": 672
+      },
+      {
+        "edges": 354,
+        "faces": 156,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "vertices": 240
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 1338,
+        "faces": 556,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "vertices": 1008
+      },
+      {
+        "edges": 146,
+        "faces": 60,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "vertices": 112
+      },
+      {
+        "edges": 9971,
+        "faces": 4080,
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "vertices": 7496
+      },
+      {
+        "edges": 4364,
+        "faces": 1760,
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "vertices": 3304
+      },
+      {
+        "edges": 546,
+        "faces": 220,
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "vertices": 415
+      },
+      {
+        "edges": 7803,
+        "faces": 3188,
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "vertices": 5725
+      },
+      {
+        "edges": 1137,
+        "faces": 472,
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange",
+        "vertices": 765
+      },
+      {
+        "edges": 600,
+        "faces": 296,
+        "object": "VX-4 fire control legend",
+        "vertices": 312
+      },
+      {
+        "edges": 1025,
+        "faces": 507,
+        "object": "VX-4 receiver serial",
+        "vertices": 529
+      },
+      {
+        "edges": 2434,
+        "faces": 1060,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "vertices": 1688
+      },
+      {
+        "edges": 1872,
+        "faces": 792,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "vertices": 1368
+      },
+      {
+        "edges": 798,
+        "faces": 344,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "vertices": 564
+      },
+      {
+        "edges": 566,
+        "faces": 236,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "vertices": 424
+      },
+      {
+        "edges": 180,
+        "faces": 76,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "vertices": 132
+      },
+      {
+        "edges": 716,
+        "faces": 356,
+        "object": "VX-4 stock mark",
+        "vertices": 364
+      },
+      {
+        "edges": 282,
+        "faces": 116,
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "vertices": 216
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 25479,
+    "uvs": [
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1572
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1884
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 876
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1656
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 360
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 504
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 804
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 11208
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 2352
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2220
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1092
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 588
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "uvLayers": 1,
+        "uvLoops": 348
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2412
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 924
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1200
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 468
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1668
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 12240
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 5280
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 9564
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 1416
+      },
+      {
+        "object": "VX-4 fire control legend",
+        "uvLayers": 1,
+        "uvLoops": 888
+      },
+      {
+        "object": "VX-4 receiver serial",
+        "uvLayers": 1,
+        "uvLoops": 1521
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3180
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2376
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1032
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 708
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VX-4 stock mark",
+        "uvLayers": 1,
+        "uvLoops": 1068
+      },
+      {
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 348
+      },
+      {
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "coordinateSystem": {
+    "authoring": "Blender Z-up, metres, muzzle +Y",
+    "glb": "glTF Y-up, muzzle -Z",
+    "origin": "SC_GRIP at SC_ROOT local origin"
+  },
+  "designNotes": [
+    "Original fictional offset-spine receiver and faceted free-float handguard.",
+    "Skeletonized adjustable stock, swept ergonomic grip and curved detachable magazine.",
+    "Compact prism optic with embedded optical glass and restrained signal-orange witness marks.",
+    "Shared SHOTCLASH PBR palette and generated polymer/rubber roughness maps."
+  ],
+  "file": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          34.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          36.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.13544999808073044,
+        0.9588599503040314,
+        0.41034001111984253
+      ],
+      "maximum": [
+        0.0816899985074997,
+        0.6501599550247192,
+        0.2688000202178955
+      ],
+      "minimum": [
+        -0.05375999957323074,
+        -0.30869999527931213,
+        -0.14153999090194702
+      ]
+    },
+    "bytes": 1929740,
+    "components": [
+      {
+        "meshDescendants": 10,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 4,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_HANDGUARD",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 5,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_CHARGING_HANDLE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_OPTIC",
+        "placeholder": false
+      }
+    ],
+    "file": "vx4.glb",
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 1883360,
+      "bytes": 1929740,
+      "file": "vx4.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_CHARGING_HANDLE",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_OPTIC",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_STOCK",
+        "SC_TRIGGER",
+        "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "VX-4 / receiver / SC VX-4 / Signal orange",
+        "VX-4 fire control legend",
+        "VX-4 receiver serial",
+        "VX-4 stock mark"
+      ],
+      "nodeCount": 58,
+      "sha256": "88e53ed21860d07fc10fc54f8604a5a4960bf5bfca2df6f88cc10b7f2f122a3c"
+    },
+    "materialCount": 9,
+    "materials": [
+      "SC VX-4 / Anodized aluminium.001",
+      "SC VX-4 / Dark brushed steel.001",
+      "SC VX-4 / Dark rubber.001",
+      "SC VX-4 / Graphite alloy.001",
+      "SC VX-4 / Optic glass.001",
+      "SC VX-4 / Reinforced polymer.001",
+      "SC VX-4 / Signal orange.001",
+      "SC VX-4 / Weapon markings.001",
+      "SC VX-4 / amber etched reticle.001"
+    ],
+    "meshObjects": 44,
+    "nodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+      "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+      "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+      "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+      "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+      "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+      "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+      "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+      "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+      "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+      "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+      "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+      "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+      "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+      "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+      "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+      "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+      "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+      "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+      "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+      "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+      "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+      "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+      "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+      "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+      "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+      "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+      "VX-4 / receiver / SC VX-4 / Dark rubber",
+      "VX-4 / receiver / SC VX-4 / Graphite alloy",
+      "VX-4 / receiver / SC VX-4 / Signal orange",
+      "VX-4 fire control legend",
+      "VX-4 receiver serial",
+      "VX-4 stock mark"
+    ],
+    "normals": [
+      {
+        "normals": 524,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 628,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 292,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 552,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 120,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 12,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 140,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 168,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 268,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 3736,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 784,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 740,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 56,
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 364,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 196,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 112,
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 116,
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle"
+      },
+      {
+        "normals": 804,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 308,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 640,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 400,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 156,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass"
+      },
+      {
+        "normals": 56,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 556,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 60,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 4080,
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 1760,
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 220,
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 3188,
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 472,
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange"
+      },
+      {
+        "normals": 296,
+        "object": "VX-4 fire control legend"
+      },
+      {
+        "normals": 507,
+        "object": "VX-4 receiver serial"
+      },
+      {
+        "normals": 1060,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium"
+      },
+      {
+        "normals": 792,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 344,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber"
+      },
+      {
+        "normals": 236,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy"
+      },
+      {
+        "normals": 76,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer"
+      },
+      {
+        "normals": 356,
+        "object": "VX-4 stock mark"
+      },
+      {
+        "normals": 116,
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel"
+      },
+      {
+        "normals": 28,
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        0.0714000016450882,
+        0.22470003366470337
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.6573000550270081,
+        0.12600001692771912
+      ]
+    },
+    "reimported": true,
+    "sha256": "88e53ed21860d07fc10fc54f8604a5a4960bf5bfca2df6f88cc10b7f2f122a3c",
+    "textures": {
+      "textureBytes": 1310720,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "VX-4 / molded polymer micrograin roughness.001",
+          "payloadBytes": 272304,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "VX-4 / pebbled rubber roughness.001",
+          "payloadBytes": 64491,
+          "width": 256
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1194,
+        "faces": 524,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "vertices": 816
+      },
+      {
+        "edges": 1488,
+        "faces": 628,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "vertices": 1092
+      },
+      {
+        "edges": 678,
+        "faces": 292,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "vertices": 480
+      },
+      {
+        "edges": 1310,
+        "faces": 552,
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "vertices": 964
+      },
+      {
+        "edges": 276,
+        "faces": 120,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 30,
+        "faces": 12,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "vertices": 24
+      },
+      {
+        "edges": 330,
+        "faces": 140,
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "vertices": 240
+      },
+      {
+        "edges": 396,
+        "faces": 168,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "vertices": 288
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "vertices": 48
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 618,
+        "faces": 268,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "vertices": 432
+      },
+      {
+        "edges": 8804,
+        "faces": 3736,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "vertices": 6400
+      },
+      {
+        "edges": 1848,
+        "faces": 784,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "vertices": 1344
+      },
+      {
+        "edges": 1746,
+        "faces": 740,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "vertices": 1272
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "vertices": 48
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "vertices": 96
+      },
+      {
+        "edges": 858,
+        "faces": 364,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "vertices": 624
+      },
+      {
+        "edges": 462,
+        "faces": 196,
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "vertices": 336
+      },
+      {
+        "edges": 264,
+        "faces": 112,
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "vertices": 192
+      },
+      {
+        "edges": 186,
+        "faces": 76,
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "vertices": 144
+      },
+      {
+        "edges": 270,
+        "faces": 116,
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "vertices": 192
+      },
+      {
+        "edges": 1818,
+        "faces": 804,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "vertices": 1224
+      },
+      {
+        "edges": 722,
+        "faces": 308,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "vertices": 520
+      },
+      {
+        "edges": 1440,
+        "faces": 640,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "vertices": 960
+      },
+      {
+        "edges": 936,
+        "faces": 400,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "vertices": 672
+      },
+      {
+        "edges": 354,
+        "faces": 156,
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "vertices": 240
+      },
+      {
+        "edges": 132,
+        "faces": 56,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "vertices": 96
+      },
+      {
+        "edges": 1338,
+        "faces": 556,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "vertices": 1008
+      },
+      {
+        "edges": 146,
+        "faces": 60,
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "vertices": 112
+      },
+      {
+        "edges": 9971,
+        "faces": 4080,
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "vertices": 7496
+      },
+      {
+        "edges": 4364,
+        "faces": 1760,
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "vertices": 3304
+      },
+      {
+        "edges": 546,
+        "faces": 220,
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "vertices": 415
+      },
+      {
+        "edges": 7803,
+        "faces": 3188,
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "vertices": 5725
+      },
+      {
+        "edges": 1137,
+        "faces": 472,
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange",
+        "vertices": 765
+      },
+      {
+        "edges": 600,
+        "faces": 296,
+        "object": "VX-4 fire control legend",
+        "vertices": 312
+      },
+      {
+        "edges": 1025,
+        "faces": 507,
+        "object": "VX-4 receiver serial",
+        "vertices": 529
+      },
+      {
+        "edges": 2434,
+        "faces": 1060,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "vertices": 1688
+      },
+      {
+        "edges": 1872,
+        "faces": 792,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "vertices": 1368
+      },
+      {
+        "edges": 798,
+        "faces": 344,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "vertices": 564
+      },
+      {
+        "edges": 566,
+        "faces": 236,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "vertices": 424
+      },
+      {
+        "edges": 180,
+        "faces": 76,
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "vertices": 132
+      },
+      {
+        "edges": 716,
+        "faces": 356,
+        "object": "VX-4 stock mark",
+        "vertices": 364
+      },
+      {
+        "edges": 282,
+        "faces": 116,
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "vertices": 216
+      },
+      {
+        "edges": 66,
+        "faces": 28,
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 25479,
+    "uvs": [
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1572
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1884
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 876
+      },
+      {
+        "object": "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1656
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 360
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 36
+      },
+      {
+        "object": "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 504
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 804
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 11208
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 2352
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2220
+      },
+      {
+        "object": "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 84
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1092
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 588
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 336
+      },
+      {
+        "object": "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+        "uvLayers": 1,
+        "uvLoops": 348
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2412
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 924
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1200
+      },
+      {
+        "object": "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+        "uvLayers": 1,
+        "uvLoops": 468
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1668
+      },
+      {
+        "object": "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 180
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 12240
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 5280
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 660
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 9564
+      },
+      {
+        "object": "VX-4 / receiver / SC VX-4 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 1416
+      },
+      {
+        "object": "VX-4 fire control legend",
+        "uvLayers": 1,
+        "uvLoops": 888
+      },
+      {
+        "object": "VX-4 receiver serial",
+        "uvLayers": 1,
+        "uvLoops": 1521
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3180
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2376
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 1032
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 708
+      },
+      {
+        "object": "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 228
+      },
+      {
+        "object": "VX-4 stock mark",
+        "uvLayers": 1,
+        "uvLoops": 1068
+      },
+      {
+        "object": "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 348
+      },
+      {
+        "object": "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 84
+      }
+    ]
+  },
+  "generator": "tools/blender/weapons/generate_vx4.py",
+  "glbIntegrity": {
+    "animationNames": [
+      "SC_Fire",
+      "SC_Idle",
+      "SC_Inspect",
+      "SC_Reload"
+    ],
+    "binaryChunkBytes": 1883360,
+    "bytes": 1929740,
+    "file": "vx4.glb",
+    "gltfVersion": "2.0",
+    "namedNodes": [
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_CHARGING_HANDLE",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_HANDGUARD",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_OPTIC",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_STOCK",
+      "SC_TRIGGER",
+      "VX-4 / adjustable stock / SC VX-4 / Anodized aluminium",
+      "VX-4 / adjustable stock / SC VX-4 / Dark brushed steel",
+      "VX-4 / adjustable stock / SC VX-4 / Dark rubber",
+      "VX-4 / adjustable stock / SC VX-4 / Graphite alloy",
+      "VX-4 / adjustable stock / SC VX-4 / Reinforced polymer",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark brushed steel",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Dark rubber",
+      "VX-4 / ambidextrous charging handle / SC VX-4 / Graphite alloy",
+      "VX-4 / barrel and muzzle / SC VX-4 / Anodized aluminium",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark brushed steel",
+      "VX-4 / barrel and muzzle / SC VX-4 / Dark rubber",
+      "VX-4 / barrel and muzzle / SC VX-4 / Graphite alloy",
+      "VX-4 / bolt carrier / SC VX-4 / Anodized aluminium",
+      "VX-4 / bolt carrier / SC VX-4 / Dark brushed steel",
+      "VX-4 / bolt carrier / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Anodized aluminium",
+      "VX-4 / compact prism optic / SC VX-4 / Dark brushed steel",
+      "VX-4 / compact prism optic / SC VX-4 / Dark rubber",
+      "VX-4 / compact prism optic / SC VX-4 / Graphite alloy",
+      "VX-4 / compact prism optic / SC VX-4 / Optic glass",
+      "VX-4 / compact prism optic / SC VX-4 / amber etched reticle",
+      "VX-4 / curved magazine / SC VX-4 / Anodized aluminium",
+      "VX-4 / curved magazine / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved magazine / SC VX-4 / Dark rubber",
+      "VX-4 / curved magazine / SC VX-4 / Graphite alloy",
+      "VX-4 / curved magazine / SC VX-4 / Reinforced polymer",
+      "VX-4 / curved trigger / SC VX-4 / Dark brushed steel",
+      "VX-4 / curved trigger / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Dark rubber",
+      "VX-4 / ergonomic grip / SC VX-4 / Graphite alloy",
+      "VX-4 / ergonomic grip / SC VX-4 / Reinforced polymer",
+      "VX-4 / faceted handguard / SC VX-4 / Anodized aluminium",
+      "VX-4 / faceted handguard / SC VX-4 / Dark brushed steel",
+      "VX-4 / faceted handguard / SC VX-4 / Dark rubber",
+      "VX-4 / faceted handguard / SC VX-4 / Graphite alloy",
+      "VX-4 / faceted handguard / SC VX-4 / Reinforced polymer",
+      "VX-4 / receiver / SC VX-4 / Anodized aluminium",
+      "VX-4 / receiver / SC VX-4 / Dark brushed steel",
+      "VX-4 / receiver / SC VX-4 / Dark rubber",
+      "VX-4 / receiver / SC VX-4 / Graphite alloy",
+      "VX-4 / receiver / SC VX-4 / Signal orange",
+      "VX-4 fire control legend",
+      "VX-4 receiver serial",
+      "VX-4 stock mark"
+    ],
+    "nodeCount": 58,
+    "sha256": "88e53ed21860d07fc10fc54f8604a5a4960bf5bfca2df6f88cc10b7f2f122a3c"
+  },
+  "previewFiles": {
+    "ads": "/private/tmp/shotclash-final-generator-validation/previews/vx4/shotclash_vx4_ads.png",
+    "first-person": "/private/tmp/shotclash-final-generator-validation/previews/vx4/shotclash_vx4_first-person.png",
+    "front": "/private/tmp/shotclash-final-generator-validation/previews/vx4/shotclash_vx4_front.png",
+    "material-closeup": "/private/tmp/shotclash-final-generator-validation/previews/vx4/shotclash_vx4_material-closeup.png",
+    "side": "/private/tmp/shotclash-final-generator-validation/previews/vx4/shotclash_vx4_side.png",
+    "three-quarter": "/private/tmp/shotclash-final-generator-validation/previews/vx4/shotclash_vx4_three-quarter.png",
+    "top": "/private/tmp/shotclash-final-generator-validation/previews/vx4/shotclash_vx4_top.png"
+  },
+  "reviewWarnings": [
+    "25479 triangles is below the art-bible 30k rifle guidance; inspect silhouette and visible detail before approval. Do not add geometry solely to reach the advisory range."
+  ],
+  "schemaVersion": 1
+}

@@ -1,263 +1,498 @@
 {
-  "schemaVersion": 1,
-  "generatorVersion": 2,
+  "schemaVersion": 2,
   "assetPack": "SHOTCLASH first-person weapon viewmodels",
-  "generator": "tools/blender/generate_weapon_pack.py",
-  "blenderVersion": "5.3.1",
-  "generatedAtUtc": "2026-12-16T10:25:51.622751+00:00",
+  "generator": "scripts/build-weapon-manifest.mjs",
   "coordinateSystem": {
     "authoring": "Blender Z-up; weapon muzzle points along +Y",
     "glb": "glTF Y-up; weapon muzzle points along -Z",
-    "origin": "SC_GRIP marker; intended first-person support-hand pivot",
+    "origin": "SC_GRIP marker; first-person support-hand pivot",
     "units": "meters"
   },
+  "requiredAnimationClips": [
+    "SC_Idle",
+    "SC_Fire",
+    "SC_Reload",
+    "SC_Inspect"
+  ],
   "assets": [
     {
       "id": "assaultRifle",
-      "name": "VX-4 CARBINE",
+      "displayName": "VX-4 CARBINE",
+      "assetUrl": "/assets/weapons/shotclash_assault_rifle.glb",
       "file": "shotclash_assault_rifle.glb",
-      "bytes": 816616,
-      "sha256": "8e5856a993015e26a69655b745c9d7089f043b670efdbfb72b232738b135ada8",
+      "fileSizeBytes": 1929740,
+      "bytes": 1929740,
+      "triangleCount": 25479,
+      "triangles": 25479,
+      "sha256": "35d48b828f98755e3b9b5aad472651f77f3c9843ee9e086368845397a72bc48c",
+      "assetVersion": "1c7bfb66ba9e66cdda7fc788048e6644d89bfbfd",
+      "sourceBranch": "art/weapon-vx4-carbine",
+      "blenderVersion": "5.3.1",
+      "gltfVersion": "2.0",
       "nodes": {
         "muzzle": "SC_MUZZLE",
         "ads": "SC_ADS",
         "eject": "SC_EJECT",
         "grip": "SC_GRIP"
       },
-      "boundsMeters": {
-        "width": 0.268,
-        "length": 2.27,
-        "height": 0.8745
-      },
-      "markersBlenderZUp": {
-        "muzzle": [
-          0.0,
-          1.605,
-          0.335
-        ],
-        "ads": [
-          0.0,
-          0.125,
-          0.61
-        ],
-        "eject": [
-          0.14,
-          0.125,
-          0.365
-        ],
-        "grip": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "triangles": 12444,
-      "embeddedMaterials": [
-        "SC / Dark brushed steel.001",
-        "SC / Graphite alloy.001",
-        "SC / Optic glass.001",
-        "SC / Reinforced polymer.001",
-        "SC / Signal orange.001"
+      "rootNode": "SC_ROOT",
+      "componentNames": [
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_CHARGING_HANDLE",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_OPTIC",
+        "SC_RECEIVER",
+        "SC_STOCK",
+        "SC_TRIGGER"
       ],
-      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+      "requiredMarkerNames": [
+        "SC_ROOT",
+        "SC_MUZZLE",
+        "SC_ADS",
+        "SC_EJECT",
+        "SC_GRIP"
+      ],
+      "animationClips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 1.95833
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 1,
+          "durationSeconds": 0.29167
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 2,
+          "durationSeconds": 1.375
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 1,
+          "durationSeconds": 1.45833
+        }
+      ],
+      "textureInfo": {
+        "textureCount": 2,
+        "imageCount": 2,
+        "payloadBytes": 336795,
+        "estimatedMipmappedRgbaBytes": 1747628,
+        "images": [
+          {
+            "index": 0,
+            "name": "VX-4 / pebbled rubber roughness",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 256,
+            "height": 256,
+            "payloadBytes": 64491,
+            "estimatedMipmappedRgbaBytes": 349526
+          },
+          {
+            "index": 1,
+            "name": "VX-4 / molded polymer micrograin roughness",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 512,
+            "height": 512,
+            "payloadBytes": 272304,
+            "estimatedMipmappedRgbaBytes": 1398102
+          }
+        ]
+      }
     },
     {
       "id": "sniper",
-      "name": "LONGSHOT 7",
+      "displayName": "LONGSHOT 7",
+      "assetUrl": "/assets/weapons/shotclash_sniper.glb",
       "file": "shotclash_sniper.glb",
-      "bytes": 742256,
-      "sha256": "355a03e6a8ffec23465d7dc86a357cacc591408c9062b6af06a51c831e189b47",
+      "fileSizeBytes": 2915892,
+      "bytes": 2915892,
+      "triangleCount": 37815,
+      "triangles": 37815,
+      "sha256": "25bbc3fbcd688aed57352aa726cefc4acbbdf3a0d6fff607603caf8c6924c4a6",
+      "assetVersion": "97b7ad1af662b05e15557a679607b8d1d37e9e24",
+      "sourceBranch": "art/weapon-longshot7",
+      "blenderVersion": "5.3.1",
+      "gltfVersion": "2.0",
       "nodes": {
         "muzzle": "SC_MUZZLE",
         "ads": "SC_ADS",
         "eject": "SC_EJECT",
         "grip": "SC_GRIP"
       },
-      "boundsMeters": {
-        "width": 0.3814,
-        "length": 2.855,
-        "height": 1.1335
-      },
-      "markersBlenderZUp": {
-        "muzzle": [
-          0.0,
-          2.19,
-          0.33
-        ],
-        "ads": [
-          0.0,
-          0.18,
-          0.62
-        ],
-        "eject": [
-          0.15,
-          0.12,
-          0.33
-        ],
-        "grip": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "triangles": 13408,
-      "embeddedMaterials": [
-        "SC / Dark brushed steel.002",
-        "SC / Graphite alloy.002",
-        "SC / Optic glass.002",
-        "SC / Reinforced polymer.002",
-        "SC / Signal orange.002"
+      "rootNode": "SC_ROOT",
+      "componentNames": [
+        "SC_BARREL",
+        "SC_BIPOD",
+        "SC_BIPOD_LEFT",
+        "SC_BIPOD_RIGHT",
+        "SC_BOLT",
+        "SC_BOLT_HANDLE",
+        "SC_CHEEK_REST",
+        "SC_GRIP_ASSEMBLY",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_MUZZLE_ASSEMBLY",
+        "SC_OPTIC",
+        "SC_RAIL_SYSTEM",
+        "SC_RECEIVER",
+        "SC_SCOPE_MOUNTS",
+        "SC_SCOPE_ZOOM",
+        "SC_STOCK",
+        "SC_TRIGGER"
       ],
-      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+      "requiredMarkerNames": [
+        "SC_ROOT",
+        "SC_MUZZLE",
+        "SC_ADS",
+        "SC_EJECT",
+        "SC_GRIP"
+      ],
+      "animationClips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 1.95833
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 4,
+          "durationSeconds": 0.33333
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 5,
+          "durationSeconds": 1.875
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 6,
+          "durationSeconds": 1.70833
+        }
+      ],
+      "textureInfo": {
+        "textureCount": 3,
+        "imageCount": 3,
+        "payloadBytes": 606302,
+        "estimatedMipmappedRgbaBytes": 3145730,
+        "images": [
+          {
+            "index": 0,
+            "name": "LONGSHOT 7 / directional brushed steel",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 512,
+            "height": 512,
+            "payloadBytes": 269772,
+            "estimatedMipmappedRgbaBytes": 1398102
+          },
+          {
+            "index": 1,
+            "name": "LONGSHOT 7 / cheek and grip rubber grain",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 256,
+            "height": 256,
+            "payloadBytes": 64359,
+            "estimatedMipmappedRgbaBytes": 349526
+          },
+          {
+            "index": 2,
+            "name": "LONGSHOT 7 / molded chassis micrograin",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 512,
+            "height": 512,
+            "payloadBytes": 272171,
+            "estimatedMipmappedRgbaBytes": 1398102
+          }
+        ]
+      }
     },
     {
       "id": "shotgun",
-      "name": "BREACH-12",
+      "displayName": "BREACH-12",
+      "assetUrl": "/assets/weapons/shotclash_shotgun.glb",
       "file": "shotclash_shotgun.glb",
-      "bytes": 515676,
-      "sha256": "b8372d0ced5a50adf698727ec1234f35d189bd3d0babd1271bcd6463c655b2fa",
+      "fileSizeBytes": 2419612,
+      "bytes": 2419612,
+      "triangleCount": 32864,
+      "triangles": 32864,
+      "sha256": "c95dfb2569f8f1672bf8ab565f8a3f02cd53fd592d2c5b005d1e29f29208b6bf",
+      "assetVersion": "e43954141e53c6215f19d97a82081880f2dfaaca",
+      "sourceBranch": "art/weapon-breach12",
+      "blenderVersion": "5.3.1",
+      "gltfVersion": "2.0",
       "nodes": {
         "muzzle": "SC_MUZZLE",
         "ads": "SC_ADS",
         "eject": "SC_EJECT",
         "grip": "SC_GRIP"
       },
-      "boundsMeters": {
-        "width": 0.4,
-        "length": 2.31,
-        "height": 0.7411
-      },
-      "markersBlenderZUp": {
-        "muzzle": [
-          0.0,
-          1.655,
-          0.34
-        ],
-        "ads": [
-          0.0,
-          0.155,
-          0.55
-        ],
-        "eject": [
-          0.16,
-          0.155,
-          0.34
-        ],
-        "grip": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "triangles": 8728,
-      "embeddedMaterials": [
-        "SC / Cartridge brass.001",
-        "SC / Dark brushed steel.003",
-        "SC / Graphite alloy.003",
-        "SC / Reinforced polymer.003",
-        "SC / Shell polymer.001",
-        "SC / Signal orange.003"
+      "rootNode": "SC_ROOT",
+      "componentNames": [
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_GRIP_BODY",
+        "SC_MAGAZINE",
+        "SC_MUZZLE_ASSEMBLY",
+        "SC_PUMP",
+        "SC_RAILS",
+        "SC_RECEIVER",
+        "SC_SAFETY",
+        "SC_SIGHTS",
+        "SC_STOCK",
+        "SC_TRIGGER"
       ],
-      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+      "requiredMarkerNames": [
+        "SC_ROOT",
+        "SC_MUZZLE",
+        "SC_ADS",
+        "SC_EJECT",
+        "SC_GRIP"
+      ],
+      "animationClips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 1.95833
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 1,
+          "durationSeconds": 0.29167
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 1,
+          "durationSeconds": 1.20833
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 2,
+          "durationSeconds": 1.79167
+        }
+      ],
+      "textureInfo": {
+        "textureCount": 2,
+        "imageCount": 2,
+        "payloadBytes": 336323,
+        "estimatedMipmappedRgbaBytes": 1747628,
+        "images": [
+          {
+            "index": 0,
+            "name": "BREACH-12 / stippled rubber roughness",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 256,
+            "height": 256,
+            "payloadBytes": 64519,
+            "estimatedMipmappedRgbaBytes": 349526
+          },
+          {
+            "index": 1,
+            "name": "BREACH-12 / molded polymer micrograin",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 512,
+            "height": 512,
+            "payloadBytes": 271804,
+            "estimatedMipmappedRgbaBytes": 1398102
+          }
+        ]
+      }
     },
     {
       "id": "smg",
-      "name": "VECTOR-9",
+      "displayName": "VECTOR-9",
+      "assetUrl": "/assets/weapons/shotclash_smg.glb",
       "file": "shotclash_smg.glb",
-      "bytes": 558952,
-      "sha256": "22c1a3c252236430e2f097a3c6dfd5e0606fd55387803ea25220fa98466e8711",
+      "fileSizeBytes": 1644704,
+      "bytes": 1644704,
+      "triangleCount": 25005,
+      "triangles": 25005,
+      "sha256": "7e10f0d30dbe68555d94696c57e4567f45755b4968115afc7a978758957ecffe",
+      "assetVersion": "94993e1a3b196aa019ed776f3b62565ce95f6a63",
+      "sourceBranch": "art/weapon-vector9",
+      "blenderVersion": "5.3.1",
+      "gltfVersion": "2.0",
       "nodes": {
         "muzzle": "SC_MUZZLE",
         "ads": "SC_ADS",
         "eject": "SC_EJECT",
         "grip": "SC_GRIP"
       },
-      "boundsMeters": {
-        "width": 0.3098,
-        "length": 1.8325,
-        "height": 0.845
-      },
-      "markersBlenderZUp": {
-        "muzzle": [
-          0.0,
-          1.28,
-          0.33
-        ],
-        "ads": [
-          0.0,
-          0.1,
-          0.62
-        ],
-        "eject": [
-          0.13,
-          0.1,
-          0.36
-        ],
-        "grip": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "triangles": 8584,
-      "embeddedMaterials": [
-        "SC / Dark brushed steel.004",
-        "SC / Graphite alloy.004",
-        "SC / Optic glass.003",
-        "SC / Reinforced polymer.004",
-        "SC / Signal orange.004"
+      "rootNode": "SC_ROOT",
+      "componentNames": [
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_CHARGING_HANDLE",
+        "SC_HANDGUARD",
+        "SC_MAGAZINE",
+        "SC_OPTIC",
+        "SC_RECEIVER",
+        "SC_SAFETY",
+        "SC_STOCK",
+        "SC_TRIGGER"
       ],
-      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+      "requiredMarkerNames": [
+        "SC_ROOT",
+        "SC_MUZZLE",
+        "SC_ADS",
+        "SC_EJECT",
+        "SC_GRIP"
+      ],
+      "animationClips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 1.95833
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 3,
+          "durationSeconds": 0.29167
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 3,
+          "durationSeconds": 1.375
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 3,
+          "durationSeconds": 1.45833
+        }
+      ],
+      "textureInfo": {
+        "textureCount": 2,
+        "imageCount": 2,
+        "payloadBytes": 91456,
+        "estimatedMipmappedRgbaBytes": 436908,
+        "images": [
+          {
+            "index": 0,
+            "name": "VECTOR-9 / pebbled grip rubber",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 128,
+            "height": 128,
+            "payloadBytes": 18106,
+            "estimatedMipmappedRgbaBytes": 87382
+          },
+          {
+            "index": 1,
+            "name": "VECTOR-9 / molded polymer micrograin",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 256,
+            "height": 256,
+            "payloadBytes": 73350,
+            "estimatedMipmappedRgbaBytes": 349526
+          }
+        ]
+      }
     },
     {
       "id": "pistol",
-      "name": "SIDEKICK",
+      "displayName": "SIDEKICK",
+      "assetUrl": "/assets/weapons/shotclash_pistol.glb",
       "file": "shotclash_pistol.glb",
-      "bytes": 541168,
-      "sha256": "09588649a1afef3179f5f06130fde4875af7c0cfc5baba0d25a1bb9e3410081a",
+      "fileSizeBytes": 2206924,
+      "bytes": 2206924,
+      "triangleCount": 26778,
+      "triangles": 26778,
+      "sha256": "9f9b2f1ca7dfac61d3026ed4f75157671c52b74c6a640c1b59cf89fcdecde376",
+      "assetVersion": "32836b1571f3aa12cc987e985e47f50f24ad5025",
+      "sourceBranch": "art/weapon-sidekick",
+      "blenderVersion": "5.3.1",
+      "gltfVersion": "2.0",
       "nodes": {
         "muzzle": "SC_MUZZLE",
         "ads": "SC_ADS",
         "eject": "SC_EJECT",
         "grip": "SC_GRIP"
       },
-      "boundsMeters": {
-        "width": 0.201,
-        "length": 0.675,
-        "height": 0.745
-      },
-      "markersBlenderZUp": {
-        "muzzle": [
-          0.0,
-          0.55,
-          0.345
-        ],
-        "ads": [
-          0.0,
-          0.12,
-          0.47
-        ],
-        "eject": [
-          0.1,
-          0.18,
-          0.37
-        ],
-        "grip": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "triangles": 7996,
-      "embeddedMaterials": [
-        "SC / Dark brushed steel.005",
-        "SC / Graphite alloy.005",
-        "SC / Reinforced polymer.005",
-        "SC / Signal orange.005"
+      "rootNode": "SC_ROOT",
+      "componentNames": [
+        "SC_BARREL",
+        "SC_FRAME",
+        "SC_FRAME / precision frame / SC SIDEKICK / Anodized aluminium",
+        "SC_FRAME / precision frame / SC SIDEKICK / Coated metal",
+        "SC_FRAME / precision frame / SC SIDEKICK / Dark brushed steel",
+        "SC_FRAME / precision frame / SC SIDEKICK / Graphite alloy",
+        "SC_FRAME / precision frame / SC SIDEKICK / Reinforced polymer",
+        "SC_FRAME / precision frame / SC SIDEKICK / Signal orange",
+        "SC_GRIP_SHELL",
+        "SC_MAGAZINE",
+        "SC_RECEIVER",
+        "SC_SAFETY",
+        "SC_SIGHTS",
+        "SC_SLIDE",
+        "SC_TRIGGER"
       ],
-      "inspection": "re-imported in Blender; axis, bounds, markers, materials and triangle budget passed"
+      "requiredMarkerNames": [
+        "SC_ROOT",
+        "SC_MUZZLE",
+        "SC_ADS",
+        "SC_EJECT",
+        "SC_GRIP"
+      ],
+      "animationClips": [
+        {
+          "name": "SC_Idle",
+          "channels": 2,
+          "durationSeconds": 1.95833
+        },
+        {
+          "name": "SC_Fire",
+          "channels": 2,
+          "durationSeconds": 0.25
+        },
+        {
+          "name": "SC_Reload",
+          "channels": 3,
+          "durationSeconds": 1.20833
+        },
+        {
+          "name": "SC_Inspect",
+          "channels": 3,
+          "durationSeconds": 1.95833
+        }
+      ],
+      "textureInfo": {
+        "textureCount": 2,
+        "imageCount": 2,
+        "payloadBytes": 529007,
+        "estimatedMipmappedRgbaBytes": 2796204,
+        "images": [
+          {
+            "index": 0,
+            "name": "SIDEKICK / stippled rubber roughness",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 512,
+            "height": 512,
+            "payloadBytes": 256944,
+            "estimatedMipmappedRgbaBytes": 1398102
+          },
+          {
+            "index": 1,
+            "name": "SIDEKICK / molded polymer micrograin",
+            "mimeType": "image/png",
+            "format": "png",
+            "width": 512,
+            "height": 512,
+            "payloadBytes": 272063,
+            "estimatedMipmappedRgbaBytes": 1398102
+          }
+        ]
+      }
     }
-  ],
-  "license": "Original procedural SHOTCLASH project geometry; no third-party meshes or textures.",
-  "thirdPartyAssets": []
+  ]
 }

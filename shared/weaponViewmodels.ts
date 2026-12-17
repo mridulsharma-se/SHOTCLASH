@@ -58,15 +58,17 @@ export const WEAPON_VIEWMODELS: Record<WeaponId, WeaponViewmodelSpec> = {
   },
   smg: {
     assetUrl: "/assets/weapons/shotclash_smg.glb",
-    scale: 0.9,
-    hipOffset: [0.34, -0.3, -0.57],
+    // Vector-9's authored bounds are longer and taller than the other rifles;
+    // normalize its first-person scale so the receiver and stock stay in frame.
+    scale: 0.62,
+    hipOffset: [0.31, -0.28, -0.6],
     adsTarget: [0, 0, -0.6],
     fallbackAdsOffset: [0, -0.18, -0.49],
     fallbackMuzzle: [0, 0.015, -0.96],
     aimFov: 58,
     recoil: 0.035,
     muzzleFlashMs: 48,
-    muzzleFlashScale: 0.82,
+    muzzleFlashScale: 0.72,
     muzzleLightIntensity: 3.2
   },
   pistol: {

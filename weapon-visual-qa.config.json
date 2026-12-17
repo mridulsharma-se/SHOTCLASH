@@ -32,7 +32,8 @@
     "hip-fire.png",
     "ads.png",
     "reload.png",
-    "inspection.png"
+    "inspection.png",
+    "inspection-gameplay.png"
   ],
   "statuses": [
     "PENDING",

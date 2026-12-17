@@ -1,0 +1,4700 @@
+{
+  "asset": "SHOTCLASH BREACH-12",
+  "authoredValidation": {
+    "animationDetails": [
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          30.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 6,
+        "frameRange": [
+          1.0,
+          44.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.12851999700069427,
+        0.9715189933776855,
+        0.3923417031764984
+      ],
+      "maximum": [
+        0.06845999509096146,
+        0.6652766466140747,
+        0.25914886593818665
+      ],
+      "minimum": [
+        -0.06006000190973282,
+        -0.30624234676361084,
+        -0.13319283723831177
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 9,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 17,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 8,
+        "name": "SC_PUMP",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      }
+    ],
+    "materialCount": 7,
+    "materials": [
+      "SC BREACH-12 / Anodized aluminium",
+      "SC BREACH-12 / Dark brushed steel",
+      "SC BREACH-12 / Dark rubber",
+      "SC BREACH-12 / Graphite alloy",
+      "SC BREACH-12 / Reinforced polymer",
+      "SC BREACH-12 / Signal orange",
+      "SC BREACH-12 / Weapon markings"
+    ],
+    "meshObjects": 79,
+    "nodes": [
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 bolt handle collar",
+      "BREACH-12 bolt handle knurled knob",
+      "BREACH-12 bolt handle stem",
+      "BREACH-12 front sight bead",
+      "BREACH-12 magazine cap end plate",
+      "BREACH-12 magazine cap flute 1",
+      "BREACH-12 magazine cap flute 10",
+      "BREACH-12 magazine cap flute 11",
+      "BREACH-12 magazine cap flute 12",
+      "BREACH-12 magazine cap flute 2",
+      "BREACH-12 magazine cap flute 3",
+      "BREACH-12 magazine cap flute 4",
+      "BREACH-12 magazine cap flute 5",
+      "BREACH-12 magazine cap flute 6",
+      "BREACH-12 magazine cap flute 7",
+      "BREACH-12 magazine cap flute 8",
+      "BREACH-12 magazine cap flute 9",
+      "BREACH-12 muzzle index 1",
+      "BREACH-12 muzzle index 2",
+      "BREACH-12 muzzle index 3",
+      "BREACH-12 muzzle index 4",
+      "BREACH-12 muzzle index 5",
+      "BREACH-12 muzzle index 6",
+      "BREACH-12 muzzle index 7",
+      "BREACH-12 muzzle index 8",
+      "BREACH-12 pump fastener -1 -0.145",
+      "BREACH-12 pump fastener -1 0.145",
+      "BREACH-12 pump fastener 1 -0.145",
+      "BREACH-12 pump fastener 1 0.145",
+      "BREACH-12 rear sight protective wing -1",
+      "BREACH-12 rear sight protective wing 1",
+      "BREACH-12 receiver marking",
+      "BREACH-12 receiver specification",
+      "BREACH-12 stock adjustment pin -1 -0.365",
+      "BREACH-12 stock adjustment pin -1 -0.565",
+      "BREACH-12 stock adjustment pin 1 -0.365",
+      "BREACH-12 stock adjustment pin 1 -0.565",
+      "BREACH-12 tubular magazine cap",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_BODY",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_PUMP",
+      "SC_RAILS",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "normals": [
+      {
+        "normals": 562,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 148,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 20,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 63,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange"
+      },
+      {
+        "normals": 1270,
+        "object": "BREACH-12 receiver marking"
+      },
+      {
+        "normals": 1221,
+        "object": "BREACH-12 receiver specification"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 104,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 20,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 62,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 62,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 20,
+        "object": "BREACH-12 stock adjustment pin -1 -0.365"
+      },
+      {
+        "normals": 20,
+        "object": "BREACH-12 stock adjustment pin -1 -0.565"
+      },
+      {
+        "normals": 20,
+        "object": "BREACH-12 stock adjustment pin 1 -0.365"
+      },
+      {
+        "normals": 20,
+        "object": "BREACH-12 stock adjustment pin 1 -0.565"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 100,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 22,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 11,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 170,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 256,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 330,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 160,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 160,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 256,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 1"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 2"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 3"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 4"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 5"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 6"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 7"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 muzzle index 8"
+      },
+      {
+        "normals": 160,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 320,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 192,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 42,
+        "object": "BREACH-12 tubular magazine cap"
+      },
+      {
+        "normals": 42,
+        "object": "BREACH-12 magazine cap end plate"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 1"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 2"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 3"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 4"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 5"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 6"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 7"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 8"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 9"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 10"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 11"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 magazine cap flute 12"
+      },
+      {
+        "normals": 580,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 304,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 20,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 32,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 18,
+        "object": "BREACH-12 pump fastener -1 -0.145"
+      },
+      {
+        "normals": 18,
+        "object": "BREACH-12 pump fastener -1 0.145"
+      },
+      {
+        "normals": 18,
+        "object": "BREACH-12 pump fastener 1 -0.145"
+      },
+      {
+        "normals": 18,
+        "object": "BREACH-12 pump fastener 1 0.145"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 30,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 26,
+        "object": "BREACH-12 bolt handle stem"
+      },
+      {
+        "normals": 240,
+        "object": "BREACH-12 bolt handle knurled knob"
+      },
+      {
+        "normals": 22,
+        "object": "BREACH-12 bolt handle collar"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 38,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 98,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 180,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 10,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 240,
+        "object": "BREACH-12 front sight bead"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 rear sight protective wing -1"
+      },
+      {
+        "normals": 6,
+        "object": "BREACH-12 rear sight protective wing 1"
+      },
+      {
+        "normals": 170,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 160,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 30,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        -0.03010064736008644,
+        0.2393215149641037
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.002109374850988388
+      ],
+      "muzzle": [
+        0.0,
+        0.665213406085968,
+        0.1678745597600937
+      ]
+    },
+    "textures": {
+      "textureBytes": 1310720,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "BREACH-12 / molded polymer micrograin",
+          "payloadBytes": 271555,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "BREACH-12 / stippled rubber roughness",
+          "payloadBytes": 64735,
+          "width": 256
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1136,
+        "faces": 562,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "vertices": 592
+      },
+      {
+        "edges": 384,
+        "faces": 148,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "vertices": 256
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "vertices": 32
+      },
+      {
+        "edges": 153,
+        "faces": 63,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "vertices": 102
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "vertices": 16
+      },
+      {
+        "edges": 2980,
+        "faces": 1270,
+        "object": "BREACH-12 receiver marking",
+        "vertices": 1720
+      },
+      {
+        "edges": 2869,
+        "faces": 1221,
+        "object": "BREACH-12 receiver specification",
+        "vertices": 1660
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "vertices": 16
+      },
+      {
+        "edges": 244,
+        "faces": 104,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "vertices": 156
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "vertices": 32
+      },
+      {
+        "edges": 144,
+        "faces": 62,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "vertices": 88
+      },
+      {
+        "edges": 144,
+        "faces": 62,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "vertices": 88
+      },
+      {
+        "edges": 54,
+        "faces": 20,
+        "object": "BREACH-12 stock adjustment pin -1 -0.365",
+        "vertices": 36
+      },
+      {
+        "edges": 54,
+        "faces": 20,
+        "object": "BREACH-12 stock adjustment pin -1 -0.565",
+        "vertices": 36
+      },
+      {
+        "edges": 54,
+        "faces": 20,
+        "object": "BREACH-12 stock adjustment pin 1 -0.365",
+        "vertices": 36
+      },
+      {
+        "edges": 54,
+        "faces": 20,
+        "object": "BREACH-12 stock adjustment pin 1 -0.565",
+        "vertices": 36
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "vertices": 16
+      },
+      {
+        "edges": 240,
+        "faces": 100,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "vertices": 160
+      },
+      {
+        "edges": 54,
+        "faces": 22,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "vertices": 36
+      },
+      {
+        "edges": 27,
+        "faces": 11,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "vertices": 18
+      },
+      {
+        "edges": 344,
+        "faces": 170,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "vertices": 176
+      },
+      {
+        "edges": 512,
+        "faces": 256,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "vertices": 256
+      },
+      {
+        "edges": 664,
+        "faces": 330,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "vertices": 336
+      },
+      {
+        "edges": 320,
+        "faces": 160,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "vertices": 160
+      },
+      {
+        "edges": 320,
+        "faces": 160,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "vertices": 160
+      },
+      {
+        "edges": 512,
+        "faces": 256,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "vertices": 256
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 1",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 2",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 3",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 4",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 5",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 6",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 7",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 muzzle index 8",
+        "vertices": 8
+      },
+      {
+        "edges": 320,
+        "faces": 160,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "vertices": 160
+      },
+      {
+        "edges": 640,
+        "faces": 320,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "vertices": 320
+      },
+      {
+        "edges": 384,
+        "faces": 192,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "vertices": 192
+      },
+      {
+        "edges": 120,
+        "faces": 42,
+        "object": "BREACH-12 tubular magazine cap",
+        "vertices": 80
+      },
+      {
+        "edges": 120,
+        "faces": 42,
+        "object": "BREACH-12 magazine cap end plate",
+        "vertices": 80
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 1",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 2",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 3",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 4",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 5",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 6",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 7",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 8",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 9",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 10",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 11",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 magazine cap flute 12",
+        "vertices": 8
+      },
+      {
+        "edges": 1264,
+        "faces": 580,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "vertices": 736
+      },
+      {
+        "edges": 648,
+        "faces": 304,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "vertices": 352
+      },
+      {
+        "edges": 48,
+        "faces": 20,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "vertices": 32
+      },
+      {
+        "edges": 64,
+        "faces": 32,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "vertices": 32
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "BREACH-12 pump fastener -1 -0.145",
+        "vertices": 32
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "BREACH-12 pump fastener -1 0.145",
+        "vertices": 32
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "BREACH-12 pump fastener 1 -0.145",
+        "vertices": 32
+      },
+      {
+        "edges": 48,
+        "faces": 18,
+        "object": "BREACH-12 pump fastener 1 0.145",
+        "vertices": 32
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "vertices": 16
+      },
+      {
+        "edges": 72,
+        "faces": 30,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "vertices": 48
+      },
+      {
+        "edges": 72,
+        "faces": 26,
+        "object": "BREACH-12 bolt handle stem",
+        "vertices": 48
+      },
+      {
+        "edges": 460,
+        "faces": 240,
+        "object": "BREACH-12 bolt handle knurled knob",
+        "vertices": 222
+      },
+      {
+        "edges": 60,
+        "faces": 22,
+        "object": "BREACH-12 bolt handle collar",
+        "vertices": 40
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "vertices": 16
+      },
+      {
+        "edges": 84,
+        "faces": 38,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "vertices": 48
+      },
+      {
+        "edges": 224,
+        "faces": 98,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "vertices": 128
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "vertices": 16
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "vertices": 16
+      },
+      {
+        "edges": 368,
+        "faces": 180,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "vertices": 192
+      },
+      {
+        "edges": 24,
+        "faces": 10,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "vertices": 16
+      },
+      {
+        "edges": 460,
+        "faces": 240,
+        "object": "BREACH-12 front sight bead",
+        "vertices": 222
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 rear sight protective wing -1",
+        "vertices": 8
+      },
+      {
+        "edges": 12,
+        "faces": 6,
+        "object": "BREACH-12 rear sight protective wing 1",
+        "vertices": 8
+      },
+      {
+        "edges": 408,
+        "faces": 170,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "vertices": 272
+      },
+      {
+        "edges": 384,
+        "faces": 160,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "vertices": 256
+      },
+      {
+        "edges": 72,
+        "faces": 30,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "vertices": 48
+      }
+    ],
+    "triangles": 16660,
+    "uvs": [
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2272
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 768
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 306
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 receiver marking",
+        "uvLayers": 1,
+        "uvLoops": 4240
+      },
+      {
+        "object": "BREACH-12 receiver specification",
+        "uvLayers": 1,
+        "uvLoops": 4078
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 488
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 288
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin -1 -0.365",
+        "uvLayers": 1,
+        "uvLoops": 108
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin -1 -0.565",
+        "uvLayers": 1,
+        "uvLoops": 108
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin 1 -0.365",
+        "uvLayers": 1,
+        "uvLoops": 108
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin 1 -0.565",
+        "uvLayers": 1,
+        "uvLoops": 108
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 480
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 108
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 54
+      },
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 688
+      },
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1024
+      },
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1328
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 640
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 640
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1024
+      },
+      {
+        "object": "BREACH-12 muzzle index 1",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 muzzle index 2",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 muzzle index 3",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 muzzle index 4",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 muzzle index 5",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 muzzle index 6",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 muzzle index 7",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 muzzle index 8",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 640
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1280
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 768
+      },
+      {
+        "object": "BREACH-12 tubular magazine cap",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "BREACH-12 magazine cap end plate",
+        "uvLayers": 1,
+        "uvLoops": 240
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 1",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 2",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 3",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 4",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 5",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 6",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 7",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 8",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 9",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 10",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 11",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 12",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2528
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1296
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 128
+      },
+      {
+        "object": "BREACH-12 pump fastener -1 -0.145",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "BREACH-12 pump fastener -1 0.145",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "BREACH-12 pump fastener 1 -0.145",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "BREACH-12 pump fastener 1 0.145",
+        "uvLayers": 1,
+        "uvLoops": 96
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "BREACH-12 bolt handle stem",
+        "uvLayers": 1,
+        "uvLoops": 144
+      },
+      {
+        "object": "BREACH-12 bolt handle knurled knob",
+        "uvLayers": 1,
+        "uvLoops": 920
+      },
+      {
+        "object": "BREACH-12 bolt handle collar",
+        "uvLayers": 1,
+        "uvLoops": 120
+      },
+      {
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 168
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 448
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 736
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 48
+      },
+      {
+        "object": "BREACH-12 front sight bead",
+        "uvLayers": 1,
+        "uvLoops": 920
+      },
+      {
+        "object": "BREACH-12 rear sight protective wing -1",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 rear sight protective wing 1",
+        "uvLayers": 1,
+        "uvLoops": 24
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 816
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 768
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 144
+      }
+    ]
+  },
+  "authoringRootScale": 0.42,
+  "blenderVersion": "5.3.1",
+  "cleanReimportValidation": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          30.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          44.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.12851999700069427,
+        0.9714600145816803,
+        0.3904085010290146
+      ],
+      "maximum": [
+        0.06845999509096146,
+        0.6657000184059143,
+        0.2553599774837494
+      ],
+      "minimum": [
+        -0.06006000190973282,
+        -0.305759996175766,
+        -0.1350485235452652
+      ]
+    },
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 9,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 17,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 8,
+        "name": "SC_PUMP",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      }
+    ],
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 2343820,
+      "bytes": 2419612,
+      "file": "breach12.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 bolt handle collar",
+        "BREACH-12 bolt handle knurled knob",
+        "BREACH-12 bolt handle stem",
+        "BREACH-12 front sight bead",
+        "BREACH-12 magazine cap end plate",
+        "BREACH-12 magazine cap flute 1",
+        "BREACH-12 magazine cap flute 10",
+        "BREACH-12 magazine cap flute 11",
+        "BREACH-12 magazine cap flute 12",
+        "BREACH-12 magazine cap flute 2",
+        "BREACH-12 magazine cap flute 3",
+        "BREACH-12 magazine cap flute 4",
+        "BREACH-12 magazine cap flute 5",
+        "BREACH-12 magazine cap flute 6",
+        "BREACH-12 magazine cap flute 7",
+        "BREACH-12 magazine cap flute 8",
+        "BREACH-12 magazine cap flute 9",
+        "BREACH-12 muzzle index 1",
+        "BREACH-12 muzzle index 2",
+        "BREACH-12 muzzle index 3",
+        "BREACH-12 muzzle index 4",
+        "BREACH-12 muzzle index 5",
+        "BREACH-12 muzzle index 6",
+        "BREACH-12 muzzle index 7",
+        "BREACH-12 muzzle index 8",
+        "BREACH-12 pump fastener -1 -0.145",
+        "BREACH-12 pump fastener -1 0.145",
+        "BREACH-12 pump fastener 1 -0.145",
+        "BREACH-12 pump fastener 1 0.145",
+        "BREACH-12 rear sight protective wing -1",
+        "BREACH-12 rear sight protective wing 1",
+        "BREACH-12 receiver marking",
+        "BREACH-12 receiver specification",
+        "BREACH-12 stock adjustment pin -1 -0.365",
+        "BREACH-12 stock adjustment pin -1 -0.565",
+        "BREACH-12 stock adjustment pin 1 -0.365",
+        "BREACH-12 stock adjustment pin 1 -0.565",
+        "BREACH-12 tubular magazine cap",
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_GRIP_BODY",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_MUZZLE_ASSEMBLY",
+        "SC_PUMP",
+        "SC_RAILS",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SAFETY",
+        "SC_SIGHTS",
+        "SC_STOCK",
+        "SC_TRIGGER"
+      ],
+      "nodeCount": 96,
+      "sha256": "7f40484f6101106261148eb77e53c12e6e07b6046b8b4036ff77ece4abc62e1c"
+    },
+    "materialCount": 7,
+    "materials": [
+      "SC BREACH-12 / Anodized aluminium.001",
+      "SC BREACH-12 / Dark brushed steel.001",
+      "SC BREACH-12 / Dark rubber.001",
+      "SC BREACH-12 / Graphite alloy.001",
+      "SC BREACH-12 / Reinforced polymer.001",
+      "SC BREACH-12 / Signal orange.001",
+      "SC BREACH-12 / Weapon markings.001"
+    ],
+    "meshObjects": 79,
+    "nodes": [
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 bolt handle collar",
+      "BREACH-12 bolt handle knurled knob",
+      "BREACH-12 bolt handle stem",
+      "BREACH-12 front sight bead",
+      "BREACH-12 magazine cap end plate",
+      "BREACH-12 magazine cap flute 1",
+      "BREACH-12 magazine cap flute 10",
+      "BREACH-12 magazine cap flute 11",
+      "BREACH-12 magazine cap flute 12",
+      "BREACH-12 magazine cap flute 2",
+      "BREACH-12 magazine cap flute 3",
+      "BREACH-12 magazine cap flute 4",
+      "BREACH-12 magazine cap flute 5",
+      "BREACH-12 magazine cap flute 6",
+      "BREACH-12 magazine cap flute 7",
+      "BREACH-12 magazine cap flute 8",
+      "BREACH-12 magazine cap flute 9",
+      "BREACH-12 muzzle index 1",
+      "BREACH-12 muzzle index 2",
+      "BREACH-12 muzzle index 3",
+      "BREACH-12 muzzle index 4",
+      "BREACH-12 muzzle index 5",
+      "BREACH-12 muzzle index 6",
+      "BREACH-12 muzzle index 7",
+      "BREACH-12 muzzle index 8",
+      "BREACH-12 pump fastener -1 -0.145",
+      "BREACH-12 pump fastener -1 0.145",
+      "BREACH-12 pump fastener 1 -0.145",
+      "BREACH-12 pump fastener 1 0.145",
+      "BREACH-12 rear sight protective wing -1",
+      "BREACH-12 rear sight protective wing 1",
+      "BREACH-12 receiver marking",
+      "BREACH-12 receiver specification",
+      "BREACH-12 stock adjustment pin -1 -0.365",
+      "BREACH-12 stock adjustment pin -1 -0.565",
+      "BREACH-12 stock adjustment pin 1 -0.365",
+      "BREACH-12 stock adjustment pin 1 -0.565",
+      "BREACH-12 tubular magazine cap",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_BODY",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_PUMP",
+      "SC_RAILS",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "normals": [
+      {
+        "normals": 732,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1024,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 1372,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 276,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 156,
+        "object": "BREACH-12 bolt handle collar"
+      },
+      {
+        "normals": 440,
+        "object": "BREACH-12 bolt handle knurled knob"
+      },
+      {
+        "normals": 188,
+        "object": "BREACH-12 bolt handle stem"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 920,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 640,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1280,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 768,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 316,
+        "object": "BREACH-12 magazine cap end plate"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 1"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 2"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 3"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 4"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 5"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 6"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 7"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 8"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 9"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 10"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 11"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 12"
+      },
+      {
+        "normals": 316,
+        "object": "BREACH-12 tubular magazine cap"
+      },
+      {
+        "normals": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 1024,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 1"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 2"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 3"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 4"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 5"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 6"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 7"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 8"
+      },
+      {
+        "normals": 3672,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1296,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 192,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener 1 0.145"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener 1 -0.145"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener -1 0.145"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener -1 -0.145"
+      },
+      {
+        "normals": 1564,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1472,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 276,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 1148,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1168,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 564,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange"
+      },
+      {
+        "normals": 1700,
+        "object": "BREACH-12 receiver marking"
+      },
+      {
+        "normals": 1636,
+        "object": "BREACH-12 receiver specification"
+      },
+      {
+        "normals": 508,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 824,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 440,
+        "object": "BREACH-12 front sight bead"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 rear sight protective wing 1"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 rear sight protective wing -1"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 864,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.365"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.565"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.365"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.565"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 244,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        -0.02940000593662262,
+        0.23730003833770752
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.6657000780105591,
+        0.16380003094673157
+      ]
+    },
+    "reimported": true,
+    "textures": {
+      "textureBytes": 1310720,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "BREACH-12 / molded polymer micrograin.001",
+          "payloadBytes": 271804,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "BREACH-12 / stippled rubber roughness.001",
+          "payloadBytes": 64519,
+          "width": 256
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1754,
+        "faces": 732,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "vertices": 1310
+      },
+      {
+        "edges": 2432,
+        "faces": 1024,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1792
+      },
+      {
+        "edges": 3274,
+        "faces": 1372,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "vertices": 2431
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "vertices": 190
+      },
+      {
+        "edges": 702,
+        "faces": 276,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "vertices": 565
+      },
+      {
+        "edges": 317,
+        "faces": 156,
+        "object": "BREACH-12 bolt handle collar",
+        "vertices": 166
+      },
+      {
+        "edges": 710,
+        "faces": 440,
+        "object": "BREACH-12 bolt handle knurled knob",
+        "vertices": 271
+      },
+      {
+        "edges": 381,
+        "faces": 188,
+        "object": "BREACH-12 bolt handle stem",
+        "vertices": 198
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 2340,
+        "faces": 920,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1917
+      },
+      {
+        "edges": 462,
+        "faces": 184,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "vertices": 372
+      },
+      {
+        "edges": 231,
+        "faces": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "vertices": 185
+      },
+      {
+        "edges": 1520,
+        "faces": 640,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "vertices": 1120
+      },
+      {
+        "edges": 3040,
+        "faces": 1280,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "vertices": 2240
+      },
+      {
+        "edges": 1824,
+        "faces": 768,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "vertices": 1344
+      },
+      {
+        "edges": 637,
+        "faces": 316,
+        "object": "BREACH-12 magazine cap end plate",
+        "vertices": 326
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 1",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 2",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 3",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 4",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 5",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 6",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 7",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 8",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 9",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 10",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 11",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 12",
+        "vertices": 79
+      },
+      {
+        "edges": 637,
+        "faces": 316,
+        "object": "BREACH-12 tubular magazine cap",
+        "vertices": 326
+      },
+      {
+        "edges": 1520,
+        "faces": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "vertices": 1120
+      },
+      {
+        "edges": 1520,
+        "faces": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1120
+      },
+      {
+        "edges": 2423,
+        "faces": 1024,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "vertices": 1735
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 1",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 2",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 3",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 4",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 5",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 6",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 7",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 8",
+        "vertices": 79
+      },
+      {
+        "edges": 9124,
+        "faces": 3672,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "vertices": 7232
+      },
+      {
+        "edges": 3136,
+        "faces": 1296,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "vertices": 2384
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 480,
+        "faces": 192,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "vertices": 384
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener 1 0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener 1 -0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener -1 0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener -1 -0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 3978,
+        "faces": 1564,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "vertices": 3209
+      },
+      {
+        "edges": 3744,
+        "faces": 1472,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "vertices": 3035
+      },
+      {
+        "edges": 702,
+        "faces": 276,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "vertices": 569
+      },
+      {
+        "edges": 2842,
+        "faces": 1148,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "vertices": 2239
+      },
+      {
+        "edges": 2878,
+        "faces": 1168,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "vertices": 2252
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 1428,
+        "faces": 564,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "vertices": 1164
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "vertices": 192
+      },
+      {
+        "edges": 3423,
+        "faces": 1700,
+        "object": "BREACH-12 receiver marking",
+        "vertices": 1746
+      },
+      {
+        "edges": 3296,
+        "faces": 1636,
+        "object": "BREACH-12 receiver specification",
+        "vertices": 1684
+      },
+      {
+        "edges": 1242,
+        "faces": 508,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "vertices": 960
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "vertices": 190
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "vertices": 187
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "vertices": 188
+      },
+      {
+        "edges": 1988,
+        "faces": 824,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1504
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "vertices": 189
+      },
+      {
+        "edges": 710,
+        "faces": 440,
+        "object": "BREACH-12 front sight bead",
+        "vertices": 271
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 rear sight protective wing 1",
+        "vertices": 96
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 rear sight protective wing -1",
+        "vertices": 96
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 2188,
+        "faces": 864,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1777
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 986,
+        "faces": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "vertices": 784
+      },
+      {
+        "edges": 986,
+        "faces": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "vertices": 784
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.365",
+        "vertices": 150
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.565",
+        "vertices": 150
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.365",
+        "vertices": 150
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.565",
+        "vertices": 150
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 609,
+        "faces": 244,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "vertices": 483
+      }
+    ],
+    "triangles": 32864,
+    "uvs": [
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2196
+      },
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3072
+      },
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 4116
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 828
+      },
+      {
+        "object": "BREACH-12 bolt handle collar",
+        "uvLayers": 1,
+        "uvLoops": 468
+      },
+      {
+        "object": "BREACH-12 bolt handle knurled knob",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "BREACH-12 bolt handle stem",
+        "uvLayers": 1,
+        "uvLoops": 564
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2760
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3840
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2304
+      },
+      {
+        "object": "BREACH-12 magazine cap end plate",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 2",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 3",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 4",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 5",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 6",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 7",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 8",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 9",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 10",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 11",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 12",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 tubular magazine cap",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 3072
+      },
+      {
+        "object": "BREACH-12 muzzle index 1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 2",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 3",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 4",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 5",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 6",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 7",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 8",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 11016
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3888
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 576
+      },
+      {
+        "object": "BREACH-12 pump fastener 1 0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 pump fastener 1 -0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 pump fastener -1 0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 pump fastener -1 -0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4692
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 4416
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 828
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3444
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3504
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1692
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 receiver marking",
+        "uvLayers": 1,
+        "uvLoops": 5100
+      },
+      {
+        "object": "BREACH-12 receiver specification",
+        "uvLayers": 1,
+        "uvLoops": 4908
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1524
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2472
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 front sight bead",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "BREACH-12 rear sight protective wing 1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 rear sight protective wing -1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2592
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1188
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 1188
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin 1 -0.365",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin 1 -0.565",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin -1 -0.365",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin -1 -0.565",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 732
+      }
+    ]
+  },
+  "coordinateSystem": {
+    "authoring": "Blender Z-up, metres, muzzle +Y",
+    "glb": "glTF Y-up, muzzle -Z",
+    "origin": "SC_GRIP at SC_ROOT local origin"
+  },
+  "designNotes": [
+    "Original fictional pump-action shotgun with a compact stepped receiver.",
+    "Large-bore barrel and parallel tubular magazine with a knurled end cap.",
+    "Independent sliding pump fore-end and twin action bars; SC_Reload visibly reciprocates the pump.",
+    "Open-sided adjustable stock, raised cheek comb and textured ergonomic grip.",
+    "Protected ghost-ring rear sight, front bead, modular top and side rail sections.",
+    "Separate bolt, bolt handle geometry, trigger, cross-bolt safety and ejection-port detail.",
+    "Shared SHOTCLASH PBR palette with packed polymer and rubber roughness maps."
+  ],
+  "file": {
+    "animationDetails": [
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          48.0
+        ],
+        "name": "SC_Idle"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          8.0
+        ],
+        "name": "SC_Fire"
+      },
+      {
+        "channels": 3,
+        "frameRange": [
+          1.0,
+          30.0
+        ],
+        "name": "SC_Reload"
+      },
+      {
+        "channels": 7,
+        "frameRange": [
+          1.0,
+          44.0
+        ],
+        "name": "SC_Inspect"
+      }
+    ],
+    "animations": [
+      "SC_Idle",
+      "SC_Fire",
+      "SC_Reload",
+      "SC_Inspect"
+    ],
+    "bounds": {
+      "dimensions": [
+        0.12851999700069427,
+        0.9714600145816803,
+        0.3904085010290146
+      ],
+      "maximum": [
+        0.06845999509096146,
+        0.6657000184059143,
+        0.2553599774837494
+      ],
+      "minimum": [
+        -0.06006000190973282,
+        -0.305759996175766,
+        -0.1350485235452652
+      ]
+    },
+    "bytes": 2419612,
+    "components": [
+      {
+        "meshDescendants": 7,
+        "name": "SC_RECEIVER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_BARREL",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 9,
+        "name": "SC_STOCK",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 17,
+        "name": "SC_MAGAZINE",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 6,
+        "name": "SC_BOLT",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 8,
+        "name": "SC_PUMP",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 2,
+        "name": "SC_TRIGGER",
+        "placeholder": false
+      },
+      {
+        "meshDescendants": 3,
+        "name": "SC_SAFETY",
+        "placeholder": false
+      }
+    ],
+    "file": "breach12.glb",
+    "glb": {
+      "animationNames": [
+        "SC_Fire",
+        "SC_Idle",
+        "SC_Inspect",
+        "SC_Reload"
+      ],
+      "binaryChunkBytes": 2343820,
+      "bytes": 2419612,
+      "file": "breach12.glb",
+      "gltfVersion": "2.0",
+      "namedNodes": [
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "BREACH-12 bolt handle collar",
+        "BREACH-12 bolt handle knurled knob",
+        "BREACH-12 bolt handle stem",
+        "BREACH-12 front sight bead",
+        "BREACH-12 magazine cap end plate",
+        "BREACH-12 magazine cap flute 1",
+        "BREACH-12 magazine cap flute 10",
+        "BREACH-12 magazine cap flute 11",
+        "BREACH-12 magazine cap flute 12",
+        "BREACH-12 magazine cap flute 2",
+        "BREACH-12 magazine cap flute 3",
+        "BREACH-12 magazine cap flute 4",
+        "BREACH-12 magazine cap flute 5",
+        "BREACH-12 magazine cap flute 6",
+        "BREACH-12 magazine cap flute 7",
+        "BREACH-12 magazine cap flute 8",
+        "BREACH-12 magazine cap flute 9",
+        "BREACH-12 muzzle index 1",
+        "BREACH-12 muzzle index 2",
+        "BREACH-12 muzzle index 3",
+        "BREACH-12 muzzle index 4",
+        "BREACH-12 muzzle index 5",
+        "BREACH-12 muzzle index 6",
+        "BREACH-12 muzzle index 7",
+        "BREACH-12 muzzle index 8",
+        "BREACH-12 pump fastener -1 -0.145",
+        "BREACH-12 pump fastener -1 0.145",
+        "BREACH-12 pump fastener 1 -0.145",
+        "BREACH-12 pump fastener 1 0.145",
+        "BREACH-12 rear sight protective wing -1",
+        "BREACH-12 rear sight protective wing 1",
+        "BREACH-12 receiver marking",
+        "BREACH-12 receiver specification",
+        "BREACH-12 stock adjustment pin -1 -0.365",
+        "BREACH-12 stock adjustment pin -1 -0.565",
+        "BREACH-12 stock adjustment pin 1 -0.365",
+        "BREACH-12 stock adjustment pin 1 -0.565",
+        "BREACH-12 tubular magazine cap",
+        "SC_ADS",
+        "SC_BARREL",
+        "SC_BOLT",
+        "SC_EJECT",
+        "SC_GRIP",
+        "SC_GRIP_BODY",
+        "SC_MAGAZINE",
+        "SC_MUZZLE",
+        "SC_MUZZLE_ASSEMBLY",
+        "SC_PUMP",
+        "SC_RAILS",
+        "SC_RECEIVER",
+        "SC_ROOT",
+        "SC_SAFETY",
+        "SC_SIGHTS",
+        "SC_STOCK",
+        "SC_TRIGGER"
+      ],
+      "nodeCount": 96,
+      "sha256": "7f40484f6101106261148eb77e53c12e6e07b6046b8b4036ff77ece4abc62e1c"
+    },
+    "materialCount": 7,
+    "materials": [
+      "SC BREACH-12 / Anodized aluminium.001",
+      "SC BREACH-12 / Dark brushed steel.001",
+      "SC BREACH-12 / Dark rubber.001",
+      "SC BREACH-12 / Graphite alloy.001",
+      "SC BREACH-12 / Reinforced polymer.001",
+      "SC BREACH-12 / Signal orange.001",
+      "SC BREACH-12 / Weapon markings.001"
+    ],
+    "meshObjects": 79,
+    "nodes": [
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 bolt handle collar",
+      "BREACH-12 bolt handle knurled knob",
+      "BREACH-12 bolt handle stem",
+      "BREACH-12 front sight bead",
+      "BREACH-12 magazine cap end plate",
+      "BREACH-12 magazine cap flute 1",
+      "BREACH-12 magazine cap flute 10",
+      "BREACH-12 magazine cap flute 11",
+      "BREACH-12 magazine cap flute 12",
+      "BREACH-12 magazine cap flute 2",
+      "BREACH-12 magazine cap flute 3",
+      "BREACH-12 magazine cap flute 4",
+      "BREACH-12 magazine cap flute 5",
+      "BREACH-12 magazine cap flute 6",
+      "BREACH-12 magazine cap flute 7",
+      "BREACH-12 magazine cap flute 8",
+      "BREACH-12 magazine cap flute 9",
+      "BREACH-12 muzzle index 1",
+      "BREACH-12 muzzle index 2",
+      "BREACH-12 muzzle index 3",
+      "BREACH-12 muzzle index 4",
+      "BREACH-12 muzzle index 5",
+      "BREACH-12 muzzle index 6",
+      "BREACH-12 muzzle index 7",
+      "BREACH-12 muzzle index 8",
+      "BREACH-12 pump fastener -1 -0.145",
+      "BREACH-12 pump fastener -1 0.145",
+      "BREACH-12 pump fastener 1 -0.145",
+      "BREACH-12 pump fastener 1 0.145",
+      "BREACH-12 rear sight protective wing -1",
+      "BREACH-12 rear sight protective wing 1",
+      "BREACH-12 receiver marking",
+      "BREACH-12 receiver specification",
+      "BREACH-12 stock adjustment pin -1 -0.365",
+      "BREACH-12 stock adjustment pin -1 -0.565",
+      "BREACH-12 stock adjustment pin 1 -0.365",
+      "BREACH-12 stock adjustment pin 1 -0.565",
+      "BREACH-12 tubular magazine cap",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_BODY",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_PUMP",
+      "SC_RAILS",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "normals": [
+      {
+        "normals": 732,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1024,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 1372,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 276,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 156,
+        "object": "BREACH-12 bolt handle collar"
+      },
+      {
+        "normals": 440,
+        "object": "BREACH-12 bolt handle knurled knob"
+      },
+      {
+        "normals": 188,
+        "object": "BREACH-12 bolt handle stem"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 920,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 640,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1280,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 768,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 316,
+        "object": "BREACH-12 magazine cap end plate"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 1"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 2"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 3"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 4"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 5"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 6"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 7"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 8"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 9"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 10"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 11"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 magazine cap flute 12"
+      },
+      {
+        "normals": 316,
+        "object": "BREACH-12 tubular magazine cap"
+      },
+      {
+        "normals": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 1024,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 1"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 2"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 3"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 4"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 5"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 6"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 7"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 muzzle index 8"
+      },
+      {
+        "normals": 3672,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1296,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 192,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener 1 0.145"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener 1 -0.145"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener -1 0.145"
+      },
+      {
+        "normals": 124,
+        "object": "BREACH-12 pump fastener -1 -0.145"
+      },
+      {
+        "normals": 1564,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1472,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 276,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 1148,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 1168,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 564,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange"
+      },
+      {
+        "normals": 1700,
+        "object": "BREACH-12 receiver marking"
+      },
+      {
+        "normals": 1636,
+        "object": "BREACH-12 receiver specification"
+      },
+      {
+        "normals": 508,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 824,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 440,
+        "object": "BREACH-12 front sight bead"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 rear sight protective wing 1"
+      },
+      {
+        "normals": 44,
+        "object": "BREACH-12 rear sight protective wing -1"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 864,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel"
+      },
+      {
+        "normals": 184,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber"
+      },
+      {
+        "normals": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy"
+      },
+      {
+        "normals": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.365"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.565"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.365"
+      },
+      {
+        "normals": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.565"
+      },
+      {
+        "normals": 92,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium"
+      },
+      {
+        "normals": 244,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel"
+      }
+    ],
+    "orientation": {
+      "ads": [
+        0.0,
+        -0.02940000593662262,
+        0.23730003833770752
+      ],
+      "blenderMuzzleAxis": "+Y",
+      "gltfMuzzleAxis": "-Z",
+      "gripOrigin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "muzzle": [
+        0.0,
+        0.6657000780105591,
+        0.16380003094673157
+      ]
+    },
+    "reimported": true,
+    "sha256": "7f40484f6101106261148eb77e53c12e6e07b6046b8b4036ff77ece4abc62e1c",
+    "textures": {
+      "textureBytes": 1310720,
+      "textureCount": 2,
+      "textures": [
+        {
+          "estimatedMemoryBytes": 1048576,
+          "height": 512,
+          "name": "BREACH-12 / molded polymer micrograin.001",
+          "payloadBytes": 271804,
+          "width": 512
+        },
+        {
+          "estimatedMemoryBytes": 262144,
+          "height": 256,
+          "name": "BREACH-12 / stippled rubber roughness.001",
+          "payloadBytes": 64519,
+          "width": 256
+        }
+      ]
+    },
+    "topology": [
+      {
+        "edges": 1754,
+        "faces": 732,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "vertices": 1310
+      },
+      {
+        "edges": 2432,
+        "faces": 1024,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1792
+      },
+      {
+        "edges": 3274,
+        "faces": 1372,
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "vertices": 2431
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "vertices": 190
+      },
+      {
+        "edges": 702,
+        "faces": 276,
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "vertices": 565
+      },
+      {
+        "edges": 317,
+        "faces": 156,
+        "object": "BREACH-12 bolt handle collar",
+        "vertices": 166
+      },
+      {
+        "edges": 710,
+        "faces": 440,
+        "object": "BREACH-12 bolt handle knurled knob",
+        "vertices": 271
+      },
+      {
+        "edges": 381,
+        "faces": 188,
+        "object": "BREACH-12 bolt handle stem",
+        "vertices": 198
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 2340,
+        "faces": 920,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1917
+      },
+      {
+        "edges": 462,
+        "faces": 184,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "vertices": 372
+      },
+      {
+        "edges": 231,
+        "faces": 92,
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "vertices": 185
+      },
+      {
+        "edges": 1520,
+        "faces": 640,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "vertices": 1120
+      },
+      {
+        "edges": 3040,
+        "faces": 1280,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "vertices": 2240
+      },
+      {
+        "edges": 1824,
+        "faces": 768,
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "vertices": 1344
+      },
+      {
+        "edges": 637,
+        "faces": 316,
+        "object": "BREACH-12 magazine cap end plate",
+        "vertices": 326
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 1",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 2",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 3",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 4",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 5",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 6",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 7",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 8",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 9",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 10",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 11",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 magazine cap flute 12",
+        "vertices": 79
+      },
+      {
+        "edges": 637,
+        "faces": 316,
+        "object": "BREACH-12 tubular magazine cap",
+        "vertices": 326
+      },
+      {
+        "edges": 1520,
+        "faces": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "vertices": 1120
+      },
+      {
+        "edges": 1520,
+        "faces": 640,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1120
+      },
+      {
+        "edges": 2423,
+        "faces": 1024,
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "vertices": 1735
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 1",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 2",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 3",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 4",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 5",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 6",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 7",
+        "vertices": 79
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 muzzle index 8",
+        "vertices": 79
+      },
+      {
+        "edges": 9124,
+        "faces": 3672,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "vertices": 7232
+      },
+      {
+        "edges": 3136,
+        "faces": 1296,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "vertices": 2384
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 480,
+        "faces": 192,
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "vertices": 384
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener 1 0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener 1 -0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener -1 0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 253,
+        "faces": 124,
+        "object": "BREACH-12 pump fastener -1 -0.145",
+        "vertices": 134
+      },
+      {
+        "edges": 3978,
+        "faces": 1564,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "vertices": 3209
+      },
+      {
+        "edges": 3744,
+        "faces": 1472,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "vertices": 3035
+      },
+      {
+        "edges": 702,
+        "faces": 276,
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "vertices": 569
+      },
+      {
+        "edges": 2842,
+        "faces": 1148,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "vertices": 2239
+      },
+      {
+        "edges": 2878,
+        "faces": 1168,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "vertices": 2252
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 1428,
+        "faces": 564,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "vertices": 1164
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "vertices": 192
+      },
+      {
+        "edges": 3423,
+        "faces": 1700,
+        "object": "BREACH-12 receiver marking",
+        "vertices": 1746
+      },
+      {
+        "edges": 3296,
+        "faces": 1636,
+        "object": "BREACH-12 receiver specification",
+        "vertices": 1684
+      },
+      {
+        "edges": 1242,
+        "faces": 508,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "vertices": 960
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "vertices": 190
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "vertices": 187
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "vertices": 188
+      },
+      {
+        "edges": 1988,
+        "faces": 824,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1504
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "vertices": 189
+      },
+      {
+        "edges": 710,
+        "faces": 440,
+        "object": "BREACH-12 front sight bead",
+        "vertices": 271
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 rear sight protective wing 1",
+        "vertices": 96
+      },
+      {
+        "edges": 114,
+        "faces": 44,
+        "object": "BREACH-12 rear sight protective wing -1",
+        "vertices": 96
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 2188,
+        "faces": 864,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "vertices": 1777
+      },
+      {
+        "edges": 468,
+        "faces": 184,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "vertices": 384
+      },
+      {
+        "edges": 986,
+        "faces": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "vertices": 784
+      },
+      {
+        "edges": 986,
+        "faces": 396,
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "vertices": 784
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.365",
+        "vertices": 150
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin 1 -0.565",
+        "vertices": 150
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.365",
+        "vertices": 150
+      },
+      {
+        "edges": 285,
+        "faces": 140,
+        "object": "BREACH-12 stock adjustment pin -1 -0.565",
+        "vertices": 150
+      },
+      {
+        "edges": 234,
+        "faces": 92,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "vertices": 192
+      },
+      {
+        "edges": 609,
+        "faces": 244,
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "vertices": 483
+      }
+    ],
+    "triangles": 32864,
+    "uvs": [
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 2196
+      },
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3072
+      },
+      {
+        "object": "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 4116
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 828
+      },
+      {
+        "object": "BREACH-12 bolt handle collar",
+        "uvLayers": 1,
+        "uvLoops": 468
+      },
+      {
+        "object": "BREACH-12 bolt handle knurled knob",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "BREACH-12 bolt handle stem",
+        "uvLayers": 1,
+        "uvLoops": 564
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2760
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3840
+      },
+      {
+        "object": "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 2304
+      },
+      {
+        "object": "BREACH-12 magazine cap end plate",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 2",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 3",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 4",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 5",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 6",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 7",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 8",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 9",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 10",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 11",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 magazine cap flute 12",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 tubular magazine cap",
+        "uvLayers": 1,
+        "uvLoops": 948
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1920
+      },
+      {
+        "object": "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 3072
+      },
+      {
+        "object": "BREACH-12 muzzle index 1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 2",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 3",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 4",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 5",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 6",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 7",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 muzzle index 8",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 11016
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3888
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 576
+      },
+      {
+        "object": "BREACH-12 pump fastener 1 0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 pump fastener 1 -0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 pump fastener -1 0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 pump fastener -1 -0.145",
+        "uvLayers": 1,
+        "uvLoops": 372
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 4692
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 4416
+      },
+      {
+        "object": "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 828
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 3444
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 3504
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1692
+      },
+      {
+        "object": "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 receiver marking",
+        "uvLayers": 1,
+        "uvLoops": 5100
+      },
+      {
+        "object": "BREACH-12 receiver specification",
+        "uvLayers": 1,
+        "uvLoops": 4908
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 1524
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2472
+      },
+      {
+        "object": "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 front sight bead",
+        "uvLayers": 1,
+        "uvLoops": 1320
+      },
+      {
+        "object": "BREACH-12 rear sight protective wing 1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 rear sight protective wing -1",
+        "uvLayers": 1,
+        "uvLoops": 132
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 2592
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+        "uvLayers": 1,
+        "uvLoops": 552
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+        "uvLayers": 1,
+        "uvLoops": 1188
+      },
+      {
+        "object": "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+        "uvLayers": 1,
+        "uvLoops": 1188
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin 1 -0.365",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin 1 -0.565",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin -1 -0.365",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 stock adjustment pin -1 -0.565",
+        "uvLayers": 1,
+        "uvLoops": 420
+      },
+      {
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+        "uvLayers": 1,
+        "uvLoops": 276
+      },
+      {
+        "object": "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+        "uvLayers": 1,
+        "uvLoops": 732
+      }
+    ]
+  },
+  "generator": "tools/blender/weapons/generate_breach12.py",
+  "glbIntegrity": {
+    "animationNames": [
+      "SC_Fire",
+      "SC_Idle",
+      "SC_Inspect",
+      "SC_Reload"
+    ],
+    "binaryChunkBytes": 2343820,
+    "bytes": 2419612,
+    "file": "breach12.glb",
+    "gltfVersion": "2.0",
+    "namedNodes": [
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / adjustable skeleton stock / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / bolt and action / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / cross-bolt safety / SC BREACH-12 / Signal orange",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / curved trigger / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / ergonomic grip / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / ghost ring and bead sights / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / heavy barrel / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / modular rail system / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / muzzle crown / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / receiver / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / receiver / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 / receiver / SC BREACH-12 / Signal orange",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Dark rubber",
+      "BREACH-12 / sliding pump fore-end / SC BREACH-12 / Reinforced polymer",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Anodized aluminium",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Dark brushed steel",
+      "BREACH-12 / tubular magazine / SC BREACH-12 / Graphite alloy",
+      "BREACH-12 bolt handle collar",
+      "BREACH-12 bolt handle knurled knob",
+      "BREACH-12 bolt handle stem",
+      "BREACH-12 front sight bead",
+      "BREACH-12 magazine cap end plate",
+      "BREACH-12 magazine cap flute 1",
+      "BREACH-12 magazine cap flute 10",
+      "BREACH-12 magazine cap flute 11",
+      "BREACH-12 magazine cap flute 12",
+      "BREACH-12 magazine cap flute 2",
+      "BREACH-12 magazine cap flute 3",
+      "BREACH-12 magazine cap flute 4",
+      "BREACH-12 magazine cap flute 5",
+      "BREACH-12 magazine cap flute 6",
+      "BREACH-12 magazine cap flute 7",
+      "BREACH-12 magazine cap flute 8",
+      "BREACH-12 magazine cap flute 9",
+      "BREACH-12 muzzle index 1",
+      "BREACH-12 muzzle index 2",
+      "BREACH-12 muzzle index 3",
+      "BREACH-12 muzzle index 4",
+      "BREACH-12 muzzle index 5",
+      "BREACH-12 muzzle index 6",
+      "BREACH-12 muzzle index 7",
+      "BREACH-12 muzzle index 8",
+      "BREACH-12 pump fastener -1 -0.145",
+      "BREACH-12 pump fastener -1 0.145",
+      "BREACH-12 pump fastener 1 -0.145",
+      "BREACH-12 pump fastener 1 0.145",
+      "BREACH-12 rear sight protective wing -1",
+      "BREACH-12 rear sight protective wing 1",
+      "BREACH-12 receiver marking",
+      "BREACH-12 receiver specification",
+      "BREACH-12 stock adjustment pin -1 -0.365",
+      "BREACH-12 stock adjustment pin -1 -0.565",
+      "BREACH-12 stock adjustment pin 1 -0.365",
+      "BREACH-12 stock adjustment pin 1 -0.565",
+      "BREACH-12 tubular magazine cap",
+      "SC_ADS",
+      "SC_BARREL",
+      "SC_BOLT",
+      "SC_EJECT",
+      "SC_GRIP",
+      "SC_GRIP_BODY",
+      "SC_MAGAZINE",
+      "SC_MUZZLE",
+      "SC_MUZZLE_ASSEMBLY",
+      "SC_PUMP",
+      "SC_RAILS",
+      "SC_RECEIVER",
+      "SC_ROOT",
+      "SC_SAFETY",
+      "SC_SIGHTS",
+      "SC_STOCK",
+      "SC_TRIGGER"
+    ],
+    "nodeCount": 96,
+    "sha256": "7f40484f6101106261148eb77e53c12e6e07b6046b8b4036ff77ece4abc62e1c"
+  },
+  "previewFiles": {
+    "ads": "/private/tmp/shotclash-final-generator-validation/previews/breach12/shotclash_breach12_ads.png",
+    "first-person": "/private/tmp/shotclash-final-generator-validation/previews/breach12/shotclash_breach12_first-person.png",
+    "front": "/private/tmp/shotclash-final-generator-validation/previews/breach12/shotclash_breach12_front.png",
+    "material-closeup": "/private/tmp/shotclash-final-generator-validation/previews/breach12/shotclash_breach12_material-closeup.png",
+    "side": "/private/tmp/shotclash-final-generator-validation/previews/breach12/shotclash_breach12_side.png",
+    "three-quarter": "/private/tmp/shotclash-final-generator-validation/previews/breach12/shotclash_breach12_three-quarter.png",
+    "top": "/private/tmp/shotclash-final-generator-validation/previews/breach12/shotclash_breach12_top.png"
+  },
+  "pumpReloadTravel": {
+    "metres": 0.0651,
+    "sourceUnits": 0.155,
+    "validation": "PASS"
+  },
+  "reviewWarnings": [],
+  "schemaVersion": 1,
+  "triangleBudget": 40000
+}

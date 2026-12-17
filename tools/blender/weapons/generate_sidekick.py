@@ -1265,7 +1265,7 @@ def main():
         final_integrity = validate_glb_integrity(output, PISTOL_BUDGETS)
         final_entry = build_manifest_entry(output, imported, PISTOL_BUDGETS)
         preview_files = {
-            key: str((previews / path.name).relative_to(ROOT))
+            key: str((previews / path.name).relative_to(ROOT)) if (previews / path.name).is_relative_to(ROOT) else str(previews / path.name)
             for key, path in preview_results.items()
         }
         payload = {

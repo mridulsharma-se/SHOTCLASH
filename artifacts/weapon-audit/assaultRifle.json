@@ -1,0 +1,1051 @@
+{
+  "id": "assaultRifle",
+  "name": "VX-4 CARBINE",
+  "file": "shotclash_assault_rifle.glb",
+  "classification": "PIPELINE_COMPLIANT",
+  "legacyWarnings": [],
+  "status": "VISUAL REVIEW REQUIRED",
+  "structuralPassed": true,
+  "generatedAtUtc": "2026-12-17T05:45:54.683Z",
+  "fileSizeBytes": 1929740,
+  "sha256": "35d48b828f98755e3b9b5aad472651f77f3c9843ee9e086368845397a72bc48c",
+  "metrics": {
+    "meshCount": 44,
+    "primitiveCount": 44,
+    "triangleCount": 25479,
+    "bounds": {
+      "min": [
+        -0.12800000607967377,
+        -0.4519999921321869,
+        -1.5479999780654907
+      ],
+      "max": [
+        0.12999999523162842,
+        0.5109999775886536,
+        0.7350000143051147
+      ]
+    },
+    "textureCount": 2,
+    "texturePayloadBytes": 336795,
+    "textureMemoryBytes": 1747628,
+    "textureMemoryMiB": 1.667,
+    "largestTextureDimension": 512,
+    "materialCount": 9,
+    "nodeCount": 58,
+    "animationCount": 4,
+    "animations": [
+      {
+        "name": "SC_Idle",
+        "present": true,
+        "channels": 2,
+        "durationSeconds": 1.95833333209157,
+        "valid": true
+      },
+      {
+        "name": "SC_Fire",
+        "present": true,
+        "channels": 1,
+        "durationSeconds": 0.2916666753590107,
+        "valid": true
+      },
+      {
+        "name": "SC_Reload",
+        "present": true,
+        "channels": 2,
+        "durationSeconds": 1.3749999590218067,
+        "valid": true
+      },
+      {
+        "name": "SC_Inspect",
+        "present": true,
+        "channels": 1,
+        "durationSeconds": 1.45833333209157,
+        "valid": true
+      }
+    ],
+    "optionalComponents": [
+      {
+        "name": "SC_MAGAZINE",
+        "present": true
+      },
+      {
+        "name": "SC_BOLT",
+        "present": true
+      },
+      {
+        "name": "SC_SLIDE",
+        "present": false
+      },
+      {
+        "name": "SC_PUMP",
+        "present": false
+      },
+      {
+        "name": "SC_CHARGING_HANDLE",
+        "present": true
+      },
+      {
+        "name": "SC_STOCK",
+        "present": true
+      },
+      {
+        "name": "SC_TRIGGER",
+        "present": true
+      },
+      {
+        "name": "SC_SAFETY",
+        "present": false
+      }
+    ],
+    "images": [
+      {
+        "index": 0,
+        "name": "VX-4 / pebbled rubber roughness",
+        "embedded": true,
+        "format": "png",
+        "width": 256,
+        "height": 256,
+        "payloadBytes": 64491,
+        "estimatedGpuBytes": 349526
+      },
+      {
+        "index": 1,
+        "name": "VX-4 / molded polymer micrograin roughness",
+        "embedded": true,
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "payloadBytes": 272304,
+        "estimatedGpuBytes": 1398102
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "glb-integrity",
+      "status": "PASS",
+      "detail": "GLB v2 container and glTF asset version are valid"
+    },
+    {
+      "id": "embedded-buffer",
+      "status": "PASS",
+      "detail": "GLB contains one embedded buffer whose declared length fits the BIN chunk"
+    },
+    {
+      "id": "manifest-size",
+      "status": "PASS",
+      "detail": "manifest bytes=1929740; actual bytes=1929740"
+    },
+    {
+      "id": "manifest-sha256",
+      "status": "PASS",
+      "detail": "manifest SHA-256 35d48b828f98755e3b9b5aad472651f77f3c9843ee9e086368845397a72bc48c; actual 35d48b828f98755e3b9b5aad472651f77f3c9843ee9e086368845397a72bc48c"
+    },
+    {
+      "id": "file-size-budget",
+      "status": "PASS",
+      "detail": "1929740 bytes; limit 8388608 bytes"
+    },
+    {
+      "id": "rotation-44",
+      "status": "PASS",
+      "detail": "node VX-4 fire control legend quaternion is finite and non-zero"
+    },
+    {
+      "id": "rotation-45",
+      "status": "PASS",
+      "detail": "node VX-4 receiver serial quaternion is finite and non-zero"
+    },
+    {
+      "id": "rotation-52",
+      "status": "PASS",
+      "detail": "node VX-4 stock mark quaternion is finite and non-zero"
+    },
+    {
+      "id": "scale-57",
+      "status": "PASS",
+      "detail": "node SC_ROOT scale is finite and non-zero"
+    },
+    {
+      "id": "duplicate-node-names",
+      "status": "PASS",
+      "detail": "all named nodes are unique"
+    },
+    {
+      "id": "required-root",
+      "status": "PASS",
+      "detail": "SC_ROOT found at node 57"
+    },
+    {
+      "id": "root-active-scene",
+      "status": "PASS",
+      "detail": "SC_ROOT is an active scene root"
+    },
+    {
+      "id": "marker-SC_MUZZLE",
+      "status": "PASS",
+      "detail": "SC_MUZZLE exists as a direct SC_ROOT child"
+    },
+    {
+      "id": "marker-SC_ADS",
+      "status": "PASS",
+      "detail": "SC_ADS exists as a direct SC_ROOT child"
+    },
+    {
+      "id": "marker-SC_EJECT",
+      "status": "PASS",
+      "detail": "SC_EJECT exists as a direct SC_ROOT child"
+    },
+    {
+      "id": "marker-SC_GRIP",
+      "status": "PASS",
+      "detail": "SC_GRIP exists as a direct SC_ROOT child"
+    },
+    {
+      "id": "grip-origin",
+      "status": "PASS",
+      "detail": "SC_GRIP local translation is [0,0,0]; expected origin"
+    },
+    {
+      "id": "muzzle-axis",
+      "status": "PASS",
+      "detail": "SC_MUZZLE glTF Z=-1.5650001764297485; SC_GRIP Z=0; muzzle must point along -Z"
+    },
+    {
+      "id": "ads-axis",
+      "status": "PASS",
+      "detail": "SC_ADS glTF Y=0.5350000858306885; SC_GRIP Y=0; sightline must be above grip"
+    },
+    {
+      "id": "eject-axis",
+      "status": "PASS",
+      "detail": "SC_EJECT must be above/right of SC_GRIP and on local -Z; actual=[0.13199999928474426,0.3370000422000885,-0.17000001668930054]"
+    },
+    {
+      "id": "optional-components-inspected",
+      "status": "PASS",
+      "detail": "SC_MAGAZINE, SC_BOLT, SC_CHARGING_HANDLE, SC_STOCK, SC_TRIGGER"
+    },
+    {
+      "id": "duplicate-mesh-names",
+      "status": "PASS",
+      "detail": "mesh names are unique"
+    },
+    {
+      "id": "uv-0-0",
+      "status": "PASS",
+      "detail": "UV accessor has 816 vertices; U range 0.006005457136780024…0.9939944744110107, V range 0.010955989360809326…0.9939945340156555"
+    },
+    {
+      "id": "normal-0-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-0-0",
+      "status": "PASS",
+      "detail": "primitive references material 0"
+    },
+    {
+      "id": "uv-1-0",
+      "status": "PASS",
+      "detail": "UV accessor has 1092 vertices; U range 0.0034720024559646845…0.5320461988449097, V range 0.0034719109535217285…0.9965280294418335"
+    },
+    {
+      "id": "normal-1-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-1-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-2-0",
+      "status": "PASS",
+      "detail": "UV accessor has 480 vertices; U range 0.007323925383388996…0.949187159538269, V range 0.0073239803314208984…0.9926761388778687"
+    },
+    {
+      "id": "normal-2-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-2-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-3-0",
+      "status": "PASS",
+      "detail": "UV accessor has 964 vertices; U range 0.005644299555569887…0.9794586896896362, V range 0.005644261837005615…0.9943556785583496"
+    },
+    {
+      "id": "normal-3-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-3-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-4-0",
+      "status": "PASS",
+      "detail": "UV accessor has 192 vertices; U range 0.0038889574352651834…0.926098644733429, V range 0.0038889050483703613…0.9961110949516296"
+    },
+    {
+      "id": "normal-4-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-4-0",
+      "status": "PASS",
+      "detail": "primitive references material 0"
+    },
+    {
+      "id": "uv-5-0",
+      "status": "PASS",
+      "detail": "UV accessor has 24 vertices; U range 0.003003175836056471…0.8884642124176025, V range 0.0030031800270080566…0.9969968795776367"
+    },
+    {
+      "id": "normal-5-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-5-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-6-0",
+      "status": "PASS",
+      "detail": "UV accessor has 240 vertices; U range 0.004926939494907856…0.5711899995803833, V range 0.004926919937133789…0.9950730800628662"
+    },
+    {
+      "id": "normal-6-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-6-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-7-0",
+      "status": "PASS",
+      "detail": "UV accessor has 288 vertices; U range 0.005182423163205385…0.9866961240768433, V range 0.005182445049285889…0.9948176145553589"
+    },
+    {
+      "id": "normal-7-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-7-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-8-0",
+      "status": "PASS",
+      "detail": "UV accessor has 48 vertices; U range 0.002882532076910138…0.8761723041534424, V range 0.002882540225982666…0.9971174597740173"
+    },
+    {
+      "id": "normal-8-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-8-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-9-0",
+      "status": "PASS",
+      "detail": "UV accessor has 48 vertices; U range 0.0031047940719872713…0.9968952536582947, V range 0.056867122650146484…0.9968952536582947"
+    },
+    {
+      "id": "normal-9-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-9-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-10-0",
+      "status": "PASS",
+      "detail": "UV accessor has 432 vertices; U range 0.005424296949058771…0.9757407903671265, V range 0.0054242610931396484…0.9945757389068604"
+    },
+    {
+      "id": "normal-10-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-10-0",
+      "status": "PASS",
+      "detail": "primitive references material 0"
+    },
+    {
+      "id": "uv-11-0",
+      "status": "PASS",
+      "detail": "UV accessor has 6400 vertices; U range 0.010803618468344212…0.9843658208847046, V range 0.010803639888763428…0.9891964197158813"
+    },
+    {
+      "id": "normal-11-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-11-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-12-0",
+      "status": "PASS",
+      "detail": "UV accessor has 1344 vertices; U range 0.010961310006678104…0.9760633707046509, V range 0.01096111536026001…0.9890388250350952"
+    },
+    {
+      "id": "normal-12-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-12-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-13-0",
+      "status": "PASS",
+      "detail": "UV accessor has 1272 vertices; U range 0.007616663351655006…0.9923833608627319, V range 0.05120527744293213…0.9923834800720215"
+    },
+    {
+      "id": "normal-13-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-13-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-14-0",
+      "status": "PASS",
+      "detail": "UV accessor has 48 vertices; U range 0.00306150084361434…0.9969385266304016, V range 0.15100252628326416…0.9969385266304016"
+    },
+    {
+      "id": "normal-14-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-14-0",
+      "status": "PASS",
+      "detail": "primitive references material 4"
+    },
+    {
+      "id": "uv-15-0",
+      "status": "PASS",
+      "detail": "UV accessor has 96 vertices; U range 0.004237447865307331…0.9957625865936279, V range 0.12311828136444092…0.9957625865936279"
+    },
+    {
+      "id": "normal-15-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-15-0",
+      "status": "PASS",
+      "detail": "primitive references material 0"
+    },
+    {
+      "id": "uv-16-0",
+      "status": "PASS",
+      "detail": "UV accessor has 624 vertices; U range 0.007187379989773035…0.9928126931190491, V range 0.06549221277236938…0.9928126931190491"
+    },
+    {
+      "id": "normal-16-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-16-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-17-0",
+      "status": "PASS",
+      "detail": "UV accessor has 336 vertices; U range 0.0053275772370398045…0.9400815963745117, V range 0.005327582359313965…0.994672417640686"
+    },
+    {
+      "id": "normal-17-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-17-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-18-0",
+      "status": "PASS",
+      "detail": "UV accessor has 192 vertices; U range 0.004916224628686905…0.9950836896896362, V range 0.05170786380767822…0.9950838685035706"
+    },
+    {
+      "id": "normal-18-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-18-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-19-0",
+      "status": "PASS",
+      "detail": "UV accessor has 144 vertices; U range 0.0029590206686407328…0.9970410466194153, V range 0.19606584310531616…0.9970410466194153"
+    },
+    {
+      "id": "normal-19-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-19-0",
+      "status": "PASS",
+      "detail": "primitive references material 4"
+    },
+    {
+      "id": "uv-20-0",
+      "status": "PASS",
+      "detail": "UV accessor has 192 vertices; U range 0.0031932927668094635…0.4554356336593628, V range 0.0031933188438415527…0.9968067407608032"
+    },
+    {
+      "id": "normal-20-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-20-0",
+      "status": "PASS",
+      "detail": "primitive references material 5"
+    },
+    {
+      "id": "uv-21-0",
+      "status": "PASS",
+      "detail": "UV accessor has 1224 vertices; U range 0.0067470483481884…0.9932528734207153, V range 0.029074013233184814…0.9932529926300049"
+    },
+    {
+      "id": "normal-21-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-21-0",
+      "status": "PASS",
+      "detail": "primitive references material 0"
+    },
+    {
+      "id": "uv-22-0",
+      "status": "PASS",
+      "detail": "UV accessor has 520 vertices; U range 0.0052127111703157425…0.9947872757911682, V range 0.08852112293243408…0.9947872757911682"
+    },
+    {
+      "id": "normal-22-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-22-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-23-0",
+      "status": "PASS",
+      "detail": "UV accessor has 960 vertices; U range 0.004381692502647638…0.9956182837486267, V range 0.03882288932800293…0.9956182837486267"
+    },
+    {
+      "id": "normal-23-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-23-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-24-0",
+      "status": "PASS",
+      "detail": "UV accessor has 672 vertices; U range 0.005043050739914179…0.994956910610199, V range 0.09012478590011597…0.9949569702148438"
+    },
+    {
+      "id": "normal-24-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-24-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-25-0",
+      "status": "PASS",
+      "detail": "UV accessor has 240 vertices; U range 0.0019862879998981953…0.9980137348175049, V range 0.01195448637008667…0.9980137348175049"
+    },
+    {
+      "id": "normal-25-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-25-0",
+      "status": "PASS",
+      "detail": "primitive references material 6"
+    },
+    {
+      "id": "uv-26-0",
+      "status": "PASS",
+      "detail": "UV accessor has 96 vertices; U range 0.00371140381321311…0.9962886571884155, V range 0.04254049062728882…0.9962885975837708"
+    },
+    {
+      "id": "normal-26-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-26-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-27-0",
+      "status": "PASS",
+      "detail": "UV accessor has 1008 vertices; U range 0.0068842158652842045…0.9706956744194031, V range 0.006884276866912842…0.9931157827377319"
+    },
+    {
+      "id": "normal-27-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-27-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-28-0",
+      "status": "PASS",
+      "detail": "UV accessor has 112 vertices; U range 0.0032171192578971386…0.9660513401031494, V range 0.003217041492462158…0.9967828989028931"
+    },
+    {
+      "id": "normal-28-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-28-0",
+      "status": "PASS",
+      "detail": "primitive references material 4"
+    },
+    {
+      "id": "uv-29-0",
+      "status": "PASS",
+      "detail": "UV accessor has 7496 vertices; U range 0.006570911966264248…0.9934291839599609, V range 0.02845555543899536…0.9934291243553162"
+    },
+    {
+      "id": "normal-29-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-29-0",
+      "status": "PASS",
+      "detail": "primitive references material 0"
+    },
+    {
+      "id": "uv-30-0",
+      "status": "PASS",
+      "detail": "UV accessor has 3304 vertices; U range 0.006034066900610924…0.9939658641815186, V range 0.02066713571548462…0.9939659237861633"
+    },
+    {
+      "id": "normal-30-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-30-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-31-0",
+      "status": "PASS",
+      "detail": "UV accessor has 415 vertices; U range 0.002433763351291418…0.7668312788009644, V range 0.0024336576461791992…0.9975663423538208"
+    },
+    {
+      "id": "normal-31-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-31-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-32-0",
+      "status": "PASS",
+      "detail": "UV accessor has 5725 vertices; U range 0.005474050994962454…0.9945259690284729, V range 0.02806323766708374…0.9945260286331177"
+    },
+    {
+      "id": "normal-32-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-32-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-33-0",
+      "status": "PASS",
+      "detail": "UV accessor has 765 vertices; U range 0.004260294605046511…0.9957400560379028, V range 0.10927528142929077…0.9957399368286133"
+    },
+    {
+      "id": "normal-33-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-33-0",
+      "status": "PASS",
+      "detail": "primitive references material 7"
+    },
+    {
+      "id": "uv-34-0",
+      "status": "PASS",
+      "detail": "UV accessor has 312 vertices; U range 0…1, V range 1…1"
+    },
+    {
+      "id": "normal-34-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-34-0",
+      "status": "PASS",
+      "detail": "primitive references material 8"
+    },
+    {
+      "id": "uv-35-0",
+      "status": "PASS",
+      "detail": "UV accessor has 529 vertices; U range 0…1, V range 1…1"
+    },
+    {
+      "id": "normal-35-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-35-0",
+      "status": "PASS",
+      "detail": "primitive references material 8"
+    },
+    {
+      "id": "uv-36-0",
+      "status": "PASS",
+      "detail": "UV accessor has 1688 vertices; U range 0.007265609223395586…0.992734432220459, V range 0.06521415710449219…0.992734432220459"
+    },
+    {
+      "id": "normal-36-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-36-0",
+      "status": "PASS",
+      "detail": "primitive references material 0"
+    },
+    {
+      "id": "uv-37-0",
+      "status": "PASS",
+      "detail": "UV accessor has 1368 vertices; U range 0.006704059895128012…0.9932957887649536, V range 0.05165201425552368…0.9932960271835327"
+    },
+    {
+      "id": "normal-37-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-37-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-38-0",
+      "status": "PASS",
+      "detail": "UV accessor has 564 vertices; U range 0.005732054356485605…0.9942678809165955, V range 0.044464111328125…0.9942678809165955"
+    },
+    {
+      "id": "normal-38-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-38-0",
+      "status": "PASS",
+      "detail": "primitive references material 2"
+    },
+    {
+      "id": "uv-39-0",
+      "status": "PASS",
+      "detail": "UV accessor has 424 vertices; U range 0.0057122414000332355…0.9942878484725952, V range 0.056909143924713135…0.9942877888679504"
+    },
+    {
+      "id": "normal-39-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-39-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "uv-40-0",
+      "status": "PASS",
+      "detail": "UV accessor has 132 vertices; U range 0.004760534502565861…0.9634256362915039, V range 0.004760563373565674…0.9952395558357239"
+    },
+    {
+      "id": "normal-40-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-40-0",
+      "status": "PASS",
+      "detail": "primitive references material 4"
+    },
+    {
+      "id": "uv-41-0",
+      "status": "PASS",
+      "detail": "UV accessor has 364 vertices; U range 0…1, V range 1…1"
+    },
+    {
+      "id": "normal-41-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-41-0",
+      "status": "PASS",
+      "detail": "primitive references material 8"
+    },
+    {
+      "id": "uv-42-0",
+      "status": "PASS",
+      "detail": "UV accessor has 216 vertices; U range 0.004437616094946861…0.9955625534057617, V range 0.08361232280731201…0.9955624341964722"
+    },
+    {
+      "id": "normal-42-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-42-0",
+      "status": "PASS",
+      "detail": "primitive references material 1"
+    },
+    {
+      "id": "uv-43-0",
+      "status": "PASS",
+      "detail": "UV accessor has 48 vertices; U range 0.0029415853787213564…0.9970583915710449, V range 0.038603127002716064…0.9970584511756897"
+    },
+    {
+      "id": "normal-43-0",
+      "status": "PASS",
+      "detail": "normal vectors are finite and normalized within 0.12; worst deviation 0.00000"
+    },
+    {
+      "id": "material-43-0",
+      "status": "PASS",
+      "detail": "primitive references material 3"
+    },
+    {
+      "id": "bounding-box",
+      "status": "PASS",
+      "detail": "local-space bounds min=[-0.12800000607967377,-0.4519999921321869,-1.5479999780654907] max=[0.12999999523162842,0.5109999775886536,0.7350000143051147]"
+    },
+    {
+      "id": "mesh-count",
+      "status": "PASS",
+      "detail": "44 glTF meshes / 44 primitives"
+    },
+    {
+      "id": "triangle-budget",
+      "status": "PASS",
+      "detail": "25479 triangles; limit 45000"
+    },
+    {
+      "id": "uv-coverage",
+      "status": "PASS",
+      "detail": "44 of 44 primitives have valid UVs"
+    },
+    {
+      "id": "normal-coverage",
+      "status": "PASS",
+      "detail": "44 of 44 primitives have valid normals"
+    },
+    {
+      "id": "material-coverage",
+      "status": "PASS",
+      "detail": "44 of 44 primitives have material assignments"
+    },
+    {
+      "id": "duplicate-material-names",
+      "status": "PASS",
+      "detail": "material names are unique"
+    },
+    {
+      "id": "texture-dimensions-0",
+      "status": "PASS",
+      "detail": "VX-4 / pebbled rubber roughness: 256×256; max dimension 4096"
+    },
+    {
+      "id": "texture-memory-0",
+      "status": "PASS",
+      "detail": "VX-4 / pebbled rubber roughness: estimated mipmapped RGBA memory 349526 bytes"
+    },
+    {
+      "id": "texture-dimensions-1",
+      "status": "PASS",
+      "detail": "VX-4 / molded polymer micrograin roughness: 512×512; max dimension 4096"
+    },
+    {
+      "id": "texture-memory-1",
+      "status": "PASS",
+      "detail": "VX-4 / molded polymer micrograin roughness: estimated mipmapped RGBA memory 1398102 bytes"
+    },
+    {
+      "id": "embedded-images",
+      "status": "PASS",
+      "detail": "2 images; 0 external or unreadable image payloads"
+    },
+    {
+      "id": "aggregate-texture-memory",
+      "status": "PASS",
+      "detail": "1747628 estimated bytes; limit 134217728"
+    },
+    {
+      "id": "texture-references",
+      "status": "PASS",
+      "detail": "0 invalid texture or sampler references"
+    },
+    {
+      "id": "animation-SC_Idle",
+      "status": "PASS",
+      "detail": "SC_Idle: 2 channels, 1.958 seconds; sampler outputs and target nodes valid"
+    },
+    {
+      "id": "animation-SC_Fire",
+      "status": "PASS",
+      "detail": "SC_Fire: 1 channels, 0.292 seconds; sampler outputs and target nodes valid"
+    },
+    {
+      "id": "animation-SC_Reload",
+      "status": "PASS",
+      "detail": "SC_Reload: 2 channels, 1.375 seconds; sampler outputs and target nodes valid"
+    },
+    {
+      "id": "animation-SC_Inspect",
+      "status": "PASS",
+      "detail": "SC_Inspect: 1 channels, 1.458 seconds; sampler outputs and target nodes valid"
+    },
+    {
+      "id": "animation-name-duplicates",
+      "status": "PASS",
+      "detail": "animation clip names are unique"
+    },
+    {
+      "id": "manifest-triangles",
+      "status": "PASS",
+      "detail": "manifest triangles=25479; actual triangles=25479"
+    }
+  ],
+  "previewCoverage": {
+    "complete": true,
+    "count": 9,
+    "total": 9,
+    "files": [
+      {
+        "file": "front.png",
+        "present": true,
+        "bytes": 12830
+      },
+      {
+        "file": "side.png",
+        "present": true,
+        "bytes": 23673
+      },
+      {
+        "file": "top.png",
+        "present": true,
+        "bytes": 20778
+      },
+      {
+        "file": "three-quarter.png",
+        "present": true,
+        "bytes": 43167
+      },
+      {
+        "file": "hip-fire.png",
+        "present": true,
+        "bytes": 389214
+      },
+      {
+        "file": "ads.png",
+        "present": true,
+        "bytes": 345944
+      },
+      {
+        "file": "reload.png",
+        "present": true,
+        "bytes": 381647
+      },
+      {
+        "file": "inspection.png",
+        "present": true,
+        "bytes": 51038
+      },
+      {
+        "file": "inspection-gameplay.png",
+        "present": true,
+        "bytes": 380857
+      }
+    ]
+  },
+  "visualReview": {
+    "status": "REQUIRED",
+    "detail": "All required screenshots exist; human visual sign-off is still missing."
+  }
+}

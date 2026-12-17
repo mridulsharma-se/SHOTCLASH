@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-12-17T05:45:54.683Z",
+  "source": {
+    "manifest": "client/public/assets/weapons/manifest.json",
+    "branchBase": "art/weapon-vx4-carbine",
+    "previewDirectory": "artifacts/weapon-previews"
+  },
+  "statusCounts": {
+    "PENDING": 0,
+    "STRUCTURALLY PASSED": 0,
+    "VISUAL REVIEW REQUIRED": 5,
+    "APPROVED": 0,
+    "FAILED": 0
+  },
+  "assets": [
+    {
+      "id": "assaultRifle",
+      "name": "VX-4 CARBINE",
+      "file": "shotclash_assault_rifle.glb",
+      "status": "VISUAL REVIEW REQUIRED",
+      "classification": "PIPELINE_COMPLIANT",
+      "fileSizeBytes": 1929740,
+      "triangleCount": 25479,
+      "textureMemoryMiB": 1.667,
+      "previewCoverage": {
+        "complete": true,
+        "count": 9,
+        "total": 9,
+        "files": [
+          {
+            "file": "front.png",
+            "present": true,
+            "bytes": 12830
+          },
+          {
+            "file": "side.png",
+            "present": true,
+            "bytes": 23673
+          },
+          {
+            "file": "top.png",
+            "present": true,
+            "bytes": 20778
+          },
+          {
+            "file": "three-quarter.png",
+            "present": true,
+            "bytes": 43167
+          },
+          {
+            "file": "hip-fire.png",
+            "present": true,
+            "bytes": 389214
+          },
+          {
+            "file": "ads.png",
+            "present": true,
+            "bytes": 345944
+          },
+          {
+            "file": "reload.png",
+            "present": true,
+            "bytes": 381647
+          },
+          {
+            "file": "inspection.png",
+            "present": true,
+            "bytes": 51038
+          },
+          {
+            "file": "inspection-gameplay.png",
+            "present": true,
+            "bytes": 380857
+          }
+        ]
+      },
+      "sha256": "35d48b828f98755e3b9b5aad472651f77f3c9843ee9e086368845397a72bc48c"
+    },
+    {
+      "id": "sniper",
+      "name": "LONGSHOT 7",
+      "file": "shotclash_sniper.glb",
+      "status": "VISUAL REVIEW REQUIRED",
+      "classification": "PIPELINE_COMPLIANT",
+      "fileSizeBytes": 2915892,
+      "triangleCount": 37815,
+      "textureMemoryMiB": 3,
+      "previewCoverage": {
+        "complete": true,
+        "count": 9,
+        "total": 9,
+        "files": [
+          {
+            "file": "front.png",
+            "present": true,
+            "bytes": 13982
+          },
+          {
+            "file": "side.png",
+            "present": true,
+            "bytes": 26578
+          },
+          {
+            "file": "top.png",
+            "present": true,
+            "bytes": 21495
+          },
+          {
+            "file": "three-quarter.png",
+            "present": true,
+            "bytes": 43283
+          },
+          {
+            "file": "hip-fire.png",
+            "present": true,
+            "bytes": 375596
+          },
+          {
+            "file": "ads.png",
+            "present": true,
+            "bytes": 329692
+          },
+          {
+            "file": "reload.png",
+            "present": true,
+            "bytes": 376376
+          },
+          {
+            "file": "inspection.png",
+            "present": true,
+            "bytes": 43643
+          },
+          {
+            "file": "inspection-gameplay.png",
+            "present": true,
+            "bytes": 376201
+          }
+        ]
+      },
+      "sha256": "25bbc3fbcd688aed57352aa726cefc4acbbdf3a0d6fff607603caf8c6924c4a6"
+    },
+    {
+      "id": "shotgun",
+      "name": "BREACH-12",
+      "file": "shotclash_shotgun.glb",
+      "status": "VISUAL REVIEW REQUIRED",
+      "classification": "PIPELINE_COMPLIANT",
+      "fileSizeBytes": 2419612,
+      "triangleCount": 32864,
+      "textureMemoryMiB": 1.667,
+      "previewCoverage": {
+        "complete": true,
+        "count": 9,
+        "total": 9,
+        "files": [
+          {
+            "file": "front.png",
+            "present": true,
+            "bytes": 11997
+          },
+          {
+            "file": "side.png",
+            "present": true,
+            "bytes": 22620
+          },
+          {
+            "file": "top.png",
+            "present": true,
+            "bytes": 17191
+          },
+          {
+            "file": "three-quarter.png",
+            "present": true,
+            "bytes": 48002
+          },
+          {
+            "file": "hip-fire.png",
+            "present": true,
+            "bytes": 378126
+          },
+          {
+            "file": "ads.png",
+            "present": true,
+            "bytes": 341920
+          },
+          {
+            "file": "reload.png",
+            "present": true,
+            "bytes": 378364
+          },
+          {
+            "file": "inspection.png",
+            "present": true,
+            "bytes": 44499
+          },
+          {
+            "file": "inspection-gameplay.png",
+            "present": true,
+            "bytes": 380048
+          }
+        ]
+      },
+      "sha256": "c95dfb2569f8f1672bf8ab565f8a3f02cd53fd592d2c5b005d1e29f29208b6bf"
+    },
+    {
+      "id": "smg",
+      "name": "VECTOR-9",
+      "file": "shotclash_smg.glb",
+      "status": "VISUAL REVIEW REQUIRED",
+      "classification": "PIPELINE_COMPLIANT",
+      "fileSizeBytes": 1644704,
+      "triangleCount": 25005,
+      "textureMemoryMiB": 0.417,
+      "previewCoverage": {
+        "complete": true,
+        "count": 9,
+        "total": 9,
+        "files": [
+          {
+            "file": "front.png",
+            "present": true,
+            "bytes": 19221
+          },
+          {
+            "file": "side.png",
+            "present": true,
+            "bytes": 30881
+          },
+          {
+            "file": "top.png",
+            "present": true,
+            "bytes": 22092
+          },
+          {
+            "file": "three-quarter.png",
+            "present": true,
+            "bytes": 46348
+          },
+          {
+            "file": "hip-fire.png",
+            "present": true,
+            "bytes": 349463
+          },
+          {
+            "file": "ads.png",
+            "present": true,
+            "bytes": 328271
+          },
+          {
+            "file": "reload.png",
+            "present": true,
+            "bytes": 362441
+          },
+          {
+            "file": "inspection.png",
+            "present": true,
+            "bytes": 92733
+          },
+          {
+            "file": "inspection-gameplay.png",
+            "present": true,
+            "bytes": 361488
+          }
+        ]
+      },
+      "sha256": "7e10f0d30dbe68555d94696c57e4567f45755b4968115afc7a978758957ecffe"
+    },
+    {
+      "id": "pistol",
+      "name": "SIDEKICK",
+      "file": "shotclash_pistol.glb",
+      "status": "VISUAL REVIEW REQUIRED",
+      "classification": "PIPELINE_COMPLIANT",
+      "fileSizeBytes": 2206924,
+      "triangleCount": 26778,
+      "textureMemoryMiB": 2.667,
+      "previewCoverage": {
+        "complete": true,
+        "count": 9,
+        "total": 9,
+        "files": [
+          {
+            "file": "front.png",
+            "present": true,
+            "bytes": 19118
+          },
+          {
+            "file": "side.png",
+            "present": true,
+            "bytes": 34291
+          },
+          {
+            "file": "top.png",
+            "present": true,
+            "bytes": 18208
+          },
+          {
+            "file": "three-quarter.png",
+            "present": true,
+            "bytes": 53419
+          },
+          {
+            "file": "hip-fire.png",
+            "present": true,
+            "bytes": 381437
+          },
+          {
+            "file": "ads.png",
+            "present": true,
+            "bytes": 344821
+          },
+          {
+            "file": "reload.png",
+            "present": true,
+            "bytes": 382695
+          },
+          {
+            "file": "inspection.png",
+            "present": true,
+            "bytes": 33096
+          },
+          {
+            "file": "inspection-gameplay.png",
+            "present": true,
+            "bytes": 383006
+          }
+        ]
+      },
+      "sha256": "9f9b2f1ca7dfac61d3026ed4f75157671c52b74c6a640c1b59cf89fcdecde376"
+    }
+  ]
+}

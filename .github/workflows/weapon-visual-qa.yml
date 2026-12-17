@@ -5,10 +5,22 @@ on:
       - "art/**"
     paths:
       - "client/public/assets/weapons/**"
+      - "art-source/weapons/**"
+      - "tools/blender/**"
       - "shared/weaponViewmodels.ts"
       - "scripts/weapon-asset-audit.mjs"
+      - "scripts/build-weapon-manifest.mjs"
+      - "client/src/game/GameEngine.ts"
+      - "client/src/game/WeaponAssetLoader.ts"
+      - "client/src/game/WeaponAnimationController.ts"
+      - "client/src/App.tsx"
+      - "tests/weaponAnimation.test.ts"
+      - "tests/weaponAssets.test.ts"
+      - "tests/multiplayer.test.ts"
       - "tests/e2e/weapon-visual.spec.ts"
+      - "vite.config.ts"
       - "weapon-visual-qa.config.json"
+      - "docs/art/**"
       - "playwright.config.ts"
       - "package.json"
       - "package-lock.json"
@@ -18,10 +30,22 @@ on:
       - main
     paths:
       - "client/public/assets/weapons/**"
+      - "art-source/weapons/**"
+      - "tools/blender/**"
       - "shared/weaponViewmodels.ts"
       - "scripts/weapon-asset-audit.mjs"
+      - "scripts/build-weapon-manifest.mjs"
+      - "client/src/game/GameEngine.ts"
+      - "client/src/game/WeaponAssetLoader.ts"
+      - "client/src/game/WeaponAnimationController.ts"
+      - "client/src/App.tsx"
+      - "tests/weaponAnimation.test.ts"
+      - "tests/weaponAssets.test.ts"
+      - "tests/multiplayer.test.ts"
       - "tests/e2e/weapon-visual.spec.ts"
+      - "vite.config.ts"
       - "weapon-visual-qa.config.json"
+      - "docs/art/**"
       - "playwright.config.ts"
       - "package.json"
       - "package-lock.json"
@@ -50,13 +74,23 @@ jobs:
       - name: Typecheck
         id: typecheck
         run: npm run typecheck
+      - name: Full unit and multiplayer regression suite
+        id: regression
+        run: npm test
+      - name: Production build
+        id: production_build
+        run: npm run build
       - name: Install Chromium
         id: install_chromium
         run: npx playwright install --with-deps chromium
+      - name: Regenerate and verify the production weapon manifest
+        run: |
+          npm run weapon:manifest
+          git diff --exit-code -- client/public/assets/weapons/manifest.json
       - name: Run strict production GLB audit
         run: node scripts/weapon-asset-audit.mjs --strict
       - name: Capture visual previews and exercise the real runtime loader
-        if: always() && steps.typecheck.outcome == 'success' && steps.install_chromium.outcome == 'success'
+        if: always() && steps.typecheck.outcome == 'success' && steps.regression.outcome == 'success' && steps.production_build.outcome == 'success' && steps.install_chromium.outcome == 'success'
         run: npx playwright test tests/e2e/weapon-visual.spec.ts
       - name: Reconcile status after visual captures
         if: always()

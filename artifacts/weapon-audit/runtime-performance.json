@@ -1,0 +1,179 @@
+{
+  "generatedAtUtc": "2026-12-17T05:15:00.535Z",
+  "loadingStrategy": "lazy-on-first-selection",
+  "measurementNotes": {
+    "switchingOverhead": "Keyboard input to active weapon data attribute.",
+    "assetReady": "Elapsed time from weapon selection until its GLB markers and animation clips are ready.",
+    "frameTime": "24 requestAnimationFrame intervals per equipped weapon; delta is relative to VX-4 p95.",
+    "drawCalls": "Measured by the static Three.js preview renderer in preview-performance.json."
+  },
+  "weapons": {
+    "assaultRifle": {
+      "file": "shotclash_assault_rifle.glb",
+      "downloadBytes": 1929740,
+      "resourceTiming": {
+        "durationMs": 22.8,
+        "transferSize": 1930040,
+        "encodedBodySize": 1929740,
+        "decodedBodySize": 1929740
+      },
+      "switchingOverheadMs": 742,
+      "assetReadyMs": 5704,
+      "frameTime": {
+        "samples": 24,
+        "p50Ms": 233.2,
+        "p95Ms": 250.1,
+        "averageFps": 4.4
+      },
+      "deltaP95VsVx4Ms": 0,
+      "gameplayChecks": {
+        "glbResponse": true,
+        "fallbackReplaced": true,
+        "hipFire": true,
+        "ads": true,
+        "reload": true,
+        "inspect": true,
+        "weaponSwitch": true
+      }
+    },
+    "sniper": {
+      "file": "shotclash_sniper.glb",
+      "downloadBytes": 2915892,
+      "resourceTiming": {
+        "durationMs": 205.1,
+        "transferSize": 2916192,
+        "encodedBodySize": 2915892,
+        "decodedBodySize": 2915892
+      },
+      "switchingOverheadMs": 1032,
+      "assetReadyMs": 6197,
+      "frameTime": {
+        "samples": 24,
+        "p50Ms": 250,
+        "p95Ms": 266.7,
+        "averageFps": 4
+      },
+      "deltaP95VsVx4Ms": 16.6,
+      "gameplayChecks": {
+        "glbResponse": true,
+        "fallbackReplaced": true,
+        "hipFire": true,
+        "ads": true,
+        "reload": true,
+        "inspect": true,
+        "weaponSwitch": true
+      }
+    },
+    "shotgun": {
+      "file": "shotclash_shotgun.glb",
+      "downloadBytes": 2419612,
+      "resourceTiming": {
+        "durationMs": 208.7,
+        "transferSize": 2419912,
+        "encodedBodySize": 2419612,
+        "decodedBodySize": 2419612
+      },
+      "switchingOverheadMs": 1046,
+      "assetReadyMs": 3408,
+      "frameTime": {
+        "samples": 24,
+        "p50Ms": 100,
+        "p95Ms": 116.7,
+        "averageFps": 9.9
+      },
+      "deltaP95VsVx4Ms": -133.4,
+      "gameplayChecks": {
+        "glbResponse": true,
+        "fallbackReplaced": true,
+        "hipFire": true,
+        "ads": true,
+        "reload": true,
+        "inspect": true,
+        "weaponSwitch": true
+      }
+    },
+    "smg": {
+      "file": "shotclash_smg.glb",
+      "downloadBytes": 1644704,
+      "resourceTiming": {
+        "durationMs": 53.2,
+        "transferSize": 1645004,
+        "encodedBodySize": 1644704,
+        "decodedBodySize": 1644704
+      },
+      "switchingOverheadMs": 689,
+      "assetReadyMs": 6890,
+      "frameTime": {
+        "samples": 24,
+        "p50Ms": 333.3,
+        "p95Ms": 416.7,
+        "averageFps": 3
+      },
+      "deltaP95VsVx4Ms": 166.6,
+      "gameplayChecks": {
+        "glbResponse": true,
+        "fallbackReplaced": true,
+        "hipFire": true,
+        "ads": true,
+        "reload": true,
+        "inspect": true,
+        "weaponSwitch": true
+      }
+    },
+    "pistol": {
+      "file": "shotclash_pistol.glb",
+      "downloadBytes": 2206924,
+      "resourceTiming": {
+        "durationMs": 339.1,
+        "transferSize": 2207224,
+        "encodedBodySize": 2206924,
+        "decodedBodySize": 2206924
+      },
+      "switchingOverheadMs": 1324,
+      "assetReadyMs": 3526,
+      "frameTime": {
+        "samples": 24,
+        "p50Ms": 100,
+        "p95Ms": 133.3,
+        "averageFps": 9.7
+      },
+      "deltaP95VsVx4Ms": -116.8,
+      "gameplayChecks": {
+        "glbResponse": true,
+        "fallbackReplaced": true,
+        "hipFire": true,
+        "ads": true,
+        "reload": true,
+        "inspect": true,
+        "weaponSwitch": true
+      }
+    }
+  },
+  "assetResponses": {
+    "shotclash_assault_rifle.glb": {
+      "status": 200,
+      "bytes": 1929740,
+      "glbMagic": "glTF"
+    },
+    "shotclash_sniper.glb": {
+      "status": 200,
+      "bytes": 2915892,
+      "glbMagic": "glTF"
+    },
+    "shotclash_shotgun.glb": {
+      "status": 200,
+      "bytes": 2419612,
+      "glbMagic": "glTF"
+    },
+    "shotclash_smg.glb": {
+      "status": 200,
+      "bytes": 1644704,
+      "glbMagic": "glTF"
+    },
+    "shotclash_pistol.glb": {
+      "status": 200,
+      "bytes": 2206924,
+      "glbMagic": "glTF"
+    }
+  }
+}
